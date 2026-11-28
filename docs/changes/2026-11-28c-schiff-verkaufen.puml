@@ -47,7 +47,7 @@
 !return ""
 !endfunction
 !pragma layout smetana
-title Änderung 2026-11-28c: Schiff verkaufen: in der Werft für den gezahlten Preis abzüglich 10 % und 1 % je volles Jahr Alter (Ship.builtDay, Ship./age, Ship./resaleValue); eine Restschuld wird mit 40 % ihres Betrags abgelöst (Ship./payoff), den Rest bekommt die Kasse. Neu ShipIncome sale und ShipCost payoff. Kauft die Gruppe ein Schiff, obwohl sie eines hat, wird das alte so verkauft statt nur ausgeblendet
+title Änderung 2026-11-28c: Schiff verkaufen: Preis − 10 % − 1 % je Jahr Alter; Restschuld mit 40 % abgelöst; Schiffe aus der Erschaffung 75 Jahre alt; Scout-Schiff (serviceShip) nur zurückgeben; ein Kauf verkauft das alte Schiff
 hide empty members
 hide methods
 skinparam classAttributeIconSize 0
@@ -95,6 +95,7 @@ hide <<browser>> stereotype
     loanBalance: number [0..1]
     /monthlyPayment: number [0..1]
     $new("2026-11-28c", "builtDay: number")
+    $new("2026-11-28c", "serviceShip: boolean")
     $new("2026-11-28c", "/age: number")
     $new("2026-11-28c", "/resaleValue: number")
     $new("2026-11-28c", "/payoff: number [0..1]")

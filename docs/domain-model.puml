@@ -176,6 +176,7 @@ hide <<browser>> stereotype
     loanBalance: number [0..1]
     /monthlyPayment: number [0..1]
     $new("2026-11-28c", "builtDay: number")
+    $new("2026-11-28c", "serviceShip: boolean")
     $new("2026-11-28c", "/age: number")
     $new("2026-11-28c", "/resaleValue: number")
     $new("2026-11-28c", "/payoff: number [0..1]")

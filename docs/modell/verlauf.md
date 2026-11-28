@@ -789,7 +789,9 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Am 28. November 2026 vorgeschlagen, **wartet auf Freigabe** (Kennzeichen **2026-11-28c**; Owner:
 > „Abschlag … 10 % + 1 % pro Jahr“): **Schiff verkaufen.** In der Werft bringt ein Schiff den
 > gezahlten Preis abzüglich 10 % und 1 % je volles Jahr Alter (`Ship.builtDay`, `Ship./age`,
-> `Ship./resaleValue`); eine Restschuld wird mit 40 % ihres Betrags abgelöst (`Ship./payoff`),
+> `Ship./resaleValue`); Schiffe aus der Erschaffung sind 75 Jahre alt (wert 15 %), ein Scout-Schiff
+> aus der Erschaffung ist Dienstschiff (`Ship.serviceShip`) und wird nur ohne Geld zurückgegeben;
+> eine Restschuld wird mit 40 % ihres Betrags abgelöst (`Ship./payoff`),
 > der Rest geht in die Kasse (`ShipIncome` sale, `ShipCost` payoff). Kauft die Gruppe ein Schiff,
 > obwohl sie eines hat, wird das alte so verkauft statt nur ausgeblendet. Regeln in
 > [`schiffe.md`](schiffe.md) unter *Schiff verkaufen*. Der Ausschnitt dazu liegt unter

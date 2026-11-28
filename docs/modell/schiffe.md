@@ -163,8 +163,27 @@ wie das Gruppengepäck.
     Raumhafen A, ein Small Craft an A oder B. Nicht während eines Systemflugs.
   - *Alter:* `Ship.builtDay` ist der Spieltag, an dem das Schiff gebaut wurde; beim Kauf in der
     Werft und beim Ship-Vorteil der Tag des Erwerbs. `/age` sind die vollen Jahre (365 Tage) von
-    `builtDay` bis heute. Spielstände von vorher bekommen beim Laden den heutigen Tag (Alter 0).
-    Ein späteres gebrauchtes Schiff (SR 31) hätte ein `builtDay` vor dem Kauf.
+    `builtDay` bis heute. Ein späteres gebrauchtes Schiff (SR 31) hätte ein `builtDay` vor dem
+    Kauf.
+  - *Schiffe aus der Erschaffung sind alt* (Owner, 28. November 2026: „Freetrader sollten sehr alt
+    sein … so dass sie vielleicht 15 % wert haben“). Legt der Ship-Vorteil der Abmusterung ein
+    Schiff an, liegt `builtDay` **75 Jahre** (75 × 365 Tage) vor dem Tag des Erwerbs: Alter 75,
+    Wiederverkaufswert 15 % des Preises. Der Preis selbst bleibt `design.basePrice`; das Alter
+    wirkt nur beim Verkauf. ⚑ Folge mit der Ablöse: Ein Free Trader aus dem Merchant-Vorteil hat
+    eine Restschuld von 100 % des Preises, die Ablöse (40 %) ist also höher als der Erlös (15 %).
+    Wer ihn gleich verkauft, zahlt 25 % des Preises (gut Cr9 Mio.) aus der Kasse drauf; nach
+    etwa 25 Jahren Raten hält sich das die Waage. Wer zweimal den Merchant-Vorteil würfelt, ist
+    schuldenfrei und bekommt 15 %.
+  - *Dienstschiff* (Owner, 28. November 2026: „Scout aus der Erschaffung darf man nur zurückgeben,
+    ohne Geld“). `Ship.serviceShip` ist gesetzt, wenn das Schiff aus einem schuldenfreien
+    Ship-Vorteil kommt (`Gain.shipDebtFree`, der Scout): Es gehört weiter dem Scout Service.
+    Statt *Verkaufen* gibt es dafür *Zurückgeben*, am selben Ort und mit denselben Sperren:
+    keine Buchung, kein Erlös, das Schiff und seine Beiboote werden ausgeblendet. Einzeln
+    gekaufte Beiboote darauf werden dabei verkauft (Erlös wie unten).
+  - *Spielstände von vorher* bekommen beim Laden ihr Baudatum so: Ein Schiff mit Kaufbuchung
+    (`shipCost` price und `forShip`) gilt als am Tag dieser Buchung gebaut; eines ohne kam aus
+    der Erschaffung oder der Demo: ohne Kredit und als Scout/Courier wird es Dienstschiff, sonst
+    75 Jahre alt.
   - *Wiederverkaufswert* `/resaleValue` = `price` × (90 % − 1 % je Jahr `/age`), abgerundet auf
     volle Credits, nie unter 0. Ein neues Schiff bringt also 90 %, ein zehn Jahre altes 80 %.
   - *Ablöse* `/payoff` = 40 % der Restschuld, abgerundet; fehlt ohne Restschuld. Warum 40 %: Die
@@ -183,14 +202,11 @@ wie das Gruppengepäck.
   - *Beiboote* gehen mit: Ihr Wiederverkaufswert zählt zum Erlös (Beiboote des Entwurfs haben
     Preis 0, einzeln gekaufte ihren eigenen). Ein eigenständiges Small Craft verkauft man allein.
   - *Kauf mit vorhandenem Schiff:* Kauft die Gruppe ein Schiff (kein Beiboot), während sie eines
-    hat, wird das alte zuerst so verkauft; Erlös und Ablöse gehen vor der Anzahlung bzw. dem
+    hat, wird das alte zuerst so verkauft (ein Dienstschiff zurückgegeben); Erlös und Ablöse gehen vor der Anzahlung bzw. dem
     Barpreis durch die Kasse, und die Kasse muss danach reichen. Bisher wurde das alte Schiff
     nur ausgeblendet, ohne Erlös, und seine Restschuld verfiel. Das gilt nicht für den
     Ship-Vorteil (*wechseln* bleibt ohne Erlös, freigegeben) und nicht für das Ausblenden von
     Hand durch die Spielleitung.
-  - ⚑ *Scout-Schiff:* Kann ein Schiff aus dem Scout-Vorteil (schuldenfrei) verkauft werden? Im
-    klassischen Traveller bleibt es Eigentum des Scout Service. Bis zur Entscheidung: ja, wie
-    jedes andere.
 - **Alle Schiffe bleiben in der Kampagne** (Kennzeichen 2026-11-16c, Inhalt mit 16b
   freigegeben). Die Kampagne hält eine Liste aller ihrer Schiffe (`ships`, Ids s1, s2, …,
   wie bei Charakteren nicht gezeichnet); das aktive ist abgeleitet: das nicht

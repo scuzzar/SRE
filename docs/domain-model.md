@@ -381,6 +381,7 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Restschuld | `Ship.loanBalance` | Was von der Kreditsumme noch offen ist; fehlt, wenn das Schiff schuldenfrei ist |
 | Monatsrate | `Ship./monthlyPayment` | Ein Vierhundertachtzigstel der Kreditsumme, immer gleich hoch |
 | Baudatum, Alter | `Ship.builtDay`, `Ship./age` | Der Spieltag, an dem ein Schiff gebaut wurde, und die vollen Jahre seitdem (2026-11-28c) |
+| Dienstschiff | `Ship.serviceShip` | Ein Schiff aus dem schuldenfreien Ship-Vorteil (Scout), das dem Scout Service gehört: nur zurückgeben, ohne Geld, nie verkaufen (2026-11-28c) |
 | Wiederverkaufswert | `Ship./resaleValue` | Was ein Schiff in der Werft bringt: der gezahlte Preis abzüglich 10 % und 1 % je volles Jahr Alter (2026-11-28c) |
 | Ablöse | `Ship./payoff` | Was beim Verkauf von der Restschuld zu zahlen ist: 40 % davon, der finanzierte Anteil ohne künftige Zinsen (2026-11-28c) |
 | Nächste Rate | `Ship.nextPaymentDay` | Das Monatsende, an dem die nächste Monatsrate fällig wird; die erste frühestens vier Wochen nach dem Kauf (2026-11-17b) |
