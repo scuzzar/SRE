@@ -118,7 +118,15 @@ export function YardSheet({
             ) : (
               <>
                 {boat.damage.length > 0 && (
-                  <button type="button" className="yard-damage" aria-label="Schaden: Treffer ansehen und reparieren" onClick={onDamage}>
+                  <button
+                    type="button"
+                    className="yard-damage"
+                    aria-label="Schaden: Treffer ansehen und reparieren"
+                    /** Reparieren kann nur die Werft: Was der Sperrhinweis sperrt, ist auch hier zu (2026-11-28). */
+                    disabled={boat.repairBlocker !== undefined}
+                    title={boat.repairBlocker}
+                    onClick={onDamage}
+                  >
                     <span className="yard-damage-t">
                       Schaden · {boat.damage.length} Treffer
                       <small>
@@ -334,7 +342,7 @@ function Hardpoints({
           <li key={`free${k}`} className="yard-hp free">
             <div className="yard-hp-head">
               <b>Hardpoint {turrets.length + k + 1}</b>
-              <span className="yard-hp-n">frei</span>
+              <span className="yard-hp-n">· frei</span>
             </div>
             {/* Wie heute: eingebaut wird nur am ersten freien Hardpoint. */}
             {k === 0 && (
@@ -360,7 +368,7 @@ function YardList({ title, rows, funds, hideWhy, onBuy }: { readonly title: stri
     <div className="shop-table" role="table" aria-label={title}>
       {rows.map((d) => {
         // Warum diese Zeile gesperrt ist: der Grund aus dem Model, sonst die Kasse.
-        const why = d.blocker ?? (d.affordable ? undefined : `Anzahlung ${mcr(d.down)} · Kasse zu klein`);
+        const why = d.blocker ?? (d.affordable ? undefined : `Anzahlung ${price(d.down)} · Kasse zu klein`);
         return (
           <div key={d.designId} className="shop-row ship-row" role="row">
             <span role="cell" className="shop-name">
@@ -373,7 +381,7 @@ function YardList({ title, rows, funds, hideWhy, onBuy }: { readonly title: stri
             <span role="cell" className="shop-num">
               <button type="button" className="shop-price yard-price" title={d.blocker} disabled={!d.affordable} onClick={() => onBuy(d)}>
                 <span>{mcr(d.price)}</span>
-                {d.affordable && <span className="shop-price-sub">{d.price <= funds ? 'bar' : `Anzahlung ${mcr(d.down)}`}</span>}
+                {d.affordable && <span className="shop-price-sub">{d.price <= funds ? 'bar' : `Anzahlung ${price(d.down)}`}</span>}
                 {d.owned && (
                   <span className="shop-owned" title="das habt ihr">
                     ✓
@@ -513,12 +521,15 @@ function OfferDialog({
   );
 }
 
-/** Die kleine Zeile unter dem Angebot: die Plätze einer Turmart und was ein Tausch mit den Waffen macht. */
+/** Die kleine Zeile unter dem Angebot: die Plätze einer Turmart, was ein Tausch mit den Waffen macht, und was die Kasse nicht hergibt. */
 function offerNote(o: Offer, holding: number | undefined): string {
-  if (!o.affordable) return 'Kasse zu klein';
-  if (o.slots === undefined) return '';
-  const places = `${o.slots} Platz${o.slots === 1 ? '' : 'e'}`;
-  return holding !== undefined && o.slots < holding ? `${places} · nur ${o.slots} Waffe${o.slots === 1 ? '' : 'n'} bleibt` : places;
+  const teile: string[] = [];
+  if (o.slots !== undefined) {
+    const plaetze = `${o.slots} Platz${o.slots === 1 ? '' : 'e'}`;
+    teile.push(holding !== undefined && o.slots < holding ? `${plaetze} · nur ${o.slots} Waffe${o.slots === 1 ? '' : 'n'} bleibt` : plaetze);
+  }
+  if (!o.affordable) teile.push('Kasse zu klein');
+  return teile.join(' · ');
 }
 
 /** Der Kurzdialog vor einem Ausbauen: Es gibt nichts zurück, deshalb fragt die Werft vorher – das ersetzt das frühere „Nochmal tippen“. */

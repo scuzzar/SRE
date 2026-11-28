@@ -1184,6 +1184,11 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
+/* Wird es knapp, steht die Zahl in der Kachel rot (GUI-Handbuch *Kapazitätskopf*, Werft 2026-11-28). */
+.tile-text.negative {
+  color: var(--accent-text);
+}
+
 /* Ausgewählt: rot umrandet mit Haken in der Ecke, der Text bleibt gut lesbar. */
 .tile[aria-pressed='true'] {
   background: var(--accent-wash);
@@ -5153,7 +5158,9 @@ button:disabled {
   background: transparent;
 }
 
-.segmented button[aria-checked='true'] {
+.segmented button[aria-checked='true'],
+/* Die Unterreiter von Werft, Crew und Computer zeichnen den offenen mit `aria-selected` aus (2026-11-28). */
+.segmented button[aria-selected='true'] {
   background: var(--text);
   color: var(--ink);
   font-weight: 700;

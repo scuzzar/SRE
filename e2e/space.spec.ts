@@ -189,6 +189,11 @@ test('Werft: die Kasse sagt, wenn sie nicht reicht, und der Kurzdialog baut eine
   const funds = yard.getByRole('group', { name: 'Kapazität' });
   await expect(funds).toContainText('Cr 5.000');
   await expect(funds.locator('.tile-text')).toHaveClass(/negative/);
+  // Rot ist mehr als eine Klasse: die Zahl muss es auch zeigen (GUI-Handbuch *Kapazitätskopf*).
+  await expect(funds.locator('.tile-text')).toHaveCSS('color', 'rgb(239, 90, 95)');
+  // Der offene Unterreiter ist deutlich markiert, die anderen nicht (Entwurf Bild 1, 2026-11-28).
+  await expect(yard.getByRole('tab', { name: 'Mein Schiff', exact: true })).toHaveCSS('background-color', 'rgb(236, 234, 228)');
+  await expect(yard.getByRole('tab', { name: 'Schiffe', exact: true })).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   const add = yard.getByRole('button', { name: 'Waffe in Hardpoint 1 einbauen' });
   await add.click();
   const sheet = page.getByRole('dialog', { name: 'Waffe in Hardpoint 1' });
