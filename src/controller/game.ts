@@ -3420,6 +3420,16 @@ export class GameController {
     }
   }
 
+  /**
+   * Bricht die Begegnung eines Reisetags gleich ab (Owner, 29. November 2026: wie bei der Prüfung bei
+   * Abreise und Ankunft): Sie endet ohne Kampf, ihr Ende steht im Log, und die Fahrt geht weiter.
+   */
+  skipTripEncounter(): void {
+    const roll = this.state.tripRoll;
+    if (!roll?.encounter) return;
+    this.change(endEncounter(this.campaign, this.deps.clock), { tripRoll: undefined, attack: undefined, combatNote: undefined, simTarget: undefined, encounterIntro: false });
+  }
+
   /** Bricht die Fahrt ab; die Gruppe bleibt, wo sie ist. */
   cancelTrip(): void {
     this.change(cancelTrip(this.campaign), { tripNote: undefined });

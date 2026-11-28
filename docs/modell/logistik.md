@@ -132,7 +132,11 @@ mehrere Tage läuft und dazwischen anderes passiert (Rasten, Begegnungen, Ausspi
   wie im Bereich Begegnung). Er steht als Test im Log und zählt als Test des Tages. Besteht er, folgt
   gleich der Wurf auf die Tiertabelle bzw. die Random Encounter List; daraus wird eine Begegnung,
   ein Tierereignis steht im Log. Solange die Begegnung läuft,
-  fährt man nicht weiter.
+  fährt man nicht weiter. **Abbrechen** (Owner, 29. November 2026: „wie bei Begegnungen beim
+  Betreten/Verlassen eines Systems direkt abbrechen“): Im Würfeldialog des Reisetags steht neben „Zur
+  Begegnung“ ein *Abbrechen*, das nur lange gedrückt wirkt. Die Begegnung endet dann gleich, ohne
+  Kampf; im Log stehen ihr Beginn und ihr Ende mit dem Ausgang „beendet“ (*Begegnung im Log*), und
+  man kann weiterfahren.
 - **Wo ich war:** Reisetage und ihre Tests gelten nicht als Ereignisse eines Ortes, außer man will
   den gereisten Weg sehen (Owner, 15. November 2026); diese Wahl wird nicht gespeichert.
 - **Dazwischen:** Zwischen zwei Reisetagen kann man alles tun: Begegnungen würfeln, ausspielen,

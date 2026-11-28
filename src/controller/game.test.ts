@@ -2339,6 +2339,18 @@ describe('Fahrt (2026-11-15)', () => {
     expect(game.snapshot().globe!.traceSegments).toEqual([]);
   });
 
+  it('eine Begegnung eines Reisetags lässt sich im Würfeldialog gleich abbrechen (2026-11-29)', async () => {
+    const { game } = await started();
+    // Wie nach einem bestandenen Test des Reisetags: eine Begegnung läuft, der Würfeldialog steht.
+    game.rollEncounter(15);
+    expect(game.snapshot().log.at(-1)).toMatchObject({ kind: 'encounterStart' });
+    game['update']({ tripRoll: { kind: 'random', dice: [6], target: 5, passed: true, text: 'Wurf 15: eine Begegnung!', encounter: true } });
+    game.skipTripEncounter();
+    expect(game.snapshot().tripRoll).toBeUndefined();
+    expect(game['campaign'].encounters.every((e) => e.ended)).toBe(true);
+    expect(game.snapshot().log.at(-1)).toMatchObject({ kind: 'encounterEnd', winner: undefined });
+  });
+
   it('zeigt mit Geld in der Kasse mehrere Varianten; eine gewählte zeigt der Globus und mit ihr fährt man los', async () => {
     const { game } = await started();
     game.book('income', 1_000_000);

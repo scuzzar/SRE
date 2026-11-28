@@ -162,6 +162,8 @@ describe('Bereich Schiff', () => {
     const { game } = await started();
     // Ohne die Kestrel, sonst füllt ihr Verkauf die Kasse.
     game.retireShip();
+    // Ohne das Startkapital der Demo: genau die Anzahlung in der Kasse.
+    game.book('expense', 10_000_000, 'Startkapital weg');
     fund(game, 7_416_000);
     game.buyShipDesign('A', 'bank');
     passMonth(game);

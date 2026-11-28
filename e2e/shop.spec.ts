@@ -65,6 +65,11 @@ test('Shop: auf Kessra mit einem Tipp kaufen, Verbotenes erst nach Rückfrage, v
   // Die Demo-Kampagne bringt ein Startkapital mit; eingezahlt wird in der Kasse im Bereich Charaktere,
   // vorgewählt vom Charakter oben.
   await openPeople(page, 'Kasse');
+  await expect(page.locator('.funds-total')).toContainText('Cr 10.000.000');
+  // Auf Cr 5.000 herunter, damit die Beträge unten klein und lesbar bleiben.
+  await page.getByRole('radio', { name: 'Ausgabe' }).click();
+  await page.getByRole('spinbutton').first().fill('9995000');
+  await page.getByRole('button', { name: 'Ausgabe buchen' }).click();
   await expect(page.locator('.funds-total')).toContainText('Cr 5.000');
   await page.getByRole('radio', { name: 'Einzahlung' }).click();
   await expect(page.getByLabel('Von')).toHaveValue('c1');

@@ -40,7 +40,7 @@ export function createDemoCampaign(clock: Clock, key = 'key-k1'): Campaign {
 }
 
 /** Das Startkapital der Demo-Kampagne in der Gruppenkasse. */
-export const DEMO_FUNDS = 5000;
+export const DEMO_FUNDS = 10_000_000;
 
 /** Das Schiff der Demo-Kampagne: eine Yacht mit Ship's Boat (Owner, 21. November 2026; vorher ein Scout, 2026-11-18c). */
 export const DEMO_SHIP_DESIGN = 'Y';
