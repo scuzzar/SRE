@@ -5,6 +5,7 @@ import {
   book,
   buyFuel,
   buyShip,
+  changeShip,
   chooseShipGain,
   createCampaign,
   freeDeckSlot,
@@ -272,6 +273,15 @@ describe('Schiff verkaufen (2026-11-28c)', () => {
     expect(shipSaleBlocker(atStarport(trader, 'C'), id)).toMatch(/keine Werft/);
     const fighter = buyShip(withFunds(30_000_000), 'fighter', 'cash', clock);
     expect(shipSaleBlocker(atStarport(fighter, 'B'), activeShip(fighter).id)).toBeUndefined();
+  });
+
+  it('mit Ladung, Fahrgästen oder Postvertrag an Bord wird nicht verkauft, auch nicht beim Ersetzen', () => {
+    const trader = buyShip(withFunds(40_000_000), 'A', 'cash', clock);
+    const id = activeShip(trader).id;
+    const loaded = changeShip(trader, id, (s) => ({ ...s, mailContract: true }));
+    expect(shipSaleBlocker(loaded, id)).toMatch(/Postvertrag an Bord/);
+    expect(() => sellShip(loaded, id, clock)).toThrow(/erst leer/);
+    expect(() => buyShip(loaded, 'S', 'cash', clock)).toThrow(/erst leer/);
   });
 
   it('ein Kauf verkauft das alte Schiff zuerst; sein Erlös zählt zur Kasse', () => {

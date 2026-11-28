@@ -332,6 +332,8 @@ export function buyShip(campaign: Campaign, design: string, method: 'cash' | 'ba
   const plan = shipDesignOf(design);
   const down = downPaymentOf(design, method);
   const old = replacedBy(campaign, design);
+  const loaded = old === undefined ? undefined : loadedBlocker(campaign, old.id);
+  if (loaded !== undefined) throw new DomainError(loaded);
   const sale = old === undefined ? undefined : shipSaleOf(campaign, old.id);
   // Reicht die Kasse nach dem Verkauf nicht, scheitert die Buchung der Anzahlung – und mit ihr alles.
   const sold = sale === undefined ? campaign : settleSale(campaign, sale, clock);
@@ -391,6 +393,18 @@ export function shipSaleOf(campaign: Campaign, id: string): ShipSale {
   return { ship, returned, vessels, lines, value, payoff, net: value - payoff };
 }
 
+/**
+ * Warum ein Schiff wegen seiner Ladung nicht verkauft werden kann (Owner, 28. November 2026: „erstmal
+ * nein“): Ladung, Fahrgäste oder ein Postvertrag an Bord, auf ihm oder einem Beiboot, das mitgeht.
+ */
+export function loadedBlocker(campaign: Campaign, id: string): string | undefined {
+  for (const v of shipSaleOf(campaign, id).vessels) {
+    const what = (v.hold ?? []).some((c) => !c.retired) ? 'Ladung' : (v.fares ?? []).some((f) => !f.retired) ? 'Fahrgäste' : v.mailContract ? 'den Postvertrag' : undefined;
+    if (what !== undefined) return `${v.name} hat noch ${what} an Bord. Verkauft wird ein Schiff erst leer.`;
+  }
+  return undefined;
+}
+
 /** Was sich in der Werft verkaufen lässt: das aktive Schiff, danach seine einzeln gekauften Beiboote. */
 export function sellableOf(campaign: Campaign): readonly Ship[] {
   const ship = shipOf(campaign);
@@ -410,6 +424,8 @@ export function shipSaleBlocker(campaign: Campaign, id: string): string | undefi
   const port = placePortOf(campaign, campaign.location);
   if (port === undefined || !SHIPYARD_PORTS.includes(port)) return `Hier gibt es keine Werft. ${ship.serviceShip ? 'Zurückgegeben' : 'Verkauft'} wird an Raumhafen A (Schiffe und Small Craft) oder B (nur Small Craft).`;
   if (port !== 'A' && shipDesignOf(ship.design).jump > 0) return `Raumhafen B nimmt keine Schiffe mit Jump Drive. ${ship.name} wird an Raumhafen A ${verb}.`;
+  const loaded = loadedBlocker(campaign, id);
+  if (loaded !== undefined) return loaded;
   const sale = shipSaleOf(campaign, id);
   if (sale.net < 0 && fundsOf(campaign) < -sale.net) return `Die Ablöse ist um Cr${(-sale.net).toLocaleString('de-DE')} höher als der Erlös; so viel hat die Kasse nicht.`;
   return undefined;

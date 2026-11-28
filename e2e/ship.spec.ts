@@ -177,6 +177,15 @@ test('Werft: im Reiter Verkauf die Kestrel samt Beiboot verkaufen, danach hat di
   await expect(yard.locator('.lock-hint')).toContainText('Die Gruppe hat kein Schiff.');
 });
 
+test("Schiff: der Unterreiter Beiboote zeigt das Ship's Boat der Kestrel mit seinem Ort (2026-11-28c)", async ({ page }) => {
+  await page.goto('/');
+  await openTab(page, 'Schiff');
+  await page.getByRole('tablist', { name: 'Ansichten des Schiffs' }).getByRole('tab', { name: 'Beiboote', exact: true }).click();
+  const row = page.getByRole('table', { name: 'Beiboote' }).getByRole('row').filter({ hasText: 'Beiboot 1' });
+  await expect(row).toContainText("Ship's Boat");
+  await expect(row).toContainText('an Bord');
+});
+
 test('Schiff: Werft und Bestellung sind Felder im Ziehblatt, kein Dialog; ✕ und Esc schließen', async ({ page }) => {
   await page.goto('/');
   await openPeople(page, 'Kasse');

@@ -74,6 +74,7 @@ import {
   REPAIR_CRITICAL,
   worldById,
   replacedBy,
+  loadedBlocker,
   sellableOf,
   shipAgeOf,
   shipSaleBlocker,
@@ -473,9 +474,9 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
     const down = Math.round(design.basePrice * DOWN_PAYMENT);
     const small = design.kind === 'smallCraft';
     const mother = ship !== undefined && !isSmallCraft(ship) ? ship : undefined;
-    const blocker = purchaseBlocker(campaign, design.id) ?? craftPurchaseBlocker(campaign, design.id);
     // Ersetzt der Kauf das eigene Schiff, wird es zuerst verkauft; sein Erlös zählt zur Kasse (2026-11-28c).
     const old = replacedBy(campaign, design.id);
+    const blocker = purchaseBlocker(campaign, design.id) ?? craftPurchaseBlocker(campaign, design.id) ?? (old === undefined ? undefined : loadedBlocker(campaign, old.id));
     const trade = old === undefined ? undefined : shipSaleOf(campaign, old.id).net;
     return {
       designId: design.id,

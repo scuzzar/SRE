@@ -13,7 +13,7 @@ import { CabinsList, HoldTab } from './HoldTab';
 import { YardSheet, type YardTab } from './YardSheet';
 
 /** Die Ansicht unter den Kacheln: eigene Deckpläne, die Crew und der Rechner. */
-type Tab = 'deck' | 'crew' | 'computer';
+type Tab = 'deck' | 'crew' | 'computer' | 'craft';
 
 /**
  * Die Detailseite, die an der Stelle des Bereichs steht; die Werft ist eine, kein eigener Unterreiter.
@@ -244,14 +244,19 @@ export function ShipScreen({ view }: { view: Snapshot }) {
               <button type="button" role="tab" aria-selected={tab === 'computer'} onClick={() => setTab('computer')}>
                 Computer
               </button>
+              <button type="button" role="tab" aria-selected={tab === 'craft'} onClick={() => setTab('craft')}>
+                Beiboote
+              </button>
             </div>
-            <div className="ship-panel" role="tabpanel" aria-label={tab === 'deck' ? 'Deckplan' : tab === 'crew' ? 'Crew' : 'Computer'}>
+            <div className="ship-panel" role="tabpanel" aria-label={tab === 'deck' ? 'Deckplan' : tab === 'crew' ? 'Crew' : tab === 'computer' ? 'Computer' : 'Beiboote'}>
               {tab === 'deck' ? (
               <DeckPlans ship={ship} onView={(name) => setSheet({ kind: 'deck', name })} />
             ) : tab === 'crew' ? (
               <CrewTab crews={boat?.crews ?? []} onOpenPost={(shipId, at) => setSheet({ kind: 'post', shipId, at })} onOpenPerson={(shipId, who) => setSheet({ kind: 'person', shipId, who })} />
-            ) : (
+            ) : tab === 'computer' ? (
               <ComputerTab ship={ship} onOpenProgram={(shipId, program) => setSheet({ kind: 'program', shipId, program })} onOpenYard={() => setSheet({ kind: 'software' })} />
+            ) : (
+              <CraftTab craft={boat?.craft ?? []} smallCraft={boat?.craftWeapons !== undefined} />
             )}
             </div>
           </>
@@ -571,6 +576,32 @@ function BuySheet({ ship, design, method, onMethod, onBack, onBuy, onClose }: { 
   );
 }
 
+/**
+ * Der Unterreiter **Beiboote** (Owner, 28. November 2026: „eigener Abschnitt wie Deckplan, Crew etc.“):
+ * je Beiboot Name, Entwurf und wo es ist. Vorher stand die Liste nur im Blatt Bearbeiten.
+ */
+function CraftTab({ craft, smallCraft }: { readonly craft: Boat['craft']; readonly smallCraft: boolean }) {
+  if (craft.length === 0) return <p className="log-empty">{smallCraft ? 'Ein Small Craft trägt keine Beiboote.' : 'Keine Beiboote. In der Werft im Reiter Small Craft zu haben.'}</p>;
+  return (
+    <>
+      <div className="shop-table" role="table" aria-label="Beiboote">
+        {craft.map((c) => (
+          <div key={c.name} className="shop-row soft-row" role="row">
+            <span role="cell" className="shop-name">
+              <span className="shop-label">{c.name}</span>
+              <span className="shop-meta">{c.design}</span>
+            </span>
+            <span role="cell" className="shop-num soft-kind muted">
+              {c.where}
+            </span>
+          </div>
+        ))}
+      </div>
+      <p className="shop-hint muted">Im Systemflug aussetzen und wieder andocken; mit einem Beiboot landet die Gruppe, während das Schiff in der Umlaufbahn bleibt, oder reist damit im System. Gesprungen wird nur mit allen Beibooten an Bord.</p>
+    </>
+  );
+}
+
 /** Bearbeiten des Schiffsbogens: Name, Treibstoff und Fracht in ganzen Tonnen. */
 function EditSheet({ boat, onClose }: { boat: Boat; onClose: () => void }) {
   const game = useGame();
@@ -658,25 +689,6 @@ function EditSheet({ boat, onClose }: { boat: Boat; onClose: () => void }) {
         </div>
       </dl>
       {boat.loanBalance !== undefined && <p className="shop-hint muted">Die Bank hebt die Monatsrate automatisch ein, wenn sie fällig ist; ohne Deckung bleibt die Rate als Hinweis in der Kasse stehen.</p>}
-      {boat.craft.length > 0 && (
-        <>
-          <h2 className="section-title">Beiboote</h2>
-          <div className="shop-table" role="table" aria-label="Beiboote">
-            {boat.craft.map((c) => (
-              <div key={c.name} className="shop-row soft-row" role="row">
-                <span role="cell" className="shop-name">
-                  <span className="shop-label">{c.name}</span>
-                  <span className="shop-meta">{c.design}</span>
-                </span>
-                <span role="cell" className="shop-num soft-kind muted">
-                  {c.where}
-                </span>
-              </div>
-            ))}
-          </div>
-          <p className="shop-hint muted">Im Systemflug aussetzen und wieder andocken; mit einem Beiboot landet die Gruppe, während das Schiff in der Umlaufbahn bleibt, oder reist damit im System. Gesprungen wird nur mit allen Beibooten an Bord.</p>
-        </>
-      )}
       <p className="shop-hint muted">
         Ausblenden (für die Spielleitung): {boat.name}
         {boat.craft.length > 0 ? ' und seine Beiboote verschwinden' : ' verschwindet'} aus dem Bereich Schiff, gelöscht wird nichts – Buchungen und Log zeigen {boat.craft.length > 0 ? 'sie' : 'es'} weiter. Raten fallen keine mehr an. Danach lässt sich ein neues Schiff oder ein eigenständiges Small Craft kaufen.

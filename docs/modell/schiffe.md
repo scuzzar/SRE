@@ -214,6 +214,9 @@ wie das Gruppengepäck.
   - *Beiboote* gehen mit: Ihr Wiederverkaufswert zählt zum Erlös (Beiboote des Entwurfs haben
     Preis 0, einzeln gekaufte ihren eigenen), eine Restschuld eines Beiboots wird ebenso mit 40 %
     abgelöst. Ein eigenständiges Small Craft verkauft man allein.
+  - *Leer verkaufen* (Owner, 28. November 2026: „erstmal nein“): Hat das Schiff oder ein Beiboot, das
+    mitgeht, noch Ladung, Fahrgäste oder einen Postvertrag an Bord, geht der Verkauf nicht (Grund in
+    der Werft), ebenso kein Kauf, der dieses Schiff ersetzen würde. ⚑ Der Postvertrag zählt mit.
   - *Ein Beiboot allein* (Owner, 28. November 2026): Ein einzeln gekauftes Beiboot (`inHold`) lässt
     sich verkaufen, ohne das Mutterschiff: an Raumhafen A oder B, mit denselben Abschlägen und
     derselben Ablöse; sein Platz im Laderaum wird frei. Die Beiboote **des Entwurfs** gehen nur mit

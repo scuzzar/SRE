@@ -90,14 +90,6 @@ Aus [`docs/regeln-kampf.md`](docs/regeln-kampf.md), noch offen:
   steuert, ob und wie es mitreist (Passage?), wie es heilt, was aus dem Verweis auf die Tiertabelle
   seiner Welt wird, was der Editor bei einem Tier zeigt. Geht zuerst als Änderung ins Domänenmodell.
 
-## Schiffe
-
-- [ ] **Beiboote sichtbar machen**: Die Liste der Beiboote steht nur im Blatt „Bearbeiten“ des
-  Schiffs, nicht auf der Hauptseite des Bereichs Schiff (Owner, 28. November 2026: „aktuell sieht
-  man die nicht mal“). Wo sie hingehören, zuerst im GUI-Handbuch abstimmen.
-- [ ] **Verkauf mit Ladung an Bord**: Ein verkauftes Schiff nimmt Ladung und Fahrgäste mit ins
-  Ausblenden (wie bisher beim Ersetzen). Sperren oder erst löschen lassen? Mit dem Owner klären.
-
 ## Raumkampf
 
 Die offenen Stufen aus dem Stufenplan in [`docs/konzept-raumkampf.md`](docs/konzept-raumkampf.md)
