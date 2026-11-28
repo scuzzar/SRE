@@ -1,6 +1,6 @@
 import Dexie, { type EntityTable, type Table } from 'dexie';
 import { cryptoKeys } from './keys';
-import { hexFromFlat, hexFromRolls, keepFocus, withHighports, type FlatHex, START_DAY, settleStash, storedTurrets, legacyHold, firstWorldOf, upgradeDistances, upgradeNpcs, upgradeOracle, HINT_IDS, type Campaign, type CampaignId, type CampaignRepository, type DeckMark, type DeckPlan, type Encounter, type Hex, type HintId, type LegacyWorldRoll, type Ship, type SyncMark, type TrayStop, TRAY_STOPS } from '../model';
+import { hexFromFlat, hexFromRolls, keepFocus, withHighports, type FlatHex, START_DAY, settleStash, storedTurrets, legacyHold, legacyServiceShip, firstWorldOf, upgradeDistances, upgradeNpcs, upgradeOracle, HINT_IDS, type Campaign, type CampaignId, type CampaignRepository, type DeckMark, type DeckPlan, type Encounter, type Hex, type HintId, type LegacyWorldRoll, type Ship, type SyncMark, type TrayStop, TRAY_STOPS } from '../model';
 
 /** Eine Kampagne liegt unter ihrer Id. */
 interface StoredCampaign {
@@ -227,7 +227,9 @@ export function upgraded(stored: Campaign): Campaign {
     // Fracht von vor den Ladungen (2026-11-27): eine Ladung ohne Ziel (legacyHold).
     const { cargo, ...rest } = s as Ship & { readonly cargo?: number };
     const hold = rest.hold ?? legacyHold(cargo, (typeof (rest.place as unknown) === 'string' ? (rest.place as unknown as string) : rest.place?.world) ?? (typeof (campaign.location as unknown) === 'string' ? (campaign.location as unknown as string) : campaign.location?.world) ?? firstWorldOf(hexes));
-    return { ...rest, ...(hold.length > 0 ? { hold } : {}), unrefined: old.unrefined ?? 0, retired: old.retired ?? false, software: old.software ?? [], turrets: storedTurrets(s.design, old.turrets) };
+    // Baudatum und Dienstschiff (2026-11-28c): Schiffe von vorher gelten als heute gebaut.
+    const built = old.builtDay === undefined ? { builtDay: (campaign as Partial<Campaign>).day ?? START_DAY, ...(legacyServiceShip(s) ? { serviceShip: true } : {}) } : {};
+    return { ...rest, ...built, ...(hold.length > 0 ? { hold } : {}), unrefined: old.unrefined ?? 0, retired: old.retired ?? false, software: old.software ?? [], turrets: storedTurrets(s.design, old.turrets) };
   });
   // Begegnungen von vor den Range Bands bzw. von vor 2026-11-08d macht upgradeDistances zu solchen mit Startband.
   const encounters = (campaign.encounters ?? []).map((e): Encounter => ({ ...e, round: e.round ?? 1, acted: e.acted ?? [] }));

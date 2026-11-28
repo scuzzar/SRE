@@ -50,7 +50,7 @@ async function buyScout(page: Page) {
 }
 
 /** Die Werft öffnen und in den Reiter **Schiffe** wechseln; die Demo hat ein Schiff, öffnet also in „Mein Schiff“. */
-export async function openYard(page: Page, tab: 'Mein Schiff' | 'Schiffe' | 'Small Craft' = 'Schiffe') {
+export async function openYard(page: Page, tab: 'Mein Schiff' | 'Schiffe' | 'Small Craft' | 'Verkauf' = 'Schiffe') {
   await page.getByRole('button', { name: /^Werft( öffnen)?$/ }).click();
   const yard = page.getByRole('region', { name: 'Werft' });
   await yard.getByRole('tablist', { name: 'Werft' }).getByRole('tab', { name: tab, exact: true }).click();
@@ -154,6 +154,28 @@ test('Werft: ohne Werft hier steht der Sperrhinweis, und Kaufen ist gesperrt (20
   }
 });
 
+test('Werft: im Reiter Verkauf die Kestrel samt Beiboot verkaufen, danach hat die Gruppe kein Schiff (2026-11-28c)', async ({ page }) => {
+  schwererLauf(240_000);
+  await wuerfelgleich(page, 20261130);
+  await page.goto('/');
+  await weltMitHafen(page, 'A');
+  await openTab(page, 'Schiff');
+  const yard = await openYard(page, 'Verkauf');
+  await expect(yard.locator('.lock-hint')).toHaveCount(0);
+  // Die Yacht der Demo mit dem Beiboot ihres Entwurfs: es geht mit und steht nicht als eigene Zeile da.
+  const row = yard.getByRole('row').filter({ hasText: 'Kestrel' });
+  await expect(row).toContainText('mit Beiboot 1');
+  await expect(yard.getByRole('row')).toHaveCount(1);
+  await row.getByRole('button').click();
+  // Ein Kurzdialog mit der Rechnung; ein Fehltipp verkauft nichts.
+  const dialog = page.getByRole('dialog', { name: 'Kestrel verkaufen?' });
+  await expect(dialog).toContainText('In die Kasse');
+  await dialog.getByRole('button', { name: 'Abbrechen' }).click();
+  await expect(yard.getByRole('row')).toHaveCount(1);
+  await row.getByRole('button').click();
+  await page.getByRole('dialog', { name: 'Kestrel verkaufen?' }).getByRole('button', { name: /^Verkaufen · \+/ }).click();
+  await expect(yard.locator('.lock-hint')).toContainText('Die Gruppe hat kein Schiff.');
+});
 
 test('Schiff: Werft und Bestellung sind Felder im Ziehblatt, kein Dialog; ✕ und Esc schließen', async ({ page }) => {
   await page.goto('/');

@@ -99,6 +99,7 @@ export const shipCostText: Record<ShipCost, string> = {
   handling: 'Schiff · Teilkaufgebühr',
   broker: 'Schiff · Makler',
   lottery: 'Schiff · Low Lottery',
+  payoff: 'Schiff · Ablöse',
 };
 
 /** Wofür eine Einnahme des Schiffs ist, wie das Kassenbuch es schreibt (2026-11-27). */
@@ -108,6 +109,7 @@ export const shipIncomeText: Record<ShipIncome, string> = {
   goods: 'Schiff · Warenverkauf',
   mail: 'Schiff · Postvertrag',
   message: 'Schiff · Botschaft',
+  sale: 'Schiff · Verkauf',
 };
 
 /** Die Rüstungsklassen, wie die Matrix sie schreibt. */

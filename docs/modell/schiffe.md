@@ -67,12 +67,10 @@ wie das Gruppengepäck.
      auf einen `ShipDesign` statt über `Gain.item` auf einen Gegenstand. Hat die Kampagne **noch
      kein Schiff**, legt der Vorteil es an (`price` = `design.basePrice`): beim Scout schuldenfrei
      (`Gain.shipDebtFree`, `initialLoan` und `loanBalance` fehlen), beim Merchant mit `initialLoan`
-     und `loanBalance` auf 100 % von `price` (der halbe Kredit; ein zweiter Merchant-Ship-Vorteil
-     für denselben Entwurf zahlt die Restschuld auf 0, ohne `initialLoan` zu ändern). **Vorschlag
-     2026-11-28c ersetzt das** durch die Regel aus dem Regelbuch (voller Kredit, je weiterer
-     Vorteil 10 Jahre), siehe *Schiff verkaufen*, *Schiffe aus der Erschaffung*. Hat die
-     Kampagne schon ein
-     **anderes** Schiff, entscheidet der Spieler (`CareerRoll.shipChoice`): **behalten** (der
+     und `loanBalance` auf 200 % von `price` wie beim Bankkauf; jeder weitere Ship-Vorteil für
+     denselben Entwurf macht es 10 Jahre älter und streicht 120 Raten (seit 2026-11-28c, vorher der
+     halbe Kredit), siehe *Schiff verkaufen*, *Schiffe aus der Erschaffung*. Hat die Kampagne schon
+     ein **anderes** Schiff, entscheidet der Spieler (`CareerRoll.shipChoice`): **behalten** (der
      Vorteil bleibt ohne Wirkung, steht aber im Lebenslauf) oder **wechseln** (das alte Schiff
      samt seiner Restschuld wird mit `retired` ausgeblendet, statt ersatzlos zu entfallen;
      „Kredit kündigen“ bleibt die Vereinfachung, kein Verkaufserlös (freigegeben).
@@ -146,7 +144,7 @@ wie das Gruppengepäck.
     einem eigenen Schritt; dann gehört sie in dieselbe Monatsabrechnung. Ebenso später: die
     **Jahreswartung** (0,1 % des Barpreises, SR 30) und ein eigener Ort für das Schiff.
 - **Ausblenden statt Löschen** (freigegeben am 16. November 2026). Beim **Wechseln** nach dem
-  Ship-Vorteil (und später beim Verkauf) bleibt das alte Schiff mit `retired` in der
+  Ship-Vorteil (und beim Verkauf) bleibt das alte Schiff mit `retired` in der
   Kampagne und wird nur ausgeblendet: Buchungen mit `forShip` und alte Logeinträge zeigen
   es weiter. `Campaign.ship` und der Bereich Schiff kennen nur das nicht ausgeblendete
   Schiff. Die Regel *Worauf der Log verweist, wird nie gelöscht* gilt damit auch für
@@ -159,10 +157,13 @@ wie das Gruppengepäck.
   keine mehr eingezogen (wie beim Wechsel nach dem Ship-Vorteil). Nicht während eines Systemflugs.
   Zurückholen lässt sich ein ausgeblendetes Schiff noch nicht. Im Bild ändert sich nichts
   (`Ship.retired` gibt es seit 2026-11-16b).
-- **Schiff verkaufen** (Vorschlag 2026-11-28c, **wartet auf Freigabe**; Owner, 28. November 2026:
-  „Abschlag … 10 % + 1 % pro Jahr“). Ein Schiff lässt sich in der Werft verkaufen.
-  - *Wo:* nur an einer Werft, wie beim Kauf (*Wo gekauft wird*): ein Schiff mit Jump Drive an
-    Raumhafen A, ein Small Craft an A oder B. Nicht während eines Systemflugs.
+- **Schiff verkaufen** (freigegeben am 28. November 2026, Kennzeichen 2026-11-28c; Owner:
+  „Abschlag … 10 % + 1 % pro Jahr“, „Der Verkauf geht über die Werft, wir fügen einen Abschnitt
+  Verkauf ein“). Ein Schiff oder Small Craft lässt sich in der Werft verkaufen, im Unterreiter
+  *Verkauf* (GUI-Handbuch *Werft*).
+  - *Wo:* nur an einer Werft, wie beim Kauf (*Wo gekauft wird*, gemessen am Aufenthaltsort der
+    Gruppe): ein Schiff mit Jump Drive an Raumhafen A, ein Small Craft an A oder B. Nicht während
+    eines Systemflugs.
   - *Alter:* `Ship.builtDay` ist der Spieltag, an dem das Schiff gebaut wurde; beim Kauf in der
     Werft und beim Ship-Vorteil der Tag des Erwerbs. `/age` sind die vollen Jahre (365 Tage) von
     `builtDay` bis heute. Ein späteres gebrauchtes Schiff (SR 31) hätte ein `builtDay` vor dem
@@ -182,14 +183,19 @@ wie das Gruppengepäck.
   - *Dienstschiff* (Owner, 28. November 2026: „Scout aus der Erschaffung darf man nur zurückgeben,
     ohne Geld“). `Ship.serviceShip` ist gesetzt, wenn das Schiff aus einem schuldenfreien
     Ship-Vorteil kommt (`Gain.shipDebtFree`, der Scout): Es gehört weiter dem Scout Service.
+    ⚑ Nur der Scout/Courier wird so Dienstschiff; die anderen schuldenfreien Vorteile (Corsair der
+    Pirates, Seeker der Belter, Yacht der Nobles) gehören dem Charakter und lassen sich verkaufen.
     Statt *Verkaufen* gibt es dafür *Zurückgeben*, am selben Ort und mit denselben Sperren:
     keine Buchung, kein Erlös, das Schiff und seine Beiboote werden ausgeblendet. Einzeln
     gekaufte Beiboote darauf werden dabei verkauft (Erlös wie unten).
-  - *Spielstände von vorher* bekommen beim Laden ihr Baudatum so: Ein Schiff mit Kaufbuchung
-    (`shipCost` price und `forShip`) gilt als am Tag dieser Buchung gebaut; eines ohne kam aus
-    der Erschaffung oder der Demo: ohne Kredit und als Scout/Courier wird es Dienstschiff, sonst
-    gilt es als am Tag des Ladens gebaut. Ein Kredit aus dem alten halben Merchant-Kredit bleibt
-    stehen, wie er ist.
+  - *Spielstände von vorher* bekommen beim Laden ihr Baudatum so: ⚑ Jedes Schiff gilt als am Tag
+    des Ladens gebaut (eine Buchung trägt keinen Spieltag, nur die echte Uhrzeit; der Tag der
+    Kaufbuchung lässt sich darum nicht ablesen). Ein Scout/Courier ohne Kredit ohne Mutterschiff
+    kam aus der Erschaffung und wird Dienstschiff. Ein Kredit aus dem alten halben
+    Merchant-Kredit bleibt stehen, wie er ist.
+  - *Startdatum:* ⚑ Wird das Startdatum der Kampagne noch verschoben (geht nur, solange der Log
+    keinen Tag hat), rückt `builtDay` jedes Schiffs um dieselben Tage mit; so bleibt ein Schiff aus
+    der Erschaffung neu.
   - *Wiederverkaufswert* `/resaleValue` = `price` × (90 % − 1 % je Jahr `/age`), abgerundet auf
     volle Credits, nie unter 0. Ein neues Schiff bringt also 90 %, ein zehn Jahre altes 80 %.
   - *Ablöse* `/payoff` = 40 % der Restschuld, abgerundet; fehlt ohne Restschuld. Warum 40 %: Die
@@ -200,13 +206,18 @@ wie das Gruppengepäck.
     Anzahlung (Cr7.416.000) ist die Hälfte weg. Nach 20 Jahren: Erlös 70 %, Ablöse 40 % von 100 %
     = 40 %, in die Kasse 30 % des Preises. Ein Schiff aus dem Merchant-Vorteil (Kreditsumme 100 %)
     löst mit 40 % des Preises ab.
-  - *Buchungen* (Art `ship`, `forShip` auf das verkaufte Schiff): der Erlös mit `shipIncome` sale,
-    die Ablöse mit `shipCost` payoff. Danach ist `loanBalance` 0 und `nextPaymentDay` entfällt;
+  - *Buchungen* (Art `ship`, `forShip` auf das verkaufte Schiff bzw. Beiboot, je eines): der Erlös
+    mit `shipIncome` sale, die Ablöse mit `shipCost` payoff; ein Betrag von 0 wird nicht gebucht. Danach ist `loanBalance` 0 und `nextPaymentDay` entfällt;
     das Schiff wird mit `retired` ausgeblendet (*Ausblenden statt Löschen*), wie seine Beiboote.
     Ist die Ablöse größer als der Erlös, zahlt die Kasse den Rest; reicht sie nicht, geht der
     Verkauf nicht (Grund in der Werft).
   - *Beiboote* gehen mit: Ihr Wiederverkaufswert zählt zum Erlös (Beiboote des Entwurfs haben
-    Preis 0, einzeln gekaufte ihren eigenen). Ein eigenständiges Small Craft verkauft man allein.
+    Preis 0, einzeln gekaufte ihren eigenen), eine Restschuld eines Beiboots wird ebenso mit 40 %
+    abgelöst. Ein eigenständiges Small Craft verkauft man allein.
+  - *Ein Beiboot allein* (Owner, 28. November 2026): Ein einzeln gekauftes Beiboot (`inHold`) lässt
+    sich verkaufen, ohne das Mutterschiff: an Raumhafen A oder B, mit denselben Abschlägen und
+    derselben Ablöse; sein Platz im Laderaum wird frei. Die Beiboote **des Entwurfs** gehen nur mit
+    ihrem Schiff (sie stecken in dessen Grundpreis und hätten allein keinen Wert).
   - *Kauf mit vorhandenem Schiff:* Kauft die Gruppe ein Schiff (kein Beiboot), während sie eines
     hat, wird das alte zuerst so verkauft (ein Dienstschiff zurückgegeben); Erlös und Ablöse gehen vor der Anzahlung bzw. dem
     Barpreis durch die Kasse, und die Kasse muss danach reichen. Bisher wurde das alte Schiff
@@ -581,8 +592,8 @@ tragen ⚑.
   Beiboot seines Entwurfs ein eigenes `Ship` (eigene Id, Name „Beiboot 1“ usw., umbenennbar) mit
   `mother` auf das neue Schiff, `aboard` gesetzt, vollem Tank, Preis 0 (im Grundpreis enthalten)
   und ohne Kredit. Wird das Mutterschiff ausgeblendet (`retired`), werden es seine Beiboote auch.
-  Einzeln kaufen kann man Small Craft seit 2026-11-21c (siehe *Small Craft einzeln kaufen*);
-  chartern oder verkaufen vorerst nicht.
+  Einzeln kaufen kann man Small Craft seit 2026-11-21c (siehe *Small Craft einzeln kaufen*),
+  verkaufen seit 2026-11-28c (siehe *Schiff verkaufen*); chartern noch nicht.
 - **Das aktive Schiff** `Campaign./ship` ist jetzt das nicht ausgeblendete Schiff **ohne
   Mutterschiff**. Der Bereich Schiff zeigt darunter seine Beiboote mit Ort (an Bord, Welt und Feld,
   in der Umlaufbahn).

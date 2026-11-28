@@ -92,11 +92,11 @@ Aus [`docs/regeln-kampf.md`](docs/regeln-kampf.md), noch offen:
 
 ## Schiffe
 
-- [ ] **Schiff verkaufen** (Vorschlag 2026-11-28c in [`docs/modell/schiffe.md`](docs/modell/schiffe.md),
-  wartet auf Freigabe): in der Werft für den gezahlten Preis abzüglich 10 % und 1 % je Jahr Alter,
-  Restschuld mit 40 % abgelöst; beim Kauf eines neuen Schiffs wird das alte verkauft statt nur
-  ausgeblendet. Merchant-Vorteil nach der Regel (voller Kredit, je weiterer Vorteil 10 Jahre), Scout-Schiff nur
-  zurückgeben.
+- [ ] **Beiboote sichtbar machen**: Die Liste der Beiboote steht nur im Blatt „Bearbeiten“ des
+  Schiffs, nicht auf der Hauptseite des Bereichs Schiff (Owner, 28. November 2026: „aktuell sieht
+  man die nicht mal“). Wo sie hingehören, zuerst im GUI-Handbuch abstimmen.
+- [ ] **Verkauf mit Ladung an Bord**: Ein verkauftes Schiff nimmt Ladung und Fahrgäste mit ins
+  Ausblenden (wie bisher beim Ersetzen). Sperren oder erst löschen lassen? Mit dem Owner klären.
 
 ## Raumkampf
 

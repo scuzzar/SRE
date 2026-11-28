@@ -19,7 +19,7 @@ import type { ShipCost } from './shop';
 // Schiff. Jeder Einbau kostet den Preis aus der Kasse; Ausbauen bringt nichts zurück (Owner).
 
 /** Die Häfen mit Werft (SR 29). */
-const SHIPYARD_PORTS = ['A', 'B'];
+export const SHIPYARD_PORTS: readonly string[] = ['A', 'B'];
 
 /** Der Hafen eines Ortes: der Hafen seiner Stadt; auf einer Welt ohne Globus der Raumhafen des UWP; ohne Ort kein Hafen. */
 export function placePortOf(campaign: Campaign, place: Place | undefined): string | undefined {

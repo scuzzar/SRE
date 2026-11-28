@@ -489,8 +489,10 @@ function DamageSheet({ boat, funds, error, onClose }: { boat: Boat; funds: numbe
 /** Die Werft als Detailseite: Reparatur und Bewaffnung des eigenen Schiffs (2026-11-21g/h), dann die Standardentwürfe und die Small Craft (2026-11-21c), der Preis als Knopf. */
 /** Bestellung an der Werft: bar oder mit Bankfinanzierung, die Zahlungen vorausgerechnet. */
 function BuySheet({ ship, design, method, onMethod, onBack, onBuy, onClose }: { ship: ShipView; design: ShipYardRow; method: 'cash' | 'bank'; onMethod: (m: 'cash' | 'bank') => void; onBack: () => void; onBuy: () => void; onClose: () => void }) {
-  const cash = ship.funds >= design.price;
-  const canPay = method === 'cash' ? cash : ship.funds >= design.down;
+  // Ersetzt der Kauf das eigene Schiff, wird es zuerst verkauft; sein Erlös zählt zur Kasse (2026-11-28c).
+  const funds = ship.funds + (design.trade ?? 0);
+  const cash = funds >= design.price;
+  const canPay = method === 'cash' ? cash : funds >= design.down;
   const monthly = Math.round((design.price * 2) / 480);
   return (
     <DetailPage
@@ -516,6 +518,14 @@ function BuySheet({ ship, design, method, onMethod, onBack, onBuy, onClose }: { 
           Bankfinanzierung
         </button>
       </div>
+      {design.replaces !== undefined && design.trade !== undefined && (
+        <dl className="profile">
+          <div>
+            <dt>Verkauf {design.replaces}</dt>
+            <dd>{`${design.trade < 0 ? '−' : '+'} ${credits(Math.abs(design.trade))}`}</dd>
+          </div>
+        </dl>
+      )}
       {method === 'cash' ? (
         <dl className="profile">
           <div>
@@ -524,7 +534,7 @@ function BuySheet({ ship, design, method, onMethod, onBack, onBuy, onClose }: { 
           </div>
           <div>
             <dt>Kasse danach</dt>
-            <dd>{credits(ship.funds - design.price)}</dd>
+            <dd>{credits(funds - design.price)}</dd>
           </div>
           <div>
             <dt>Bauzeit (Referenz)</dt>
@@ -553,10 +563,10 @@ function BuySheet({ ship, design, method, onMethod, onBack, onBuy, onClose }: { 
       )}
       {!canPay && (
         <p className="error" role="alert">
-          Die Kasse ({credits(ship.funds)}) reicht dafür nicht.
+          Die Kasse ({credits(funds)}{design.trade === undefined ? '' : ' mit dem Verkauf'}) reicht dafür nicht.
         </p>
       )}
-      {ship.ship !== undefined && <p className="shop-hint muted">Die Gruppe hat schon „{ship.ship.name}“. Beim Kaufen wird das alte Schiff ausgemustert (wie beim Wechsel durch den Ship-Vorteil).</p>}
+      {design.replaces !== undefined && <p className="shop-hint muted">Die Gruppe hat schon „{design.replaces}“. Beim Kaufen wird es zuerst verkauft (Preis minus 10 % und 1 % je Jahr, Restschuld mit 40 % abgelöst); ein Dienstschiff wird zurückgegeben.</p>}
     </DetailPage>
   );
 }
