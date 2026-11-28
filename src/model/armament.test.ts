@@ -32,7 +32,8 @@ describe('Bewaffnung in der Werft (2026-11-21g)', () => {
 
   it('kein Turret über die Hardpoints hinaus, und nichts über die Kasse hinaus', () => {
     expect(() => installTurret(demo(), 'single', clock)).toThrow(/keinen freien Hardpoint/);
-    const poor = { ...createDemoCampaign(clock), ships: demo().ships };
+    // Ohne das Startkapital der Demo (Cr 10.000.000) ist die Kasse leer.
+    const poor = { ...createDemoCampaign(clock), bookings: [], ships: demo().ships };
     expect(() => installWeapon(poor, 0, 'beam-laser', clock)).toThrow(/kostet/);
   });
 

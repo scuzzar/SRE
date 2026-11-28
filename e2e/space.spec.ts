@@ -185,8 +185,16 @@ test('Werft: die Kasse sagt, wenn sie nicht reicht, und der Kurzdialog baut eine
   await openTab(page, 'Schiff');
   await page.getByRole('button', { name: 'Werft', exact: true }).click();
   const yard = page.getByRole('region', { name: 'Werft' });
-  // Die Demo hat Cr 5.000; die Kasse steht im Kapazitätskopf und wird rot, weil nichts im Reiter bezahlbar ist.
+  // Die Demo hat Cr 10.000.000 (2026-11-29); erst auf Cr 5.000 herunter, dann ist im Reiter nichts bezahlbar.
   const funds = yard.getByRole('group', { name: 'Kapazität' });
+  await expect(funds).toContainText('MCr 10,00');
+  await yard.getByRole('button', { name: 'Werft schließen' }).click();
+  await openPeople(page, 'Kasse');
+  await page.getByRole('radio', { name: 'Ausgabe' }).click();
+  await page.getByRole('spinbutton').first().fill('9995000');
+  await page.getByRole('button', { name: 'Ausgabe buchen' }).click();
+  await openTab(page, 'Schiff');
+  await page.getByRole('button', { name: 'Werft', exact: true }).click();
   await expect(funds).toContainText('Cr 5.000');
   await expect(funds.locator('.tile-text')).toHaveClass(/negative/);
   // Rot ist mehr als eine Klasse: die Zahl muss es auch zeigen (GUI-Handbuch *Kapazitätskopf*).
