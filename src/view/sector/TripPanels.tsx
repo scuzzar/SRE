@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import type { TripPlanView, TripRoll, TripView } from '../../controller';
 import { DiceView, THROW_MS, useTimeline } from '../Dice';
 import { useGame } from '../game-context';
+import { HoldButton } from '../HoldButton';
 
 const hoursText = (h: number) => `${String(h).replace('.', ',')} h`;
 const cr = (n: number) => `Cr${n.toLocaleString('de-DE')}`;
@@ -173,8 +175,13 @@ export function TripHint({ trip }: { trip: TripView }) {
   );
 }
 
+/** Was das lange Drücken auf „Abbrechen“ im Würfeldialog des Reisetags tut (2026-11-29). */
+const SKIP_HINT = 'Lange drücken: ohne Begegnung weiterfahren';
+
 export function TripRollDialog({ roll }: { roll: TripRoll }) {
   const game = useGame();
+  // Ein kurzes Tippen auf „Abbrechen“ hebt nur den Hinweis hervor, dass man lange drücken muss.
+  const [nudged, setNudged] = useState(false);
   const [phase, skip] = useTimeline([200, THROW_MS, 250]);
   const landed = phase >= 2;
   const total = roll.dice.reduce((s, d) => s + d, 0);
@@ -190,9 +197,26 @@ export function TripRollDialog({ roll }: { roll: TripRoll }) {
           {landed ? `${total} (${roll.target}+ nötig) · ${roll.text}` : ''}
         </p>
         {/* Esc schließt erst, wenn der Wurf steht; vorher springt es wie ein Tippen zum Ergebnis. */}
-        <button type="button" className="primary" data-escape={landed || undefined} onClick={() => game.closeTripRoll()}>
-          {roll.encounter ? 'Zur Begegnung' : 'Weiter'}
-        </button>
+        {roll.encounter && landed ? (
+          <>
+            {/* Abbrechen wie bei der Prüfung bei Abreise und Ankunft: nur lang gedrückt (2026-11-29). */}
+            <div className="encounter-choice-actions">
+              <HoldButton className="ghost" onPress={() => setNudged(true)} onHold={() => game.skipTripEncounter()} label="Abbrechen" hint={SKIP_HINT} title={SKIP_HINT}>
+                Abbrechen
+              </HoldButton>
+              <button type="button" className="primary" data-escape onClick={() => game.closeTripRoll()}>
+                Zur Begegnung
+              </button>
+            </div>
+            <p className={nudged ? 'small-label ship-check-nudge' : 'small-label'} role={nudged ? 'status' : undefined}>
+              {SKIP_HINT}
+            </p>
+          </>
+        ) : (
+          <button type="button" className="primary" data-escape={landed || undefined} onClick={() => game.closeTripRoll()}>
+            {roll.encounter ? 'Zur Begegnung' : 'Weiter'}
+          </button>
+        )}
       </section>
     </div>
   );

@@ -154,7 +154,9 @@ Smartphone                          Desktop-Modus (ab 1024 px)
   dort für die ganze Welt, 2026-11-27).
 - Hat ein Bereich zwei Arten von Handlungen, bekommt er **zwei Aktionsleisten** übereinander, nie eine mit
   mehr als fünf Knöpfen: im Bereich Begegnung oben die Würfe *Zufall, Tiere, Patron, Gerücht,
-  Polizei*, darunter die Zeit *Tage vergehen, Woche beenden* (auf einer Fahrt *Weiterfahren*).
+  Polizei*, darunter die Zeit *Tage vergehen, Woche beenden* (auf einer Fahrt *Weiterfahren*). Kommt
+  auf der Fahrt eine Begegnung, hat ihr Würfeldialog links *Abbrechen* (lange drücken, wie bei der
+  Prüfung bei Abreise und Ankunft) und rechts *Zur Begegnung* (2026-11-29).
 - Auf der **Detailseite Probe** (2026-11-27) links **2W6**, daneben die drei Schwierigkeiten **Leicht,
   Mittel, Schwer**, je mit Zielwert darunter (6+, 8+, 10+); jeder Knopf würfelt und schließt die Seite.
   Darüber steht die Probe (Charakter, Fertigkeit, DM) mit nötigem Wurf und Chance je Schwierigkeit. Solange keine
