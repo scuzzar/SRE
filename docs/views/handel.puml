@@ -162,6 +162,7 @@ hide <<browser>> stereotype
     goods
     mail
     message
+    sale
   }
   enum TravelZone <<value>> $handel {
     amber

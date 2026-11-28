@@ -73,6 +73,12 @@ import {
   REPAIR_HIT,
   REPAIR_CRITICAL,
   worldById,
+  replacedBy,
+  loadedBlocker,
+  sellableOf,
+  shipAgeOf,
+  shipSaleBlocker,
+  shipSaleOf,
 } from '../model';
 import { hitZoneNames } from './time-view';
 
@@ -248,6 +254,36 @@ export interface ShipYardRow {
   readonly affordable: boolean;
   /** Den Entwurf fährt die Gruppe gerade. */
   readonly owned: boolean;
+  /** Ersetzt der Kauf das eigene Schiff, was dessen Verkauf in die Kasse bringt (2026-11-28c); sonst fehlt es. */
+  readonly trade: number | undefined;
+  /** Das Schiff, das der Kauf ersetzt; sonst fehlt es. */
+  readonly replaces: string | undefined;
+}
+
+/** Ein Posten der Rechnung eines Verkaufs: ein Schiff oder Beiboot mit Erlös und Ablöse. */
+export interface SaleLineRow {
+  readonly name: string;
+  readonly value: number;
+  readonly payoff: number;
+}
+
+/** Eine Zeile im Reiter Verkauf der Werft (2026-11-28c): das eigene Schiff oder ein einzeln gekauftes Beiboot. */
+export interface SaleRow {
+  readonly id: string;
+  readonly name: string;
+  /** Entwurf und Alter, knapp: „Free Trader · 10 Jahre“. */
+  readonly design: string;
+  /** Ein Dienstschiff wird zurückgegeben statt verkauft. */
+  readonly returned: boolean;
+  /** Die Beiboote des Entwurfs, die mitgehen: „Beiboot 1“; leer ohne. */
+  readonly along: string;
+  readonly value: number;
+  readonly payoff: number;
+  /** Was in die Kasse geht (Erlös minus Ablöse); negativ, wenn die Ablöse größer ist. */
+  readonly net: number;
+  readonly lines: readonly SaleLineRow[];
+  /** Warum es gerade nicht geht; `undefined`: es geht. */
+  readonly blocker: string | undefined;
 }
 
 /** Der Ort der Werft: sein Name und sein Raumhafen (SR 29: dort wird gekauft). */
@@ -352,6 +388,9 @@ export interface ShipView {
   readonly shipsBlocker: string | undefined;
   /** Warum der Reiter Small Craft nichts anbietet – derselbe Grund für seine Zeilen. */
   readonly craftBlocker: string | undefined;
+  /** Der Reiter Verkauf (2026-11-28c): was sich verkaufen lässt, und der Grund des Sperrhinweises, wenn alles gesperrt ist. */
+  readonly sale: readonly SaleRow[];
+  readonly saleBlocker: string | undefined;
   /** Der freie Laderaum des aktiven Schiffs in Tonnen; fehlt, wenn die Gruppe kein Schiff hat. */
   readonly freeCargo: number | undefined;
   readonly error: string | undefined;
@@ -435,11 +474,16 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
     const down = Math.round(design.basePrice * DOWN_PAYMENT);
     const small = design.kind === 'smallCraft';
     const mother = ship !== undefined && !isSmallCraft(ship) ? ship : undefined;
-    const blocker = purchaseBlocker(campaign, design.id) ?? craftPurchaseBlocker(campaign, design.id);
+    // Ersetzt der Kauf das eigene Schiff, wird es zuerst verkauft; sein Erlös zählt zur Kasse (2026-11-28c).
+    const old = replacedBy(campaign, design.id);
+    const blocker = purchaseBlocker(campaign, design.id) ?? craftPurchaseBlocker(campaign, design.id) ?? (old === undefined ? undefined : loadedBlocker(campaign, old.id));
+    const trade = old === undefined ? undefined : shipSaleOf(campaign, old.id).net;
     return {
       designId: design.id,
       smallCraft: small,
       becomes: !small ? '' : mother ? `Beiboot von ${mother.name}, im Laderaum (${design.hull} t)` : ship ? `ersetzt ${ship.name}` : 'eigenständig, ohne Mutterschiff',
+      trade,
+      replaces: old?.name,
       blocker,
       code: design.code,
       name: design.name,
@@ -451,7 +495,7 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
       craft: craftLabel(design.craft),
       price: design.basePrice,
       down,
-      affordable: funds >= down && blocker === undefined,
+      affordable: funds + (trade ?? 0) >= down && blocker === undefined,
       owned: ship !== undefined && ship.design === design.id,
     };
   });
@@ -460,6 +504,25 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
     const reason = rows.length === 0 ? undefined : purchaseBlocker(campaign, rows[0]!.designId);
     return reason === undefined || rows.some((row) => row.blocker !== reason) ? undefined : reason;
   };
+  const sale = sellableOf(campaign).map((s): SaleRow => {
+    const of = shipSaleOf(campaign, s.id);
+    const age = shipAgeOf(campaign, s);
+    return {
+      id: s.id,
+      name: s.name,
+      design: `${shipDesignOf(s.design).name} · ${age === 0 ? 'neu' : age === 1 ? '1 Jahr' : `${age} Jahre`}`,
+      returned: of.returned,
+      along: of.vessels.filter((v) => v.id !== s.id && !v.inHold).map((v) => v.name).join(', '),
+      value: of.value,
+      payoff: of.payoff,
+      net: of.net,
+      // Die Beiboote des Entwurfs stehen unter „gehen mit“, nicht als Posten mit Cr 0.
+      lines: of.lines.filter((l) => l.ship.id === s.id || l.ship.inHold || l.value > 0 || l.payoff > 0).map((l) => ({ name: l.ship.name, value: l.value, payoff: l.payoff })),
+      blocker: shipSaleBlocker(campaign, s.id),
+    };
+  });
+  // Ein Grund für alle Zeilen ist der Sperrhinweis des Reiters; ohne Schiff gibt es nichts zu verkaufen.
+  const saleBlocker = sale.length === 0 ? 'Die Gruppe hat kein Schiff.' : sale.every((r) => r.blocker !== undefined && r.blocker === sale[0]!.blocker) ? sale[0]!.blocker : undefined;
   return {
     funds,
     fuelPrice: FUEL_PRICE,
@@ -524,6 +587,8 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
     yardPlace: yardPlaceOf(campaign),
     shipsBlocker: tabBlocker(false),
     craftBlocker: tabBlocker(true),
+    sale,
+    saleBlocker,
     freeCargo: ship === undefined ? undefined : freeCargoOf(campaign, ship),
     error,
     launchBlocker: (() => {

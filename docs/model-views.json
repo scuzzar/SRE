@@ -805,6 +805,15 @@
         "Place",
         "World"
       ]
+    },
+    {
+      "id": "2026-11-28c",
+      "file": "2026-11-28c-schiff-verkaufen",
+      "title": "Schiff verkaufen: Preis − 10 % − 1 % je Jahr Alter; Restschuld mit 40 % abgelöst; Merchant-Vorteil: neu, voller Kredit, je weiterer Vorteil 10 Jahre älter und 120 Raten weniger; Scout-Schiff (serviceShip) nur zurückgeben; ein Kauf verkauft das alte Schiff",
+      "approved": true,
+      "show": [
+        "Booking"
+      ]
     }
   ]
 }

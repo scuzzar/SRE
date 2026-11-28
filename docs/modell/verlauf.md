@@ -785,3 +785,19 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Hat eine Welt mit Highport keine Stadt mit Raumhafen A oder B am Boden (wie Echo), landet das
 > Shuttle auf jedem Feld an Land, wie beim Landeplatz ohne Hafen. Regeln in
 > [`logistik.md`](logistik.md) unter *Linienverkehr*.
+
+> Am 28. November 2026 freigegeben (Kennzeichen **2026-11-28c**; Owner:
+> „Abschlag … 10 % + 1 % pro Jahr“, „Der Verkauf geht über die Werft, wir fügen einen Abschnitt
+> Verkauf ein“, „Alles andere freigegeben“): **Schiff verkaufen.** In der Werft bringt ein Schiff den
+> gezahlten Preis abzüglich 10 % und 1 % je volles Jahr Alter (`Ship.builtDay`, `Ship./age`,
+> `Ship./resaleValue`); der Merchant-Vorteil gibt ein neues Schiff mit vollem Kredit, jeder weitere Ship-Vorteil macht
+> es 10 Jahre älter und streicht 120 Raten (statt des halben Kredits vom 16. November); ein Scout-Schiff
+> aus der Erschaffung ist Dienstschiff (`Ship.serviceShip`) und wird nur ohne Geld zurückgegeben;
+> eine Restschuld wird mit 40 % ihres Betrags abgelöst (`Ship./payoff`),
+> der Rest geht in die Kasse (`ShipIncome` sale, `ShipCost` payoff). Kauft die Gruppe ein Schiff,
+> obwohl sie eines hat, wird das alte so verkauft statt nur ausgeblendet. Ein einzeln gekauftes
+> Beiboot lässt sich auch allein verkaufen, die Beiboote des Entwurfs nur mit ihrem Schiff; eine
+> Restschuld eines Beiboots wird ebenso mit 40 % abgelöst. Verkauft wird in der Werft im neuen
+> Unterreiter *Verkauf*. Regeln in
+> [`schiffe.md`](schiffe.md) unter *Schiff verkaufen*. Der Ausschnitt dazu liegt unter
+> [`changes/2026-11-28c-schiff-verkaufen.png`](../changes/2026-11-28c-schiff-verkaufen.png).

@@ -117,6 +117,7 @@ import {
   freeDeckSlot,
   renameShip,
   retireShip,
+  sellShip,
   resolveShipGains,
   shipOf,
   updateShip,
@@ -2350,6 +2351,11 @@ export class GameController {
   /** Kauf in der Werft: bar der volle Preis, bei der Bank 20 % Anzahlung und doppelte Kreditsumme. */
   buyShipDesign(design: string, method: 'cash' | 'bank'): void {
     this.inShip(() => buyShip(this.campaign, design, method, this.deps.clock));
+  }
+
+  /** Verkauf in der Werft (2026-11-28c): das eigene Schiff samt Beibooten oder ein einzeln gekauftes Beiboot; ein Dienstschiff wird zurückgegeben. */
+  sellShip(id: string): void {
+    this.inShip(() => sellShip(this.campaign, id, this.deps.clock));
   }
 
   /** Bewaffnung in der Werft (2026-11-21g): ein Turret auf dem nächsten freien Hardpoint, bezahlt aus der Kasse. */

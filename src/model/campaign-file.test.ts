@@ -215,7 +215,19 @@ describe('Kampagnendatei mit Schiffen', () => {
     const read = fromCampaignFile(toCampaignFile(original), 'k3');
     expect(read).toEqual({ ...original, id: 'k3', key: 'key-k3' });
     expect(read.ships.map((s) => s.retired)).toEqual([true, false]);
-    expect(read.bookings.filter((b) => b.kind === 'ship')).toHaveLength(2);
+    // Zwei Käufe und der Verkauf des ersten Schiffs beim zweiten Kauf (2026-11-28c).
+    expect(read.bookings.filter((b) => b.kind === 'ship')).toHaveLength(3);
+  });
+
+  it('Schiffe von vor 2026-11-28c gelten als am Tag des Ladens gebaut; ein Scout ohne Kredit wird Dienstschiff', () => {
+    const text = JSON.parse(toCampaignFile(withShips())) as { campaign: { day: number; ships: Record<string, unknown>[] } };
+    for (const ship of text.campaign.ships) {
+      delete ship.builtDay;
+      delete ship.serviceShip;
+    }
+    const read = fromCampaignFile(JSON.stringify(text), 'k3');
+    expect(read.ships.map((s) => s.builtDay)).toEqual([text.campaign.day, text.campaign.day]);
+    expect(read.ships.map((s) => s.serviceShip)).toEqual([true, undefined]);
   });
 
   it('liest eine Datei von vor den Schiffen mit leerer Schiffsliste', () => {

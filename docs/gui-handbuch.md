@@ -28,7 +28,7 @@ Umschalter, Reihe, großes und kleines Blatt, Würfelfenster und Hinweis).
 | Desktop-Modus | (View, media query) | Das Layout ab 1024 px Bildschirmbreite: links die **Seitenspalte** mit der Navigationsleiste oben, darunter das Log; ein Bereich (oder ein angetipptes Feld) steht an der Stelle des Logs in derselben Spalte, ✕ führt zurück; unten die Aktionsleiste des Logs, auch unter Bereichen mit eigener (Schiff), nur unter dem Kampf nicht; den Rest füllt die Grundkarte. Gleiche Screens, gleiche Komponenten wie auf dem Smartphone |
 | Navigationsleiste | (View, `nav` „Bereiche“) | Die Leiste mit den fünf Bereichen, ganz unten im Ziehblatt bzw. oben in der Seitenspalte. Ein Tipp darauf öffnet den Bereich und bricht einen laufenden Ablauf ab (NSC platzieren, Ort wählen) |
 | Bereich | `Screen` | Einer der fünf Teile der App: **Log, Begegnung, Charaktere, Schiff, Missionen** (Missionen seit 2026-11-18). Begegnung und Charaktere haben Unterreiter |
-| Unterreiter | `SubTabs` | Die Wahl oben in einem Bereich, welcher Teil zu sehen ist: im Bereich Begegnung *Begegnung · Kampf*, im Bereich Charaktere *SC · Kasse · NSC*, im Bereich Schiff *Deckplan · Crew · Computer*, an der Weltkarte *Welt · System* |
+| Unterreiter | `SubTabs` | Die Wahl oben in einem Bereich, welcher Teil zu sehen ist: im Bereich Begegnung *Begegnung · Kampf*, im Bereich Charaktere *SC · Kasse · NSC*, im Bereich Schiff *Deckplan · Crew · Computer · Beiboote* (Beiboote seit 2026-11-28c), an der Weltkarte *Welt · System* |
 | Aktionsleiste | `…Dock` (`OracleDock`, `EncounterDock`, `FieldDock`) | Die drei bis fünf gleich breiten Knöpfe zum Handeln über der Navigationsleiste, im Daumenbereich. Im Log *Notiz, Tag, 2W6, Karte*, auf der Detailseite Probe *2W6, Leicht, Mittel, Schwer*, am angetippten Feld *Hierhin reisen, Gruppe setzen, NSC platzieren, Einkaufen* |
 | Charakterleiste | `CharacterStrip` | Oben im Kampf ohne Begegnung und im Shop (im Log nicht mehr, 2026-11-27): die Karte des Charakters oben (Name, Credits und UPP bzw. Waffen), Wischen wechselt ihn, ein Tipp auf den Namen klappt sie ein |
 | Detailseite | (View; `DetailPage`, `FieldDock`, `WorldSheet`) | Ein Inhalt, der an die Stelle des Bereichs tritt, ohne die App abzudunkeln: oben Titel und ✕, unten seine Aktionsleiste. Das Feld ist eine, ebenso Charakter- und Missions-Editor, die Probe (2026-11-27) und im Bereich Schiff Treibstoff, Bearbeiten, Werft, Posten und Programm (2026-11-26) |
@@ -40,7 +40,7 @@ Umschalter, Reihe, großes und kleines Blatt, Würfelfenster und Hinweis).
 | Markt | (View, Detailseite) | (2026-11-27) die Detailseite für den spekulativen Handel, geöffnet mit „Markt“ am Feld einer Stadt auf dem Globus; oben der Kapazitätskopf, darunter *Zu kaufen* und *Zu verkaufen* |
 | Aufträge | (View, Detailseite) | (2026-11-27) die Detailseiten **Fracht**, **Passagiere** und **Post** zu einer Zielwelt, geöffnet an der Welt im Subsektor; oben der Kapazitätskopf, darunter die Ankreuzliste der Lose |
 | Kapazitätskopf | (View) | (2026-11-27) die Kacheln oben auf Markt und Aufträgen mit dem, was noch frei ist (Kasse, Laderaum, Kabinen, Niedrigbetten); sie rechnen sofort mit, was gerade angekreuzt oder als Menge eingestellt ist |
-| Werft | (View, Detailseite `YardSheet`) | (2026-11-28) die Detailseite im Bereich Schiff zum Umrüsten, Reparieren und Kaufen: oben der Kapazitätskopf mit der Kasse, darunter die Unterreiter *Mein Schiff · Schiffe · Small Craft* |
+| Werft | (View, Detailseite `YardSheet`) | (2026-11-28) die Detailseite im Bereich Schiff zum Umrüsten, Reparieren, Kaufen und Verkaufen: oben der Kapazitätskopf mit der Kasse, darunter die Unterreiter *Mein Schiff · Schiffe · Small Craft · Verkauf* (Verkauf seit 2026-11-28c) |
 | Hardpoint-Karte | (View) | (2026-11-28) eine Karte je Hardpoint in der Werft: Kopf mit Nummer, Belegung und Turmart als Chip, darunter je Waffe ein goldener Chip und je freiem Platz ein gestrichelter „+ Waffe“; ein Tipp öffnet den passenden Kurzdialog |
 | Sperrhinweis | (View) | (2026-11-28) der eine Satz oben in einem Reiter, warum dort gerade nichts geht (keine Werft, kein Ort); was er sperrt, bleibt stehen und ist auf 35 % gedimmt |
 | Ankreuzliste | (View) | (2026-11-27) eine scrollende, gruppierte Liste mit einem Kästchen je Zeile, um mehrere Dinge auf einmal zu wählen; übernommen wird mit dem Knopf in der Aktionsleiste |
@@ -134,8 +134,14 @@ Smartphone                          Desktop-Modus (ab 1024 px)
 ### Unterreiter (oben im Bereich)
 
 - Hat ein Bereich mehrere Teile, stehen oben Unterreiter (`SubTabs`): im Bereich Begegnung
-  *Begegnung · Kampf*, im Bereich Charaktere *SC · Kasse · NSC*.
+  *Begegnung · Kampf*, im Bereich Charaktere *SC · Kasse · NSC*, im Bereich Schiff
+  *Deckplan · Crew · Computer · Beiboote*.
 - Ein Unterreiter wählt nur, was man sieht; er löst nie etwas aus.
+- **Beiboote** im Bereich Schiff (Owner, 28. November 2026: „eigener Abschnitt wie Deckplan, Crew
+  etc.“): je Beiboot eine Zeile mit Name, Entwurf (G, Bewaffnung) und wo es ist (an Bord, im
+  Laderaum, in der Umlaufbahn, auf einer Welt), darunter der Hinweis zu Aussetzen, Andocken und
+  Sprung. Ohne Beiboote steht dort, dass sie in der Werft im Reiter *Small Craft* zu haben sind.
+  Bisher stand die Liste nur im Blatt *Bearbeiten*; dort entfällt sie.
 
 ### Aktionsleiste (unten, zum Handeln)
 
@@ -392,7 +398,7 @@ Kauf in [`modell/schiffe.md`](modell/schiffe.md) unter *Erwerb*.
 │ ┌ KASSE ──────────┐                      │  ← Kapazitätskopf
 │ │ MCr 1,05        │                      │
 │ └─────────────────┘                      │
-│ [ Mein Schiff | Schiffe | Small Craft ]  │  ← Unterreiter
+│ [Mein Schiff|Schiffe|Small Craft|Verkauf]│  ← Unterreiter
 │ ▌Hier gibt es keine Werft. …             │  ← Sperrhinweis, nur wenn gesperrt
 │ Schaden · 2 Treffer                  ›   │
 │ BEWAFFNUNG VON KESTREL · 1 HARDPOINT     │
@@ -406,7 +412,22 @@ Kauf in [`modell/schiffe.md`](modell/schiffe.md) unter *Erwerb*.
 - **Kapazitätskopf** mit einer Kachel **Kasse**, in allen Reitern gleich; rot, wenn im Reiter nichts
   bezahlbar ist. Er rechnet nicht vorher → nachher wie im Handel, weil hier jeder Kauf sofort gilt.
 - **Unterreiter** wie bei Crew und Computer: *Mein Schiff* (Standard mit Schiff), *Schiffe*,
-  *Small Craft* (Standard ohne Schiff *Schiffe*).
+  *Small Craft* (Standard ohne Schiff *Schiffe*), *Verkauf* (Owner, 28. November 2026: „Der Verkauf
+  geht über die Werft, wir fügen einen Abschnitt Verkauf ein“; Regeln in
+  [`modell/schiffe.md`](modell/schiffe.md) unter *Schiff verkaufen*).
+- **Reiter *Verkauf*** (2026-11-28c): eine Zeile je verkäuflichem Schiff wie in den Listen der
+  Werft – das eigene Schiff (mit seinen Beibooten), darunter jedes einzeln gekaufte Beiboot. Links
+  Name, darunter Entwurf, Alter und Wiederverkaufswert, bei Kredit die Ablöse; rechts der Knopf mit
+  dem Betrag, der in die Kasse geht („+ Cr 3.708.000“, bei mehr Ablöse als Erlös „− Cr …“). Ein
+  Dienstschiff hat stattdessen *Zurückgeben*. Ein Tipp öffnet einen **Kurzdialog** mit der
+  Rechnung (Erlös, Beiboote, Ablöse, in die Kasse) und der roten Hauptaktion *Verkaufen · Cr …*
+  bzw. *Zurückgeben*; ein Fehltipp verkauft nichts. Die Beiboote des Entwurfs stehen in der Zeile
+  ihres Schiffs („mit Beiboot 1“), nicht als eigene Zeile. Ohne Werft, im Systemflug oder ohne
+  Schiff steht der Grund als Sperrhinweis oben. Am Ende ein Hinweis mit ✕ zur Rechnung (10 % und
+  1 % je Jahr, Ablöse 40 % der Restschuld).
+- **Kauf mit vorhandenem Schiff** (2026-11-28c): Ersetzt ein Entwurf das eigene Schiff, steht
+  unter ihm „ersetzt Kestrel · + Cr …“ (der Betrag des Verkaufs); die Kasse reicht, wenn sie mit
+  diesem Betrag reicht. Der Bestelldialog nennt den Verkauf als eigene Zeile.
 - **Hardpoint-Karte** statt Auswahlfeldern: In der Werft gibt es kein `select` mehr. Eingebaut,
   getauscht und ausgebaut wird in **Kurzdialogen** nach dem Muster oben: erst eine Radio-Zeile wählen,
   dann rechts die Hauptaktion mit dem Preis darauf („Einbauen · Cr 500.000“); Ausbauen fragt in einem

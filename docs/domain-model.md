@@ -380,8 +380,12 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Kreditsumme | `Ship.initialLoan` | Was bei der Bankfinanzierung eines Schiffs insgesamt finanziert wurde (200 % des Preises); bleibt stehen, auch wenn sich der Preis des Entwurfs später ändert |
 | Restschuld | `Ship.loanBalance` | Was von der Kreditsumme noch offen ist; fehlt, wenn das Schiff schuldenfrei ist |
 | Monatsrate | `Ship./monthlyPayment` | Ein Vierhundertachtzigstel der Kreditsumme, immer gleich hoch |
+| Baudatum, Alter | `Ship.builtDay`, `Ship./age` | Der Spieltag, an dem ein Schiff gebaut wurde, und die vollen Jahre seitdem (2026-11-28c) |
+| Dienstschiff | `Ship.serviceShip` | Ein Schiff aus dem schuldenfreien Ship-Vorteil (Scout), das dem Scout Service gehört: nur zurückgeben, ohne Geld, nie verkaufen (2026-11-28c) |
+| Wiederverkaufswert | `Ship./resaleValue` | Was ein Schiff in der Werft bringt: der gezahlte Preis abzüglich 10 % und 1 % je volles Jahr Alter (2026-11-28c) |
+| Ablöse | `Ship./payoff` | Was beim Verkauf von der Restschuld zu zahlen ist: 40 % davon, der finanzierte Anteil ohne künftige Zinsen (2026-11-28c) |
 | Nächste Rate | `Ship.nextPaymentDay` | Das Monatsende, an dem die nächste Monatsrate fällig wird; die erste frühestens vier Wochen nach dem Kauf (2026-11-17b) |
-| Schiffskosten | `Booking.shipCost`, `ShipCost` | Wofür eine Buchung der Art `ship` ist: price (voller Preis oder Anzahlung), rate (Monatsrate), fuel (Treibstoff), berthing (Liegegebühr), lifeSupport (Lebenserhaltung) (2026-11-17b), armament (Bewaffnung, 2026-11-21g), repair (Reparatur, 2026-11-21h) |
+| Schiffskosten | `Booking.shipCost`, `ShipCost` | Wofür eine Buchung der Art `ship` ist: price (voller Preis oder Anzahlung), rate (Monatsrate), fuel (Treibstoff), berthing (Liegegebühr), lifeSupport (Lebenserhaltung) (2026-11-17b), armament (Bewaffnung, 2026-11-21g), repair (Reparatur, 2026-11-21h), payoff (Ablöse der Restschuld beim Verkauf, 2026-11-28c) |
 | Raumkampf | `SpaceBattle`, `SpaceAttack`, `SpaceBattleEnd` | Ein Systemflug mit einem fremden Schiff, das nicht nur zuschaut: Laserfeuer je Raumrunde bis zum Ende des Raumkampfs (2026-11-21h) |
 | Fremdes Schiff | `SpaceUnit.design`, `SpaceUnit.name` | Eine Einheit des Systemflugs ohne `ship`: ein Standardentwurf mit Namen und eigenem Schaden, gesteuert von der App (2026-11-21h) |
 | Absicht | `SpaceUnit.intent`, `Intent` | Was ein fremdes Schiff will: angreifen, fliehen oder nichts (ignorieren); danach wählt die App seinen Schub (2026-11-21h) |

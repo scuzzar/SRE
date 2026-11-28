@@ -175,6 +175,11 @@ hide <<browser>> stereotype
     initialLoan: number [0..1]
     loanBalance: number [0..1]
     /monthlyPayment: number [0..1]
+    builtDay: number
+    serviceShip: boolean
+    /age: number
+    /resaleValue: number
+    /payoff: number [0..1]
     nextPaymentDay: number [0..1]
     berthedSince: number [0..1]
     retired: boolean
@@ -196,6 +201,7 @@ hide <<browser>> stereotype
     handling
     broker
     lottery
+    payoff
   }
   class ShipSoftware $schiffe {
     slot: SoftwareSlot
@@ -371,6 +377,7 @@ hide <<browser>> stereotype
     goods
     mail
     message
+    sale
   }
   enum TravelZone <<value>> $handel {
     amber

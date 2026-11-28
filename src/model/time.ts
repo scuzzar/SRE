@@ -127,7 +127,9 @@ export function setStartDate(campaign: Campaign, dayOfYear: number, year: number
   if (campaign.log.some((e) => e.day !== undefined)) throw new DomainError('Das Datum lässt sich nur ändern, solange der Log keinen Tag hat.');
   if (!Number.isInteger(dayOfYear) || dayOfYear < 1 || dayOfYear > DAYS_PER_YEAR) throw new DomainError(`Der Tag des Jahres ist 1 bis ${DAYS_PER_YEAR}.`);
   if (!Number.isInteger(year) || year < 0 || year > 9999) throw new DomainError('Das Jahr ist 0 bis 9999.');
-  return { ...campaign, day: year * DAYS_PER_YEAR + dayOfYear - 1 };
+  const day = year * DAYS_PER_YEAR + dayOfYear - 1;
+  // Das Baudatum der Schiffe rückt mit (2026-11-28c): ein Schiff aus der Erschaffung bleibt so neu.
+  return { ...campaign, day, ships: campaign.ships.map((s) => ({ ...s, builtDay: s.builtDay + day - campaign.day })) };
 }
 
 /** Ob sich das Startdatum noch ändern lässt. */

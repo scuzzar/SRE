@@ -3,13 +3,13 @@ import type { CareerRoll, ShipChoice } from './career';
 import { DomainError } from './errors';
 import type { Clock, Random } from './ports';
 import { gainOf, shipDesignOf, type Gain } from './reference';
-import { bookShip } from './shop';
-import { MONTH_DAYS, nextMonthStart } from './time';
+import { bookShip, bookShipIncome, fundsOf } from './shop';
+import { DAYS_PER_YEAR, MONTH_DAYS, nextMonthStart } from './time';
 import type { Place } from './place';
 import type { ShipDamage } from './space-combat';
 import type { CrewPost } from './crew';
 import { packageOf, type SoftwareSlot } from './software';
-import { purchaseBlocker } from './armament';
+import { placePortOf, purchaseBlocker, SHIPYARD_PORTS } from './armament';
 import type { Cargo, Fare } from './trade';
 
 /** Ein Turret auf einem Hardpoint (Domänenmodell: `Turret`, 2026-11-21g): Turmart und Waffen, höchstens so viele wie Plätze. */
@@ -50,6 +50,10 @@ export interface Ship {
   readonly nextPaymentDay?: number;
   /** Seit welchem Tag es im Hafen liegt; Grundlage der Liegegebühr. Fehlt in Ständen von vorher. */
   readonly berthedSince?: number;
+  /** Der Spieltag, an dem es gebaut wurde (2026-11-28c); daraus das Alter und der Wiederverkaufswert. */
+  readonly builtDay: number;
+  /** Ein Dienstschiff des Scout Service (2026-11-28c): nur zurückgeben, nie verkaufen; gespeichert nur, wenn wahr. */
+  readonly serviceShip?: boolean;
   /** Ausgeblendet statt gelöscht: Buchungen und Log zeigen weiter auf es. */
   readonly retired: boolean;
   readonly software: readonly ShipSoftware[];
@@ -251,15 +255,16 @@ export function storedTurrets(design: string, stored: readonly Turret[] | undefi
   return designTurrets(design);
 }
 
-export function addShip(campaign: Campaign, design: string, initialLoan: number | undefined): { campaign: Campaign; ship: Ship } {
+export function addShip(campaign: Campaign, design: string, initialLoan: number | undefined, serviceShip = false): { campaign: Campaign; ship: Ship } {
   const plan = shipDesignOf(design);
+  const builtDay = campaign.day;
   const active = shipOf(campaign);
   const small = plan.kind === 'smallCraft';
   const loan = initialLoan === undefined ? {} : { initialLoan, loanBalance: initialLoan, nextPaymentDay: firstPaymentDay(campaign.day) };
   if (small && active !== undefined && !isSmallCraft(active)) {
     const blocker = craftPurchaseBlocker(campaign, design);
     if (blocker) throw new DomainError(blocker);
-    const boat: Ship = { id: nextShipId(campaign.ships), design: plan.id, name: nextCraftName(campaign.ships, active.id), fuel: plan.fuel, unrefined: 0, price: plan.basePrice, ...loan, retired: false, software: [], turrets: designTurrets(plan.id), mother: active.id, aboard: true, inHold: true };
+    const boat: Ship = { id: nextShipId(campaign.ships), design: plan.id, name: nextCraftName(campaign.ships, active.id), fuel: plan.fuel, unrefined: 0, price: plan.basePrice, ...loan, builtDay, retired: false, software: [], turrets: designTurrets(plan.id), mother: active.id, aboard: true, inHold: true };
     return { campaign: { ...campaign, ships: [...campaign.ships, boat] }, ship: boat };
   }
   const ship: Ship = {
@@ -271,6 +276,8 @@ export function addShip(campaign: Campaign, design: string, initialLoan: number 
     price: plan.basePrice,
     ...loan,
     berthedSince: campaign.day,
+    builtDay,
+    ...(serviceShip ? { serviceShip: true } : {}),
     retired: false,
     software: standardSoftware(plan.id),
     // Ab Werft mit den Turrets des Entwurfs; sie stecken im Grundpreis (2026-11-21g), bei Small Craft mit Lasern (2026-11-22).
@@ -287,24 +294,163 @@ export function addShip(campaign: Campaign, design: string, initialLoan: number 
   ];
   plan.craft.forEach((craft) => {
     const boat = shipDesignOf(craft);
-    ships.push({ id: nextShipId(ships), design: boat.id, name: nextCraftName(ships, ship.id), fuel: boat.fuel, unrefined: 0, price: 0, retired: false, software: [], turrets: designTurrets(boat.id), mother: ship.id, aboard: true });
+    ships.push({ id: nextShipId(ships), design: boat.id, name: nextCraftName(ships, ship.id), fuel: boat.fuel, unrefined: 0, price: 0, builtDay, retired: false, software: [], turrets: designTurrets(boat.id), mother: ship.id, aboard: true });
   });
   return { campaign: { ...campaign, ships }, ship };
+}
+
+/**
+ * Das Schiff, das ein Kauf dieses Entwurfs ersetzt (2026-11-28c): das aktive Schiff, außer das Gekaufte
+ * wird dessen Beiboot oder ein eigenständiges Small Craft passt als Beiboot in den Laderaum des neuen.
+ */
+export function replacedBy(campaign: Campaign, design: string): Ship | undefined {
+  const active = shipOf(campaign);
+  if (active === undefined) return undefined;
+  const plan = shipDesignOf(design);
+  if (plan.kind === 'smallCraft') return isSmallCraft(active) ? active : undefined;
+  return isSmallCraft(active) && shipDesignOf(active.design).hull <= plan.cargo ? undefined : active;
+}
+
+/** Bar der volle Preis, bei der Bank 20 % Anzahlung (SR 29). */
+export function downPaymentOf(design: string, method: 'cash' | 'bank'): number {
+  const plan = shipDesignOf(design);
+  return method === 'bank' ? Math.round(plan.basePrice * DOWN_PAYMENT) : plan.basePrice;
 }
 
 /**
  * Kauf in der Werft: bar der volle Preis, bei der Bank 20 % Anzahlung und die doppelte Preissumme
  * als Kreditsumme (SR 29, zusammen 220 %). Gekauft wird nur an einer Werft, gemessen am Aufenthaltsort
  * der Gruppe (SR 29, *Wo gekauft wird*, 2026-11-28); danach prüft `craftPurchaseBlocker` den Laderaum.
- * Ein vorhandenes Schiff wird ausgeblendet, nicht verkauft – einen Verkaufserlös gibt es hier nicht.
+ * Ersetzt der Kauf das aktive Schiff, wird es zuerst verkauft (ein Dienstschiff zurückgegeben,
+ * 2026-11-28c); Erlös und Ablöse gehen vor der Anzahlung durch die Kasse, die danach reichen muss.
  */
 export function buyShip(campaign: Campaign, design: string, method: 'cash' | 'bank', clock: Clock): Campaign {
   const purchase = purchaseBlocker(campaign, design);
   if (purchase !== undefined) throw new DomainError(purchase);
+  const craft = craftPurchaseBlocker(campaign, design);
+  if (craft !== undefined) throw new DomainError(craft);
   const plan = shipDesignOf(design);
-  const down = method === 'bank' ? Math.round(plan.basePrice * DOWN_PAYMENT) : plan.basePrice;
-  const added = addShip(campaign, design, method === 'bank' ? plan.basePrice * 2 : undefined);
+  const down = downPaymentOf(design, method);
+  const old = replacedBy(campaign, design);
+  const loaded = old === undefined ? undefined : loadedBlocker(campaign, old.id);
+  if (loaded !== undefined) throw new DomainError(loaded);
+  const sale = old === undefined ? undefined : shipSaleOf(campaign, old.id);
+  // Reicht die Kasse nach dem Verkauf nicht, scheitert die Buchung der Anzahlung – und mit ihr alles.
+  const sold = sale === undefined ? campaign : settleSale(campaign, sale, clock);
+  const added = addShip(sold, design, method === 'bank' ? plan.basePrice * 2 : undefined);
   return bookShip(added.campaign, -down, added.ship.id, 'price', clock);
+}
+
+/** Der Wiederverkaufswert eines neuen Schiffs in Prozent des gezahlten Preises (Owner, 28. November 2026). */
+const RESALE_PERCENT = 90;
+
+/** `/age`: die vollen Jahre (365 Tage) vom Baudatum bis heute, nie unter 0 (2026-11-28c). */
+export function shipAgeOf(campaign: Campaign, ship: Ship): number {
+  return Math.max(0, Math.floor((campaign.day - ship.builtDay) / DAYS_PER_YEAR));
+}
+
+/** `/resaleValue`: der gezahlte Preis abzüglich 10 % und 1 % je volles Jahr Alter, abgerundet, nie unter 0. */
+export function resaleValueOf(campaign: Campaign, ship: Ship): number {
+  return Math.max(0, Math.floor((ship.price * (RESALE_PERCENT - shipAgeOf(campaign, ship))) / 100));
+}
+
+/** `/payoff`: 40 % der Restschuld, abgerundet – der finanzierte Anteil ohne künftige Zinsen; fehlt ohne Restschuld. */
+export function payoffOf(ship: Ship): number | undefined {
+  return ship.loanBalance === undefined || ship.loanBalance <= 0 ? undefined : Math.floor((ship.loanBalance * 2) / 5);
+}
+
+/** Ein Schiff oder Beiboot in einem Verkauf: was es bringt und was von seiner Restschuld abzulösen ist. */
+export interface SaleLine {
+  readonly ship: Ship;
+  readonly value: number;
+  readonly payoff: number;
+}
+
+/**
+ * Was ein Verkauf bewegt (2026-11-28c): `ship` ist das verkaufte Schiff oder Beiboot, `vessels` alles,
+ * was dabei ausgeblendet wird (das Schiff und seine Beiboote), `lines` was gebucht wird. Ein Dienstschiff
+ * wird zurückgegeben (`returned`): es und die Beiboote seines Entwurfs ohne Buchung, einzeln gekaufte
+ * Beiboote darauf werden verkauft. `net` ist, was in die Kasse geht (Erlös minus Ablöse).
+ */
+export interface ShipSale {
+  readonly ship: Ship;
+  readonly returned: boolean;
+  readonly vessels: readonly Ship[];
+  readonly lines: readonly SaleLine[];
+  readonly value: number;
+  readonly payoff: number;
+  readonly net: number;
+}
+
+export function shipSaleOf(campaign: Campaign, id: string): ShipSale {
+  const ship = shipById(campaign, id);
+  const vessels = ship.mother === undefined ? [ship, ...craftOf(campaign, ship.id)] : [ship];
+  const returned = ship.serviceShip === true;
+  const sold = returned ? vessels.filter((v) => v.inHold) : vessels;
+  const lines = sold.map((v): SaleLine => ({ ship: v, value: resaleValueOf(campaign, v), payoff: payoffOf(v) ?? 0 }));
+  const value = lines.reduce((sum, l) => sum + l.value, 0);
+  const payoff = lines.reduce((sum, l) => sum + l.payoff, 0);
+  return { ship, returned, vessels, lines, value, payoff, net: value - payoff };
+}
+
+/**
+ * Warum ein Schiff wegen seiner Ladung nicht verkauft werden kann (Owner, 28. November 2026: „erstmal
+ * nein“): Ladung, Fahrgäste oder ein Postvertrag an Bord, auf ihm oder einem Beiboot, das mitgeht.
+ */
+export function loadedBlocker(campaign: Campaign, id: string): string | undefined {
+  for (const v of shipSaleOf(campaign, id).vessels) {
+    const what = (v.hold ?? []).some((c) => !c.retired) ? 'Ladung' : (v.fares ?? []).some((f) => !f.retired) ? 'Fahrgäste' : v.mailContract ? 'den Postvertrag' : undefined;
+    if (what !== undefined) return `${v.name} hat noch ${what} an Bord. Verkauft wird ein Schiff erst leer.`;
+  }
+  return undefined;
+}
+
+/** Was sich in der Werft verkaufen lässt: das aktive Schiff, danach seine einzeln gekauften Beiboote. */
+export function sellableOf(campaign: Campaign): readonly Ship[] {
+  const ship = shipOf(campaign);
+  return ship === undefined ? [] : [ship, ...craftOf(campaign, ship.id).filter((c) => c.inHold)];
+}
+
+/** Warum dieses Schiff oder Beiboot jetzt nicht verkauft werden kann; `undefined`, wenn es geht (2026-11-28c). */
+export function shipSaleBlocker(campaign: Campaign, id: string): string | undefined {
+  const ship = campaign.ships.find((s) => s.id === id);
+  const active = shipOf(campaign);
+  if (ship === undefined || ship.retired || active === undefined) return 'Die Gruppe hat dieses Schiff nicht.';
+  if (ship.mother !== undefined && ship.mother === active.id && !ship.inHold) return `${ship.name} gehört zum Entwurf von ${active.name} und geht nur mit ihm.`;
+  if (ship.id !== active.id && (ship.mother !== active.id || !ship.inHold)) return 'Verkauft werden nur das eigene Schiff und seine einzeln gekauften Beiboote.';
+  if (campaign.flight !== undefined) return 'Während eines Systemflugs wird nichts verkauft.';
+  const verb = ship.serviceShip ? 'zurückgegeben' : 'verkauft';
+  if (campaign.location === undefined) return `Die Gruppe ist an keinem Ort. Erst einen Ort setzen; ${verb} wird an Raumhafen A oder B.`;
+  const port = placePortOf(campaign, campaign.location);
+  if (port === undefined || !SHIPYARD_PORTS.includes(port)) return `Hier gibt es keine Werft. ${ship.serviceShip ? 'Zurückgegeben' : 'Verkauft'} wird an Raumhafen A (Schiffe und Small Craft) oder B (nur Small Craft).`;
+  if (port !== 'A' && shipDesignOf(ship.design).jump > 0) return `Raumhafen B nimmt keine Schiffe mit Jump Drive. ${ship.name} wird an Raumhafen A ${verb}.`;
+  const loaded = loadedBlocker(campaign, id);
+  if (loaded !== undefined) return loaded;
+  const sale = shipSaleOf(campaign, id);
+  if (sale.net < 0 && fundsOf(campaign) < -sale.net) return `Die Ablöse ist um Cr${(-sale.net).toLocaleString('de-DE')} höher als der Erlös; so viel hat die Kasse nicht.`;
+  return undefined;
+}
+
+/**
+ * Verkauft das aktive Schiff samt seinen Beibooten oder ein einzeln gekauftes Beiboot (2026-11-28c):
+ * Erlös und Ablöse werden gebucht, die Restschuld ist danach getilgt, und alles Verkaufte wird
+ * ausgeblendet (*Ausblenden statt Löschen*). Ein Dienstschiff wird zurückgegeben.
+ */
+export function sellShip(campaign: Campaign, id: string, clock: Clock): Campaign {
+  const blocker = shipSaleBlocker(campaign, id);
+  if (blocker) throw new DomainError(blocker);
+  return settleSale(campaign, shipSaleOf(campaign, id), clock);
+}
+
+function settleSale(campaign: Campaign, sale: ShipSale, clock: Clock): Campaign {
+  let after = campaign;
+  for (const line of sale.lines) {
+    if (line.value > 0) after = bookShipIncome(after, line.value, line.ship.id, 'sale', clock, `Verkauf ${line.ship.name}`);
+    if (line.payoff > 0) after = bookShip(after, -line.payoff, line.ship.id, 'payoff', clock, `Ablöse der Restschuld ${line.ship.name}`);
+  }
+  const gone = new Set(sale.vessels.map((v) => v.id));
+  const paid = new Set(sale.lines.map((l) => l.ship.id));
+  return { ...after, ships: after.ships.map((s) => (!gone.has(s.id) ? s : { ...(paid.has(s.id) ? without(s, 'loanBalance', 'nextPaymentDay') : s), retired: true })) };
 }
 
 /** Der freie Tankraum in Tonnen. */
@@ -414,17 +560,51 @@ export function pendingShipGain(campaign: Campaign): PendingShipGain | undefined
   return undefined;
 }
 
+/** Der Entwurf des Scout Service: aus dem schuldenfreien Ship-Vorteil wird er Dienstschiff (2026-11-28c). */
+export const SCOUT_DESIGN = 'S';
+
+/**
+ * Ein Schiff aus einem Stand von vor 2026-11-28c, das als Dienstschiff gilt: ein Scout/Courier ohne
+ * Kredit und ohne Mutterschiff kam aus dem schuldenfreien Ship-Vorteil der Erschaffung. Alle Schiffe
+ * von vorher gelten als am Tag des Ladens gebaut (eine Buchung trägt keinen Spieltag).
+ */
+export function legacyServiceShip(ship: { readonly design: string; readonly initialLoan?: number | undefined; readonly mother?: string | undefined }): boolean {
+  return ship.design === SCOUT_DESIGN && ship.initialLoan === undefined && ship.mother === undefined;
+}
+
+/** Jahre, für die ein weiterer Ship-Vorteil steht (Regeltext zum Free Trader, 2026-11-28c). */
+const GAIN_YEARS = 10;
+
+/**
+ * Ein neues Schiff aus dem Ship-Vorteil (2026-11-28c): schuldenfrei (der Scout als Dienstschiff) oder
+ * mit gemachter Anzahlung und der Kreditsumme wie beim Bankkauf, 200 % des Preises, 480 Raten.
+ */
+function addGainedShip(campaign: Campaign, design: string, debtFree: boolean): Campaign {
+  return addShip(campaign, design, debtFree ? undefined : shipDesignOf(design).basePrice * 2, debtFree && design === SCOUT_DESIGN).campaign;
+}
+
+/**
+ * Ein weiterer Ship-Vorteil für dasselbe Schiff steht für zehn Jahre Besitz (2026-11-28c): das
+ * Baudatum rückt 10 Jahre zurück, 120 Raten fallen weg (ein Viertel der Kreditsumme, nie unter 0).
+ */
+function ageByGain(ship: Ship): Ship {
+  const older = { ...ship, builtDay: ship.builtDay - GAIN_YEARS * DAYS_PER_YEAR };
+  if (ship.loanBalance === undefined || ship.initialLoan === undefined) return older;
+  const balance = ship.loanBalance - Math.round(ship.initialLoan / 4);
+  return balance <= 0 ? without(older, 'loanBalance', 'nextPaymentDay') : { ...older, loanBalance: balance };
+}
+
 /**
  * Der Ship-Vorteil, soweit er sofort wirkt: ohne Schiff der Gruppe legt er es an – beim Scout
- * schuldenfrei, beim Merchant mit dem vollen Preis als Kredit (SR, Mustering-out Benefits).
- * Derselbe Entwurf zahlt die Restschuld auf 0, die Kreditsumme bleibt stehen. Für einen
+ * schuldenfrei als Dienstschiff, beim Merchant neu mit 200 % des Preises als Kredit (2026-11-28c).
+ * Derselbe Entwurf macht das Schiff 10 Jahre älter und streicht 120 Raten. Für einen
  * anderen Entwurf tut er nichts – die Wahl trifft `chooseShipGain` (offen bleibt sie über
  * `pendingShipGain`), bei `random` entscheidet sie der Zufall.
  */
 export function gainShip(campaign: Campaign, design: string, debtFree: boolean, random?: Random): Campaign {
   const active = shipOf(campaign);
-  if (active === undefined) return addShip(campaign, design, debtFree ? undefined : shipDesignOf(design).basePrice).campaign;
-  if (active.design === design) return active.loanBalance === undefined ? campaign : { ...campaign, ships: campaign.ships.map((s) => (s.id === active.id ? without(s, 'loanBalance', 'nextPaymentDay') : s)) };
+  if (active === undefined) return addGainedShip(campaign, design, debtFree);
+  if (active.design === design) return changeShip(campaign, active.id, ageByGain);
   if (random === undefined) return campaign;
   return chooseShipGain(campaign, random.int(0, 1) === 0 ? 'keep' : 'switch');
 }
@@ -461,7 +641,7 @@ export function chooseShipGain(campaign: Campaign, choice: ShipChoice): Campaign
   const rollsWithChoice = campaign.generation.career.rolls.map((roll, i) => (i === index ? { ...roll, shipChoice: choice } : roll));
   const career = { ...campaign.generation.career, rolls: rollsWithChoice };
   const chosen: Campaign = { ...campaign, generation: { ...campaign.generation, career } };
-  return choice === 'switch' ? addShip(chosen, pending.design, pending.debtFree ? undefined : shipDesignOf(pending.design).basePrice).campaign : chosen;
+  return choice === 'switch' ? addGainedShip(chosen, pending.design, pending.debtFree) : chosen;
 }
 
 /**

@@ -17,6 +17,9 @@ const fund = (game: GameController, cr: number) => game.book('income', cr, 'Test
 /** Wartet, bis geladene Deckpläne angekommen sind. */
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
+/** Was die Yacht „Kestrel“ der Demo neu beim Verkauf bringt: 90 % von Cr51.060.000 (2026-11-28c); ihr Beiboot hat Preis 0. */
+const KESTREL_SALE = 45_954_000;
+
 const passMonth = (game: GameController) => {
   for (let i = 0; i < 5; i++) game.passDays(6);
 };
@@ -31,7 +34,8 @@ describe('Bereich Schiff', () => {
     await game.whenSaved();
     const view = game.snapshot();
     expect(view.screen).toBe('ship');
-    expect(view.ship?.funds).toBe(before - 29_430_000);
+    // Der Kauf verkauft zuerst die Kestrel der Demo (2026-11-28c).
+    expect(view.ship?.funds).toBe(before + KESTREL_SALE - 29_430_000);
     expect(view.ship?.ship).toMatchObject({ designCode: 'S', designName: 'Scout/Courier', name: 'Scout/Courier', fuel: 40, fuelMax: 40, cabins: 2, thruster: 'Jump-2 · 2G', computerName: 'Modell/1bis' });
     expect(view.ship?.ship?.computers[0]?.programs.map((p) => `${p.name}:${p.slot}`).join(' ')).toBe('Maneuver:cpu Jump-2:archive Navigation:archive Generate:archive Anti-Hijack:archive Library:archive Target:cpu');
     expect(view.ship?.yard.find((d) => d.designId === 'S')?.owned).toBe(true);
@@ -106,10 +110,10 @@ describe('Bereich Schiff', () => {
     const ship = game.snapshot().ship!.ship!;
     expect(ship).toMatchObject({ initialLoan: 74_160_000, monthlyPayment: 154_500 });
     expect(ship.loanBalance).toBe(74_160_000);
-    expect(game.snapshot().ship!.funds).toBe(before - 7_416_000);
+    expect(game.snapshot().ship!.funds).toBe(before + KESTREL_SALE - 7_416_000);
   });
 
-  it('ein neues Schiff mustert das alte aus', async () => {
+  it('ein neues Schiff verkauft das alte', async () => {
     const { game, repository } = await started();
     fund(game, 80_000_000);
     game.buyShipDesign('S', 'cash');
@@ -135,7 +139,7 @@ describe('Bereich Schiff', () => {
     await game.whenSaved();
     const ship = game.snapshot().ship!.ship!;
     expect(ship).toMatchObject({ name: 'Eiserne Meridian II', fuel: 28, fuelMax: 30 });
-    expect(game.snapshot().ship!.funds).toBe(before - 37_080_000 - 5_000);
+    expect(game.snapshot().ship!.funds).toBe(before + KESTREL_SALE - 37_080_000 - 5_000);
     // Was die Regeln nicht zulassen, steht im Bereich statt im Spielstand.
     game.buyFuelTons(20);
     expect(game.snapshot().ship!.error).toMatch(/fasst noch 2/);
@@ -156,6 +160,8 @@ describe('Bereich Schiff', () => {
 
   it('ohne Deckung bleibt die Rate als Hinweis in der Kasse', async () => {
     const { game } = await started();
+    // Ohne die Kestrel, sonst füllt ihr Verkauf die Kasse.
+    game.retireShip();
     fund(game, 7_416_000);
     game.buyShipDesign('A', 'bank');
     passMonth(game);

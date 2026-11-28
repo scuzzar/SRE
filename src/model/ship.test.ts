@@ -5,6 +5,7 @@ import {
   book,
   buyFuel,
   buyShip,
+  changeShip,
   chooseShipGain,
   createCampaign,
   freeDeckSlot,
@@ -15,6 +16,10 @@ import {
   pendingShipGain,
   renameShip,
   resolveShipGains,
+  sellShip,
+  shipAgeOf,
+  shipSaleBlocker,
+  shipSaleOf,
   shipOf,
   standardSoftware,
   updateShip,
@@ -150,17 +155,30 @@ describe('Ship-Vorteil der Abmusterung', () => {
   const scoutsRow = 'scouts.benefits.6';
   const merchantsRow = 'merchants.benefits.7';
 
-  it('ohne Schiff legt der Vorteil es an: Scout schuldenfrei, Merchant mit Kreditsumme', () => {
-    expect(activeShip(gainShip(base, 'S', true)).initialLoan).toBeUndefined();
-    expect(activeShip(gainShip(base, 'A', false))).toMatchObject({ initialLoan: 37_080_000, loanBalance: 37_080_000 });
+  // 2026-11-28c: der Merchant-Vorteil gibt ein neues Schiff mit vollem Kredit, der Scout ein Dienstschiff.
+  it('ohne Schiff legt der Vorteil es an: Scout schuldenfrei als Dienstschiff, Merchant neu mit 200 % Kredit', () => {
+    const scout = activeShip(gainShip(base, 'S', true));
+    expect(scout.initialLoan).toBeUndefined();
+    expect(scout.serviceShip).toBe(true);
+    const trader = activeShip(gainShip(base, 'A', false));
+    expect(trader).toMatchObject({ initialLoan: 74_160_000, loanBalance: 74_160_000, builtDay: base.day });
+    expect(trader.serviceShip).toBeUndefined();
+    expect(monthlyPaymentOf(trader)).toBe(154_500);
+    // Andere schuldenfreie Vorteile (Yacht der Nobles) gehören dem Charakter.
+    expect(activeShip(gainShip(base, 'Y', true)).serviceShip).toBeUndefined();
   });
 
-  it('derselbe Entwurf zahlt die Restschuld ab; die Kreditsumme bleibt', () => {
-    const bought = buyShip(withFunds(10_000_000), 'A', 'bank', clock);
-    const ship = activeShip(gainShip(bought, 'A', false));
-    expect(ship.id).toBe(activeShip(bought).id);
+  it('derselbe Entwurf macht das Schiff 10 Jahre älter und streicht 120 Raten; nach fünf Vorteilen schuldenfrei', () => {
+    let gained = gainShip(base, 'A', false);
+    gained = gainShip(gained, 'A', false);
+    const ship = activeShip(gained);
     expect(ship.initialLoan).toBe(74_160_000);
-    expect(Object.keys(ship)).not.toContain('loanBalance');
+    expect(ship.loanBalance).toBe(74_160_000 - 18_540_000);
+    expect(shipAgeOf(gained, ship)).toBe(10);
+    for (let i = 0; i < 3; i++) gained = gainShip(gained, 'A', false);
+    expect(Object.keys(activeShip(gained))).not.toContain('loanBalance');
+    expect(Object.keys(activeShip(gained))).not.toContain('nextPaymentDay');
+    expect(shipAgeOf(gained, activeShip(gained))).toBe(40);
   });
 
   it('wirkt sofort, wo es kann, und lässt die Wahl beim andern Entwurf offen', () => {
@@ -178,7 +196,10 @@ describe('Ship-Vorteil der Abmusterung', () => {
     const scout = buyShip(withFunds(30_000_000), 'S', 'cash', clock);
     const switched = chooseShipGain(withRolls(scout, [shipRoll(merchantsRow)]), 'switch');
     expect(switched.ships).toHaveLength(2);
-    expect(activeShip(switched)).toMatchObject({ design: 'A', initialLoan: 37_080_000 });
+    expect(switched.ships[0]!.retired).toBe(true);
+    expect(activeShip(switched)).toMatchObject({ design: 'A', initialLoan: 74_160_000 });
+    // Wechseln bleibt ohne Erlös (freigegeben).
+    expect(fundsOf(switched)).toBe(fundsOf(scout));
     expect(pendingShipGain(switched)).toBeUndefined();
   });
 
@@ -194,6 +215,82 @@ describe('Ship-Vorteil der Abmusterung', () => {
   it('ein entschiedener Schiffswurf fragt nie wieder', () => {
     const scout = buyShip(withFunds(30_000_000), 'S', 'cash', clock);
     expect(pendingShipGain(withRolls(scout, [shipRoll(merchantsRow, 'keep')]))).toBeUndefined();
+  });
+});
+
+describe('Schiff verkaufen (2026-11-28c)', () => {
+  const later = (campaign: Campaign, years: number): Campaign => ({ ...campaign, day: campaign.day + years * 365 });
+
+  it('bringt den gezahlten Preis minus 10 % und 1 % je volles Jahr', () => {
+    const trader = buyShip(withFunds(40_000_000), 'A', 'cash', clock);
+    const id = activeShip(trader).id;
+    expect(shipSaleOf(trader, id)).toMatchObject({ value: 33_372_000, payoff: 0, net: 33_372_000 });
+    expect(shipSaleOf(later(trader, 10), id).value).toBe(29_664_000);
+    const sold = sellShip(trader, id, clock);
+    expect(shipOf(sold)).toBeUndefined();
+    expect(fundsOf(sold)).toBe(fundsOf(trader) + 33_372_000);
+    expect(sold.bookings.at(-1)).toMatchObject({ kind: 'ship', forShip: id, shipIncome: 'sale', amount: 33_372_000 });
+  });
+
+  it('löst die Restschuld mit 40 % ab; danach ist sie getilgt', () => {
+    const trader = buyShip(withFunds(10_000_000), 'A', 'bank', clock);
+    const id = activeShip(trader).id;
+    expect(shipSaleOf(trader, id)).toMatchObject({ value: 33_372_000, payoff: 29_664_000, net: 3_708_000 });
+    const sold = sellShip(trader, id, clock);
+    expect(fundsOf(sold)).toBe(fundsOf(trader) + 3_708_000);
+    expect(sold.bookings.at(-1)).toMatchObject({ shipCost: 'payoff', amount: -29_664_000 });
+    expect(Object.keys(sold.ships.find((s) => s.id === id)!)).not.toContain('loanBalance');
+  });
+
+  it('die Beiboote des Entwurfs gehen mit und bringen nichts; ein zugekauftes bringt seinen Preis und lässt sich allein verkaufen', () => {
+    const merchant = buyShip(withFunds(130_000_000), 'R', 'cash', clock);
+    const withBoat = buyShip(merchant, 'launch', 'cash', clock);
+    const [own, designBoat, bought] = withBoat.ships;
+    expect(shipSaleBlocker(withBoat, designBoat!.id)).toMatch(/gehört zum Entwurf/);
+    expect(shipSaleOf(withBoat, bought!.id).value).toBe(Math.floor(bought!.price * 0.9));
+    const boatSold = sellShip(withBoat, bought!.id, clock);
+    expect(shipOf(boatSold)?.id).toBe(own!.id);
+    expect(boatSold.ships.find((s) => s.id === bought!.id)!.retired).toBe(true);
+    const all = shipSaleOf(withBoat, own!.id);
+    expect(all.vessels).toHaveLength(3);
+    expect(all.value).toBe(Math.floor(own!.price * 0.9) + Math.floor(bought!.price * 0.9));
+    expect(sellShip(withBoat, own!.id, clock).ships.every((s) => s.retired)).toBe(true);
+  });
+
+  it('ein Dienstschiff wird nur zurückgegeben, ohne Geld', () => {
+    const scout = gainShip(base, 'S', true);
+    const id = activeShip(scout).id;
+    expect(shipSaleOf(scout, id)).toMatchObject({ returned: true, net: 0 });
+    const back = sellShip(scout, id, clock);
+    expect(shipOf(back)).toBeUndefined();
+    expect(back.bookings).toEqual(scout.bookings);
+  });
+
+  it('nur an einer Werft: Schiffe an A, Small Craft an A oder B', () => {
+    const trader = buyShip(withFunds(40_000_000), 'A', 'cash', clock);
+    const id = activeShip(trader).id;
+    expect(shipSaleBlocker(atStarport(trader, 'B'), id)).toMatch(/Raumhafen B nimmt keine Schiffe/);
+    expect(shipSaleBlocker(atStarport(trader, 'C'), id)).toMatch(/keine Werft/);
+    const fighter = buyShip(withFunds(30_000_000), 'fighter', 'cash', clock);
+    expect(shipSaleBlocker(atStarport(fighter, 'B'), activeShip(fighter).id)).toBeUndefined();
+  });
+
+  it('mit Ladung, Fahrgästen oder Postvertrag an Bord wird nicht verkauft, auch nicht beim Ersetzen', () => {
+    const trader = buyShip(withFunds(40_000_000), 'A', 'cash', clock);
+    const id = activeShip(trader).id;
+    const loaded = changeShip(trader, id, (s) => ({ ...s, mailContract: true }));
+    expect(shipSaleBlocker(loaded, id)).toMatch(/Postvertrag an Bord/);
+    expect(() => sellShip(loaded, id, clock)).toThrow(/erst leer/);
+    expect(() => buyShip(loaded, 'S', 'cash', clock)).toThrow(/erst leer/);
+  });
+
+  it('ein Kauf verkauft das alte Schiff zuerst; sein Erlös zählt zur Kasse', () => {
+    const trader = buyShip(withFunds(40_000_000), 'A', 'cash', clock);
+    const funds = fundsOf(trader);
+    const scout = buyShip(trader, 'S', 'cash', clock);
+    expect(activeShip(scout).design).toBe('S');
+    expect(fundsOf(scout)).toBe(funds + 33_372_000 - activeShip(scout).price);
+    expect(scout.bookings.some((b) => b.shipIncome === 'sale')).toBe(true);
   });
 });
 

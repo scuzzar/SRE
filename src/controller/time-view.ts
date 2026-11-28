@@ -577,7 +577,7 @@ export interface MonthEndItem {
   readonly total: number;
 }
 
-const costNames: Record<Exclude<ShipCost, 'price' | 'armament' | 'repair' | 'software' | 'goods'>, string> = { rate: 'Rate', fuel: 'Treibstoff', berthing: 'Liegegebühren', lifeSupport: 'Lebenserhaltung', handling: 'Teilkaufgebühren', broker: 'Makler', lottery: 'Low Lottery' };
+const costNames: Record<Exclude<ShipCost, 'price' | 'armament' | 'repair' | 'software' | 'goods' | 'payoff'>, string> = { rate: 'Rate', fuel: 'Treibstoff', berthing: 'Liegegebühren', lifeSupport: 'Lebenserhaltung', handling: 'Teilkaufgebühren', broker: 'Makler', lottery: 'Low Lottery' };
 
 export function monthEndItem(campaign: Campaign, entry: MonthEnd): MonthEndItem {
   const costs = costsOf(campaign, entry).map((c) => c.booking);

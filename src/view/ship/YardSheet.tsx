@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import type { ShipView, ShipYardRow } from '../../controller';
+import type { SaleRow, ShipView, ShipYardRow } from '../../controller';
 import type { HintId } from '../../model';
 import { Capacity } from '../Capacity';
 import { DetailPage } from '../DetailPage';
@@ -9,10 +9,10 @@ import { haptic } from '../haptics';
 import { CloseIcon } from '../icons';
 
 /** Die Unterreiter der Werft, in der Reihenfolge, in der sie stehen (2026-11-28). */
-export type YardTab = 'ship' | 'ships' | 'craft';
+export type YardTab = 'ship' | 'ships' | 'craft' | 'sale';
 
-const TABS: readonly YardTab[] = ['ship', 'ships', 'craft'];
-const TAB_NAMES: Record<YardTab, string> = { ship: 'Mein Schiff', ships: 'Schiffe', craft: 'Small Craft' };
+const TABS: readonly YardTab[] = ['ship', 'ships', 'craft', 'sale'];
+const TAB_NAMES: Record<YardTab, string> = { ship: 'Mein Schiff', ships: 'Schiffe', craft: 'Small Craft', sale: 'Verkauf' };
 
 /** Das eigene Schiff mit allem, was die Werft zeigt. */
 type Boat = NonNullable<ShipView['ship']>;
@@ -27,7 +27,8 @@ type Dialog =
   | { readonly kind: 'turretType'; readonly at: number }
   | { readonly kind: 'turret'; readonly at: number }
   | { readonly kind: 'weaponOut'; readonly at: number; readonly slot: number; readonly name: string }
-  | { readonly kind: 'turretOut'; readonly at: number };
+  | { readonly kind: 'turretOut'; readonly at: number }
+  | { readonly kind: 'sell'; readonly id: string };
 
 /**
  * Die **Werft** (überarbeitet 2026-11-28, GUI-Handbuch *Werft*): eine Detailseite im Bereich Schiff mit
@@ -60,7 +61,7 @@ export function YardSheet({
   const [dialog, setDialog] = useState<Dialog | undefined>(undefined);
   const boat = ship.ship;
   const rows = ship.yard.filter((d) => (tab === 'craft' ? d.smallCraft : !d.smallCraft)).sort((a, b) => a.price - b.price);
-  const tabBlocker = tab === 'ships' ? ship.shipsBlocker : tab === 'craft' ? ship.craftBlocker : undefined;
+  const tabBlocker = tab === 'ships' ? ship.shipsBlocker : tab === 'craft' ? ship.craftBlocker : tab === 'sale' ? ship.saleBlocker : undefined;
   // Was in diesem Reiter gesperrt ist: der Grund des Reiters, im Reiter Mein Schiff der des Umrüstens.
   const blocker = tab === 'ship' ? boat?.armamentBlocker : tabBlocker;
   // Die Kasse wird nur rot, wenn sie selbst zu klein ist – die Werft offen, aber nichts in diesem
@@ -68,7 +69,9 @@ export function YardSheet({
   const short =
     tab === 'ship'
       ? boat !== undefined && boat.hardpoints > 0 && boat.craftWeapons === undefined && boat.armamentBlocker === undefined && ![...ship.turretTypes, ...ship.shipWeapons].some((o) => o.affordable)
-      : tabBlocker === undefined && rows.length > 0 && rows.every((d) => d.blocker === undefined && !d.affordable);
+      : tab === 'sale'
+        ? false
+        : tabBlocker === undefined && rows.length > 0 && rows.every((d) => d.blocker === undefined && !d.affordable);
   const place = ship.yardPlace;
   const aside = place === undefined ? 'kein Ort' : place.port === undefined ? `${place.name} · kein Raumhafen` : `${place.name} · Raumhafen ${place.port}`;
   /** Eine Handlung aus einem Kurzdialog: sie wirkt, der Dialog ist zu. */
@@ -78,6 +81,7 @@ export function YardSheet({
     setDialog(undefined);
   };
   const turret = (at: number): Turret | undefined => boat?.turrets[at];
+  const selling = dialog?.kind === 'sell' ? ship.sale.find((r) => r.id === dialog.id) : undefined;
   return (
     <>
       <DetailPage title="Werft" aside={aside} onClose={onClose}>
@@ -162,6 +166,11 @@ export function YardSheet({
                 )}
               </>
             )
+          ) : tab === 'sale' ? (
+            <>
+              {ship.sale.length === 0 ? <p className="log-empty">Kein Schiff zu verkaufen.</p> : <SaleList rows={ship.sale} hideWhy={blocker !== undefined} onSell={(id) => setDialog({ kind: 'sell', id })} />}
+              <YardHint id="yardSale" hidden={hiddenHints.includes('yardSale')} text="Ein Schiff bringt den gezahlten Preis minus 10 % und 1 % je Jahr Alter. Eine Restschuld wird mit 40 % abgelöst – der geliehene Anteil ohne künftige Zinsen. Ein Dienstschiff des Scout Service wird ohne Geld zurückgegeben." />
+            </>
           ) : (
             <>
               {tab === 'craft' && boat !== undefined && ship.freeCargo !== undefined && (
@@ -230,6 +239,19 @@ export function YardSheet({
           onCancel={() => setDialog(undefined)}
           onAccept={() => act(() => game.removeWeapon(dialog.at, dialog.slot))}
         />
+      )}
+      {selling !== undefined && (
+        <SheetDialog
+          title={selling.returned ? `${selling.name} zurückgeben?` : `${selling.name} verkaufen?`}
+          sub={selling.design}
+          accept={selling.returned && selling.net === 0 ? 'Zurückgeben' : `${selling.returned ? 'Zurückgeben' : 'Verkaufen'} · ${signed(selling.net)}`}
+          acceptDisabled={selling.blocker !== undefined}
+          danger
+          onCancel={() => setDialog(undefined)}
+          onAccept={() => act(() => game.sellShip(selling.id))}
+        >
+          <SaleBill row={selling} />
+        </SheetDialog>
       )}
       {dialog !== undefined && dialog.kind === 'turretOut' && (
         <ConfirmDialog
@@ -368,7 +390,8 @@ function YardList({ title, rows, funds, hideWhy, onBuy }: { readonly title: stri
     <div className="shop-table" role="table" aria-label={title}>
       {rows.map((d) => {
         // Warum diese Zeile gesperrt ist: der Grund aus dem Model, sonst die Kasse.
-        const why = d.blocker ?? (d.affordable ? undefined : `Anzahlung ${price(d.down)} · Kasse zu klein`);
+        const why = d.blocker ?? (d.affordable ? undefined : `Anzahlung ${price(d.down)} · Kasse zu klein${d.trade === undefined ? '' : ` (mit Verkauf von ${d.replaces})`}`);
+        const cash = d.price <= funds + (d.trade ?? 0);
         return (
           <div key={d.designId} className="shop-row ship-row" role="row">
             <span role="cell" className="shop-name">
@@ -376,12 +399,13 @@ function YardList({ title, rows, funds, hideWhy, onBuy }: { readonly title: stri
                 {d.name} {!d.smallCraft && <small>{d.code}</small>}
               </span>
               <span className="shop-meta mono">{designLine(d)}</span>
+              {d.replaces !== undefined && !d.owned && <span className="shop-meta mono">ersetzt {d.replaces} · {signed(d.trade ?? 0)}</span>}
               {why !== undefined && !hideWhy && <span className="yard-why">{why}</span>}
             </span>
             <span role="cell" className="shop-num">
               <button type="button" className="shop-price yard-price" title={d.blocker} disabled={!d.affordable} onClick={() => onBuy(d)}>
                 <span>{mcr(d.price)}</span>
-                {d.affordable && <span className="shop-price-sub">{d.price <= funds ? 'bar' : `Anzahlung ${price(d.down)}`}</span>}
+                {d.affordable && <span className="shop-price-sub">{cash ? 'bar' : `Anzahlung ${price(d.down)}`}</span>}
                 {d.owned && (
                   <span className="shop-owned" title="das habt ihr">
                     ✓
@@ -393,6 +417,75 @@ function YardList({ title, rows, funds, hideWhy, onBuy }: { readonly title: stri
         );
       })}
     </div>
+  );
+}
+
+/** Ein Betrag mit Vorzeichen, wie er in die Kasse geht: „+ Cr 3.708.000“, „− Cr 120.000“. */
+function signed(amount: number): string {
+  return `${amount < 0 ? '−' : '+'} ${price(Math.abs(amount))}`;
+}
+
+/**
+ * Der Reiter **Verkauf** (2026-11-28c, GUI-Handbuch *Werft*): das eigene Schiff mit den Beibooten seines
+ * Entwurfs, darunter jedes einzeln gekaufte Beiboot. Der Knopf nennt, was in die Kasse geht; ein Tipp
+ * öffnet den Kurzdialog mit der Rechnung.
+ */
+function SaleList({ rows, hideWhy, onSell }: { readonly rows: readonly SaleRow[]; readonly hideWhy: boolean; readonly onSell: (id: string) => void }) {
+  return (
+    <div className="shop-table" role="table" aria-label="Verkauf">
+      {rows.map((r) => (
+        <div key={r.id} className="shop-row ship-row" role="row">
+          <span role="cell" className="shop-name">
+            <span className="shop-label">{r.name}</span>
+            <span className="shop-meta mono">
+              {r.design}
+              {r.along === '' ? '' : ` · mit ${r.along}`}
+            </span>
+            <span className="shop-meta mono">{r.returned ? 'Dienstschiff · ohne Erlös' : `Wert ${price(r.value)}${r.payoff > 0 ? ` · Ablöse ${price(r.payoff)}` : ''}`}</span>
+            {r.blocker !== undefined && !hideWhy && <span className="yard-why">{r.blocker}</span>}
+          </span>
+          <span role="cell" className="shop-num">
+            <button type="button" className="shop-price yard-price" title={r.blocker} disabled={r.blocker !== undefined} onClick={() => onSell(r.id)}>
+              <span>{r.returned && r.net === 0 ? 'Zurückgeben' : signed(r.net)}</span>
+              {!(r.returned && r.net === 0) && <span className="shop-price-sub">{r.returned ? 'zurückgeben' : 'verkaufen'}</span>}
+            </button>
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Die Rechnung im Kurzdialog des Verkaufs: je Schiff und Beiboot Erlös und Ablöse, unten was in die Kasse geht. */
+function SaleBill({ row }: { readonly row: SaleRow }) {
+  return (
+    <dl className="profile yard-bill">
+      {row.returned && (
+        <div>
+          <dt>{row.name}</dt>
+          <dd>zurück an den Scout Service</dd>
+        </div>
+      )}
+      {row.lines.map((l) => (
+        <div key={l.name}>
+          <dt>{l.name}</dt>
+          <dd>
+            {price(l.value)}
+            {l.payoff > 0 ? ` · Ablöse − ${price(l.payoff)}` : ''}
+          </dd>
+        </div>
+      ))}
+      {row.along !== '' && (
+        <div>
+          <dt>Beiboote des Entwurfs</dt>
+          <dd>gehen mit ({row.along})</dd>
+        </div>
+      )}
+      <div>
+        <dt>In die Kasse</dt>
+        <dd>{signed(row.net)}</dd>
+      </div>
+    </dl>
   );
 }
 

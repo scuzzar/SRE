@@ -26,7 +26,7 @@ import { characteristics } from './rules';
 import { bookingKinds, shipCosts, shipIncomes, validateBookings, type Booking } from './shop';
 import { cargoKinds, checkTrade, firstWorldOf, freightSizes, legacyHold, type Cargo, type Market } from './trade';
 import type { Ship } from './ship';
-import { storedTurrets } from './ship';
+import { legacyServiceShip, storedTurrets } from './ship';
 import { checkTrip } from './trip';
 import { battlePhases, checkFlight, type Departure, type SystemFlight } from './flight';
 import { checkVoyage } from './voyage';
@@ -389,6 +389,9 @@ const ShipSchema = z.object({
   loanBalance: z.number().int().min(0).optional(),
   nextPaymentDay: z.number().int().min(0).optional(),
   berthedSince: z.number().int().min(0).optional(),
+  /** Baudatum und Dienstschiff (2026-11-28c); fehlen in Dateien von vorher. */
+  builtDay: z.number().int().optional(),
+  serviceShip: z.boolean().optional(),
   retired: z.boolean().default(false),
   software: z.array(z.object({ program: z.string().min(1), slot: SoftwareSlotSchema.optional() })).default([]),
   /** Die besetzten Posten (2026-11-22d); fehlt die Liste, ist jeder Posten des Schiffs frei. */
@@ -667,7 +670,7 @@ function readCampaignFile(text: string, id: CampaignId, stampOf: (file: { readon
         const { cargo, ...ship } = s;
         // Fracht von vor den Ladungen (2026-11-27): eine Ladung ohne Ziel, die nie Geld bringt.
         const hold = s.hold?.map((c) => stripped(c) as Cargo) ?? legacyHold(cargo, (s.place === undefined ? undefined : placeFromFile(s.place).world) ?? (file.location === undefined ? undefined : placeFromFile(file.location).world) ?? firstWorldOf(file.hexes.map(hexOf)));
-        return stripped({ ...ship, hold: hold.length === 0 ? undefined : hold, fares: s.fares?.length ? s.fares.map((f) => ({ ...f })) : undefined, mailContract: s.mailContract === true ? true : undefined, turrets: turretsFromFile(s), software: softwareFromFile(s), crew: crewFromFile(s, characters), aboard: s.aboard === true ? true : undefined, inOrbit: s.inOrbit === true ? true : undefined, inHold: s.inHold === true ? true : undefined, ...(s.place === undefined ? {} : { place: placeFromFile(s.place) }) }) as Ship;
+        return stripped({ ...ship, hold: hold.length === 0 ? undefined : hold, fares: s.fares?.length ? s.fares.map((f) => ({ ...f })) : undefined, mailContract: s.mailContract === true ? true : undefined, builtDay: s.builtDay ?? file.day, serviceShip: s.serviceShip === true || (s.builtDay === undefined && legacyServiceShip(s)) ? true : undefined, turrets: turretsFromFile(s), software: softwareFromFile(s), crew: crewFromFile(s, characters), aboard: s.aboard === true ? true : undefined, inOrbit: s.inOrbit === true ? true : undefined, inHold: s.inHold === true ? true : undefined, ...(s.place === undefined ? {} : { place: placeFromFile(s.place) }) }) as Ship;
       }),
       ...(file.markets === undefined || file.markets.length === 0 ? {} : { markets: file.markets.map((m) => ({ ...m, goods: [...m.goods], purchases: [...m.purchases], sales: [...m.sales], bought: m.bought.map((b) => ({ ...b })), freight: m.freight.map((f) => ({ to: f.to, dice: f.dice.map((d) => (d === null ? null : [...d])), dm: f.dm, lots: f.lots.map((l) => ({ ...l })) })), passengers: m.passengers.map((p) => ({ ...p, highDice: [...p.highDice], middleDice: [...p.middleDice], lowDice: [...p.lowDice] })), messages: m.messages.map((x) => ({ to: x.to, dice: [x.dice[0], x.dice[1]] as const, die: x.die, taken: x.taken })) })) as Market[] }),
       stash: file.stash.map((p) => stripped({ ...p, ...(p.parked === undefined ? {} : { parked: placeFromFile(p.parked) }) }) as Possession),

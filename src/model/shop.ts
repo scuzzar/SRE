@@ -15,11 +15,11 @@ export type BookingKind = (typeof bookingKinds)[number];
  * Liegegebühr, Lebenserhaltung, Bewaffnung (2026-11-21g); seit dem Handel (2026-11-27) Wareneinkauf,
  * Teilkaufgebühr, Makler und ausgezahlter Topf der Low Lottery.
  */
-export const shipCosts = ['price', 'rate', 'fuel', 'berthing', 'lifeSupport', 'armament', 'repair', 'software', 'goods', 'handling', 'broker', 'lottery'] as const;
+export const shipCosts = ['price', 'rate', 'fuel', 'berthing', 'lifeSupport', 'armament', 'repair', 'software', 'goods', 'handling', 'broker', 'lottery', 'payoff'] as const;
 export type ShipCost = (typeof shipCosts)[number];
 
 /** Wofür eine Einnahme des Schiffs ist (2026-11-27): Fracht, Passage, Ware, Postvertrag, private Botschaft. */
-export const shipIncomes = ['freight', 'passage', 'goods', 'mail', 'message'] as const;
+export const shipIncomes = ['freight', 'passage', 'goods', 'mail', 'message', 'sale'] as const;
 export type ShipIncome = (typeof shipIncomes)[number];
 
 /** Die laufenden Kosten: alles außer Kauf, Anzahlung, Bewaffnung, Software und Wareneinkauf (2026-11-21g, 2026-11-22d, 2026-11-27). Sie stehen in der Monatsabrechnung. */

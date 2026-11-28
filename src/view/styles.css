@@ -10092,6 +10092,11 @@ button:disabled {
   font-size: 13px;
 }
 
+/* Die Rechnung im Kurzdialog des Verkaufs (2026-11-28c): eingerückt wie die Unterzeile. */
+.yard-bill {
+  margin: 0 16px 8px;
+}
+
 .yard-options {
   margin: 0 16px 8px;
   display: grid;

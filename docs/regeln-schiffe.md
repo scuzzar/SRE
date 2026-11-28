@@ -49,7 +49,7 @@ dabei.
 | Regel | Quelle | App |
 |---|---|---|
 | [Schiffsarten und Begriffe](#schiffsarten-und-begriffe) | SR 31 | ✔ (Begriffe in App und Modell; Small Craft als eigene Entwürfe unter 100 t, 2026-11-21b) |
-| [Schiffskauf und Finanzierung](#schiffskauf-und-finanzierung) | SR 29 | ◐ (Kauf in der Werft bar oder mit Bankkredit: 20 % Anzahlung, 480 Monatsraten, Restschuld; Ship-Vorteil der Abmusterung; 2026-11-16, Monatsende 2026-11-17b; Small Craft ebenso, 2026-11-21c; nur an einer Werft: an Raumhafen A jeder Entwurf, an B nur Small Craft ohne Jump Drive, sonst nirgends – 2026-11-28. Wirtschaftsplan, subventionierte Schiffe, Bauzeit, eigene Entwürfe, gebrauchte Schiffe und Pfändung bei Zahlungsverzug ○) |
+| [Schiffskauf und Finanzierung](#schiffskauf-und-finanzierung) | SR 29 | ◐ (Kauf in der Werft bar oder mit Bankkredit: 20 % Anzahlung, 480 Monatsraten, Restschuld; Ship-Vorteil der Abmusterung; 2026-11-16, Monatsende 2026-11-17b; Small Craft ebenso, 2026-11-21c; nur an einer Werft: an Raumhafen A jeder Entwurf, an B nur Small Craft ohne Jump Drive, sonst nirgends – 2026-11-28; Verkauf in der Werft (Hausregel) und Merchant-Vorteil mit vollem Kredit – 2026-11-28c. Wirtschaftsplan, subventionierte Schiffe, Bauzeit, eigene Entwürfe, gebrauchte Schiffe und Pfändung bei Zahlungsverzug ○) |
 | [Laufende Kosten](#laufende-kosten) | SR 30 | ◐ ✱ (Monatsabrechnung mit Raten, Treibstoff und Lebenserhaltung, 2026-11-17b; unraffinierter Treibstoff vom Gasriesen, 2026-11-21f; Lebenserhaltung der Fahrgäste, 2026-11-27. Routinewartung und Heuer ○) |
 | [Einnahmen](#einnahmen) | SR 30 | ✔ ✱ (Fracht, Passagiere und Post seit 2026-11-27; Stand und Hausregeln in [`regeln-handel.md`](regeln-handel.md)) |
 | [Hafengebühren und Handelsbräuche](#hafengebühren-und-handelsbräuche) | SR 31 | ◐ (Berthing Costs ✔ ✱, 2026-11-17b; Shuttle-Service, Charter und örtlich niedrigere Gebühren ○) |
@@ -109,6 +109,23 @@ dabei.
 - **Standardentwürfe** sind 10 % günstiger als ein gleichwertiger Eigenentwurf und schneller gebaut;
   gebrauchte Standardschiffe (10–40 Jahre alt) kosten 10–40 % weniger, nach Ermessen der
   Spielleitung.
+
+### Ship-Vorteil der Abmusterung
+
+*Mustering-out Benefits, Free Trader (Regeltext vom Owner, 28. November 2026; Seite noch
+nachzutragen).*
+
+- Der **Type A Free Trader** (200 t, Fracht und Passagiere) als Vorteil gibt den Besitz des
+  Schiffs, aber auch die **Monatsraten (etwa Cr150.000) für die nächsten 40 Jahre**. Treibstoff,
+  Crew und andere Kosten trägt der Charakter.
+- **Jeder weitere** Ship-Vorteil steht für **zehn Jahre Besitz**: Das Schiff ist zehn Jahre älter,
+  die Laufzeit der Raten zehn Jahre kürzer. Mit **fünf** Ship-Vorteilen (einer für das Schiff, vier
+  für die vier Zehnjahresabschnitte) gehört es einem schuldenfrei; es ist dann 40 Jahre alt.
+- **Stand in der App:** ● Seit 2026-11-28c: der Merchant-Vorteil gibt ein neues Schiff mit
+  200 % Kreditsumme und 480 Raten, jeder weitere macht es 10 Jahre älter und streicht 120 Raten.
+  Verkaufen lässt sich ein Schiff in der Werft (Hausregel: Preis minus 10 % und 1 % je Jahr,
+  Restschuld mit 40 % abgelöst), siehe [`modell/schiffe.md`](modell/schiffe.md) unter *Schiff
+  verkaufen*.
 
 ---
 
