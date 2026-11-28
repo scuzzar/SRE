@@ -810,3 +810,11 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > nicht mehr gelöscht. Regeln in [`begegnung.md`](begegnung.md) unter *Begegnung im Log*. Der
 > Ausschnitt dazu liegt unter
 > [`changes/2026-11-29-begegnung-im-log.png`](../changes/2026-11-29-begegnung-im-log.png).
+
+> Am 29. November 2026 vorgeschlagen, **wartet auf Freigabe** (Kennzeichen **2026-11-29b**; Owner:
+> „Bei einer Reise auch ein Eintrag. Start der Reise bis Ende einer Reise wird dann zu einem Punkt
+> zusammengefasst, auch wenn unterwegs noch was passiert ist“): **Ankunft im Log.** Kommt eine Reise
+> an, steht ein Eintrag `Arrival`, der auf ihren Abflug verweist (`jump` bzw. `inSystem`). Von
+> Abflug bis Ankunft fasst der Log alles zu einer Zeile zusammen, ebenso eine Fahrt vom ersten bis
+> zum letzten Reisetag. Regeln in [`reise.md`](reise.md) unter *Unterwegs*. Der Ausschnitt dazu
+> liegt unter [`changes/2026-11-29b-ankunft-im-log.png`](../changes/2026-11-29b-ankunft-im-log.png).

@@ -95,6 +95,9 @@ Aus [`docs/regeln-kampf.md`](docs/regeln-kampf.md), noch offen:
 - [ ] **Begegnung im Log** (Vorschlag 2026-11-29 in [`docs/modell/begegnung.md`](docs/modell/begegnung.md),
   wartet auf Freigabe): Einträge für Beginn und Ende der Begegnung, am Ende der Ausgang des Kampfs
   (wer als Letzter steht, welche SC tot und bewusstlos sind).
+- [ ] **Ankunft im Log** (Vorschlag 2026-11-29b in [`docs/modell/reise.md`](docs/modell/reise.md),
+  wartet auf Freigabe): Eintrag bei der Ankunft einer Reise; Abflug bis Ankunft (und eine Fahrt)
+  stehen im Log als eine Zeile, auch mit Begegnungen und Kämpfen unterwegs.
 
 ## Raumkampf
 

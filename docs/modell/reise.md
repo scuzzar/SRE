@@ -192,6 +192,24 @@ weiter. Entscheidungen des Owners vom 22. November 2026 sind als solche genannt;
 - **Weiterreise aus dem Systemflug** (2026-11-22b) beginnt die Reise ebenso; die Prüfung der Ankunft
   kommt nach ihren Tagen.
 - **Reisen von vorher** sind sofort angekommen und haben keine `Voyage`.
+- **Ankunft im Log** (Vorschlag 2026-11-29b, **wartet auf Freigabe**; Owner, 29. November 2026:
+  „Bei einer Reise auch ein Eintrag. Start der Reise bis Ende einer Reise wird dann zu einem Punkt
+  zusammengefasst, auch wenn unterwegs noch was passiert ist“). Bei der Ankunft kommt ein Eintrag
+  **`Arrival`** in den Log, der auf den Abflug verweist (`jump` bzw. `inSystem`, genau einer, wie bei
+  `Voyage`). Er zeigt „Ankunft auf Regina“; Kälteschlaf und Lotterie bleiben an der Reise.
+  - *Zusammengefasst* (nur Anzeige): Alles von der Reise bis zu ihrer Ankunft steht im Log als
+    **eine Zeile**, standardmäßig eingeklappt, auch Begegnungen, Kämpfe, Tests, Notizen und
+    Deutungen unterwegs: links „Reise · Kessra → Regina“ (bzw. „Reise im System“), rechts
+    „angekommen“ und die Tage. Ein Tipp klappt sie auf, „Zusammenfassung zuklappen“ wieder zu.
+  - *Aufgeklappt* gelten darin wieder die Zusammenfassungen des Logs (Owner: „wenn innerhalb der
+    Reise 4 Tage hintereinander vergehen wieder zusammenfassen“): vier Reisetage hintereinander
+    stehen als „4 Tage vergangen“, ein Kampf als eine Zeile, jede wieder einzeln aufklappbar.
+  - *Unterwegs* steht der neueste Eintrag groß unter der Zeile, damit man sieht, was gerade passiert;
+    rechts steht „unterwegs · noch 3 Tage“.
+  - ⚑ *Fahrt am Boden* (`Trip`): Sie hat keinen eigenen Eintrag beim Losfahren; ihr erster Reisetag
+    ist der Anfang, der Reisetag mit `arrived` das Ende. Dazwischen fasst der Log ebenso alles zu
+    einer Zeile „Fahrt · 4 Reisetage“ zusammen (bisher nur Reisetage und ihre Tests).
+  - *Reisen von vorher* haben keine Ankunft im Log: Sie bleiben, wie sie sind.
 
 ## Low Passage
 

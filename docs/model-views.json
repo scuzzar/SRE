@@ -824,6 +824,15 @@
         "LogEntry",
         "Character"
       ]
+    },
+    {
+      "id": "2026-11-29b",
+      "file": "2026-11-29b-ankunft-im-log",
+      "title": "Ankunft im Log: Kommt eine Reise an (Sprung oder Reise im System), steht ein Eintrag Arrival, der auf ihren Abflug verweist; von Abflug bis Ankunft fasst der Log alles zu einer Zeile zusammen, auch Begegnungen und Kämpfe unterwegs",
+      "approved": false,
+      "show": [
+        "LogEntry"
+      ]
     }
   ]
 }

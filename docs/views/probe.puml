@@ -125,6 +125,7 @@ hide <<browser>> stereotype
   class MonthEnd $reise
   class CheckRoll $reise
   class Journey $reise
+  class Arrival $reise $newClass("2026-11-29b")
   class SystemJourney $reise
 
 ' Entwürfe: flüchtig, zwischen zwei Eingaben da, nie gespeichert (im Code: model/draft/)
@@ -182,6 +183,7 @@ LogEntry <|-- CheckRoll
 LogEntry <|-- Journey
 LogEntry <|-- MonthEnd
 LogEntry <|-- SystemJourney
+LogEntry <|-$newArrow("2026-11-29b")- Arrival
 
 ' Charaktererschaffung und Lebenslauf
 
