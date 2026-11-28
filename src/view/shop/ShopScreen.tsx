@@ -92,7 +92,7 @@ export function ShopScreen({ view, onClose }: { view: Snapshot; onClose?: (() =>
         {!shop.world ? (
           <p className="log-empty">Die Gruppe ist auf keiner Welt. Auf der Sektorkarte eine fertige Welt öffnen und „Gruppe platzieren“ wählen; dann lässt sich dort einkaufen.</p>
         ) : area === 'weapons' ? (
-          <WeaponCounter shop={shop} hintHidden={view.shopHintHidden} onBuy={buy} />
+          <WeaponCounter shop={shop} hintHidden={view.hiddenHints.includes('shop')} onBuy={buy} />
         ) : area === 'sell' ? (
           <SaleCounter stash={shop.stash} owner={owner} onSell={(member, item) => setSelling({ member, item })} />
         ) : area === 'armor' ? (
@@ -166,7 +166,7 @@ function WeaponCounter({ shop, hintHidden, onBuy }: { shop: ShopView; hintHidden
           <p className="muted shop-hint">
             <b className="shop-skilled-sample">Fett</b>: {owner.name} hat die Fertigkeit. Ein Tipp auf den Preis kauft eins für {owner.name}; die goldene Zahl in der Ecke: so viele sind schon da.
           </p>
-          <button type="button" className="icon-button" aria-label="Hinweis ausblenden" onClick={() => game.hideShopHint()}>
+          <button type="button" className="icon-button" aria-label="Hinweis ausblenden" onClick={() => game.hideHint('shop')}>
             <CloseIcon />
           </button>
         </div>

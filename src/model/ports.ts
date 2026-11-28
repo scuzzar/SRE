@@ -15,6 +15,13 @@ import type { CloudFile, DeckFile, DeckMark, SyncMark } from './sync';
 export const TRAY_STOPS = ['hidden', 'collapsed', 'half', 'full'] as const;
 export type TrayStop = (typeof TRAY_STOPS)[number];
 
+/**
+ * Die Hinweise, die ein Gerät behalten kann, nachdem sie weggeklickt wurden (GUI-Handbuch *Meldung und
+ * Hinweis*): der Satz über den Waffen im Shop und die drei Erklärsätze in der Werft (2026-11-28).
+ */
+export const HINT_IDS = ['shop', 'yardArmament', 'yardShips', 'yardCraft'] as const;
+export type HintId = (typeof HINT_IDS)[number];
+
 /** Die Zufallsquelle. Physische Würfel (später) sind eine zweite Umsetzung. */
 export interface Random {
   /** Eine ganze Zahl von `min` bis `max`, beide eingeschlossen. */
@@ -43,9 +50,9 @@ export interface CampaignRepository {
   /** Ob die Charakterleiste eingeklappt ist, merkt sich das Gerät; zum Spielstand gehört es nicht. */
   loadStripCollapsed(): Promise<boolean>;
   saveStripCollapsed(collapsed: boolean): Promise<void>;
-  /** Ob der Hinweis über den Waffen im Shop weggeklickt ist, merkt sich das Gerät; zum Spielstand gehört es nicht. */
-  loadShopHintHidden(): Promise<boolean>;
-  saveShopHintHidden(hidden: boolean): Promise<void>;
+  /** Welche Hinweise auf diesem Gerät schon weggeklickt sind, merkt es sich; zum Spielstand gehört das nicht. */
+  loadHiddenHints(): Promise<readonly HintId[]>;
+  saveHiddenHint(id: HintId): Promise<void>;
   /** Auf welcher Stufe das Ziehblatt steht, merkt sich das Gerät; zum Spielstand gehört es nicht. */
   loadTrayStop(): Promise<TrayStop | undefined>;
   saveTrayStop(stop: TrayStop): Promise<void>;

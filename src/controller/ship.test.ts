@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Random } from '../model';
-import { countingKeys, fixedClock, fixedRandom, memoryDownload, memoryRepository } from '../model/testing';
+import { book, createCampaign, type Campaign, type Random } from '../model';
+import { atStarport, countingKeys, fixedClock, fixedRandom, memoryDownload, memoryRepository } from '../model/testing';
 import { GameController } from './game';
 
 async function started(random: Random = fixedRandom(), repository = memoryRepository(), download = memoryDownload()) {
@@ -54,6 +54,7 @@ describe('Bereich Schiff', () => {
     fund(game, 40_000_000);
     // Die Yacht hat 11 t Laderaum: ein Fighter (10 t) passt, ein Launch (20 t) nicht.
     const yard = game.snapshot().ship!.yard;
+    expect(game.snapshot().ship!.freeCargo).toBe(11);
     expect(yard.find((d) => d.designId === 'launch')!.blocker).toMatch(/20 t im Laderaum; frei sind 11 t/);
     expect(yard.find((d) => d.designId === 'fighter')).toMatchObject({ becomes: 'Beiboot von Kestrel, im Laderaum (10 t)', blocker: undefined });
     game.buyShipDesign('fighter', 'cash');
@@ -64,6 +65,36 @@ describe('Bereich Schiff', () => {
       ['Beiboot 1', 'an Bord'],
       ['Beiboot 2', 'im Laderaum'],
     ]);
+  });
+
+  it('verkauft an Raumhafen C nichts, an B nur Small Craft und ohne Ort gar nichts (SR 29, 2026-11-28)', async () => {
+    // Eine Kampagne ohne Schiff, aber mit Geld, die Gruppe auf einer Welt mit dem Raumhafen `port`.
+    const at = (port: 'A' | 'B' | 'C' | 'X'): Campaign => atStarport(book(createCampaign([], 'Werft', 'k1'), 'income', 45_000_000, fixedClock()), port);
+    const { game } = await started(fixedRandom(), memoryRepository(at('C')));
+    game.showScreen('ship');
+    const view = game.snapshot().ship!;
+    expect(view.yardPlace).toEqual({ name: 'Werftwelt', port: 'C' });
+    expect(view.shipsBlocker).toMatch(/Hier gibt es keine Werft/);
+    expect(view.craftBlocker).toMatch(/Hier gibt es keine Werft/);
+    expect(view.yard.every((d) => !d.affordable)).toBe(true);
+    game.buyShipDesign('S', 'cash');
+    expect(game.snapshot().ship!.error).toMatch(/Hier gibt es keine Werft/);
+
+    // Raumhafen B: die Standardentwürfe sind gesperrt, die Small Craft nicht.
+    const b = await started(fixedRandom(), memoryRepository(at('B')));
+    const atB = b.game.snapshot().ship!;
+    expect(atB.shipsBlocker).toMatch(/Raumhafen B baut keine Schiffe mit Jump Drive/);
+    expect(atB.craftBlocker).toBeUndefined();
+    expect(atB.yard.find((d) => d.designId === 'S')?.blocker).toMatch(/Raumhafen B/);
+    expect(atB.yard.find((d) => d.designId === 'fighter')?.blocker).toBeUndefined();
+    b.game.buyShipDesign('fighter', 'cash');
+    expect(b.game.snapshot().ship!.ship?.designId).toBe('fighter');
+
+    // Ohne Aufenthaltsort verkauft die Werft nichts; ihr Ort ist dann leer.
+    const off = await started(fixedRandom(), memoryRepository(createCampaign([], 'Ohne Ort', 'k1')));
+    expect(off.game.snapshot().ship!.yardPlace).toBeUndefined();
+    expect(off.game.snapshot().ship!.shipsBlocker).toMatch(/Die Gruppe ist an keinem Ort/);
+    expect(off.game.snapshot().ship!.craftBlocker).toMatch(/Die Gruppe ist an keinem Ort/);
   });
 
   it('bei der Bank entstehen Kreditsumme, Restschuld und Rate', async () => {
@@ -188,13 +219,15 @@ describe('Deckpläne im Bereich Schiff', () => {
   });
 
   it('bleiben beim Wechsel zwischen Kampagnen mit demselben Entwurf zu sehen', async () => {
-    const { game, repository } = await started();
+    // Beide Kampagnen stehen an Raumhafen A; gekauft wird nur an einer Werft (SR 29).
+    const repository = memoryRepository(atStarport(createCampaign([], 'Erste', 'k1')), atStarport(createCampaign([], 'Zweite', 'k2')));
+    const { game } = await started(fixedRandom(), repository);
     const first = game.snapshot().campaign.id;
     fund(game, 45_000_000);
     game.buyShipDesign('A', 'cash');
     await game.addDeckPlan(png);
-    game.createCampaign('Zweite');
-    const second = game.snapshot().campaign.id;
+    const second = 'k2';
+    game.openCampaign(second);
     fund(game, 45_000_000);
     game.buyShipDesign('A', 'cash');
     await tick();

@@ -21,6 +21,7 @@ import {
   patronNpcBlocker,
   roleOf,
   type NpcRole,
+  type HintId,
   type TrayStop,
   type PatronRoll,
   dateLabel,
@@ -366,8 +367,8 @@ export interface Snapshot {
   readonly focus: string | undefined;
   /** Die Charakterleiste ist eingeklappt. */
   readonly stripCollapsed: boolean;
-  /** Der Hinweis über den Waffen im Shop ist weggeklickt. */
-  readonly shopHintHidden: boolean;
+  /** Die weggeklickten Hinweise (Shop und Werft); das Gerät merkt sie sich. */
+  readonly hiddenHints: readonly HintId[];
   /** Auf welcher Stufe das Ziehblatt steht. */
   readonly trayStop: TrayStop;
   /** Die NSC-Liste: die dauerhaften NSC, nach Welt und Rolle gruppiert. */
@@ -1614,8 +1615,8 @@ export interface ControllerState {
   readonly opened: string | undefined;
   /** Die Charakterleiste ist eingeklappt; das Gerät merkt es sich. */
   readonly stripCollapsed: boolean;
-  /** Der Hinweis über den Waffen im Shop ist weggeklickt; das Gerät merkt es sich. */
-  readonly shopHintHidden: boolean;
+  /** Die weggeklickten Hinweise (Shop und Werft); das Gerät merkt sie sich. */
+  readonly hiddenHints: readonly HintId[];
   /** Auf welcher Stufe das Ziehblatt steht; das Gerät merkt es sich. */
   readonly trayStop: TrayStop;
   /** Index des Logeintrags, dessen Würfelbühne offen ist. */
@@ -2983,7 +2984,7 @@ function pickingView(state: ControllerState, campaign: Campaign): { readonly tit
 
 export function buildSnapshot(state: ControllerState): Snapshot {
   const { campaign } = state;
-  const base = { sync: state.sync, conflicts: state.conflicts.map((c) => conflictView(c, state.campaigns)), persistent: state.persistent, durable: state.durable, storageError: state.storageError, elsewhere: state.elsewhere, notice: state.notice, screen: state.screen, stripCollapsed: state.stripCollapsed, shopHintHidden: state.shopHintHidden, trayStop: state.trayStop, difficulties, skills, items };
+  const base = { sync: state.sync, conflicts: state.conflicts.map((c) => conflictView(c, state.campaigns)), persistent: state.persistent, durable: state.durable, storageError: state.storageError, elsewhere: state.elsewhere, notice: state.notice, screen: state.screen, stripCollapsed: state.stripCollapsed, hiddenHints: state.hiddenHints, trayStop: state.trayStop, difficulties, skills, items };
   if (!campaign) {
     return { ...base, ready: false, campaign: { id: '', name: '' }, campaigns: [], campaignSheet: undefined, taskPage: false, log: [], logDays: [], time: undefined, checks: undefined, legal: undefined, journey: undefined, systemJourney: undefined, trip: undefined, tripPlan: undefined, tripNote: undefined, tripRoll: undefined, encounterRoll: undefined, encounterChoice: undefined, travel: undefined, card: undefined, names: undefined, characters: [], focus: undefined, dead: [], npcRun: undefined,
     npcs: { all: false, here: undefined, worlds: [], dead: [], total: 0, roles: [], services: [], generateBlocker: undefined, termsGoal: [], placing: undefined }, missions: { open: [], done: [], failed: [], retired: [], editor: undefined, picking: undefined, here: undefined, hereBlocker: undefined, persons: [], clients: [] }, retired: [], task: undefined, combat: undefined, patron: undefined, rumor: undefined, shop: undefined, trade: undefined, hold: undefined, settlement: undefined, marketBlocker: undefined, orders: undefined, ship: undefined, stash: { items: [], members: [], load: 0, capacity: 0, burden: 0, error: undefined }, location: undefined, result: undefined, editor: undefined, generation: undefined, generationRunning: false, sector: [], worlds: [], world: undefined, globe: undefined, worldCard: false, landing: undefined, shipCheck: undefined, shipEncounter: undefined, space: undefined, spaceVolley: undefined, globeFocus: undefined, selected: undefined, picking: undefined };

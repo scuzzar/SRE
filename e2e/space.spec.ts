@@ -138,11 +138,18 @@ test('Werft und Raumkampf: der Beam Laser der Demo-Yacht, ein fremdes Schiff von
   await page.getByRole('button', { name: 'Werft', exact: true }).click();
   const yard = page.getByRole('region', { name: 'Werft' });
   await expect(yard).toContainText('Bewaffnung von Kestrel');
-  // Die Demo bringt einen Beam Laser mit; ausbauen fragt erst nach.
-  await expect(yard).toContainText('Beam Laser ✕');
-  await yard.getByRole('button', { name: 'Beam Laser ✕' }).click();
-  await expect(yard.getByRole('button', { name: /ausbauen\? \(kein Erlös\)/ })).toBeVisible();
+  // Die Demo bringt einen Beam Laser mit; er steht als Chip, und ausbauen fragt im Kurzdialog nach (2026-11-28).
+  const loaded = yard.getByRole('button', { name: 'Beam Laser in Hardpoint 1 ausbauen' });
+  await expect(loaded).toBeVisible();
+  await loaded.click();
+  const ask = page.getByRole('dialog', { name: 'Beam Laser ausbauen?' });
+  await expect(ask).toContainText('Dafür gibt es kein Geld zurück.');
   await page.keyboard.press('Escape');
+  await expect(ask).toHaveCount(0);
+  await expect(loaded).toBeVisible();
+  // Die Werft füllt jetzt das ganze Ziehblatt; vor dem Start muss sie geschlossen sein (2026-11-28).
+  await page.getByRole('button', { name: 'Werft schließen' }).click();
+  await expect(yard).toHaveCount(0);
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
   const card = page.getByRole('region', { name: 'Systemflug' });
   await card.getByRole('button', { name: 'Von Hand …' }).click();
@@ -172,28 +179,48 @@ test('Werft und Raumkampf: der Beam Laser der Demo-Yacht, ein fremdes Schiff von
   await expect(card).toContainText('Raumrunde 2');
 });
 
-test('Werft: Bewaffnung sagt, wenn die Kasse nicht reicht, und baut mit Geld ein (2026-11-28)', async ({ page }) => {
+test('Werft: die Kasse sagt, wenn sie nicht reicht, und der Kurzdialog baut eine Waffe ein (2026-11-28)', async ({ page }) => {
   await page.goto('/');
   await openHomeGlobe(page);
   await openTab(page, 'Schiff');
   await page.getByRole('button', { name: 'Werft', exact: true }).click();
   const yard = page.getByRole('region', { name: 'Werft' });
-  // Die Demo hat Cr 5.000; der billigste Turret kostet Cr 200.000.
-  await expect(yard).toContainText('In der Kasse: Cr 5.000. Für Turrets und Waffen reicht das nicht; das Billigste kostet Cr 200.000.');
-  const weapon = yard.getByRole('combobox', { name: 'Waffe in Turret 1 einbauen' });
-  await expect(weapon.locator('option', { hasText: 'Pulse Laser · MCr 0,50 · Kasse zu klein' })).toBeDisabled();
+  // Die Demo hat Cr 5.000; die Kasse steht im Kapazitätskopf und wird rot, weil nichts im Reiter bezahlbar ist.
+  const funds = yard.getByRole('group', { name: 'Kapazität' });
+  await expect(funds).toContainText('Cr 5.000');
+  await expect(funds.locator('.tile-text')).toHaveClass(/negative/);
+  // Rot ist mehr als eine Klasse: die Zahl muss es auch zeigen (GUI-Handbuch *Kapazitätskopf*).
+  await expect(funds.locator('.tile-text')).toHaveCSS('color', 'rgb(239, 90, 95)');
+  // Der offene Unterreiter ist deutlich markiert, die anderen nicht (Entwurf Bild 1, 2026-11-28).
+  await expect(yard.getByRole('tab', { name: 'Mein Schiff', exact: true })).toHaveCSS('background-color', 'rgb(236, 234, 228)');
+  await expect(yard.getByRole('tab', { name: 'Schiffe', exact: true })).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  const add = yard.getByRole('button', { name: 'Waffe in Hardpoint 1 einbauen' });
+  await add.click();
+  const sheet = page.getByRole('dialog', { name: 'Waffe in Hardpoint 1' });
+  await expect(sheet).toContainText('Double Turret · Platz 2 von 2');
+  // Was die Kasse nicht hergibt, steht ausgegraut da und sagt es; ohne Wahl hat der Knopf keinen Preis.
+  await expect(sheet.getByRole('radio', { name: /Pulse Laser/ })).toBeDisabled();
+  await expect(sheet.getByRole('radio', { name: /Pulse Laser/ })).toContainText('Kasse zu klein');
+  await expect(sheet.getByRole('button', { name: 'Einbauen' })).toBeDisabled();
   await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
 
   await openPeople(page, 'Kasse');
   await page.getByRole('spinbutton').first().fill('1000000');
   await page.getByRole('button', { name: 'Einnahme buchen' }).click();
   await openTab(page, 'Schiff');
   await page.getByRole('button', { name: 'Werft', exact: true }).click();
-  await expect(yard).toContainText('In der Kasse: Cr 1.005.000. Ausgegraut ist, was die Kasse nicht hergibt.');
-  await yard.getByRole('combobox', { name: 'Waffe in Turret 1 einbauen' }).selectOption('pulse-laser');
-  await expect(yard.getByRole('button', { name: 'Pulse Laser ✕' })).toBeVisible();
-  await expect(yard).toContainText('Double Turret (2/2)');
-  await expect(yard).toContainText('In der Kasse: Cr 505.000.');
+  await expect(funds).toContainText('MCr 1,01');
+  await yard.getByRole('button', { name: 'Waffe in Hardpoint 1 einbauen' }).click();
+  const fill = page.getByRole('dialog', { name: 'Waffe in Hardpoint 1' });
+  await fill.getByRole('radio', { name: /Pulse Laser/ }).click();
+  await fill.getByRole('button', { name: 'Einbauen · MCr 0,50' }).click();
+  // Eingebaut: der Dialog ist zu, der Hardpoint ist voll, die Kasse hat sich geändert.
+  await expect(fill).toHaveCount(0);
+  await expect(yard.getByRole('button', { name: 'Pulse Laser in Hardpoint 1 ausbauen' })).toBeVisible();
+  await expect(yard.locator('.yard-hp-n')).toHaveText('2/2');
+  // 1.005.000 weniger die 500.000 für den Pulse Laser; ab Cr 200.000 zeigt die Kachel MCr.
+  await expect(funds).toContainText(/MCr 0,5\d/);
 });
 
 test('Highport (2026-11-28b): in der Liste Orte antippen, Route mit dem Shuttle, Gruppe hinsetzen', async ({ page }) => {
@@ -290,22 +317,31 @@ test('Detailseite Schaden: nach dem Kampf Treffer auswählen und in der Werft re
   }
   await card.getByRole('button', { name: 'Systemflug beenden' }).click();
   await page.getByRole('button', { name: 'Raumkarte schließen' }).first().click();
-  const open = page.getByRole('button', { name: 'Schaden: Treffer ansehen und reparieren' });
-  if (!(await open.isVisible())) await openTab(page, 'Schiff');
-  await open.click();
+  // Der Weg über die Werft: im Reiter Mein Schiff steht die Zeile Schaden (2026-11-28). Im Desktop-Modus
+  // schlösse ein zweiter Klick auf den offenen Bereich das Panel, darum wird der Knopf nur geholt, wenn er fehlt.
+  const werft = page.getByRole('button', { name: /^Werft( öffnen)?$/ });
+  if (!(await werft.isVisible())) await openTab(page, 'Schiff');
+  await werft.click();
+  const yard = page.getByRole('region', { name: 'Werft' });
+  await expect(yard.getByRole('tab', { name: 'Mein Schiff', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await yard.getByRole('button', { name: 'Schaden: Treffer ansehen und reparieren' }).click();
   const sheet = page.getByRole('region', { name: 'Schaden' });
   await expect(sheet).toContainText('Treffer · auswählen, was repariert wird');
   // In der Werft von Kessra (Raumhafen A): auswählen, die Werft nennt den Preis; die Kasse der Demo reicht nicht.
   const hit = sheet.getByRole('group', { name: 'Treffer' }).getByRole('button').first();
   await hit.click();
   await expect(hit).toHaveAttribute('aria-pressed', 'true');
-  const yard = page.getByRole('button', { name: /^Werft · .*MCr/ });
-  await expect(yard).toContainText('MCr 0,10');
-  await expect(yard).toBeDisabled();
+  const byYard = page.getByRole('button', { name: /^Werft · .*MCr/ });
+  await expect(byYard).toContainText('MCr 0,10');
+  await expect(byYard).toBeDisabled();
   // Selbst reparieren braucht Engineering-1; Kira Vant hat es nicht.
   await expandTray(page);
   await sheet.getByRole('group', { name: 'Wer repariert' }).getByRole('button', { name: /Kira Vant/ }).click();
   const self = page.getByRole('button', { name: /^Selbst reparieren/ });
   await expect(self).toBeDisabled();
   await expect(self).toHaveAttribute('title', /Engineering-1/);
+  // ✕ auf der Detailseite Schaden führt in den Reiter der Werft zurück, aus dem man kam.
+  await sheet.getByRole('button', { name: 'Schaden schließen' }).click();
+  await expect(yard).toBeVisible();
+  await expect(yard.getByRole('tab', { name: 'Mein Schiff', exact: true })).toHaveAttribute('aria-selected', 'true');
 });

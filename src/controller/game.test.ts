@@ -396,16 +396,17 @@ describe('Charakter oben: Probe im Orakel-Screen', () => {
     expect(again.snapshot().trayStop).toBe('collapsed');
   });
 
-  it('blendet den Hinweis im Shop aus; das Gerät merkt es sich über einen Neustart', async () => {
+  it('blendet die Hinweise aus; das Gerät merkt sie sich über einen Neustart', async () => {
     const { game, repository } = await started();
-    expect(game.snapshot().shopHintHidden).toBe(false);
-    game.hideShopHint();
+    expect(game.snapshot().hiddenHints).toEqual([]);
+    game.hideHint('shop');
+    game.hideHint('yardShips');
     await game.whenSaved();
-    expect(game.snapshot().shopHintHidden).toBe(true);
-    expect(repository.shopHintHidden).toBe(true);
+    expect(game.snapshot().hiddenHints).toEqual(['shop', 'yardShips']);
+    expect(repository.hiddenHints).toEqual(['shop', 'yardShips']);
     const again = new GameController({ repository, random: fixedRandom(), clock: fixedClock(), download: memoryDownload(), keys: countingKeys() });
     await again.init();
-    expect(again.snapshot().shopHintHidden).toBe(true);
+    expect(again.snapshot().hiddenHints).toEqual(['shop', 'yardShips']);
   });
 
   it('ein neu erschaffener Charakter steht oben, im Orakel-Screen', async () => {

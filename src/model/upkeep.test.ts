@@ -23,12 +23,13 @@ import {
   toCampaignFile,
   travel,
   travelShip,
+  without,
   type Campaign,
   hexFromFlat,
   type Hex,
   type MonthEnd,
 } from '.';
-import { fixedClock, fixedRandom, arriveNow } from './testing';
+import { fixedClock, fixedRandom, arriveNow, atStarport } from './testing';
 
 function world(column: number, row: number, name: string, starport = 12): Hex {
   return hexFromFlat({
@@ -54,6 +55,15 @@ const nowhere = (cr: number): Campaign => book(hexes, 'income', cr, clock, 'Test
 const onRegina = (cr: number): Campaign => setLocation(nowhere(cr), '0101');
 
 const weeks = (campaign: Campaign, n: number): Campaign => Array.from({ length: n }).reduce<Campaign>((c) => passTime(c, 'week', clock), campaign);
+
+/**
+ * Kauft das Schiff an Raumhafen A – gekauft wird nur an einer Werft (SR 29) – und stellt danach die
+ * Welt der Kampagne wieder her: ohne Aufenthaltsort fallen Liegegebühr und Hafenregeln weg.
+ */
+const buyAtYard = (campaign: Campaign, design: string, method: 'cash' | 'bank'): Campaign => {
+  const back = { ...buyShip(atStarport(campaign), design, method, clock), hexes: campaign.hexes };
+  return campaign.location === undefined ? without(back, 'location') : { ...back, location: campaign.location };
+};
 const monthEnds = (campaign: Campaign): MonthEnd[] => campaign.log.filter((e): e is MonthEnd => e.kind === 'monthEnd');
 
 describe('Monat im Imperialen Kalender (2026-11-17b)', () => {
@@ -74,13 +84,13 @@ describe('Monat im Imperialen Kalender (2026-11-17b)', () => {
 
 describe('Raten am Monatsende', () => {
   it('die erste Rate ist am ersten Monatsende fällig, das mindestens vier Wochen nach dem Kauf liegt', () => {
-    expect(activeShip(buyShip(nowhere(10_000_000), 'A', 'bank', clock)).nextPaymentDay).toBe(START_DAY + 28);
+    expect(activeShip(buyAtYard(nowhere(10_000_000), 'A', 'bank')).nextPaymentDay).toBe(START_DAY + 28);
     const midMonth = { ...nowhere(10_000_000), day: START_DAY + 9 };
-    expect(activeShip(buyShip(midMonth, 'A', 'bank', clock)).nextPaymentDay).toBe(START_DAY + 56);
+    expect(activeShip(buyAtYard(midMonth, 'A', 'bank')).nextPaymentDay).toBe(START_DAY + 56);
   });
 
   it('am Monatsende bucht die Bank die Rate, dann steht die Monatsabrechnung im Log', () => {
-    const bought = buyShip(nowhere(10_000_000), 'A', 'bank', clock);
+    const bought = buyAtYard(nowhere(10_000_000), 'A', 'bank');
     expect(monthEnds(weeks(bought, 3))).toEqual([]);
     const after = weeks(bought, 4);
     expect(after.day).toBe(START_DAY + 28);
@@ -94,14 +104,14 @@ describe('Raten am Monatsende', () => {
   });
 
   it('ohne Deckung bleibt die Rate offen: Hinweis, gleiche Restschuld, der Termin rückt trotzdem weiter', () => {
-    const after = weeks(buyShip(nowhere(7_416_000), 'A', 'bank', clock), 4);
+    const after = weeks(buyAtYard(nowhere(7_416_000), 'A', 'bank'), 4);
     expect(after.bookings.at(-1)).toMatchObject({ kind: 'ship', amount: 0, text: 'Rate nicht bezahlt', shipCost: 'rate' });
     expect(activeShip(after)).toMatchObject({ loanBalance: 74_160_000, nextPaymentDay: START_DAY + 56 });
     expect(fundsOf(after)).toBe(0);
   });
 
   it('die letzte Rate: Restschuld und Termin entfallen', () => {
-    const bought = buyShip(nowhere(10_000_000), 'A', 'bank', clock);
+    const bought = buyAtYard(nowhere(10_000_000), 'A', 'bank');
     const almost = { ...bought, ships: bought.ships.map((s) => ({ ...s, loanBalance: 154_500 })) };
     const ship = activeShip(weeks(almost, 4));
     expect(Object.keys(ship)).not.toContain('loanBalance');
@@ -126,7 +136,7 @@ describe('Monatsabrechnung', () => {
   });
 
   it('lässt sich nicht löschen, und die Kampagnendatei prüft ihre Verweise', () => {
-    const after = weeks(buyShip(nowhere(10_000_000), 'A', 'bank', clock), 4);
+    const after = weeks(buyAtYard(nowhere(10_000_000), 'A', 'bank'), 4);
     expect(() => removeLogEntry(after, after.log.length - 1)).toThrow('Monatsabrechnung');
     const back = fromCampaignFile(toCampaignFile(after), 'k2');
     expect(back.log.at(-1)).toEqual(after.log.at(-1));

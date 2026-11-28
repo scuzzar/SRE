@@ -1,6 +1,6 @@
 import Dexie, { type EntityTable, type Table } from 'dexie';
 import { cryptoKeys } from './keys';
-import { hexFromFlat, hexFromRolls, keepFocus, withHighports, type FlatHex, START_DAY, settleStash, storedTurrets, legacyHold, firstWorldOf, upgradeDistances, upgradeNpcs, upgradeOracle, type Campaign, type CampaignId, type CampaignRepository, type DeckMark, type DeckPlan, type Encounter, type Hex, type LegacyWorldRoll, type Ship, type SyncMark, type TrayStop, TRAY_STOPS } from '../model';
+import { hexFromFlat, hexFromRolls, keepFocus, withHighports, type FlatHex, START_DAY, settleStash, storedTurrets, legacyHold, firstWorldOf, upgradeDistances, upgradeNpcs, upgradeOracle, HINT_IDS, type Campaign, type CampaignId, type CampaignRepository, type DeckMark, type DeckPlan, type Encounter, type Hex, type HintId, type LegacyWorldRoll, type Ship, type SyncMark, type TrayStop, TRAY_STOPS } from '../model';
 
 /** Eine Kampagne liegt unter ihrer Id. */
 interface StoredCampaign {
@@ -17,6 +17,9 @@ interface Setting {
 const OPEN = 'open';
 /** Unter diesem Schlüssel steht, ob die Charakterleiste eingeklappt ist. */
 const STRIP = 'strip-collapsed';
+/** Weggeklickte Hinweise stehen unter diesem Schlüssel mit der Id des Hinweises dahinter. */
+const HINT = 'hint-';
+/** Der frühere eine Schlüssel für den Hinweis im Shop; ein weggeklickter Hinweis bleibt weg. */
 const SHOP_HINT = 'shop-hint-hidden';
 // Früher stand hier der Anteil der Höhe unter 'tray-height'; der neue Schlüssel lässt den alten Wert liegen.
 const TRAY = 'tray-stop';
@@ -92,12 +95,16 @@ export class DexieCampaignRepository implements CampaignRepository {
     await this.db.settings.put({ key: STRIP, value: String(collapsed) });
   }
 
-  async loadShopHintHidden(): Promise<boolean> {
-    return (await this.db.settings.get(SHOP_HINT))?.value === 'true';
+  async loadHiddenHints(): Promise<readonly HintId[]> {
+    const rows = await this.db.settings.toArray();
+    const ids = rows.filter((r) => r.key.startsWith(HINT) && r.value === 'true').map((r) => r.key.slice(HINT.length));
+    // Der Shop-Hinweis hatte früher einen eigenen Schlüssel; ohne ihn wäre er nach dem Upgrade wieder da.
+    if ((await this.db.settings.get(SHOP_HINT))?.value === 'true') ids.push('shop');
+    return HINT_IDS.filter((id) => ids.includes(id));
   }
 
-  async saveShopHintHidden(hidden: boolean): Promise<void> {
-    await this.db.settings.put({ key: SHOP_HINT, value: String(hidden) });
+  async saveHiddenHint(id: HintId): Promise<void> {
+    await this.db.settings.put({ key: `${HINT}${id}`, value: 'true' });
   }
 
   async loadTrayStop(): Promise<TrayStop | undefined> {
@@ -234,7 +241,7 @@ export class MemoryCampaignRepository implements CampaignRepository {
   private readonly campaigns = new Map<CampaignId, Campaign>();
   private open: CampaignId | undefined;
   private collapsed = false;
-  private hintHidden = false;
+  private readonly hiddenHints: HintId[] = [];
   private tray: TrayStop | undefined;
   private readonly marks = new Map<string, SyncMark>();
   private readonly deckPlans: DeckPlan[] = [];
@@ -268,12 +275,12 @@ export class MemoryCampaignRepository implements CampaignRepository {
     this.collapsed = collapsed;
   }
 
-  async loadShopHintHidden(): Promise<boolean> {
-    return this.hintHidden;
+  async loadHiddenHints(): Promise<readonly HintId[]> {
+    return [...this.hiddenHints];
   }
 
-  async saveShopHintHidden(hidden: boolean): Promise<void> {
-    this.hintHidden = hidden;
+  async saveHiddenHint(id: HintId): Promise<void> {
+    if (!this.hiddenHints.includes(id)) this.hiddenHints.push(id);
   }
 
   async loadTrayStop(): Promise<TrayStop | undefined> {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { appendLog, book, buyShip, createCampaign, createDemoCampaign, crewOf, hexFromFlat, removeCharacter, removeLogEntry, seat, type Campaign, type CharacterId, type FlatHex } from '.';
+import { appendLog, book, buyShip, createCampaign, createDemoCampaign, crewOf, hexFromFlat, removeCharacter, removeLogEntry, seat, without, type Campaign, type CharacterId, type FlatHex } from '.';
 import { campaignFileName, fromCampaignFile, toCampaignFile } from './campaign-file';
-import { fixedClock } from './testing';
+import { atStarport, fixedClock } from './testing';
 import type { LogEntry } from './log';
 
 const log: LogEntry[] = [
@@ -205,7 +205,9 @@ describe('Kampagnendatei mit Schiffen', () => {
   function withShips(): Campaign {
     const clock = fixedClock();
     const funds = book(createCampaign(undefined, 'Mit Schiff'), 'income', 120_000_000, clock, 'Testgeld');
-    return buyShip(buyShip(funds, 'S', 'cash', clock), 'A', 'cash', clock);
+    // Gekauft wird an einer Werft (SR 29): für den Kauf steht die Gruppe auf einer Welt mit Raumhafen A.
+    const bought = buyShip(buyShip(atStarport(funds), 'S', 'cash', clock), 'A', 'cash', clock);
+    return without({ ...bought, hexes: funds.hexes }, 'location');
   }
 
   it('nimmt Schiffe und Schiffs-Buchungen unverändert mit', () => {

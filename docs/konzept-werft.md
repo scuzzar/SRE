@@ -6,10 +6,12 @@
 > Die neuen Muster stehen im [GUI-Handbuch](gui-handbuch.md) unter *Werft*, die neue Regel zum
 > Kauf in [`modell/schiffe.md`](modell/schiffe.md) unter *Erwerb*, *Wo gekauft wird*.
 >
-> **Noch nicht gebaut.** Dieses Dokument ist die Bauanleitung. Wer sie umsetzt, liest vorher
-> `AGENTS.md`, `ARCHITECTURE.md` und das GUI-Handbuch; die Regeln dort gelten auch hier (Commits
-> unter dem Namen des Owners, `npm run check`, GUI-Tests vor dem Push, Vorschau schicken, To-Do
-> nachziehen, nie nach `main`).
+> **Gebaut am 28. November 2026** (Zweig `werft-umbau`): `view/ship/YardSheet.tsx` mit den drei
+> Unterreitern und den Kurzdialogen, `view/Capacity.tsx` für den Kapazitätskopf, `purchaseBlocker` in
+> `model/armament.ts` für die Kaufsperre. Dieses Dokument bleibt als Bauanleitung stehen; umgesetzt
+> wird nach wie vor nach `AGENTS.md`, `ARCHITECTURE.md` und dem GUI-Handbuch (Commits unter dem Namen
+> des Owners, `npm run check`, GUI-Tests vor dem Push, Vorschau schicken, To-Do nachziehen,
+> nie nach `main`).
 
 ## Worum es geht
 

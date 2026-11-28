@@ -1,6 +1,7 @@
 import type { Campaign } from './campaign';
 import { DomainError } from './errors';
 import type { Clock } from './ports';
+import type { Place } from './place';
 import { shipDesignOf, shipWeaponOf, turretTypeOf } from './reference';
 import { worldById } from './sector';
 import { activeShip, isSmallCraft, type Ship, type Turret } from './ship';
@@ -20,14 +21,18 @@ import type { ShipCost } from './shop';
 /** Die Häfen mit Werft (SR 29). */
 const SHIPYARD_PORTS = ['A', 'B'];
 
-/** Der Hafen, an dem das Schiff steht: der Hafen seiner Stadt; auf einer Welt ohne Globus der Raumhafen des UWP. */
-export function shipPortOf(campaign: Campaign, ship: Ship): string | undefined {
-  const place = ship.place ?? campaign.location;
+/** Der Hafen eines Ortes: der Hafen seiner Stadt; auf einer Welt ohne Globus der Raumhafen des UWP; ohne Ort kein Hafen. */
+export function placePortOf(campaign: Campaign, place: Place | undefined): string | undefined {
   if (place === undefined) return undefined;
   const world = worldById(campaign.hexes, place.world);
   if (world?.map !== undefined) return place.city === undefined ? undefined : world.map.cities?.[place.city]?.port;
   const starport = world?.uwp.starport;
   return starport === undefined ? undefined : starportLetter(starport);
+}
+
+/** Der Hafen, an dem das Schiff steht: der Hafen seiner Stadt; auf einer Welt ohne Globus der Raumhafen des UWP. */
+export function shipPortOf(campaign: Campaign, ship: Ship): string | undefined {
+  return placePortOf(campaign, ship.place ?? campaign.location);
 }
 
 /** Warum das eigene Schiff jetzt nicht an die Werft kann (Umrüsten, Reparieren); `undefined`, wenn es geht. */
@@ -38,6 +43,20 @@ export function shipyardBlocker(campaign: Campaign): string | undefined {
   if (away) return away;
   const port = shipPortOf(campaign, ship);
   if (port === undefined || !SHIPYARD_PORTS.includes(port)) return `Umrüsten geht nur an einer Werft: ${ship.name} muss in einer Stadt mit Raumhafen A oder B stehen.`;
+  return undefined;
+}
+
+/**
+ * Warum ein Entwurf hier nicht zu kaufen ist (SR 29, *Wo gekauft wird*, 2026-11-28): gekauft wird am
+ * Aufenthaltsort der Gruppe, und nur an einer Werft – an Raumhafen A jeder Standardentwurf und jedes
+ * Small Craft, an B nichts mit Jump Drive (also nur Small Craft), sonst nirgends. Bar und Bank sind
+ * gleich; die Abmusterung (`addShip`) ist nicht daran gebunden. `undefined`: der Kauf ist hier erlaubt.
+ */
+export function purchaseBlocker(campaign: Campaign, design: string): string | undefined {
+  if (campaign.location === undefined) return 'Die Gruppe ist an keinem Ort. Erst einen Ort setzen; gekauft wird an Raumhafen A oder B.';
+  const port = placePortOf(campaign, campaign.location);
+  if (port === undefined || !SHIPYARD_PORTS.includes(port)) return 'Hier gibt es keine Werft. Umrüsten, Reparieren und Kaufen nur an Raumhafen A (Schiffe und Small Craft) oder B (nur Small Craft).';
+  if (port !== 'A' && shipDesignOf(design).jump > 0) return 'Raumhafen B baut keine Schiffe mit Jump Drive. Standardentwürfe gibt es an Raumhafen A; Small Craft auch hier.';
   return undefined;
 }
 

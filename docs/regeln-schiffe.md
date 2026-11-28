@@ -49,7 +49,7 @@ dabei.
 | Regel | Quelle | App |
 |---|---|---|
 | [Schiffsarten und Begriffe](#schiffsarten-und-begriffe) | SR 31 | ✔ (Begriffe in App und Modell; Small Craft als eigene Entwürfe unter 100 t, 2026-11-21b) |
-| [Schiffskauf und Finanzierung](#schiffskauf-und-finanzierung) | SR 29 | ◐ (Kauf in der Werft bar oder mit Bankkredit: 20 % Anzahlung, 480 Monatsraten, Restschuld; Ship-Vorteil der Abmusterung; 2026-11-16, Monatsende 2026-11-17b; Small Craft ebenso, 2026-11-21c. Wirtschaftsplan, subventionierte Schiffe, Bauzeit, eigene Entwürfe, gebrauchte Schiffe und Pfändung bei Zahlungsverzug ○) |
+| [Schiffskauf und Finanzierung](#schiffskauf-und-finanzierung) | SR 29 | ◐ (Kauf in der Werft bar oder mit Bankkredit: 20 % Anzahlung, 480 Monatsraten, Restschuld; Ship-Vorteil der Abmusterung; 2026-11-16, Monatsende 2026-11-17b; Small Craft ebenso, 2026-11-21c; nur an einer Werft: an Raumhafen A jeder Entwurf, an B nur Small Craft ohne Jump Drive, sonst nirgends – 2026-11-28. Wirtschaftsplan, subventionierte Schiffe, Bauzeit, eigene Entwürfe, gebrauchte Schiffe und Pfändung bei Zahlungsverzug ○) |
 | [Laufende Kosten](#laufende-kosten) | SR 30 | ◐ ✱ (Monatsabrechnung mit Raten, Treibstoff und Lebenserhaltung, 2026-11-17b; unraffinierter Treibstoff vom Gasriesen, 2026-11-21f; Lebenserhaltung der Fahrgäste, 2026-11-27. Routinewartung und Heuer ○) |
 | [Einnahmen](#einnahmen) | SR 30 | ✔ ✱ (Fracht, Passagiere und Post seit 2026-11-27; Stand und Hausregeln in [`regeln-handel.md`](regeln-handel.md)) |
 | [Hafengebühren und Handelsbräuche](#hafengebühren-und-handelsbräuche) | SR 31 | ◐ (Berthing Costs ✔ ✱, 2026-11-17b; Shuttle-Service, Charter und örtlich niedrigere Gebühren ○) |
@@ -82,7 +82,9 @@ dabei.
   **Hauptbereich** (alles andere: Brücke, Computer, Kabinen, Niedrigpassage-Betten, Treibstoff,
   Laderaum, Bewaffnung).
 - Schiffe werden **an Werften** gekauft: eine Klasse-A-Werft kann jedes Schiff mit Jump Drive bauen,
-  eine Klasse-B-Werft nur Schiffe und Small Craft ohne Jump Drive.
+  eine Klasse-B-Werft nur Schiffe und Small Craft ohne Jump Drive. Gekauft wird am **Aufenthaltsort
+  der Gruppe** – an Raumhafen A jeder Standardentwurf und jedes Small Craft, an B nur Small Craft,
+  an C, D, E, X und ohne Ort gar nichts (SR 29, gebaut 2026-11-28; die Sperre nennt die Werft).
 
 ---
 

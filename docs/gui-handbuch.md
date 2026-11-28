@@ -380,7 +380,9 @@ als fünf, als zweite Aktionsleiste darüber).
 ### Werft
 
 *Freigegeben vom Owner am 28. November 2026* (Kennzeichen 2026-11-28): Unterreiter und Sperren nach SR 29
-(eine Kredit-Kachel braucht der Owner nicht). **Noch nicht gebaut.** Bauanleitung mit allen Texten:
+(eine Kredit-Kachel braucht der Owner nicht). **Gebaut am 28. November 2026:** die Detailseite
+`view/ship/YardSheet.tsx` mit dem Kapazitätskopf `view/Capacity.tsx`, die Kaufsperre als
+`purchaseBlocker` in `model/armament.ts`. Bauanleitung mit allen Texten:
 [`konzept-werft.md`](konzept-werft.md), Entwurf: [`mock/werft.html`](mock/werft.html). Regeln zum
 Kauf in [`modell/schiffe.md`](modell/schiffe.md) unter *Erwerb*.
 

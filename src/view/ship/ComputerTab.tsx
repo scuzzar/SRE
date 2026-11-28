@@ -2,7 +2,7 @@
 import { useState, type CSSProperties } from 'react';
 import type { ProgramRow, ShipView, SoftwareOfferRow, SoftwareSlot, VesselSoftwareRow } from '../../controller';
 import { useGame } from '../game-context';
-import { mcr, softwarePrice } from '../format';
+import { mcr, price } from '../format';
 import { DetailPage } from '../DetailPage';
 import { useDrag } from '../drag';
 import { TrashIcon } from '../icons';
@@ -104,7 +104,7 @@ export function ProgramSheet({ boat, program, onClose }: { readonly boat: Vessel
     <DetailPage
       className="two-col"
       title={program.name}
-      aside={`${program.space} Space · ${softwarePrice(program.price)}`}
+      aside={`${program.space} Space · ${price(program.price)}`}
       onClose={onClose}
       foot={
         <button
@@ -192,7 +192,7 @@ function SoftwareRow({ offer, onBuy }: { readonly offer: SoftwareOfferRow; reado
         </span>
         <small>{offer.effect}</small>
       </span>
-      <span className="val mono">{offer.blocker ?? softwarePrice(offer.price)}</span>
+      <span className="val mono">{offer.blocker ?? price(offer.price)}</span>
     </button>
   );
 }
