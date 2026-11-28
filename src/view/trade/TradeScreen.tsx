@@ -1,4 +1,5 @@
-import type { CapacityTile, DmChip, MarketView, OrdersView, Snapshot } from '../../controller';
+import type { DmChip, MarketView, OrdersView, Snapshot } from '../../controller';
+import { Capacity } from '../Capacity';
 import { DetailPage } from '../DetailPage';
 import { credits } from '../format';
 import { useGame } from '../game-context';
@@ -16,27 +17,6 @@ export function TradeScreen({ view }: { view: Snapshot }) {
   const trade = view.trade;
   if (trade === undefined) return null;
   return trade.page === 'market' ? <MarketPage market={trade} onClose={() => game.closeTrade()} /> : <OrdersPage orders={trade} onClose={() => game.closeTrade()} />;
-}
-
-function Capacity({ tiles }: { tiles: readonly CapacityTile[] }) {
-  return (
-    <div className="card-grid cols-2 trade-capacity" aria-label="Kapazität">
-      {tiles.map((t) => (
-        <div key={t.label} className="tile">
-          <span className="tile-label">{t.label}</span>
-          <span className={`tile-text mono${t.short ? ' negative' : ''}`}>
-            {t.after === undefined ? (
-              t.before
-            ) : (
-              <>
-                <span className="muted">{t.before} →</span> {t.after}
-              </>
-            )}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
 }
 
 const dm = (x: number) => (x === 0 ? '±0' : x > 0 ? `+${x}` : `−${-x}`);

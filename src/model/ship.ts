@@ -9,6 +9,7 @@ import type { Place } from './place';
 import type { ShipDamage } from './space-combat';
 import type { CrewPost } from './crew';
 import { packageOf, type SoftwareSlot } from './software';
+import { purchaseBlocker } from './armament';
 import type { Cargo, Fare } from './trade';
 
 /** Ein Turret auf einem Hardpoint (Domänenmodell: `Turret`, 2026-11-21g): Turmart und Waffen, höchstens so viele wie Plätze. */
@@ -293,10 +294,13 @@ export function addShip(campaign: Campaign, design: string, initialLoan: number 
 
 /**
  * Kauf in der Werft: bar der volle Preis, bei der Bank 20 % Anzahlung und die doppelte Preissumme
- * als Kreditsumme (SR 29, zusammen 220 %). Ein vorhandenes Schiff wird ausgeblendet, nicht
- * verkauft – einen Verkaufserlös gibt es hier nicht.
+ * als Kreditsumme (SR 29, zusammen 220 %). Gekauft wird nur an einer Werft, gemessen am Aufenthaltsort
+ * der Gruppe (SR 29, *Wo gekauft wird*, 2026-11-28); danach prüft `craftPurchaseBlocker` den Laderaum.
+ * Ein vorhandenes Schiff wird ausgeblendet, nicht verkauft – einen Verkaufserlös gibt es hier nicht.
  */
 export function buyShip(campaign: Campaign, design: string, method: 'cash' | 'bank', clock: Clock): Campaign {
+  const purchase = purchaseBlocker(campaign, design);
+  if (purchase !== undefined) throw new DomainError(purchase);
   const plan = shipDesignOf(design);
   const down = method === 'bank' ? Math.round(plan.basePrice * DOWN_PAYMENT) : plan.basePrice;
   const added = addShip(campaign, design, method === 'bank' ? plan.basePrice * 2 : undefined);

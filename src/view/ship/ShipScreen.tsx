@@ -10,19 +10,24 @@ import { CrewPersonSheet, CrewPostSheet, CrewTab } from './CrewTab';
 import { ComputerTab, ProgramSheet, SoftwareYard } from './ComputerTab';
 import { deckImage } from './deck-image';
 import { CabinsList, HoldTab } from './HoldTab';
+import { YardSheet, type YardTab } from './YardSheet';
 
 /** Die Ansicht unter den Kacheln: eigene Deckpläne, die Crew und der Rechner. */
 type Tab = 'deck' | 'crew' | 'computer';
 
-/** Die Detailseite, die an der Stelle des Bereichs steht; die Werft ist eine, kein eigener Unterreiter. */
+/**
+ * Die Detailseite, die an der Stelle des Bereichs steht; die Werft ist eine, kein eigener Unterreiter.
+ * Die Werft und alles, was von ihr aus erreicht wird (Bestellung, Schaden), kennt den **Unterreiter**,
+ * aus dem man kam: „← Werft“ und ✕ führen dorthin zurück (2026-11-28).
+ */
 type Sheet =
-  | { readonly kind: 'yard' }
-  | { readonly kind: 'buy'; readonly design: string; readonly method: 'cash' | 'bank' }
+  | { readonly kind: 'yard'; readonly tab: YardTab }
+  | { readonly kind: 'buy'; readonly design: string; readonly method: 'cash' | 'bank'; readonly tab: YardTab }
   | { readonly kind: 'edit' }
   | { readonly kind: 'fuel' }
   | { readonly kind: 'hold' }
   | { readonly kind: 'cabins' }
-  | { readonly kind: 'damage'; readonly back?: 'yard' }
+  | { readonly kind: 'damage'; readonly back?: YardTab }
   | { readonly kind: 'rename' }
   | { readonly kind: 'deck'; readonly name: string }
   | { readonly kind: 'post'; readonly shipId: string; readonly at: number }
@@ -55,18 +60,30 @@ export function ShipScreen({ view }: { view: Snapshot }) {
   const compBoat = vessel === undefined || boat === undefined ? undefined : boat.computers.find((c) => c.shipId === vessel);
   const program = sheet?.kind === 'program' ? compBoat?.programs.find((p) => p.id === sheet.program) : undefined;
   const buying = sheet?.kind === 'buy' ? ship.yard.find((d) => d.designId === sheet.design) : undefined;
+  /** Die Werft öffnet im Reiter Mein Schiff, wenn es ein Schiff gibt, sonst gleich bei den Schiffen. */
+  const openYard = (): Sheet => ({ kind: 'yard', tab: boat === undefined ? 'ships' : 'ship' });
+  /** Zurück aus der Detailseite Schaden: in den Reiter der Werft, aus dem man kam, sonst in den Bereich. */
+  const backFromDamage = (tab: YardTab | undefined) => (tab === undefined ? close : () => setSheet({ kind: 'yard', tab }));
   // Eine offene Detailseite steht wie ein angetipptes Feld an der Stelle des Bereichs: im Ziehblatt, das sich
   // ziehen lässt, über der Karte; im Desktop-Modus in der Seitenspalte.
   const field =
     sheet?.kind === 'yard' ? (
-      <YardSheet ship={ship} onBuy={(d) => setSheet({ kind: 'buy', design: d.designId, method: d.price <= ship.funds ? 'cash' : 'bank' })} onDamage={() => setSheet({ kind: 'damage', back: 'yard' })} onClose={close} />
+      <YardSheet
+        ship={ship}
+        tab={sheet.tab}
+        onTab={(tab) => setSheet({ kind: 'yard', tab })}
+        hiddenHints={view.hiddenHints}
+        onBuy={(d) => setSheet({ kind: 'buy', design: d.designId, method: d.price <= ship.funds ? 'cash' : 'bank', tab: sheet.tab })}
+        onDamage={() => setSheet({ kind: 'damage', back: sheet.tab })}
+        onClose={close}
+      />
     ) : sheet?.kind === 'buy' && buying !== undefined ? (
       <BuySheet
         ship={ship}
         design={buying}
         method={sheet.method}
         onMethod={(method) => setSheet({ ...sheet, method })}
-        onBack={() => setSheet({ kind: 'yard' })}
+        onBack={() => setSheet({ kind: 'yard', tab: sheet.tab })}
         onBuy={() => {
           haptic('pick');
           game.buyShipDesign(sheet.design, sheet.method);
@@ -85,7 +102,7 @@ export function ShipScreen({ view }: { view: Snapshot }) {
         <CabinsList hold={view.hold} />
       </DetailPage>
     ) : sheet?.kind === 'damage' && boat !== undefined ? (
-      <DamageSheet boat={boat} funds={ship.funds} error={ship.error} onClose={sheet.back === 'yard' ? () => setSheet({ kind: 'yard' }) : close} />
+      <DamageSheet boat={boat} funds={ship.funds} error={ship.error} onClose={backFromDamage(sheet.back)} />
     ) : sheet?.kind === 'fuel' && boat !== undefined ? (
       <FuelSheet boat={boat} ship={ship} onClose={close} />
     ) : sheet?.kind === 'rename' && boat !== undefined ? (
@@ -244,7 +261,7 @@ export function ShipScreen({ view }: { view: Snapshot }) {
       <div className="dock">
         <div className="actions oracle-actions">
           {boat === undefined ? (
-            <button type="button" className="action gold" onClick={() => setSheet({ kind: 'yard' })}>
+            <button type="button" className="action gold" onClick={() => setSheet(openYard())}>
               <ShipIcon />
               Werft öffnen
             </button>
@@ -269,7 +286,7 @@ export function ShipScreen({ view }: { view: Snapshot }) {
                 <DropIcon />
                 Treibstoff
               </button>
-              <button type="button" className="action gold" onClick={() => setSheet({ kind: 'yard' })}>
+              <button type="button" className="action gold" onClick={() => setSheet(openYard())}>
                 <ShipIcon />
                 Werft
               </button>
@@ -366,122 +383,7 @@ function armamentLine(boat: Boat): string {
   return `${boat.turrets.length} / ${boat.hardpoints} Turrets · ${weapons === 0 ? 'unbestückt' : `${weapons} Waffe${weapons === 1 ? '' : 'n'}`}`;
 }
 
-/**
- * Bewaffnung des eigenen Schiffs in der Werft (2026-11-21g): je Hardpoint ein Turret mit seinen Waffen,
- * Einbauen kostet den Preis aus der Kasse, Ausbauen bringt nichts zurück (erst nachfragen).
- */
-function ArmamentSection({ ship, boat }: { ship: ShipView; boat: Boat }) {
-  const game = useGame();
-  const [asking, setAsking] = useState<string | undefined>(undefined);
-  const blocked = boat.armamentBlocker !== undefined;
-  const free = boat.hardpoints - boat.turrets.length;
-  // Was die Kasse nicht hergibt, ist ausgegraut und sagt es (GUI-Handbuch: Nichts passiert still).
-  const price = (o: { name: string; price: number; affordable: boolean }) => `${o.name} · ${mcr(o.price)}${o.affordable ? '' : ' · Kasse zu klein'}`;
-  const cheapest = Math.min(...ship.turretTypes.map((k) => k.price), ...ship.shipWeapons.map((w) => w.price));
-  const remove = (key: string, act: () => void) => {
-    if (asking !== key) return setAsking(key);
-    setAsking(undefined);
-    haptic('pick');
-    act();
-  };
-  return (
-    <div className="shop-counter armament">
-      <h2 className="section-title">
-        Bewaffnung von {boat.name} <span className="muted">({boat.hardpoints} Hardpoints)</span>
-      </h2>
-      {boat.armamentBlocker && <p className="combat-hint">{boat.armamentBlocker}</p>}
-      {!blocked && boat.hardpoints > 0 && (
-        <p className={ship.funds < cheapest ? 'combat-hint' : 'shop-hint muted'}>
-          In der Kasse: {credits(ship.funds)}.{ship.funds < cheapest ? ` Für Turrets und Waffen reicht das nicht; das Billigste kostet ${credits(cheapest)}.` : ' Ausgegraut ist, was die Kasse nicht hergibt.'}
-        </p>
-      )}
-      {boat.hardpoints === 0 && <p className="shop-hint muted">{boat.designName} hat keine Hardpoints.</p>}
-      <ol className="turret-list">
-        {boat.turrets.map((t, i) => (
-          <li key={i} className="turret">
-            <div className="turret-head">
-              <b>Hardpoint {i + 1}</b> · {t.typeName}
-              <span className="muted">
-                {' '}
-                ({t.weapons.length}/{t.slots})
-              </span>
-            </div>
-            <div className="turret-weapons">
-              {t.weapons.map((w, k) => (
-                <button key={k} type="button" className="ghost compact" disabled={blocked} onClick={() => remove(`w${i}-${k}`, () => game.removeWeapon(i, k))}>
-                  {asking === `w${i}-${k}` ? `${w.name} ausbauen? (kein Erlös)` : `${w.name} ✕`}
-                </button>
-              ))}
-              {t.weapons.length === 0 && <span className="muted">unbestückt</span>}
-            </div>
-            <div className="turret-actions">
-              {t.weapons.length < t.slots && (
-                <select aria-label={`Waffe in Turret ${i + 1} einbauen`} value="" disabled={blocked} onChange={(e) => e.target.value && (haptic('pick'), game.installWeapon(i, e.target.value))}>
-                  <option value="">+ Waffe einbauen …</option>
-                  {ship.shipWeapons.map((w) => (
-                    <option key={w.id} value={w.id} disabled={!w.affordable}>
-                      {price(w)}
-                    </option>
-                  ))}
-                </select>
-              )}
-              <select aria-label={`Turmart von Turret ${i + 1} ändern`} value="" disabled={blocked} onChange={(e) => e.target.value && (haptic('pick'), game.replaceTurret(i, e.target.value))}>
-                <option value="">Turmart ändern …</option>
-                {ship.turretTypes
-                  .filter((k) => k.id !== t.typeId)
-                  .map((k) => (
-                    <option key={k.id} value={k.id} disabled={!k.affordable}>
-                      {price(k)}
-                      {(k.slots ?? 0) < t.weapons.length ? ` (nur ${k.slots} Waffe${k.slots === 1 ? '' : 'n'} bleiben)` : ''}
-                    </option>
-                  ))}
-              </select>
-              <button type="button" className="ghost compact danger" disabled={blocked} onClick={() => remove(`t${i}`, () => game.removeTurret(i))}>
-                {asking === `t${i}` ? 'Turret ausbauen? (kein Erlös)' : 'Turret ausbauen'}
-              </button>
-            </div>
-          </li>
-        ))}
-        {Array.from({ length: Math.max(0, free) }, (_, k) => (
-          <li key={`free${k}`} className="turret free">
-            <div className="turret-head">
-              <b>Hardpoint {boat.turrets.length + k + 1}</b> · frei
-            </div>
-            {k === 0 && (
-              <div className="turret-actions">
-                <select aria-label="Turret einbauen" value="" disabled={blocked} onChange={(e) => e.target.value && (haptic('pick'), game.installTurret(e.target.value))}>
-                  <option value="">+ Turret einbauen …</option>
-                  {ship.turretTypes.map((k2) => (
-                    <option key={k2.id} value={k2.id} disabled={!k2.affordable}>
-                      {price(k2)} · {k2.slots} Platz{k2.slots === 1 ? '' : 'e'}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-          </li>
-        ))}
-      </ol>
-      <p className="shop-hint muted">Preise nach SE 10; Hardpoints stecken schon im Preis des Entwurfs. Einbauen nur an einem Raumhafen A oder B, Ausbauen ohne Erlös.</p>
-    </div>
-  );
-}
-
 /** In der Werft: der Schaden in einer Zeile und der Weg zur Detailseite Schaden (2026-11-27d). */
-function RepairSection({ boat, onOpen }: { boat: Boat; onOpen: () => void }) {
-  return (
-    <div className="shop-counter">
-      <h2 className="section-title">Reparatur</h2>
-      <p>
-        {boat.name}: {boat.damage.join(', ')}
-      </p>
-      <button type="button" className="action gold" onClick={onOpen}>
-        Schaden ansehen und reparieren ›
-      </button>
-    </div>
-  );
-}
-
 /**
  * Die Detailseite Schaden (2026-11-27d): oben die Treffer zum Auswählen, darunter wer repariert. Unterwegs
  * flickt ein Charakter einen Treffer (10+, einmal je Woche); in der Werft repariert ein Engineer selbst
@@ -584,68 +486,7 @@ function DamageSheet({ boat, funds, error, onClose }: { boat: Boat; funds: numbe
 }
 
 /** Eine Liste der Werft: Standardentwürfe oder Small Craft, der Preis als Knopf. */
-function YardTable({ title, rows, funds, onBuy }: { title: string; rows: readonly ShipYardRow[]; funds: number; onBuy: (design: ShipYardRow) => void }) {
-  return (
-    <>
-      <h2 className="section-title">
-        {title} <span className="muted">({rows.length})</span>
-      </h2>
-      <div className="shop-table" role="table" aria-label={title}>
-        <div className="shop-row ship-row shop-row-head" role="row">
-          <span role="columnheader">Entwurf</span>
-          <span role="columnheader" className="shop-num">
-            MCr
-          </span>
-        </div>
-        {rows.map((d) => (
-          <div key={d.designId} className="shop-row ship-row" role="row" title={d.blocker}>
-            <span role="cell" className="shop-name">
-              <span className="shop-label">
-                {d.name} {!d.smallCraft && <small>{d.code}</small>}
-              </span>
-              <span className="shop-meta">
-                {d.smallCraft ? `${d.hull} t · ${d.maneuver}G · ${d.crew} · ${d.blocker ?? d.becomes}` : `${d.hull} t · Jump-${d.jump} · ${d.maneuver}G · ${d.crew}${d.craft !== '' ? ` · ${d.craft}` : ''}`}
-              </span>
-            </span>
-            <span role="cell" className="shop-num">
-              <button type="button" className="shop-price" disabled={!d.affordable} onClick={() => onBuy(d)}>
-                <span>{mcr(d.price)}</span>
-                {d.affordable && <span className="shop-price-sub">{d.price <= funds ? 'bar' : `Anzahlung ${mcr(d.down)}`}</span>}
-                {d.owned && (
-                  <span className="shop-owned" title="das habt ihr">
-                    ✓
-                  </span>
-                )}
-              </button>
-            </span>
-          </div>
-        ))}
-      </div>
-    </>
-  );
-}
-
 /** Die Werft als Detailseite: Reparatur und Bewaffnung des eigenen Schiffs (2026-11-21g/h), dann die Standardentwürfe und die Small Craft (2026-11-21c), der Preis als Knopf. */
-function YardSheet({ ship, onBuy, onDamage, onClose }: { ship: ShipView; onBuy: (design: ShipYardRow) => void; onDamage: () => void; onClose: () => void }) {
-  return (
-    <DetailPage title="Werft" aside="Standardentwürfe · SR 33–37" onClose={onClose}>
-      {ship.error && (
-        <p className="error" role="alert">
-          {ship.error}
-        </p>
-      )}
-      {ship.ship !== undefined && ship.ship.damage.length > 0 && <RepairSection boat={ship.ship} onOpen={onDamage} />}
-      {ship.ship !== undefined && ship.ship.hardpoints > 0 && <ArmamentSection ship={ship} boat={ship.ship} />}
-      <p className="shop-hint muted">Preis antippen zum Bestellen an der Werft. Bar oder über die Bank: 20&nbsp;% Anzahlung, 480 Monatsraten, zusammen 220&nbsp;% des Preises (SR&nbsp;29). Grau = nicht bezahlbar.</p>
-      <div className="shop-counter">
-        <YardTable title="Standardentwürfe" rows={ship.yard.filter((d) => !d.smallCraft)} funds={ship.funds} onBuy={onBuy} />
-        <YardTable title="Small Craft" rows={ship.yard.filter((d) => d.smallCraft)} funds={ship.funds} onBuy={onBuy} />
-      </div>
-      <p className="shop-hint muted">Ein Small Craft wird mit Schiff dessen Beiboot und liegt im Laderaum (so viele Tonnen wie sein Rumpf); ohne Schiff gehört es euch allein. Auch bei der Abmusterung gibt es ein Schiff: der Ship-Vorteil der Laufbahn (Scout/Courier schuldenfrei, Subsidized Merchant mit Kreditschuld).</p>
-    </DetailPage>
-  );
-}
-
 /** Bestellung an der Werft: bar oder mit Bankfinanzierung, die Zahlungen vorausgerechnet. */
 function BuySheet({ ship, design, method, onMethod, onBack, onBuy, onClose }: { ship: ShipView; design: ShipYardRow; method: 'cash' | 'bank'; onMethod: (m: 'cash' | 'bank') => void; onBack: () => void; onBuy: () => void; onClose: () => void }) {
   const cash = ship.funds >= design.price;

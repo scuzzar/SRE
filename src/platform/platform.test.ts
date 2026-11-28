@@ -206,10 +206,10 @@ describe('Ältere Spielstände', () => {
     expect(await repository.loadStripCollapsed()).toBe(true);
   });
 
-  it('merken sich, ob der Hinweis im Shop weggeklickt ist', async () => {
+  it('merken sich, welcher Hinweis weggeklickt ist', async () => {
     const repository = await new DexieCampaignRepository(`test-${Math.random()}`).open();
-    expect(await repository.loadShopHintHidden()).toBe(false);
-    await repository.saveShopHintHidden(true);
-    expect(await repository.loadShopHintHidden()).toBe(true);
+    expect(await repository.loadHiddenHints()).toEqual([]);
+    await repository.saveHiddenHint('shop');
+    expect(await repository.loadHiddenHints()).toEqual(['shop']);
   });
 });

@@ -42,6 +42,8 @@ import {
   launchWorld,
   armamentBlocker,
   shipyardBlocker,
+  placePortOf,
+  purchaseBlocker,
   retireShipBlocker,
   damagedAtYard,
   turretTypeOf,
@@ -54,6 +56,7 @@ import {
   turretsDown,
   craftOf,
   craftPurchaseBlocker,
+  freeCargoOf,
   holdTonsOf,
   isSmallCraft,
   type Ship,
@@ -69,6 +72,7 @@ import {
   FEE_CRITICAL,
   REPAIR_HIT,
   REPAIR_CRITICAL,
+  worldById,
 } from '../model';
 import { hitZoneNames } from './time-view';
 
@@ -246,6 +250,12 @@ export interface ShipYardRow {
   readonly owned: boolean;
 }
 
+/** Der Ort der Werft: sein Name und sein Raumhafen (SR 29: dort wird gekauft). */
+export interface YardPlace {
+  readonly name: string;
+  readonly port: string | undefined;
+}
+
 /** Ein Beiboot im Bereich Schiff. */
 export interface CraftRow {
   readonly name: string;
@@ -334,7 +344,16 @@ export interface ShipView {
   readonly deckPlans: readonly { readonly name: string; readonly image: string }[];
   /** Wie viele der drei Deckplan-Plätze des aktiven Entwurfs noch frei sind. */
   readonly freeDeckSlots: number;
+  /** Die Standardentwürfe und Small Craft der Werft, mit dem, was sie die Kasse kosten. */
   readonly yard: readonly ShipYardRow[];
+  /** Der Ort der Werft: Name des Aufenthaltsorts mit seinem Raumhafen; fehlt, wenn die Gruppe an keinem Ort ist. */
+  readonly yardPlace: YardPlace | undefined;
+  /** Warum der Reiter Schiffe nichts anbietet – der Grund des Sperrhinweises, wenn alle seine Zeilen gesperrt sind. */
+  readonly shipsBlocker: string | undefined;
+  /** Warum der Reiter Small Craft nichts anbietet – derselbe Grund für seine Zeilen. */
+  readonly craftBlocker: string | undefined;
+  /** Der freie Laderaum des aktiven Schiffs in Tonnen; fehlt, wenn die Gruppe kein Schiff hat. */
+  readonly freeCargo: number | undefined;
   readonly error: string | undefined;
   /** Der Systemflug aus dem Bereich Schiff: warum „Starten“ nicht geht (`undefined`: es geht) und ob gerade einer läuft. */
   readonly launchBlocker: string | undefined;
@@ -396,11 +415,51 @@ function computerRow(campaign: Campaign, ship: Ship): VesselSoftwareRow {
   };
 }
 
+/** Der Ort der Werft: Name der Stadt bzw. Welt des Aufenthaltsorts, mit dem Buchstaben seines Raumhafens (SR 29: dort wird gekauft). */
+function yardPlaceOf(campaign: Campaign): YardPlace | undefined {
+  const at = campaign.location;
+  if (at === undefined) return undefined;
+  const world = worldById(campaign.hexes, at.world);
+  return { name: (at.city === undefined ? undefined : world?.map?.cities?.[at.city]?.name) ?? world?.name ?? at.world, port: placePortOf(campaign, at) };
+}
+
 /** Der Bereich Schiff, aus dem Spielstand und den Geräte-Deckplänen des aktiven Entwurfs. */
 export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[], error: string | undefined): ShipView {
   const funds = fundsOf(campaign);
   const ship = shipOf(campaign);
   const plan = ship === undefined ? undefined : shipDesignOf(ship.design);
+  // Die Werft (SR 29, *Wo gekauft wird*, 2026-11-28): gekauft wird nur an einer Werft, gemessen am
+  // Aufenthaltsort der Gruppe; der Raumhafen entscheidet, ob ein Sprungfahrt-Entwurf oder nur ein
+  // Small Craft zu haben ist. Sperrt derselbe Grund alle Zeilen eines Reiters, ist er dessen Sperrhinweis.
+  const yard: readonly ShipYardRow[] = ref.ships.map((design) => {
+    const down = Math.round(design.basePrice * DOWN_PAYMENT);
+    const small = design.kind === 'smallCraft';
+    const mother = ship !== undefined && !isSmallCraft(ship) ? ship : undefined;
+    const blocker = purchaseBlocker(campaign, design.id) ?? craftPurchaseBlocker(campaign, design.id);
+    return {
+      designId: design.id,
+      smallCraft: small,
+      becomes: !small ? '' : mother ? `Beiboot von ${mother.name}, im Laderaum (${design.hull} t)` : ship ? `ersetzt ${ship.name}` : 'eigenständig, ohne Mutterschiff',
+      blocker,
+      code: design.code,
+      name: design.name,
+      hull: design.hull,
+      jump: design.jump,
+      maneuver: design.maneuver,
+      crew: design.crew,
+      months: design.months ?? 0,
+      craft: craftLabel(design.craft),
+      price: design.basePrice,
+      down,
+      affordable: funds >= down && blocker === undefined,
+      owned: ship !== undefined && ship.design === design.id,
+    };
+  });
+  const tabBlocker = (small: boolean): string | undefined => {
+    const rows = yard.filter((row) => row.smallCraft === small);
+    const reason = rows.length === 0 ? undefined : purchaseBlocker(campaign, rows[0]!.designId);
+    return reason === undefined || rows.some((row) => row.blocker !== reason) ? undefined : reason;
+  };
   return {
     funds,
     fuelPrice: FUEL_PRICE,
@@ -460,32 +519,12 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
     shipWeapons: shipWeapons().map((w) => ({ id: w.id, name: w.name, price: w.price, affordable: funds >= w.price })),
     deckPlans: [...deckPlans].sort((a, b) => a.name.localeCompare(b.name)),
     freeDeckSlots: Math.max(0, deckSlotNames.length - deckPlans.length),
-    // Die Standardentwürfe in der Reihenfolge der SR-Tabelle; bezahlbar heißt: bar oder als Anzahlung.
-    // Dazu die Small Craft, einzeln zu kaufen (2026-11-21c): mit Schiff als Beiboot im Laderaum, ohne eigenständig.
-    yard: ref.ships.map((plan) => {
-      const down = Math.round(plan.basePrice * DOWN_PAYMENT);
-      const small = plan.kind === 'smallCraft';
-      const mother = ship !== undefined && !isSmallCraft(ship) ? ship : undefined;
-      const blocker = craftPurchaseBlocker(campaign, plan.id);
-      return {
-        designId: plan.id,
-        smallCraft: small,
-        becomes: !small ? '' : mother ? `Beiboot von ${mother.name}, im Laderaum (${plan.hull} t)` : ship ? `ersetzt ${ship.name}` : 'eigenständig, ohne Mutterschiff',
-        blocker,
-        code: plan.code,
-        name: plan.name,
-        hull: plan.hull,
-        jump: plan.jump,
-        maneuver: plan.maneuver,
-        crew: plan.crew,
-        months: plan.months ?? 0,
-        craft: craftLabel(plan.craft),
-        price: plan.basePrice,
-        down,
-        affordable: funds >= down && blocker === undefined,
-        owned: ship !== undefined && ship.design === plan.id,
-      };
-    }),
+    // Die Entwürfe in der Reihenfolge der SR-Tabelle; bezahlbar heißt: bar oder als Anzahlung, und nur an einer Werft.
+    yard,
+    yardPlace: yardPlaceOf(campaign),
+    shipsBlocker: tabBlocker(false),
+    craftBlocker: tabBlocker(true),
+    freeCargo: ship === undefined ? undefined : freeCargoOf(campaign, ship),
     error,
     launchBlocker: (() => {
       const world = launchWorld(campaign);

@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { openPeople } from './layout';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { openPeople, openSector, land, schwererLauf, wuerfelgleich } from './layout';
 
 /** Ein Bild aus dem Browser, als Datei für das Feld: `type` PNG oder JPEG, in der Größe `width` × `height`. */
 async function picture(page: Page, width: number, height: number, type: 'image/png' | 'image/jpeg'): Promise<Buffer> {
@@ -29,18 +29,131 @@ async function openTab(page: Page, name: string) {
 
 /**
  * Geld in die Kasse und einen Scout/Courier bar kaufen; der Bereich Schiff bleibt offen. Die
- * Demo-Kampagne hat schon die Yacht „Kestrel“ (2026-11-21b), darum heißt der Knopf dann nur „Werft“.
+ * Demo-Kampagne hat schon die Yacht „Kestrel“ (2026-11-21b), darum heißt der Knopf dann nur „Werft“ und
+ * die Werft öffnet im Reiter Mein Schiff – der Scout liegt im Reiter Schiffe (2026-11-28).
+ * Gekauft wird nur an Raumhafen A: steht die Gruppe an keinem Ort, würfelt sie sich erst eine Welt.
  */
 async function buyScout(page: Page) {
   await openPeople(page, 'Kasse');
   await page.getByRole('spinbutton').first().fill('30000000');
   await page.getByRole('button', { name: 'Einnahme buchen' }).click();
   await openTab(page, 'Schiff');
-  await page.getByRole('button', { name: /^Werft( öffnen)?$/ }).click();
-  const yard = page.getByRole('region', { name: 'Werft' });
-  await yard.getByRole('row', { name: /Scout\/Courier/ }).locator('.shop-price').click();
+  let yard = await openYard(page);
+  if (await yard.locator('.lock-hint').isVisible()) {
+    await yard.getByRole('button', { name: 'Werft schließen' }).click();
+    await weltMitHafen(page, 'A');
+    await openTab(page, 'Schiff');
+    yard = await openYard(page);
+  }
+  await priceButton(yard, /Scout\/Courier/).click();
   await page.getByRole('button', { name: 'Bar kaufen' }).click();
 }
+
+/** Die Werft öffnen und in den Reiter **Schiffe** wechseln; die Demo hat ein Schiff, öffnet also in „Mein Schiff“. */
+export async function openYard(page: Page, tab: 'Mein Schiff' | 'Schiffe' | 'Small Craft' = 'Schiffe') {
+  await page.getByRole('button', { name: /^Werft( öffnen)?$/ }).click();
+  const yard = page.getByRole('region', { name: 'Werft' });
+  await yard.getByRole('tablist', { name: 'Werft' }).getByRole('tab', { name: tab, exact: true }).click();
+  return yard;
+}
+
+/** Der Preis-Knopf einer Werftzeile. */
+const priceButton = (yard: Locator, design: RegExp) => yard.getByRole('row', { name: design }).locator('.shop-price');
+
+/**
+ * Eine fertige Welt mit dem Raumhafen `port` (2026-11-28): im Subsektor so lange Welten würfeln, bis ihre
+ * UWP-Zeile diesen Buchstaben hat und genug Bevölkerung für Städte; dann die Gruppe auf ihr landen. Die
+ * Hauptstadt einer Hauptwelt hat den Raumhafen ihrer Welt, die Gruppe steht also an einem Hafen dieses
+ * Buchstabens. Die Felder heißen wie auf TAS Form 6: zwei Ziffern Spalte, zwei Ziffern Zeile.
+ */
+async function weltMitHafen(page: Page, port: 'A' | 'B' | 'C') {
+  await openSector(page);
+  const map = page.getByRole('group', { name: 'Karte des Subsektors' });
+  const fields = Array.from({ length: 8 }, (_, c) => Array.from({ length: 10 }, (_, r) => `${String(c + 1).padStart(2, '0')}${String(r + 1).padStart(2, '0')}`)).flat();
+  for (const id of fields) {
+    const cell = map.getByRole('button', { name: `${id}, nicht erzeugt` });
+    if ((await cell.count()) === 0) continue;
+    // Untere Reihen liegen am Handy unter dem Ziehblatt; das Feld wird direkt angetippt.
+    await cell.dispatchEvent('click');
+    const button = page.locator('.sector-dock').getByRole('button', { name: /Vorkommen würfeln/ });
+    const box = (await button.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(1100);
+    await page.mouse.up();
+    if (await page.locator('.sector-dock').getByText('Kein System in diesem Feld').isVisible()) continue;
+    await page.getByLabel('Name der Welt').fill('Regina');
+    await page.getByRole('button', { name: 'Übernehmen' }).click();
+    const world = page.getByRole('region', { name: `Regina · ${id}` });
+    // Die UWP-Zeile „0102 · B746584-9“: Hafen, Größe, Atmosphäre, Hydrosphäre, Bevölkerung. Ohne Größe
+    // (Asteroidengürtel) gibt es keinen Globus, unter der Bevölkerung 4 selten eine Stadt zum Landen.
+    const uwp = (await world.getByRole('article', { name: 'Welt' }).locator('p').first().innerText()).match(/· ([A-EX])(\w)\w\w([4-9A-F])/);
+    if (!uwp || uwp[1] !== port || uwp[2] === '0') {
+      await world.getByRole('button', { name: 'Schließen' }).click();
+      continue;
+    }
+    await page.getByRole('button', { name: 'Gruppe platzieren' }).click();
+    // Mit der Gruppe entsteht der Globus; sie landet am ersten Hafen – der Hauptstadt mit dem Hafen der Welt.
+    await land(page);
+    return world;
+  }
+  throw new Error(`Keine Welt mit Raumhafen ${port} entstanden`);
+}
+
+test('Werft: Raumhafen B verkauft nur Small Craft, ein Raumhafen C gar nichts (2026-11-28)', async ({ page }) => {
+  schwererLauf(240_000);
+  // Fest gewürfelt: welche Welten entstehen und wo die Suche nach dem ersten Hafen B endet, steht fest.
+  await wuerfelgleich(page, 20261128);
+  await page.goto('/');
+  // Die Kasse her: sonst wäre jede Zeile wegen des Geldes gesperrt und der Grund nicht zu erkennen.
+  await openPeople(page, 'Kasse');
+  await page.getByRole('spinbutton').first().fill('30000000');
+  await page.getByRole('button', { name: 'Einnahme buchen' }).click();
+  await weltMitHafen(page, 'B');
+  await openTab(page, 'Schiff');
+  const yard = page.getByRole('region', { name: 'Werft' });
+  await page.getByRole('button', { name: /^Werft( öffnen)?$/ }).click();
+  // Der Kopf nennt den Ort mit seinem Hafen (der Name der Stadt, in der die Gruppe steht).
+  await expect(yard.locator('.sheet-aside')).toContainText('· Raumhafen B');
+  // Schiffe: der Sperrhinweis oben, die Preise gedimmt und gesperrt, der Grund steht nicht in jeder Zeile.
+  await yard.getByRole('tablist', { name: 'Werft' }).getByRole('tab', { name: 'Schiffe', exact: true }).click();
+  await expect(yard.locator('.lock-hint')).toContainText('Raumhafen B baut keine Schiffe mit Jump Drive.');
+  await expect(yard.locator('.yard-tab.locked')).toBeVisible();
+  await expect(priceButton(yard, /Scout\/Courier/)).toBeDisabled();
+  await expect(yard.locator('.yard-why')).toHaveCount(0);
+  // Small Craft: derselbe Ort, aber offen – hier wird gekauft.
+  await yard.getByRole('tablist', { name: 'Werft' }).getByRole('tab', { name: 'Small Craft', exact: true }).click();
+  await expect(yard.locator('.lock-hint')).toHaveCount(0);
+  await expect(yard).toContainText(/Laderaum von Kestrel: \d+ t frei/);
+  const fighter = priceButton(yard, /Fighter/);
+  await expect(fighter).toBeEnabled();
+  await fighter.click();
+  await expect(page.getByRole('region', { name: 'Fighter kaufen' })).toBeVisible();
+});
+
+test('Werft: ohne Werft hier steht der Sperrhinweis, und Kaufen ist gesperrt (2026-11-28)', async ({ page }) => {
+  schwererLauf(240_000);
+  // Fest gewürfelt, aber ein anderer Lauf: hier sucht die Helferin nach dem ersten Hafen C.
+  await wuerfelgleich(page, 20261129);
+  await page.goto('/');
+  await openPeople(page, 'Kasse');
+  await page.getByRole('spinbutton').first().fill('30000000');
+  await page.getByRole('button', { name: 'Einnahme buchen' }).click();
+  await weltMitHafen(page, 'C');
+  await openTab(page, 'Schiff');
+  const yard = page.getByRole('region', { name: 'Werft' });
+  await page.getByRole('button', { name: /^Werft( öffnen)?$/ }).click();
+  await expect(yard.locator('.sheet-aside')).toContainText('· Raumhafen C');
+  for (const tab of ['Schiffe', 'Small Craft'] as const) {
+    await yard.getByRole('tablist', { name: 'Werft' }).getByRole('tab', { name: tab, exact: true }).click();
+    await expect(yard.locator('.lock-hint')).toContainText('Hier gibt es keine Werft.');
+    await expect(yard.locator('.lock-hint')).toContainText('Umrüsten, Reparieren und Kaufen nur an Raumhafen A');
+    await expect(yard.locator('.yard-tab.locked')).toBeVisible();
+    // Gedimmt heißt gesperrt: kein Preis im Reiter ist antippbar.
+    await expect(yard.locator('.shop-price:enabled')).toHaveCount(0);
+  }
+});
+
 
 test('Schiff: Werft und Bestellung sind Felder im Ziehblatt, kein Dialog; ✕ und Esc schließen', async ({ page }) => {
   await page.goto('/');
@@ -55,12 +168,19 @@ test('Schiff: Werft und Bestellung sind Felder im Ziehblatt, kein Dialog; ✕ un
   // Am Handy steht das Feld im Ziehblatt, das sich ziehen lässt; im Desktop-Modus in der Seitenspalte.
   const host = test.info().project.name === 'desktop' ? page.locator('.side-panel') : page.getByRole('region', { name: 'Ziehblatt' });
   await expect(host.getByRole('region', { name: 'Werft' })).toBeVisible();
+  // Die Unterreiter: die Demo hat ein Schiff, also öffnet die Werft in „Mein Schiff“.
+  const tabs = yard.getByRole('tablist', { name: 'Werft' });
+  await expect(tabs.getByRole('tab', { name: 'Mein Schiff', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await tabs.getByRole('tab', { name: 'Schiffe', exact: true }).click();
+  await expect(tabs.getByRole('tab', { name: 'Schiffe', exact: true })).toHaveAttribute('aria-selected', 'true');
 
-  await yard.getByRole('row', { name: /Scout\/Courier/ }).locator('.shop-price').click();
+  await priceButton(yard, /Scout\/Courier/).click();
   const order = page.getByRole('region', { name: 'Scout/Courier (S) kaufen' });
   await expect(order).toBeVisible();
   await page.getByRole('button', { name: '← Werft' }).click();
+  // „← Werft“ führt in denselben Reiter zurück.
   await expect(yard).toBeVisible();
+  await expect(tabs.getByRole('tab', { name: 'Schiffe', exact: true })).toHaveAttribute('aria-selected', 'true');
   await yard.getByRole('button', { name: 'Werft schließen' }).click();
   await expect(yard).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Werft( öffnen)?$/ })).toBeVisible();
@@ -72,6 +192,9 @@ test('Schiff: Werft und Bestellung sind Felder im Ziehblatt, kein Dialog; ✕ un
 });
 
 test('Schiff: Deckpläne hochladen, große Fotos verkleinert, Löschen erst nach Rückfrage, über Kampagnen hinweg', async ({ page }) => {
+  schwererLauf(360_000);
+  // Fest gewürfelt: die zweite Kampagne würfelt sich eine Welt mit Raumhafen A, und die Suche endet immer gleich.
+  await wuerfelgleich(page, 20261128);
   await page.goto('/');
   await buyScout(page);
   await expect(page.locator('.deck-empty')).toHaveText('Noch 3 von 3 Plätzen frei');
@@ -116,6 +239,7 @@ test('Schiff: Deckpläne hochladen, große Fotos verkleinert, Löschen erst nach
 });
 
 test('Schiff: Deckpläne kommen über den Abgleich aufs andere Gerät, Löschen reist mit', async ({ page, context }) => {
+  schwererLauf(360_000);
   // Zwei Seiten mit eigenem Speicher (`geraet`) an derselben Probe-Wolke sind zwei Geräte.
   const suffix = test.info().project.name;
   await page.goto(`/?probe-wolke&geraet=handy-deck-${suffix}`);

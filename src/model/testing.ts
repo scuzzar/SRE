@@ -1,7 +1,8 @@
 import { livingCharacters, type Campaign } from './campaign';
 import { currentEncounter, setDistance } from './encounter';
+import { hexFromFlat, hexId } from './sector';
 import { fightOrder, turnOf, withEncounter } from './fight';
-import { CloudChanged, CloudOffline, type CampaignRepository, type Clock, type Cloud, type Download, type Keys, type Random, type TrayStop } from './ports';
+import { CloudChanged, CloudOffline, type CampaignRepository, type Clock, type Cloud, type Download, type HintId, type Keys, type Random, type TrayStop } from './ports';
 import type { DeckPlan } from './ship';
 import type { DeckMark, SyncMark } from './sync';
 import { voyageDay } from './voyage';
@@ -139,7 +140,8 @@ export function memoryRepository(...initial: Campaign[]): CampaignRepository & {
   readonly campaigns: Map<string, Campaign>;
   open: string | undefined;
   stripCollapsed: boolean;
-  shopHintHidden: boolean;
+  /** Die weggeklickten Hinweise, wie sie sich das Gerät merkt. */
+  readonly hiddenHints: HintId[];
   trayStop: TrayStop | undefined;
   readonly marks: Map<string, SyncMark>;
   readonly deckPlans: DeckPlan[];
@@ -195,7 +197,7 @@ export function memoryRepository(...initial: Campaign[]): CampaignRepository & {
     campaigns: new Map(initial.map((c) => [c.id, c])),
     open: undefined,
     stripCollapsed: false,
-    shopHintHidden: false,
+    hiddenHints: [],
     trayStop: undefined,
     async list() {
       return [...this.campaigns.values()];
@@ -219,11 +221,11 @@ export function memoryRepository(...initial: Campaign[]): CampaignRepository & {
     async saveStripCollapsed(collapsed) {
       this.stripCollapsed = collapsed;
     },
-    async loadShopHintHidden() {
-      return this.shopHintHidden;
+    async loadHiddenHints() {
+      return [...this.hiddenHints];
     },
-    async saveShopHintHidden(hidden) {
-      this.shopHintHidden = hidden;
+    async saveHiddenHint(id) {
+      if (!this.hiddenHints.includes(id)) this.hiddenHints.push(id);
     },
     async loadTrayStop() {
       return this.trayStop;
@@ -274,4 +276,18 @@ export function arriveNow(campaign: Campaign, clock: Clock = fixedClock()): Camp
 /** Die letzte Reise im Log (Sprung oder Reise im System); nach ihr stehen unterwegs die Reisetage. */
 export function lastJourney(campaign: Campaign): Campaign['log'][number] | undefined {
   return campaign.log.findLast((e) => e.kind === 'journey' || e.kind === 'systemJourney');
+}
+
+/** Der Raumhafen als Ziffer des UWP: A = 10 … E = 14; alles andere liest die App als X (siehe `starportLetter`). */
+const STARPORT_DIGITS = { A: 10, B: 11, C: 12, D: 13, E: 14, X: 15 };
+
+/**
+ * Die Gruppe auf einer fertigen Welt mit dem Raumhafen `port` (SR 29: gekauft, umgerüstet und repariert
+ * wird nur an einer Werft): legt, wenn das Feld fehlt, eine Welt ohne Globus hin und setzt die Gruppe
+ * darauf. Nur für Tests; das Feld weit draußen kollidiert nie mit den Testkarten.
+ */
+export function atStarport(campaign: Campaign, port: keyof typeof STARPORT_DIGITS = 'A', at = { column: 30, row: 30, name: 'Werftwelt' }): Campaign {
+  const id = hexId(at.column, at.row);
+  const hex = hexFromFlat({ column: at.column, row: at.row, empty: false, name: at.name, navalBase: false, scoutBase: false, gasGiant: false, uwp: { starport: STARPORT_DIGITS[port], size: 7, atmosphere: 8, hydrographics: 8, population: 5, government: 4, law: 5, tech: 7 } });
+  return { ...campaign, hexes: [...campaign.hexes.filter((h) => hexId(h.column, h.row) !== id), hex], location: { world: id } };
 }

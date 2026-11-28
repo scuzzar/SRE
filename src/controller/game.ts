@@ -67,6 +67,7 @@ import {
   equip,
   unequip,
   type EquipSlot,
+  type HintId,
   type TrayStop,
   endTurn,
   setDistance,
@@ -456,7 +457,7 @@ export class GameController {
       deckPlans: [],
       opened: undefined,
       stripCollapsed: false,
-      shopHintHidden: false,
+      hiddenHints: [],
       trayStop: 'half',
       result: undefined,
       editor: undefined,
@@ -515,9 +516,9 @@ export class GameController {
       // Ob die Charakterleiste eingeklappt war, ist nur eine Bequemlichkeit; dann ist sie offen.
     }
     try {
-      if (this.writable) this.update({ shopHintHidden: await this.deps.repository.loadShopHintHidden() });
+      if (this.writable) this.update({ hiddenHints: await this.deps.repository.loadHiddenHints() });
     } catch {
-      // Ob der Hinweis im Shop weggeklickt war, ist nur eine Bequemlichkeit; dann steht er da.
+      // Welche Hinweise weggeklickt waren, ist nur eine Bequemlichkeit; dann stehen sie alle da.
     }
     try {
       const trayStop = this.writable ? await this.deps.repository.loadTrayStop() : undefined;
@@ -1613,11 +1614,11 @@ export class GameController {
     this.persist(() => this.deps.repository.saveTrayStop(trayStop));
   }
 
-  /** Blendet den Hinweis über den Waffen im Shop aus; das Gerät merkt es sich. */
-  hideShopHint(): void {
-    if (this.state.shopHintHidden) return;
-    this.update({ shopHintHidden: true });
-    this.persist(() => this.deps.repository.saveShopHintHidden(true));
+  /** Blendet einen Hinweis aus (Shop oder Werft); das Gerät merkt sich das. */
+  hideHint(id: HintId): void {
+    if (this.state.hiddenHints.includes(id)) return;
+    this.update({ hiddenHints: [...this.state.hiddenHints, id] });
+    this.persist(() => this.deps.repository.saveHiddenHint(id));
   }
 
   /**

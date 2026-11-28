@@ -275,10 +275,10 @@ export function credits(amount: number): string {
 }
 
 /**
- * Der Preis eines Softwareprogramms: in MCr, unter 0,2 MCr in Cr (Owner, 23. November 2026) –
- * also „MCr 2,00“, aber „Cr 100.000“ für *Maneuver*.
+ * Ein Preis, knapp: unter Cr 200.000 in Cr, sonst in MCr mit zwei Stellen (Owner, 23. November 2026) –
+ * also „MCr 2,00“, aber „Cr 100.000“ für *Maneuver* und die Kasse der Werft.
  */
-export function softwarePrice(cr: number): string {
+export function price(cr: number): string {
   return cr < 200_000 ? credits(cr) : mcr(cr);
 }
 

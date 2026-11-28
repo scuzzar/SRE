@@ -59,6 +59,9 @@ export function useEscapeCloses(menuOpen: boolean): void {
       const dialog = topDialog();
       if (!dialog) return;
       e.preventDefault();
+      // Nur die oberste Schicht: ohne das hier sähe die Detailseite darunter (etwa die Werft mit ihrem
+      // Kurzdialog) denselben Tastendruck und schlösse mit (2026-11-28).
+      e.stopImmediatePropagation();
       const buttons = dialog.querySelectorAll<HTMLButtonElement>('button[data-escape]:not(:disabled)');
       const button = buttons[buttons.length - 1];
       (button ?? dialog).click();

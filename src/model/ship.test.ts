@@ -18,14 +18,16 @@ import {
   shipOf,
   standardSoftware,
   updateShip,
+  without,
   type Campaign,
   type CareerRoll,
   type DeckPlan,
 } from '.';
-import { fixedClock } from './testing';
+import { fixedClock, atStarport } from './testing';
 
 const clock = fixedClock();
-const base = createCampaign();
+// Gekauft wird nur an einer Werft (SR 29): die Testgruppe steht an Raumhafen A.
+const base = atStarport(createCampaign());
 
 /** Aus der Gruppenkasse, was der Test braucht. */
 const withFunds = (cr: number): Campaign => (cr === 0 ? base : book(base, 'income', cr, clock, 'Testgeld'));
@@ -77,6 +79,29 @@ describe('Werft', () => {
   it('ohne Geld in der Kasse stoppt die Werft bei der Buchung', () => {
     expect(() => buyShip(base, 'A', 'cash', clock)).toThrow(/Gruppenkasse/);
     expect(() => buyShip(base, 'A', 'bank', clock)).toThrow(/Gruppenkasse/);
+  });
+
+  // Die neue Kaufregel (SR 29, *Wo gekauft wird*, 2026-11-28): der Raumhafen des Aufenthaltsorts entscheidet.
+  it('an Raumhafen A gibt es alles, an B nur Small Craft', () => {
+    expect(activeShip(buyShip(withFunds(40_000_000), 'S', 'cash', clock)).design).toBe('S');
+    expect(activeShip(buyShip(withFunds(30_000_000), 'fighter', 'cash', clock)).design).toBe('fighter');
+    const b = atStarport(withFunds(40_000_000), 'B');
+    expect(activeShip(buyShip(b, 'fighter', 'cash', clock)).design).toBe('fighter');
+    expect(() => buyShip(b, 'S', 'cash', clock)).toThrow(/Raumhafen B baut keine Schiffe mit Jump Drive/);
+    expect(() => buyShip(b, 'S', 'bank', clock)).toThrow(/Raumhafen B baut keine Schiffe mit Jump Drive/);
+  });
+
+  it('an Raumhafen C und ohne Ort verkauft die Werft nichts', () => {
+    expect(() => buyShip(atStarport(withFunds(40_000_000), 'C'), 'S', 'cash', clock)).toThrow(/Hier gibt es keine Werft/);
+    expect(() => buyShip(atStarport(withFunds(40_000_000), 'C'), 'fighter', 'cash', clock)).toThrow(/Hier gibt es keine Werft/);
+    const nowhere = without(withFunds(40_000_000), 'location');
+    expect(() => buyShip(nowhere, 'S', 'cash', clock)).toThrow(/Die Gruppe ist an keinem Ort/);
+    expect(() => buyShip(nowhere, 'fighter', 'bank', clock)).toThrow(/Die Gruppe ist an keinem Ort/);
+  });
+
+  it('die Abmusterung legt ihr Schiff auch ohne Werft an', () => {
+    expect(activeShip(addShip(atStarport(base, 'C'), 'S', undefined).campaign).design).toBe('S');
+    expect(activeShip(gainShip(without(base, 'location'), 'S', true)).design).toBe('S');
   });
 });
 

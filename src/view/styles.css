@@ -9896,40 +9896,235 @@ button:disabled {
   }
 }
 
-/* Bewaffnung in der Werft (2026-11-21g) */
-.armament .turret-list {
+/* --- Werft (überarbeitet 2026-11-28) --------------------------------------------------------- */
+/* Bauanleitung: docs/konzept-werft.md. Oben der Kapazitätskopf mit der Kachel Kasse, darunter die drei
+   Unterreiter. Ein Reiter, in dem nichts geht, nennt seinen Grund im Sperrhinweis und dimmt alles
+   Darunter; gehandelt wird in Hardpoint-Karten mit Chips und in Kurzdialogen. */
+
+/* Der Sperrhinweis: volle Breite, neutrale Fläche, der erste Satz fett; der rote Strich links sagt „zu“. */
+.lock-hint {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--accent);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.lock-hint b {
+  font-weight: 600;
+}
+
+/* Der Inhalt eines Reiters. Gesperrt bleibt alles stehen, aber auf 35 % gedimmt; die Knöpfe darin sind
+   zusätzlich `disabled` und damit auch für Screenreader gesperrt. */
+.yard-tab {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.yard-tab.locked {
+  opacity: 0.35;
+}
+
+/* Schaden als Zeile zur Detailseite: ein Rand in `--accent`, kein roter Balken. */
+.yard-damage {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  text-align: left;
+}
+
+.yard-damage-t {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.yard-damage-t small {
+  display: block;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.yard-chev {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 18px;
+}
+
+/* Die Hardpoint-Karten: je Hardpoint eine Karte, die freien gestrichelt. */
+.yard-hardpoints {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   gap: 8px;
 }
-.armament .turret {
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 8px;
+
+.yard-hp {
   display: grid;
-  gap: 6px;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
 }
-.armament .turret.free {
+
+.yard-hp.free {
   border-style: dashed;
 }
-.armament .turret-weapons,
-.armament .turret-actions {
+
+.yard-hp-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.yard-hp-head b {
+  font-size: 15px;
+}
+
+.yard-hp-n {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Die Turmart rechts in der Karte: ein kompakter Knopf, der den Kurzdialog *Turmart* öffnet. */
+.yard-hp-turret {
+  margin-left: auto;
+  min-height: 36px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.yard-slots,
+.yard-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+/* Die Chips: 36 px hoch wie `ghost compact`, eine Waffe gold gerandet, ein freier Platz gestrichelt. */
+.yard-chip {
+  min-height: 36px;
+  padding: 0 12px;
+  display: inline-flex;
   align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
 }
-.armament select {
-  max-width: 100%;
+
+.yard-chip.weapon {
+  border-color: var(--gold);
 }
-/* Gesperrt (keine Werft hier): sichtbar ausgegraut, der Grund steht darüber. Ohne das sahen die Felder
-   auf Android gleich aus wie bedienbare und wirkten tot. */
-.armament select:disabled,
-.armament button:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
+
+.yard-chip.add {
+  border-style: dashed;
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.yard-x {
+  color: var(--muted);
+}
+
+/* Der freie Laderaum über der Small-Craft-Liste: eine gedämpfte Zeile, keine zweite Kachel. */
+.yard-hold {
+  margin: 0;
+  font-size: 12px;
+}
+
+/* Warum eine Zeile gesperrt ist; entfällt, wenn der Sperrhinweis oben den Grund für den Reiter nennt. */
+.yard-why {
+  color: var(--dim);
+  font-size: 12px;
+}
+
+/* Gesperrte Preise in der Werft: grau, nicht durchgestrichen. Der Shop behält seinen Strich. */
+.yard-price:disabled {
+  text-decoration: none;
+}
+
+/* Die Kurzdialoge der Werft: unten „Abbrechen“ und die Hauptaktion mit dem Preis, dazwischen die Wahl. */
+.yard-dialog-sub {
+  margin: 0 16px 8px;
+  font-size: 13px;
+}
+
+.yard-options {
+  margin: 0 16px 8px;
+  display: grid;
+  gap: 6px;
+}
+
+.yard-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.yard-option.on {
+  border-color: var(--gold);
+}
+
+/* Was die Kasse nicht hergibt, bleibt stehen und sagt es, ist aber deutlich zurückgenommen. */
+.yard-option.short {
+  opacity: 0.4;
+}
+
+.yard-option-t {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.yard-option-t small {
+  display: block;
+  font-size: 12px;
+}
+
+.yard-option-p {
+  flex: 0 0 auto;
+  font-size: 13px;
+}
+
+/* „Turret ausbauen“ im Kurzdialog *Turmart*: abgesetzt unter den Angeboten. */
+.yard-remove {
+  margin: 0 16px;
+}
+
+/* Die rote Hauptaktion: Ausbauen gibt nichts zurück. */
+.primary.danger {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--text);
 }
 
 /* Raumkampf im Blatt der Raumkarte (2026-11-21h) */
