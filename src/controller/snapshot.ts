@@ -3001,7 +3001,7 @@ export function buildSnapshot(state: ControllerState): Snapshot {
     taskPage: state.taskPage,
     log,
     logDays: campaign.log.map((e) => (e.day === undefined ? undefined : dateLabel(e.day))),
-    time: timeView(campaign, state.timeNote, animalsPossible(campaign)),
+    time: timeView(campaign, state.timeNote, animalsPossible(campaign), activeTripView(campaign)?.daysLeft),
     checks: checksView(campaign),
     legal: legalView(
       campaign,

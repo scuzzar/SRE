@@ -58,12 +58,14 @@ export function EncounterDock({ view, options }: { view: Snapshot; /** Auf dem B
             <button type="button" className="action draw" title={blocked ?? `Unterwegs nach ${trip.to}`} disabled={blocked !== undefined} onClick={() => game.driveDay()}>
               <RouteIcon />
               Weiterfahren
+              {time.oneDay.left !== undefined && <span className="action-sub">{time.oneDay.left}</span>}
             </button>
           ) : time.voyage ? (
             // Unterwegs (2026-11-22c): je ein Reisetag, nach dem letzten ist die Gruppe am Ziel.
             <button type="button" className="action draw" title={time.oneDay.blocker ?? `Unterwegs nach ${time.voyage.to}, noch ${time.voyage.left} Tage`} disabled={time.oneDay.blocker !== undefined} onClick={() => game.travelOn()}>
               <RouteIcon />
-              Weiterreisen (noch {time.voyage.left})
+              Weiterreisen
+              {time.oneDay.left !== undefined && <span className="action-sub">{time.oneDay.left}</span>}
             </button>
           ) : (
             <button type="button" className="action draw" title={blocked} disabled={blocked !== undefined} onClick={() => game.passDays(passing)}>

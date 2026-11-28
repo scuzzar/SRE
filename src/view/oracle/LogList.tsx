@@ -1,5 +1,5 @@
 import { Fragment, memo, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { DamageItem, JourneyItem, LogItem, NoteItem, TripDayItem } from '../../controller';
+import type { DamageItem, JourneyItem, LogItem, NoteItem, TimeItem, TripDayItem } from '../../controller';
 import { answerText, attackTitle, checkDetail, clockTime, damageDetail, isYesAnswer, recoveryLine, recoveryText, mapText, partLabel, patronDetail, patronName, rumorDetail, rumorName, eventDetail, saveDetail, butcheringDetail, pickText, quoted, resultLine, scatterText, taskDetail, taskTitle, tripDayDetail, credits, monthEndDetail, spaceAttackDetail, damageControlTitle, damageControlDetail, shipRepairTitle, shipRepairDetail } from '../format';
 import { useGame } from '../game-context';
 import { haptic } from '../haptics';
@@ -24,6 +24,9 @@ interface LogListProps {
  * seines Treffers; das ist nur Anzeige. Welche Zeile offen ist und welcher Eintrag gerade gelöscht
  * werden will, hält die View, das Löschen der Controller.
  */
+/** Was zu einem Kampf gehört und im Log zu einer Zeile gefaltet wird (Owner, 28. November 2026). */
+const COMBAT_KINDS: ReadonlySet<LogItem['kind']> = new Set(['attack', 'damage', 'spaceBattle', 'spaceAttack', 'damageControl', 'spaceBattleEnd']);
+
 /** So viele Zeilen zeigt der Log auf einmal; „Ältere zeigen“ holt jeweils so viele dazu. */
 const PAGE = 150;
 
@@ -89,19 +92,25 @@ export const LogList = memo(function LogList({ log, days, onInterpret, onEdit }:
   const rows = useMemo(() => {
     const out: (readonly number[])[] = [];
     const loose = (i: number) => unfolded?.includes(i) ?? false;
-    // Was sich falten lässt: einfache Würfe (am selben Tag) und eine Fahrt aus Reisetagen und ihren Tests.
-    const foldKind = (group: (typeof groups)[number]) =>
-      group.notes.length > 0 || group.latest || group.index === open || loose(group.index) ? undefined : group.item.kind === 'dice' ? 'dice' : group.item.kind === 'tripDay' || group.item.kind === 'check' ? 'trip' : undefined;
+    // Was sich falten lässt: einfache Würfe (am selben Tag), eine Fahrt aus Reisetagen und ihren Tests,
+    // ein Kampf und vergangene Zeit (2026-11-28). Vergangene Zeit faltet auch den neuesten Eintrag mit.
+    const foldKind = (group: (typeof groups)[number]) => {
+      if (group.notes.length > 0 || group.index === open || loose(group.index)) return undefined;
+      const kind = group.item.kind;
+      if (kind === 'time') return 'time';
+      if (group.latest) return undefined;
+      return kind === 'dice' ? 'dice' : kind === 'tripDay' || kind === 'check' ? 'trip' : COMBAT_KINDS.has(kind) ? 'combat' : undefined;
+    };
     groups.forEach((group, g) => {
       const kind = foldKind(group);
       const previous = out.at(-1);
       const first = previous && groups[previous[0]!]!;
-      if (kind && first && previous.every((p) => foldKind(groups[p]!) === kind) && (kind === 'trip' || days[first.index] === days[group.index])) {
+      if (kind && first && previous.every((p) => foldKind(groups[p]!) === kind) && (kind !== 'dice' || days[first.index] === days[group.index])) {
         out[out.length - 1] = [...previous, g];
       } else out.push([g]);
     });
     // Eine Fahrt ist nur, was einen Reisetag enthält; Tests allein bleiben einzeln.
-    return out.flatMap((row) => (row.length > 1 && groups[row[0]!]!.item.kind !== 'dice' && !row.some((g) => groups[g]!.item.kind === 'tripDay') ? row.map((g) => [g]) : [row]));
+    return out.flatMap((row) => (row.length > 1 && foldKind(groups[row[0]!]!) === 'trip' && !row.some((g) => groups[g]!.item.kind === 'tripDay') ? row.map((g) => [g]) : [row]));
   }, [groups, open, unfolded, days]);
   // Nur die neuesten Zeilen zeichnen; ein langer Log bleibt so schnell.
   const [limit, setLimit] = useState(PAGE);
@@ -168,11 +177,65 @@ export const LogList = memo(function LogList({ log, days, onInterpret, onEdit }:
               const day = days[index];
               const before = r === 0 ? undefined : groups[shown[r - 1]![0]!]!.index;
               const newDay = day !== undefined && (before === undefined || days[before] !== day);
-              const dayLine = newDay && (
-                <li className="log-day" aria-label={`Spieltag ${day}`}>
-                  {day}
-                </li>
+              // Über einer aufgeklappten Zusammenfassung: ein Tipp klappt sie wieder zu.
+              const refold = row.length === 1 && unfolded !== undefined && index === unfolded[0];
+              const dayLine = (
+                <>
+                  {newDay && (
+                    <li className="log-day" aria-label={`Spieltag ${day}`}>
+                      {day}
+                    </li>
+                  )}
+                  {refold && (
+                    <li className="log-row log-refold">
+                      <button type="button" className="log-row-button" aria-expanded={true} onClick={() => setUnfolding(undefined)}>
+                        <span className="row-what plain">Zusammenfassung zuklappen</span>
+                        <span className="row-result" aria-hidden="true">
+                          −
+                        </span>
+                      </button>
+                    </li>
+                  )}
+                </>
               );
+              const unfold = () => setUnfolding({ indices: row.map((g) => groups[g]!.index), length: log.length });
+              const items = row.map((g) => groups[g]!.item);
+              if (row.length > 1 && items.every((t) => t.kind === 'time')) {
+                // Vergangene Zeit (2026-11-28): „6 Tage vergangen“ statt sechsmal „1 Tag vergangen“.
+                const times = items.filter((t): t is TimeItem => t.kind === 'time');
+                const total = times.reduce((sum, t) => sum + t.days, 0);
+                const head = `${total} ${total === 1 ? 'Tag' : 'Tage'} vergangen`;
+                return (
+                  <Fragment key={index}>
+                    {dayLine}
+                    <li className="log-row">
+                      <button type="button" className="log-row-button" aria-expanded={false} aria-label={`${head}, ${times.length} Einträge, bis ${times.at(-1)!.to}. Antippen zum Aufklappen.`} onClick={unfold}>
+                        <span className="row-what plain">{head}</span>
+                        <span className="row-result gold">bis {times.at(-1)!.to}</span>
+                      </button>
+                    </li>
+                  </Fragment>
+                );
+              }
+              if (row.length > 1 && items.every((t) => COMBAT_KINDS.has(t.kind))) {
+                // Ein Kampf (2026-11-28): eine Zeile, eingeklappt; die Garben zählen mit.
+                const attacks = row.flatMap((g) => [groups[g]!.item, ...groups[g]!.volley.map((v) => v.item)]).filter((t) => t.kind === 'attack' || t.kind === 'spaceAttack');
+                const hits = attacks.filter((t) => (t.kind === 'attack' ? t.success : t.kind === 'spaceAttack' && t.hit)).length;
+                const end = items.findLast((t) => t.kind === 'spaceBattleEnd');
+                const head = `Kampf · ${attacks.length} ${attacks.length === 1 ? 'Angriff' : 'Angriffe'}`;
+                const result = end?.kind === 'spaceBattleEnd' ? end.outcome : `${hits} ${hits === 1 ? 'Treffer' : 'Treffer'}`;
+                return (
+                  <Fragment key={index}>
+                    {dayLine}
+                    <li className="log-row">
+                      <button type="button" className="log-row-button" aria-expanded={false} aria-label={`${head}, ${result}, ${row.length} Einträge. Antippen zum Aufklappen.`} onClick={unfold}>
+                        <span className="row-what plain">{head}</span>
+                        <span className="row-result gold">{result}</span>
+                      </button>
+                    </li>
+                  </Fragment>
+                );
+              }
               if (row.length > 1 && item.kind !== 'dice') {
                 const tripDays = row.map((g) => groups[g]!.item).filter((t): t is TripDayItem => t.kind === 'tripDay');
                 const last = tripDays.at(-1)!;

@@ -320,6 +320,19 @@ test('Ein Tag mit dem Knopf in der Aktionsleiste unten (2026-11-22c, statt Deute
   await expect(entries(page).last()).toContainText('Zeit');
 });
 
+test('Vergangene Zeit steht im Log als eine Zeile: dreimal 1 Tag ist „3 Tage vergangen“, ein Tipp klappt auf (2026-11-28)', async ({ page }) => {
+  const day = oracle(page).getByRole('button', { name: '1 Tag vergehen lassen' });
+  for (let i = 0; i < 3; i++) await day.click();
+  const row = page.locator('.log-row').filter({ hasText: '3 Tage vergangen' });
+  await expect(row).toHaveCount(1);
+  await row.getByRole('button').click();
+  const refold = page.getByRole('button', { name: 'Zusammenfassung zuklappen' });
+  await expect(refold).toBeVisible();
+  await expect(row).toHaveCount(0);
+  await refold.click();
+  await expect(row).toHaveCount(1);
+});
+
 test('Die Aktionsleiste unten steht auf dem Smartphone nur im Log', async ({ page }, testInfo) => {
   testInfo.skip(testInfo.project.name !== 'mobil', 'Im Desktop-Modus steht sie unter jedem Bereich ohne eigene Aktionsleiste');
   const nav = page.getByRole('navigation', { name: 'Bereiche' });

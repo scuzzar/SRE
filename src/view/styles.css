@@ -7541,6 +7541,15 @@ button:disabled {
   opacity: 0.8;
 }
 
+/* Unterwegs unter „Weiterfahren“ und „Weiterreisen“: wie lange es noch dauert (2026-11-28). */
+.action-sub {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.1;
+  opacity: 0.8;
+}
+
 /* Im Log: eine Trennzeile beim ersten Eintrag eines neuen Spieltags. */
 .log-day {
   list-style: none;

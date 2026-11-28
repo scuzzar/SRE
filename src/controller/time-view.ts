@@ -398,7 +398,7 @@ export interface TimeView {
    * Der Knopf für einen Tag (2026-11-22c), im Bereich Begegnung und in der Aktionsleiste unter dem Log: während
    * einer Fahrt „Weiterfahren“, unterwegs „Weiterreisen“, sonst „1 Tag“; gesperrt mit Grund.
    */
-  readonly oneDay: { readonly kind: 'trip' | 'voyage' | 'day'; readonly label: string; readonly blocker: string | undefined };
+  readonly oneDay: { readonly kind: 'trip' | 'voyage' | 'day'; readonly label: string; readonly blocker: string | undefined; /** Unterwegs, wie lange es noch dauert: „noch 3 Tage“ (2026-11-28); sonst fehlt es. */ readonly left: string | undefined };
 }
 
 /** Je Test: „heute 1×“ bzw. „diese Woche 1×“ und ob die Regel schon erfüllt ist (dann langes Drücken). */
@@ -731,7 +731,13 @@ function encounterRollsText(entry: { readonly departureRoll?: readonly number[];
 }
 
 /** Die Tierbegegnung gehört zu den täglichen Tests, wenn es auf der Welt im Gelände Tiere geben kann. */
-export function timeView(campaign: Campaign, note: string | undefined, animals: boolean): TimeView {
+/** „noch 1 Tag“, „noch 3 Tage“: was unter den Knöpfen für einen Reisetag steht (2026-11-28). */
+export function daysLeftText(days: number): string {
+  return `noch ${days === 1 ? '1 Tag' : `${days} Tage`}`;
+}
+
+/** `tripDaysLeft`: die Reisetage, die einer laufenden Fahrt am Boden noch fehlen. */
+export function timeView(campaign: Campaign, note: string | undefined, animals: boolean, tripDaysLeft?: number): TimeView {
   const today = dayOf(campaign);
   const { dayOfYear, year } = dateParts(today);
   return {
@@ -747,9 +753,9 @@ export function timeView(campaign: Campaign, note: string | undefined, animals: 
     voyage: campaign.voyage === undefined ? undefined : { to: worldName(campaign, voyageEntry(campaign).to), left: voyageDaysLeft(campaign) },
     oneDay: (() => {
       const blocked = campaign.encounters.some((e) => !e.ended) ? 'Während einer laufenden Begegnung vergeht keine Zeit.' : undefined;
-      if (campaign.trip !== undefined) return { kind: 'trip' as const, label: 'Weiterfahren', blocker: blocked };
-      if (campaign.voyage !== undefined) return { kind: 'voyage' as const, label: 'Weiterreisen', blocker: voyageDayBlocker(campaign) };
-      return { kind: 'day' as const, label: '1 Tag', blocker: blocked };
+      if (campaign.trip !== undefined) return { kind: 'trip' as const, label: 'Weiterfahren', blocker: blocked, left: tripDaysLeft === undefined ? undefined : daysLeftText(tripDaysLeft) };
+      if (campaign.voyage !== undefined) return { kind: 'voyage' as const, label: 'Weiterreisen', blocker: voyageDayBlocker(campaign), left: daysLeftText(voyageDaysLeft(campaign)) };
+      return { kind: 'day' as const, label: '1 Tag', blocker: blocked, left: undefined };
     })(),
   };
 }

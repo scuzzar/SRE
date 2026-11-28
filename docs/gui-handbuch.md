@@ -146,7 +146,8 @@ Smartphone                          Desktop-Modus (ab 1024 px)
 ### Aktionsleiste (unten, zum Handeln)
 
 - Über der Navigationsleiste, im Daumenbereich: **drei bis fünf gleich breite Knöpfe mit Symbol und kurzem
-  Wort**. Im Log *Notiz, Tag, 2W6, Karte*: „2W6“ öffnet die Detailseite Probe, lange gedrückt würfelt
+  Wort**. Unterwegs steht unter „Weiterfahren“ und „Weiterreisen“ klein, wie lange es noch dauert
+  („noch 3 Tage“), auch im Bereich Begegnung (Owner, 28. November 2026). Im Log *Notiz, Tag, 2W6, Karte*: „2W6“ öffnet die Detailseite Probe, lange gedrückt würfelt
   es gleich 2W6 (2026-11-27); am
   angetippten Feld *Hierhin reisen, Gruppe setzen, NSC platzieren, Einkaufen*; an der Weltkarte
   *Hierher reisen, Gruppe platzieren, NSC platzieren, Öffnen bzw. Globus erzeugen, Raum* (NSC platzieren
@@ -280,6 +281,14 @@ und ein Satz.
 - **Kacheln** für Werte auf einen Blick (Treibstoff, Fracht …), zwei nebeneinander.
 - Listen sind **gruppiert** (nach Rolle, Welt, Zustand); Erledigtes und Totes steht **eingeklappt**
   darunter.
+- **Im Log zusammengefasst** (nur Anzeige; Owner, 28. November 2026: „Der Log ist überschwemmt mit den
+  Kämpfen“): Aufeinanderfolgende Einträge derselben Art stehen als **eine Zeile**, standardmäßig
+  eingeklappt; ein Tipp klappt sie auf, darüber steht dann „Zusammenfassung zuklappen“. So gefaltet
+  werden einfache 2W6-Würfe am selben Tag („2W6 × 3“), eine Fahrt („Fahrt · 4 Reisetage“), ein
+  **Kampf** („Kampf · 7 Angriffe“, rechts die Treffer oder das Ende des Raumkampfs; das neueste
+  Ergebnis bleibt groß darunter stehen) und **vergangene Zeit** („6 Tage vergangen“ statt sechsmal
+  „1 Tag vergangen“, auch wenn der letzte Eintrag dazugehört). Ein Eintrag mit Deutung oder ein
+  aufgeklappter steht immer für sich.
 - **Chips** für kurze Verweise mit Etikett („Treffpunkt · Startown“); ein Tippen führt zum Ziel.
 - **Anlegen am Ende der Liste**: Neues legt ein breiter Knopf unter der Liste an (`add-character`):
   „+ Neuer Charakter“, „+ Nach Regeln erschaffen“, „+ Neuer NSC“, „+ Neue Mission“. Er gehört zur
