@@ -515,7 +515,8 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
       value: of.value,
       payoff: of.payoff,
       net: of.net,
-      lines: of.lines.map((l) => ({ name: l.ship.name, value: l.value, payoff: l.payoff })),
+      // Die Beiboote des Entwurfs stehen unter „gehen mit“, nicht als Posten mit Cr 0.
+      lines: of.lines.filter((l) => l.ship.id === s.id || l.ship.inHold || l.value > 0 || l.payoff > 0).map((l) => ({ name: l.ship.name, value: l.value, payoff: l.payoff })),
       blocker: shipSaleBlocker(campaign, s.id),
     };
   });
