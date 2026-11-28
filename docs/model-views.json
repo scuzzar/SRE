@@ -814,6 +814,16 @@
       "show": [
         "Booking"
       ]
+    },
+    {
+      "id": "2026-11-29",
+      "file": "2026-11-29-begegnung-im-log",
+      "title": "Begegnung im Log: ein Eintrag, wenn sie beginnt (EncounterStart), und einer, wenn sie endet (EncounterEnd), mit dem Ausgang des Kampfs: wer als Letzter steht (winner), welche SC tot (dead) und welche bewusstlos (down) sind",
+      "approved": false,
+      "show": [
+        "LogEntry",
+        "Character"
+      ]
     }
   ]
 }

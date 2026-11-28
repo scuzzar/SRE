@@ -953,6 +953,11 @@ hide <<browser>> stereotype
     /surprising: Side [0..1]
     /first: Side
   }
+  class EncounterStart $begegnung $newClass("2026-11-29") {
+  }
+  class EncounterEnd $begegnung $newClass("2026-11-29") {
+    winner: Side [0..1]
+  }
   class Distance $begegnung {
     band: number
     close: boolean
@@ -1828,6 +1833,13 @@ Wounding ..> DamageRoll : on confirm
 
 ' Begegnung
 Campaign "1" *-- "*" Encounter : encounters {ordered}
+LogEntry <|-$newArrow("2026-11-29")- EncounterStart
+LogEntry <|-$newArrow("2026-11-29")- EncounterEnd
+EncounterStart "*" -$newArrow("2026-11-29")-> "1" Encounter : of
+EncounterEnd "*" -$newArrow("2026-11-29")-> "1" Encounter : of
+EncounterEnd -$newArrow("2026-11-29")-> Side
+EncounterEnd "*" -$newArrow("2026-11-29")-> "*" Character : dead
+EncounterEnd "*" -$newArrow("2026-11-29")-> "*" Character : down
 Encounter "*" --> "0..1" EncounterType : of
 Encounter "*" --> "0..1" AnimalRow : animal
 World "1" *-- "*" AnimalTable : animals

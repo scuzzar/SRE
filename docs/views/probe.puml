@@ -143,6 +143,8 @@ hide <<browser>> stereotype
   class AttackResult $kampf
   class Recovery $kampf
   class DamageRoll $kampf
+  class EncounterStart $begegnung $newClass("2026-11-29")
+  class EncounterEnd $begegnung $newClass("2026-11-29")
 
 ' Referenzdaten
   class Odds <<reference>> $karte
@@ -220,6 +222,8 @@ Task ..> TaskResult : on roll
 ' Angriff
 
 ' Begegnung
+LogEntry <|-$newArrow("2026-11-29")- EncounterStart
+LogEntry <|-$newArrow("2026-11-29")- EncounterEnd
 LogEntry <|-- EventResult
 LogEntry <|-- SaveRoll
 

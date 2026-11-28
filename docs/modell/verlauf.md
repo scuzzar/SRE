@@ -801,3 +801,12 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Unterreiter *Verkauf*. Regeln in
 > [`schiffe.md`](schiffe.md) unter *Schiff verkaufen*. Der Ausschnitt dazu liegt unter
 > [`changes/2026-11-28c-schiff-verkaufen.png`](../changes/2026-11-28c-schiff-verkaufen.png).
+
+> Am 29. November 2026 vorgeschlagen, **wartet auf Freigabe** (Kennzeichen **2026-11-29**; Owner:
+> „Begegnungen sollten kurz im Log auftauchen. Und beim Kampf sollte der Ausgang kurz stehen“):
+> **Begegnung im Log.** Ein Eintrag, wenn eine Begegnung zustande kommt (`EncounterStart`), und
+> einer, wenn sie endet (`EncounterEnd`), mit dem Ausgang: wer als Letzter steht (`winner`, SC oder
+> NSC), welche SC tot (`dead`) und welche bewusstlos (`down`) sind. Beendete Begegnungen werden
+> nicht mehr gelöscht. Regeln in [`begegnung.md`](begegnung.md) unter *Begegnung im Log*. Der
+> Ausschnitt dazu liegt unter
+> [`changes/2026-11-29-begegnung-im-log.png`](../changes/2026-11-29-begegnung-im-log.png).

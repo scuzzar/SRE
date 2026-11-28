@@ -90,6 +90,12 @@ Aus [`docs/regeln-kampf.md`](docs/regeln-kampf.md), noch offen:
   steuert, ob und wie es mitreist (Passage?), wie es heilt, was aus dem Verweis auf die Tiertabelle
   seiner Welt wird, was der Editor bei einem Tier zeigt. Geht zuerst als Änderung ins Domänenmodell.
 
+## Begegnungen
+
+- [ ] **Begegnung im Log** (Vorschlag 2026-11-29 in [`docs/modell/begegnung.md`](docs/modell/begegnung.md),
+  wartet auf Freigabe): Einträge für Beginn und Ende der Begegnung, am Ende der Ausgang des Kampfs
+  (wer als Letzter steht, welche SC tot und bewusstlos sind).
+
 ## Raumkampf
 
 Die offenen Stufen aus dem Stufenplan in [`docs/konzept-raumkampf.md`](docs/konzept-raumkampf.md)

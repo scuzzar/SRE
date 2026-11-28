@@ -159,6 +159,8 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Schuss im Magazin | `Possession.rounds`, `Weapon.rounds` | Wie viele Schuss eine Schusswaffe gerade geladen hat bzw. voll fasst |
 | Verboten ab Gesetz | `Weapon.law` | Ab dieser Gesetzesstufe ist die Waffe verboten (S. 14), z. B. Body Pistol ab 1 |
 | Begegnung | `Encounter` | Eine Gruppe von NSC, auf die die Gruppe trifft, z. B. „5 Thugs“; gewürfelt nach der Random Encounter List (S. 21) |
+| Beginn der Begegnung | `EncounterStart` | Der Logeintrag, wenn eine Begegnung zustande kommt; verweist auf sie (Vorschlag 2026-11-29) |
+| Ende der Begegnung, Ausgang | `EncounterEnd`, `EncounterEnd.winner` | Der Logeintrag beim Beenden: wer als Letzter steht (SC oder NSC, sonst niemand) und welche SC tot (`dead`) und bewusstlos (`down`) sind, festgehalten in diesem Augenblick (Vorschlag 2026-11-29) |
 | Art der Begegnung | `EncounterType` | Eine Zeile der Random Encounter List: Anzahl in Würfeln, Name, TL-Abweichung, Anführer (L), Schusswaffen (G), Rüstung (A), Fahrzeug (V) |
 | Würfel der Anzahl | `Campaign.quantityDie`, `Encounter.quantityDie` | Der Würfel, mit dem die Anzahl der NSC gewürfelt wird: W6 nach den Regeln, W4 oder W3 zum Ausgleichen |
 | Reaktion | `Encounter.reaction` | 2W6 auf die Reactions-Tabelle (S. 21): 2 sofortiger Angriff … 12 freundlich |

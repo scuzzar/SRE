@@ -162,6 +162,7 @@ hide <<browser>> stereotype
   class AttackResult $kampf
   class Recovery $kampf
   class Encounter $begegnung
+  class EncounterEnd $begegnung $newClass("2026-11-29")
   class Distance $begegnung
   class Patron <<reference>> $begegnung
   class AnimalRow $begegnung
@@ -268,6 +269,8 @@ AttackResult "*" --> "0..1" Character : against
 AttackResult "*" --> "0..1" SkillLevel : uses
 
 ' Begegnung
+EncounterEnd "*" -$newArrow("2026-11-29")-> "*" Character : dead
+EncounterEnd "*" -$newArrow("2026-11-29")-> "*" Character : down
 SaveRoll "*" --> "1" Character : for
 Character "*" --> "0..1" AnimalRow : animal
 Encounter "1" *-- "*" Character : npcs {ordered}
