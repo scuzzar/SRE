@@ -75,4 +75,7 @@
   (`~/.cache/ms-playwright`). Kurzes Skript: `npm run build`, dann
   `npx vite preview --port 4173` im Hintergrund, Seite öffnen, Screenshot in
   den Scratchpad legen und den Screenshot ansehen.
+- **Lokale, maschinenspezifische Einträge** (z. B. Build-Server, Pfade) stehen in `LOCAL.md` neben
+  dieser Datei, die nicht ins Repository gehört (in `.git/info/exclude`). Existiert sie, zu
+  Beginn der Sitzung lesen; nichts Lokales in `AGENTS.md` oder `ARCHITECTURE.md` schreiben.
 - Alle Befehle mit Erklärungen: `ARCHITECTURE.md` unter „Befehle“.
