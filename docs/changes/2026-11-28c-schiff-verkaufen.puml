@@ -47,7 +47,7 @@
 !return ""
 !endfunction
 !pragma layout smetana
-title Änderung 2026-11-28c: Schiff verkaufen: Preis − 10 % − 1 % je Jahr Alter; Restschuld mit 40 % abgelöst; Schiffe aus der Erschaffung 75 Jahre alt; Scout-Schiff (serviceShip) nur zurückgeben; ein Kauf verkauft das alte Schiff
+title Änderung 2026-11-28c: Schiff verkaufen: Preis − 10 % − 1 % je Jahr Alter; Restschuld mit 40 % abgelöst; Merchant-Vorteil: neu, voller Kredit, je weiterer Vorteil 10 Jahre älter und 120 Raten weniger; Scout-Schiff (serviceShip) nur zurückgeben; ein Kauf verkauft das alte Schiff
 hide empty members
 hide methods
 skinparam classAttributeIconSize 0

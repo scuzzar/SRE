@@ -110,6 +110,21 @@ dabei.
   gebrauchte Standardschiffe (10–40 Jahre alt) kosten 10–40 % weniger, nach Ermessen der
   Spielleitung.
 
+### Ship-Vorteil der Abmusterung
+
+*Mustering-out Benefits, Free Trader (Regeltext vom Owner, 28. November 2026; Seite noch
+nachzutragen).*
+
+- Der **Type A Free Trader** (200 t, Fracht und Passagiere) als Vorteil gibt den Besitz des
+  Schiffs, aber auch die **Monatsraten (etwa Cr150.000) für die nächsten 40 Jahre**. Treibstoff,
+  Crew und andere Kosten trägt der Charakter.
+- **Jeder weitere** Ship-Vorteil steht für **zehn Jahre Besitz**: Das Schiff ist zehn Jahre älter,
+  die Laufzeit der Raten zehn Jahre kürzer. Mit **fünf** Ship-Vorteilen (einer für das Schiff, vier
+  für die vier Zehnjahresabschnitte) gehört es einem schuldenfrei; es ist dann 40 Jahre alt.
+- **Stand in der App:** ◐ Seit 2026-11-16 gibt der Merchant-Vorteil nur den halben Kredit
+  (Restschuld 100 % des Preises), und ein zweiter Vorteil zahlt ihn ganz ab. Die Regel oben steht
+  im Vorschlag 2026-11-28c, der auf Freigabe wartet, zusammen mit dem Verkauf eines Schiffs.
+
 ---
 
 ## Laufende Kosten

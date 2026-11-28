@@ -68,7 +68,9 @@ wie das Gruppengepäck.
      kein Schiff**, legt der Vorteil es an (`price` = `design.basePrice`): beim Scout schuldenfrei
      (`Gain.shipDebtFree`, `initialLoan` und `loanBalance` fehlen), beim Merchant mit `initialLoan`
      und `loanBalance` auf 100 % von `price` (der halbe Kredit; ein zweiter Merchant-Ship-Vorteil
-     für denselben Entwurf zahlt die Restschuld auf 0, ohne `initialLoan` zu ändern). Hat die
+     für denselben Entwurf zahlt die Restschuld auf 0, ohne `initialLoan` zu ändern). **Vorschlag
+     2026-11-28c ersetzt das** durch die Regel aus dem Regelbuch (voller Kredit, je weiterer
+     Vorteil 10 Jahre), siehe *Schiff verkaufen*, *Schiffe aus der Erschaffung*. Hat die
      Kampagne schon ein
      **anderes** Schiff, entscheidet der Spieler (`CareerRoll.shipChoice`): **behalten** (der
      Vorteil bleibt ohne Wirkung, steht aber im Lebenslauf) oder **wechseln** (das alte Schiff
@@ -165,15 +167,18 @@ wie das Gruppengepäck.
     Werft und beim Ship-Vorteil der Tag des Erwerbs. `/age` sind die vollen Jahre (365 Tage) von
     `builtDay` bis heute. Ein späteres gebrauchtes Schiff (SR 31) hätte ein `builtDay` vor dem
     Kauf.
-  - *Schiffe aus der Erschaffung sind alt* (Owner, 28. November 2026: „Freetrader sollten sehr alt
-    sein … so dass sie vielleicht 15 % wert haben“). Legt der Ship-Vorteil der Abmusterung ein
-    Schiff an, liegt `builtDay` **75 Jahre** (75 × 365 Tage) vor dem Tag des Erwerbs: Alter 75,
-    Wiederverkaufswert 15 % des Preises. Der Preis selbst bleibt `design.basePrice`; das Alter
-    wirkt nur beim Verkauf. ⚑ Folge mit der Ablöse: Ein Free Trader aus dem Merchant-Vorteil hat
-    eine Restschuld von 100 % des Preises, die Ablöse (40 %) ist also höher als der Erlös (15 %).
-    Wer ihn gleich verkauft, zahlt 25 % des Preises (gut Cr9 Mio.) aus der Kasse drauf; nach
-    etwa 25 Jahren Raten hält sich das die Waage. Wer zweimal den Merchant-Vorteil würfelt, ist
-    schuldenfrei und bekommt 15 %.
+  - *Schiffe aus der Erschaffung* (Owner, 28. November 2026, mit dem Regeltext zum Free Trader,
+    siehe [`regeln-schiffe.md`](../regeln-schiffe.md#ship-vorteil-der-abmusterung)). Der
+    **Merchant-Vorteil** gibt ein **neues** Schiff mit gemachter Anzahlung: `builtDay` ist der Tag
+    des Erwerbs, `initialLoan` und `loanBalance` 200 % von `price` wie beim Bankkauf, 480
+    Monatsraten (beim Free Trader Cr154.500, „about Cr150,000“). **Jeder weitere** Ship-Vorteil
+    für dasselbe Schiff steht für zehn Jahre Besitz: `builtDay` rückt **10 Jahre** (3650 Tage)
+    zurück, und **120 Raten** fallen weg (`loanBalance` sinkt um ein Viertel von `initialLoan`,
+    nie unter 0; `nextPaymentDay` entfällt bei 0). Nach fünf Vorteilen ist das Schiff schuldenfrei
+    und 40 Jahre alt (Erlös 50 %). Das ersetzt den halben Kredit vom 16. November 2026 (siehe
+    *Erwerb*, 3.). Beispiel Free Trader, gleich verkauft: Erlös 90 % (Cr33.372.000), Ablöse 40 %
+    von 200 % = 80 % (Cr29.664.000), in die Kasse Cr3.708.000; nach zwei Vorteilen (10 Jahre alt,
+    Restschuld 150 %): Erlös 80 %, Ablöse 60 %, in die Kasse 20 %.
   - *Dienstschiff* (Owner, 28. November 2026: „Scout aus der Erschaffung darf man nur zurückgeben,
     ohne Geld“). `Ship.serviceShip` ist gesetzt, wenn das Schiff aus einem schuldenfreien
     Ship-Vorteil kommt (`Gain.shipDebtFree`, der Scout): Es gehört weiter dem Scout Service.
@@ -183,7 +188,8 @@ wie das Gruppengepäck.
   - *Spielstände von vorher* bekommen beim Laden ihr Baudatum so: Ein Schiff mit Kaufbuchung
     (`shipCost` price und `forShip`) gilt als am Tag dieser Buchung gebaut; eines ohne kam aus
     der Erschaffung oder der Demo: ohne Kredit und als Scout/Courier wird es Dienstschiff, sonst
-    75 Jahre alt.
+    gilt es als am Tag des Ladens gebaut. Ein Kredit aus dem alten halben Merchant-Kredit bleibt
+    stehen, wie er ist.
   - *Wiederverkaufswert* `/resaleValue` = `price` × (90 % − 1 % je Jahr `/age`), abgerundet auf
     volle Credits, nie unter 0. Ein neues Schiff bringt also 90 %, ein zehn Jahre altes 80 %.
   - *Ablöse* `/payoff` = 40 % der Restschuld, abgerundet; fehlt ohne Restschuld. Warum 40 %: Die

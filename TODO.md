@@ -95,7 +95,8 @@ Aus [`docs/regeln-kampf.md`](docs/regeln-kampf.md), noch offen:
 - [ ] **Schiff verkaufen** (Vorschlag 2026-11-28c in [`docs/modell/schiffe.md`](docs/modell/schiffe.md),
   wartet auf Freigabe): in der Werft für den gezahlten Preis abzüglich 10 % und 1 % je Jahr Alter,
   Restschuld mit 40 % abgelöst; beim Kauf eines neuen Schiffs wird das alte verkauft statt nur
-  ausgeblendet. Schiffe aus der Erschaffung 75 Jahre alt (15 %), Scout-Schiff nur zurückgeben.
+  ausgeblendet. Merchant-Vorteil nach der Regel (voller Kredit, je weiterer Vorteil 10 Jahre), Scout-Schiff nur
+  zurückgeben.
 
 ## Raumkampf
 
