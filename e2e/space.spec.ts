@@ -335,13 +335,13 @@ test('Detailseite Schaden: nach dem Kampf Treffer auswählen und in der Werft re
   await yard.getByRole('button', { name: 'Schaden: Treffer ansehen und reparieren' }).click();
   const sheet = page.getByRole('region', { name: 'Schaden' });
   await expect(sheet).toContainText('Treffer · auswählen, was repariert wird');
-  // In der Werft von Kessra (Raumhafen A): auswählen, die Werft nennt den Preis; die Kasse der Demo reicht nicht.
+  // In der Werft von Kessra (Raumhafen A): auswählen, die Werft nennt den Preis; die Kasse der Demo (Cr 10.000.000) reicht.
   const hit = sheet.getByRole('group', { name: 'Treffer' }).getByRole('button').first();
   await hit.click();
   await expect(hit).toHaveAttribute('aria-pressed', 'true');
   const byYard = page.getByRole('button', { name: /^Werft · .*MCr/ });
   await expect(byYard).toContainText('MCr 0,10');
-  await expect(byYard).toBeDisabled();
+  await expect(byYard).toBeEnabled();
   // Selbst reparieren braucht Engineering-1; Kira Vant hat es nicht.
   await expandTray(page);
   await sheet.getByRole('group', { name: 'Wer repariert' }).getByRole('button', { name: /Kira Vant/ }).click();
