@@ -125,7 +125,7 @@ hide <<browser>> stereotype
   class MonthEnd $reise
   class CheckRoll $reise
   class Journey $reise
-  class Arrival $reise $newClass("2026-11-29b")
+  class Arrival $reise
   class SystemJourney $reise
 
 ' Entwürfe: flüchtig, zwischen zwei Eingaben da, nie gespeichert (im Code: model/draft/)
@@ -144,8 +144,8 @@ hide <<browser>> stereotype
   class AttackResult $kampf
   class Recovery $kampf
   class DamageRoll $kampf
-  class EncounterStart $begegnung $newClass("2026-11-29")
-  class EncounterEnd $begegnung $newClass("2026-11-29")
+  class EncounterStart $begegnung
+  class EncounterEnd $begegnung
 
 ' Referenzdaten
   class Odds <<reference>> $karte
@@ -183,7 +183,7 @@ LogEntry <|-- CheckRoll
 LogEntry <|-- Journey
 LogEntry <|-- MonthEnd
 LogEntry <|-- SystemJourney
-LogEntry <|-$newArrow("2026-11-29b")- Arrival
+LogEntry <|-- Arrival
 
 ' Charaktererschaffung und Lebenslauf
 
@@ -224,8 +224,8 @@ Task ..> TaskResult : on roll
 ' Angriff
 
 ' Begegnung
-LogEntry <|-$newArrow("2026-11-29")- EncounterStart
-LogEntry <|-$newArrow("2026-11-29")- EncounterEnd
+LogEntry <|-- EncounterStart
+LogEntry <|-- EncounterEnd
 LogEntry <|-- EventResult
 LogEntry <|-- SaveRoll
 

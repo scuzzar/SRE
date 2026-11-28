@@ -1,4 +1,4 @@
-import type { AttackItem, CardItem, CardView, CheckItem, DamageItem, DmPart, ButcheringItem, EventItem, JourneyItem, LogItem, MonthEndItem, TripDayItem, PatronItem, RecoveryItem, RumorItem, SaveItem, TaskItem, SpaceAttackItem, DamageControlItem, ShipRepairItem } from '../controller';
+import type { AttackItem, CardItem, CardView, CheckItem, DamageItem, DmPart, EncounterEndItem, ButcheringItem, EventItem, JourneyItem, LogItem, MonthEndItem, TripDayItem, PatronItem, RecoveryItem, RumorItem, SaveItem, TaskItem, SpaceAttackItem, DamageControlItem, ShipRepairItem } from '../controller';
 import type { Answer, ArmorClass, AttackKind, BookingKind, ShipCost, ShipIncome, MissionState, NpcRole, RecoveryKind, WoundState, Characteristic, ItemKind, MapDirection, MapIcon, PathKind, Range, Scatter } from '../model';
 
 // Reine Darstellung: Schreibweisen, die keine Regel sind.
@@ -418,9 +418,25 @@ export function resultLine(item: LogItem): { head: string; rest: string } {
       return { head: `Raumkampf vorbei: ${item.foe} ${item.outcome}`, rest: '' };
     case 'tripDay':
       return { head: item.arrived ? `Angekommen: ${item.where}` : `Reisetag: ${item.where}`, rest: tripDayDetail(item) };
+    case 'encounterStart':
+      return { head: item.reaction, rest: `Begegnung · ${item.name}` };
+    case 'encounterEnd':
+      return { head: encounterOutcomeText(item), rest: `Ende · ${item.name}` };
+    case 'arrival':
+      return { head: `Ankunft auf ${item.to}`, rest: item.system ? 'Reise im System' : 'Reise' };
     case 'note':
       return { head: item.interprets === undefined ? 'Notiz' : 'Deutung', rest: item.text };
   }
+}
+
+/** Der Ausgang einer Begegnung in Worten (2026-11-29): wer als Letzter steht, sonst „beendet“. */
+export function encounterOutcomeText(item: EncounterEndItem): string {
+  return item.winner === 'pcs' ? 'SC gewonnen' : item.winner === 'npcs' ? 'NSC gewonnen' : 'beendet';
+}
+
+/** Was der Kampf die SC gekostet hat und wie viele NSC tot sind: „Kira tot · Jonas bewusstlos · 2 NSC tot“. */
+export function encounterEndText(item: EncounterEndItem): string {
+  return [...item.dead.map((n) => `${n} tot`), ...item.down.map((n) => `${n} bewusstlos`), item.npcsDead === 0 ? '' : `${item.npcsDead} NSC tot`].filter(Boolean).join(' · ');
 }
 
 /** Ein Laserschuss in Zahlen: „Beam Laser (Turret 1): 4 + 5 − 2 = 7 (8+)“ und die Trefferzonen. */

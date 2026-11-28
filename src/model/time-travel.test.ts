@@ -318,6 +318,10 @@ describe('Unterwegs: die Reise Tag für Tag (2026-11-22c)', () => {
     expect(last.campaign.location).toEqual({ world: '0103' });
     expect(last.campaign.ships[0]!.place).toEqual({ world: '0103' });
     expect(last.campaign.day).toBe(START_DAY + 7);
+    // Die Ankunft im Log verweist auf den Abflug (2026-11-29b), auch in der Datei.
+    const start = c.voyage!.entry;
+    expect(last.campaign.log.at(-1)).toMatchObject({ kind: 'arrival', of: start });
+    expect(fromCampaignFile(toCampaignFile(last.campaign), 'k').log.at(-1)).toEqual(last.campaign.log.at(-1));
   });
 
   it('unterwegs geht eine Zufallsbegegnung an Bord, mit der Abflugwelt als Ort der Begegnung', () => {

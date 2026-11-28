@@ -256,8 +256,9 @@ test('Globus: aus dem Subsektor öffnen, Feld antippen, zurück zum Subsektor', 
   await globe.getByRole('button', { name: /^Orte/ }).click();
   await globe.getByRole('region', { name: 'Orte' }).getByRole('button', { name: /Die Gruppe/ }).click();
   const field = page.getByRole('region', { name: 'Angetipptes Feld' });
-  await expect(field).toContainText('Was hier geschah');
-  await expect(field.locator('.happened')).toContainText('2W6');
+  // Der Log des Felds ist der Log selbst, gefiltert auf dieses Feld (2026-11-29).
+  await field.getByRole('tablist', { name: 'Ansichten des Felds' }).getByRole('tab', { name: /^Log/ }).click();
+  await expect(field.locator('.log')).toContainText('2W6');
   // Die Liste der Felder mit Einträgen: der Wurf eben, am Feld der Gruppe.
   await globe.getByRole('button', { name: /^Einträge/ }).click();
   await expect(globe.getByRole('region', { name: 'Felder mit Einträgen' })).toContainText('1 Eintrag');

@@ -250,6 +250,11 @@ export function memoryDownload(): Download & { readonly files: { fileName: strin
  * Die Kampagne, in der dieser Kämpfer der laufenden Begegnung am Zug ist: Alle vor ihm in der
  * Zugreihenfolge waren in dieser Runde schon dran. Nur für Tests; die Überraschung muss gewürfelt sein.
  */
+/** Der Log ohne die Einträge „Beginn der Begegnung“ (2026-11-29), für Tests, die Stellen ab dem ersten Wurf zählen. */
+export function withoutStart(campaign: Campaign): Campaign {
+  return { ...campaign, log: campaign.log.filter((e) => e.kind !== 'encounterStart') };
+}
+
 export function onTurn(campaign: Campaign, id: string): Campaign {
   const encounter = currentEncounter(campaign);
   if (!encounter) throw new Error('onTurn: Es läuft keine Begegnung.');

@@ -23,7 +23,7 @@ import {
   hexFromFlat, type Hex,
   type Side,
 } from '..';
-import { fixedClock, fixedRandom, onTurn } from '../testing';
+import { fixedClock, fixedRandom, onTurn, withoutStart } from '../testing';
 import { aimAt, attackExtras, chooseTarget, evaluateAttack, rollAttack, turnAttack, type Attack } from './attack';
 
 // Regina: TL 7. Zwei Thugs: n1 Anführer mit Body Pistol und Mesh, n2 mit Club; beide UPP 222222.
@@ -51,7 +51,8 @@ function patch(campaign: Campaign, change: Partial<Encounter>): Campaign {
 /** Thugs auf Band 0 in Berührung; Kira (c1) mit den Händen, Jonas (c2) mit der Blade. Mit `side` hat diese Partei Überraschung. */
 function thugs(side?: Side): Campaign {
   const there = setLocation(setHexes(unarmored(createCampaign()), [regina]), '0207');
-  let campaign = rollEncounter(there, fixedRandom(1, 5), clock, undefined, 2).campaign;
+  // Ohne den Eintrag „Beginn der Begegnung“ (2026-11-29): die Stellen im Log zählen hier ab dem ersten Wurf.
+  let campaign = withoutStart(rollEncounter(there, fixedRandom(1, 5), clock, undefined, 2).campaign);
   campaign = { ...campaign, characters: campaign.characters.map((c) => (c.id === 'c2' ? { ...c, wields: 'blade' } : c)) };
   const surprise = side === 'pcs' ? { pcSurprise: { die: 6, dm: 0 }, npcSurprise: { die: 1, dm: 0 } } : side === 'npcs' ? { pcSurprise: { die: 1, dm: 0 }, npcSurprise: { die: 6, dm: 0 } } : { pcSurprise: { die: 3, dm: 0 }, npcSurprise: { die: 3, dm: 0 } };
   return patch(campaign, { ...surprise, startBand: 0, startClose: true });
@@ -221,7 +222,7 @@ describe('Wunden im laufenden Kampf (SR 21, Errata zu The Traveller Book S. 35�
     let campaign = hitKira(thugs(), 'STR', 1);
     expect(fighterOf(campaign, 'c1')).toMatchObject({ upp: { str: 5 }, fighting: { str: 7 } });
     // Nach dem Kampf zählen die Wunden: Ohne Begegnung ist STR 5 auch der Wert für die DMs.
-    campaign = endEncounter(campaign);
+    campaign = endEncounter(campaign, clock);
     expect(fighterOf(campaign, 'c1').fighting.str).toBe(5);
     // In der nächsten Begegnung zählen die Wunden von vorher.
     campaign = rollEncounter(campaign, fixedRandom(1, 5), clock, undefined, 2).campaign;
@@ -234,7 +235,7 @@ describe('Wunden im laufenden Kampf (SR 21, Errata zu The Traveller Book S. 35�
     campaign = appendLog(campaign, ...clubOn(campaign, 'n2'));
     expect(needsWounding(campaign, campaign.log.length - 1)).toBe(true);
     // In einer neuen Begegnung ist er wieder ein erster und geht von selbst auf ein Attribut.
-    campaign = rollEncounter(endEncounter(campaign), fixedRandom(1, 5), clock, undefined, 2).campaign;
+    campaign = rollEncounter(endEncounter(campaign, clock), fixedRandom(1, 5), clock, undefined, 2).campaign;
     campaign = patch(campaign, { startBand: 0, startClose: true, pcSurprise: { die: 3, dm: 0 }, npcSurprise: { die: 3, dm: 0 } });
     campaign = appendLog(campaign, ...clubOn(campaign, currentEncounter(campaign)!.npcs[1]!.id));
     expect(needsWounding(campaign, campaign.log.length - 1)).toBe(false);

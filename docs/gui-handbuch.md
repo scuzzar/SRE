@@ -32,7 +32,7 @@ Umschalter, Reihe, großes und kleines Blatt, Würfelfenster und Hinweis).
 | Aktionsleiste | `…Dock` (`OracleDock`, `EncounterDock`, `FieldDock`) | Die drei bis fünf gleich breiten Knöpfe zum Handeln über der Navigationsleiste, im Daumenbereich. Im Log *Notiz, Tag, 2W6, Karte*, auf der Detailseite Probe *2W6, Leicht, Mittel, Schwer*, am angetippten Feld *Hierhin reisen, Gruppe setzen, NSC platzieren, Einkaufen* |
 | Charakterleiste | `CharacterStrip` | Oben im Kampf ohne Begegnung und im Shop (im Log nicht mehr, 2026-11-27): die Karte des Charakters oben (Name, Credits und UPP bzw. Waffen), Wischen wechselt ihn, ein Tipp auf den Namen klappt sie ein |
 | Detailseite | (View; `DetailPage`, `FieldDock`, `WorldSheet`) | Ein Inhalt, der an die Stelle des Bereichs tritt, ohne die App abzudunkeln: oben Titel und ✕, unten seine Aktionsleiste. Das Feld ist eine, ebenso Charakter- und Missions-Editor, die Probe (2026-11-27) und im Bereich Schiff Treibstoff, Bearbeiten, Werft, Posten und Programm (2026-11-26) |
-| Feld | (View; `FieldDock`, `WorldSheet`) | Die Detailseite des angetippten Felds des Globus bzw. des gewählten Felds im Subsektor; oben sein **Feldkopf** (Name und Werte), der auch eingeklappt stehen bleibt. Eine Orbitalstadt (etwa der Highport, 2026-11-28b) steht, in der Liste *Orte* angetippt, ebenso als Feld da |
+| Feld | (View; `FieldDock`, `WorldSheet`) | Die Detailseite des angetippten Felds des Globus bzw. des gewählten Felds im Subsektor; oben sein **Feldkopf** (Name und Werte), der auch eingeklappt stehen bleibt. Eine Orbitalstadt (etwa der Highport, 2026-11-28b) steht, in der Liste *Orte* angetippt, ebenso als Feld da. Unter dem Feldkopf eines Felds auf dem Globus die Unterreiter *Details · Log* (2026-11-29): *Details* hat alles, was dort ist (Städte, NSC, Missionen, Route), *Log* ist der Log selbst, gefiltert auf dieses Feld, mit denselben Zusammenfassungen, Deuten und Löschen (Owner: „das genau unser Log ist, aber gefiltert auf dieses Feld“) |
 | Dialog | `Sheet` mit ✕ (`overlay`) | Groß, für vieles zum Ausfüllen: oben Titel und ✕, unten die Hauptaktion. Charakter-Editor, Erschaffung, Kauf … |
 | Kurzdialog | `Sheet` ohne ✕ (`overlay`) | Klein, für eine kurze Eingabe oder Entscheidung: unten „Abbrechen“ und die Hauptaktion. Notiz, Beute, Wahl der Begegnungsart … |
 | Würfelbühne | `DiceRoll`, `encounterRoll` | Jeder Wurf groß und kurz animiert: Zielwert, Würfel, DMs, Urteil. Nach einem Begegnungswurf zeigt sie den Würfel des Tests, was herauskam und was danach geht („Als NSC“, Rettungswürfe); kam es zur Begegnung, folgt ihre Übersicht. Ohne Würfel nur ein Satz, etwa dass der Test schon gemacht ist |
@@ -288,7 +288,11 @@ und ein Satz.
   **Kampf** („Kampf · 7 Angriffe“, rechts die Treffer oder das Ende des Raumkampfs; das neueste
   Ergebnis bleibt groß darunter stehen) und **vergangene Zeit** („6 Tage vergangen“ statt sechsmal
   „1 Tag vergangen“, auch wenn der letzte Eintrag dazugehört). Ein Eintrag mit Deutung oder ein
-  aufgeklappter steht immer für sich.
+  aufgeklappter steht immer für sich. Eine **Reise** von Abflug bis Ankunft und eine **Fahrt** stehen
+  ganz als eine Zeile, auch mit allem, was unterwegs geschah („Reise · Kessra → Regina“, darunter
+  „3 Begegnungen · 1 Kampf · 1 NSC gestorben“); aufgeklappt darüber „Reise zuklappen“, darin wieder
+  die Zusammenfassungen (2026-11-29b). **Begegnungen** stehen mit Beginn und Ende kurz im Log, am Ende
+  der Ausgang („SC gewonnen“, „NSC gewonnen“, „beendet“; 2026-11-29).
 - **Chips** für kurze Verweise mit Etikett („Treffpunkt · Startown“); ein Tippen führt zum Ziel.
 - **Anlegen am Ende der Liste**: Neues legt ein breiter Knopf unter der Liste an (`add-character`):
   „+ Neuer Charakter“, „+ Nach Regeln erschaffen“, „+ Neuer NSC“, „+ Neue Mission“. Er gehört zur

@@ -144,7 +144,7 @@ hide <<browser>> stereotype
     days: number
     /left: number
   }
-  class Arrival $reise $newClass("2026-11-29b") {
+  class Arrival $reise {
   }
   class SystemJourney $reise {
     hours: number
@@ -200,9 +200,9 @@ SystemJourney "*" --> "0..1" Ship : ship
 Campaign "1" *-- "0..1" Voyage : voyage
 Voyage "0..1" --> "0..1" Journey : jump
 Voyage "0..1" --> "0..1" SystemJourney : inSystem
-LogEntry <|-$newArrow("2026-11-29b")- Arrival
-Arrival "0..1" -$newArrow("2026-11-29b")-> "0..1" Journey : jump
-Arrival "0..1" -$newArrow("2026-11-29b")-> "0..1" SystemJourney : inSystem
+LogEntry <|-- Arrival
+Arrival "0..1" --> "0..1" Journey : jump
+Arrival "0..1" --> "0..1" SystemJourney : inSystem
 Booking "*" --> "0..1" SystemJourney : ticketFor
 
 ' Charaktererschaffung und Lebenslauf

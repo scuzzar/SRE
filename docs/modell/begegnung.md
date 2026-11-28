@@ -53,7 +53,7 @@ gewürfelt.
   (`ended`); beendete Begegnungen bleiben in der Kampagne, weil der Log auf ihre NSC verweist,
   und werden nicht mehr gezeigt. Eine Begegnung, auf die der Log nicht verweist, wird beim Beenden
   gelöscht.
-- **Begegnung im Log** (Vorschlag 2026-11-29, **wartet auf Freigabe**; Owner, 29. November 2026:
+- **Begegnung im Log** (freigegeben am 29. November 2026, Kennzeichen 2026-11-29; Owner:
   „Begegnungen sollten kurz im Log auftauchen. Und beim Kampf sollte der Ausgang kurz stehen“).
   - *Beginn* (`EncounterStart`): Kommt eine Begegnung zustande (Zufallsbegegnung, ein Test mit
     Begegnung, eine Tierbegegnung), steht ein Eintrag im Log, der auf sie verweist. Er zeigt eine

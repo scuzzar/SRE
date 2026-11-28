@@ -21,7 +21,7 @@ import {
   type Campaign,
   hexFromFlat, type Hex,
 } from '..';
-import { fixedClock, fixedRandom, onTurn } from '../testing';
+import { fixedClock, fixedRandom, onTurn, withoutStart } from '../testing';
 import { aimAt, attackRounds, chooseTarget, evaluateAttack, firesBurst, neighbourTargets, rollAttack, startAttack } from './attack';
 
 // Regina: TL 7. Vier Thugs (15, L): n1 Anführer mit Foil und Mesh, n2 bis n4 mit Club ohne Rüstung.
@@ -41,7 +41,8 @@ const clock = fixedClock();
 function armed(weapon: string, ammo: string, rounds?: number): Campaign {
   // Ohne Rüstung, damit die Zahlen einfach bleiben.
   const there = setLocation(setHexes({ ...createCampaign(), characters: createCampaign().characters.map((c) => Object.fromEntries(Object.entries(c).filter(([key]) => key !== 'wears')) as typeof c) }, [regina]), '0207');
-  const campaign = rollEncounter(there, fixedRandom(1, 5), clock, undefined, 4).campaign;
+  // Ohne den Eintrag „Beginn der Begegnung“ (2026-11-29): die Stellen im Log zählen hier ab dem ersten Wurf.
+  const campaign = withoutStart(rollEncounter(there, fixedRandom(1, 5), clock, undefined, 4).campaign);
   return {
     ...campaign,
     characters: campaign.characters.map((c) =>

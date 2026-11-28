@@ -650,6 +650,14 @@ button:disabled {
   padding-top: 8px;
 }
 
+/* Der Log eines Felds (2026-11-29): Kopf und Reiter oben, darunter scrollt nur der Log. */
+.field-card.field-log {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
 /* --- Orakel-Screen -------------------------------------------------------------------------- */
 
 .log-scroll {
@@ -7539,6 +7547,14 @@ button:disabled {
   font-size: 11px;
   font-weight: 500;
   opacity: 0.8;
+}
+
+/* In der Zeile einer Reise: was unterwegs geschah (2026-11-29b). */
+.row-sub {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.75;
 }
 
 /* Unterwegs unter „Weiterfahren“ und „Weiterreisen“: wie lange es noch dauert (2026-11-28). */

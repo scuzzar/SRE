@@ -1,6 +1,6 @@
 import { keepFocus, type Campaign } from './campaign';
 import { DomainError } from './errors';
-import type { Journey, SystemJourney } from './log';
+import type { Arrival, Journey, SystemJourney } from './log';
 import { worldPlace } from './place';
 import type { Clock } from './ports';
 import { shipArrives } from './landing';
@@ -81,7 +81,9 @@ function arriveVoyage(campaign: Campaign, voyage: Voyage, clock: Clock): Campaig
   const entry = voyageEntry(campaign, voyage);
   const { voyage: _v, ...rest } = campaign;
   void _v;
-  let after: Campaign = { ...rest, location: worldPlace(entry.to) };
+  // Die Ankunft im Log (2026-11-29b): verweist auf den Abflug.
+  const arrival: Arrival = { kind: 'arrival', at: clock.now(), day: campaign.day, of: voyage.entry };
+  let after: Campaign = { ...rest, location: worldPlace(entry.to), log: [...rest.log, arrival] };
   if (entry.ship !== undefined) after = arrive(shipArrives(after, entry.to, entry.ship), clock, entry.ship);
   // Handel: Abgerechnet wird bei der Landung (Owner, 27. November 2026, `landAt`); braucht die Welt
   // keinen Landeplatz, rechnet der Controller gleich nach der Ankunft ab (`settleOnLanding`).

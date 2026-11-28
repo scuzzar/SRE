@@ -1,10 +1,11 @@
 import { Fragment, memo, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { DamageItem, JourneyItem, LogItem, NoteItem, TimeItem, TripDayItem } from '../../controller';
-import { answerText, attackTitle, checkDetail, clockTime, damageDetail, isYesAnswer, recoveryLine, recoveryText, mapText, partLabel, patronDetail, patronName, rumorDetail, rumorName, eventDetail, saveDetail, butcheringDetail, pickText, quoted, resultLine, scatterText, taskDetail, taskTitle, tripDayDetail, credits, monthEndDetail, spaceAttackDetail, damageControlTitle, damageControlDetail, shipRepairTitle, shipRepairDetail } from '../format';
+import { answerText, attackTitle, encounterEndText, encounterOutcomeText, checkDetail, clockTime, damageDetail, isYesAnswer, recoveryLine, recoveryText, mapText, partLabel, patronDetail, patronName, rumorDetail, rumorName, eventDetail, saveDetail, butcheringDetail, pickText, quoted, resultLine, scatterText, taskDetail, taskTitle, tripDayDetail, credits, monthEndDetail, spaceAttackDetail, damageControlTitle, damageControlDetail, shipRepairTitle, shipRepairDetail } from '../format';
 import { useGame } from '../game-context';
 import { haptic } from '../haptics';
 import { FlagIcon, LightbulbIcon, PencilIcon, TrashIcon } from '../icons';
 import { MapIconSvg, ScatterRose } from './CardRollIcons';
+import { combatSummary, COMBAT_KINDS, timeSummary, travelSummary } from './log-fold';
 
 interface LogListProps {
   log: readonly LogItem[];
@@ -14,6 +15,10 @@ interface LogListProps {
   onInterpret: (index: number) => void;
   /** Der Stift an einer Notiz oder Deutung: öffnet das Blatt mit ihrem Text zum Ändern. */
   onEdit: (index: number) => void;
+  /** Nur diese Stellen des Logs zeigen, etwa die eines Felds auf dem Globus (2026-11-29); fehlt: alles. */
+  only?: readonly number[] | undefined;
+  /** Was ein leerer Log sagt. */
+  empty?: string | undefined;
 }
 
 /**
@@ -24,14 +29,11 @@ interface LogListProps {
  * seines Treffers; das ist nur Anzeige. Welche Zeile offen ist und welcher Eintrag gerade gelöscht
  * werden will, hält die View, das Löschen der Controller.
  */
-/** Was zu einem Kampf gehört und im Log zu einer Zeile gefaltet wird (Owner, 28. November 2026). */
-const COMBAT_KINDS: ReadonlySet<LogItem['kind']> = new Set(['attack', 'damage', 'spaceBattle', 'spaceAttack', 'damageControl', 'spaceBattleEnd']);
-
 /** So viele Zeilen zeigt der Log auf einmal; „Ältere zeigen“ holt jeweils so viele dazu. */
 const PAGE = 150;
 
 /** Mit `memo`: Öffnet der Screen ein Blatt, zeichnet der Log nicht neu, solange sich der Log nicht ändert. */
-export const LogList = memo(function LogList({ log, days, onInterpret, onEdit }: LogListProps) {
+export const LogList = memo(function LogList({ log, days, onInterpret, onEdit, only, empty }: LogListProps) {
   const game = useGame();
   // Der Log steht auf dem Smartphone im Orakel-Screen und im Desktop-Modus links; beide Instanzen
   // dürfen nicht dieselbe Überschrift-ID tragen.
@@ -84,13 +86,26 @@ export const LogList = memo(function LogList({ log, days, onInterpret, onEdit }:
     </span>
   );
 
-  const groups = useMemo(() => groupLog(log), [log]);
+  // Gefiltert (ein Feld des Globus) bleiben die Gruppen ganz: Deutungen und Schaden gehen mit ihrem Ergebnis.
+  const onlyKey = only?.join(',');
+  const groups = useMemo(() => {
+    const all = groupLog(log);
+    if (onlyKey === undefined) return all;
+    const keep = new Set(onlyKey === '' ? [] : onlyKey.split(',').map(Number));
+    return all.filter((g) => keep.has(g.index));
+  }, [log, onlyKey]);
   // Einfache Würfe hintereinander (ohne Deutung, nicht das Neueste) stehen als eine Zeile; antippen
   // faltet sie auf. Was aufgefaltet ist, gilt wie die offene Zeile zu einer Länge des Logs.
   const [unfolding, setUnfolding] = useState<{ indices: readonly number[]; length: number } | undefined>(undefined);
   const unfolded = unfolding?.length === log.length ? unfolding.indices : undefined;
+  // Aufgeklappte Reisen und Fahrten (2026-11-29b), je mit der Stelle ihres ersten Eintrags.
+  const [spanning, setSpanning] = useState<{ starts: readonly number[]; length: number } | undefined>(undefined);
+  const openSpans = useMemo(() => (spanning?.length === log.length ? spanning.starts : []), [spanning, log.length]);
+  const spans = useMemo(() => travelSpans(groups), [groups]);
   const rows = useMemo(() => {
     const out: (readonly number[])[] = [];
+    // Eine Reise von Abflug bis Ankunft (bzw. eine Fahrt) als eine Zeile, solange sie zu ist.
+    const spanRows = new Set<readonly number[]>();
     const loose = (i: number) => unfolded?.includes(i) ?? false;
     // Was sich falten lässt: einfache Würfe (am selben Tag), eine Fahrt aus Reisetagen und ihren Tests,
     // ein Kampf und vergangene Zeit (2026-11-28). Vergangene Zeit faltet auch den neuesten Eintrag mit.
@@ -101,17 +116,26 @@ export const LogList = memo(function LogList({ log, days, onInterpret, onEdit }:
       if (group.latest) return undefined;
       return kind === 'dice' ? 'dice' : kind === 'tripDay' || kind === 'check' ? 'trip' : COMBAT_KINDS.has(kind) ? 'combat' : undefined;
     };
-    groups.forEach((group, g) => {
+    for (let g = 0; g < groups.length; g++) {
+      const span = spans.find((s) => s.from === g);
+      if (span !== undefined && !openSpans.includes(groups[g]!.index)) {
+        const row = Array.from({ length: span.to - span.from + 1 }, (_, i) => span.from + i);
+        spanRows.add(row);
+        out.push(row);
+        g = span.to;
+        continue;
+      }
+      const group = groups[g]!;
       const kind = foldKind(group);
       const previous = out.at(-1);
       const first = previous && groups[previous[0]!]!;
-      if (kind && first && previous.every((p) => foldKind(groups[p]!) === kind) && (kind !== 'dice' || days[first.index] === days[group.index])) {
+      if (kind && first && !spanRows.has(previous) && previous.every((p) => foldKind(groups[p]!) === kind) && (kind !== 'dice' || days[first.index] === days[group.index])) {
         out[out.length - 1] = [...previous, g];
       } else out.push([g]);
-    });
+    }
     // Eine Fahrt ist nur, was einen Reisetag enthält; Tests allein bleiben einzeln.
-    return out.flatMap((row) => (row.length > 1 && foldKind(groups[row[0]!]!) === 'trip' && !row.some((g) => groups[g]!.item.kind === 'tripDay') ? row.map((g) => [g]) : [row]));
-  }, [groups, open, unfolded, days]);
+    return out.flatMap((row) => (!spanRows.has(row) && row.length > 1 && foldKind(groups[row[0]!]!) === 'trip' && !row.some((g) => groups[g]!.item.kind === 'tripDay') ? row.map((g) => [g]) : [row]));
+  }, [groups, open, unfolded, days, spans, openSpans]);
   // Nur die neuesten Zeilen zeichnen; ein langer Log bleibt so schnell.
   const [limit, setLimit] = useState(PAGE);
   const shown = rows.slice(-limit);
@@ -161,8 +185,8 @@ export const LogList = memo(function LogList({ log, days, onInterpret, onEdit }:
         <h2 id={titleId} className="visually-hidden">
           Log
         </h2>
-        {log.length === 0 ? (
-          <p className="log-empty">Noch nichts im Log. Zieh eine Karte oder würfle.</p>
+        {groups.length === 0 ? (
+          <p className="log-empty">{empty ?? 'Noch nichts im Log. Zieh eine Karte oder würfle.'}</p>
         ) : (
           <ol aria-live="polite">
             {hidden > 0 && (
@@ -179,11 +203,22 @@ export const LogList = memo(function LogList({ log, days, onInterpret, onEdit }:
               const newDay = day !== undefined && (before === undefined || days[before] !== day);
               // Über einer aufgeklappten Zusammenfassung: ein Tipp klappt sie wieder zu.
               const refold = row.length === 1 && unfolded !== undefined && index === unfolded[0];
+              const spanOpen = row.length === 1 && openSpans.includes(index) && spans.some((s) => groups[s.from]!.index === index);
               const dayLine = (
                 <>
                   {newDay && (
                     <li className="log-day" aria-label={`Spieltag ${day}`}>
                       {day}
+                    </li>
+                  )}
+                  {spanOpen && (
+                    <li className="log-row log-refold">
+                      <button type="button" className="log-row-button" aria-expanded={true} onClick={() => setSpanning({ starts: openSpans.filter((s) => s !== index), length: log.length })}>
+                        <span className="row-what plain">{item.kind === 'tripDay' ? 'Fahrt zuklappen' : 'Reise zuklappen'}</span>
+                        <span className="row-result" aria-hidden="true">
+                          −
+                        </span>
+                      </button>
                     </li>
                   )}
                   {refold && (
@@ -200,11 +235,28 @@ export const LogList = memo(function LogList({ log, days, onInterpret, onEdit }:
               );
               const unfold = () => setUnfolding({ indices: row.map((g) => groups[g]!.index), length: log.length });
               const items = row.map((g) => groups[g]!.item);
+              if (row.length > 1 && spans.some((s) => s.from === row[0] && s.to === row.at(-1))) {
+                // Eine Reise oder Fahrt (2026-11-29b): eine Zeile, darunter was unterwegs geschah.
+                const { head, result, stats } = travelSummary(row.flatMap((g) => [groups[g]!.item, ...groups[g]!.volley.map((v) => v.item)]));
+                return (
+                  <Fragment key={index}>
+                    {dayLine}
+                    <li className="log-row">
+                      <button type="button" className="log-row-button" aria-expanded={false} aria-label={`${head}, ${result}${stats === '' ? '' : `, ${stats}`}. Antippen zum Aufklappen.`} onClick={() => setSpanning({ starts: [...openSpans, index], length: log.length })}>
+                        <span className="row-what plain">
+                          {head}
+                          {stats !== '' && <small className="row-sub">{stats}</small>}
+                        </span>
+                        <span className="row-result gold">{result}</span>
+                      </button>
+                    </li>
+                  </Fragment>
+                );
+              }
               if (row.length > 1 && items.every((t) => t.kind === 'time')) {
                 // Vergangene Zeit (2026-11-28): „6 Tage vergangen“ statt sechsmal „1 Tag vergangen“.
                 const times = items.filter((t): t is TimeItem => t.kind === 'time');
-                const total = times.reduce((sum, t) => sum + t.days, 0);
-                const head = `${total} ${total === 1 ? 'Tag' : 'Tage'} vergangen`;
+                const { head } = timeSummary(times);
                 return (
                   <Fragment key={index}>
                     {dayLine}
@@ -219,11 +271,7 @@ export const LogList = memo(function LogList({ log, days, onInterpret, onEdit }:
               }
               if (row.length > 1 && items.every((t) => COMBAT_KINDS.has(t.kind))) {
                 // Ein Kampf (2026-11-28): eine Zeile, eingeklappt; die Garben zählen mit.
-                const attacks = row.flatMap((g) => [groups[g]!.item, ...groups[g]!.volley.map((v) => v.item)]).filter((t) => t.kind === 'attack' || t.kind === 'spaceAttack');
-                const hits = attacks.filter((t) => (t.kind === 'attack' ? t.success : t.kind === 'spaceAttack' && t.hit)).length;
-                const end = items.findLast((t) => t.kind === 'spaceBattleEnd');
-                const head = `Kampf · ${attacks.length} ${attacks.length === 1 ? 'Angriff' : 'Angriffe'}`;
-                const result = end?.kind === 'spaceBattleEnd' ? end.outcome : `${hits} ${hits === 1 ? 'Treffer' : 'Treffer'}`;
+                const { head, result } = combatSummary(row.flatMap((g) => [groups[g]!.item, ...groups[g]!.volley.map((v) => v.item)]));
                 return (
                   <Fragment key={index}>
                     {dayLine}
@@ -520,15 +568,51 @@ function kicker(item: LogItem, volley = false): string {
       return 'Raumkampf';
     case 'tripDay':
       return item.arrived ? 'Fahrt · Ankunft' : 'Fahrt';
+    case 'encounterStart':
+      return 'Begegnung';
+    case 'encounterEnd':
+      return 'Begegnung · Ende';
+    case 'arrival':
+      return 'Ankunft';
     case 'note':
       return item.interprets === undefined ? 'Notiz' : 'Deutung';
   }
 }
 
-/** Zeit und Reisen haben den Stand geändert; sie lassen sich nicht löschen. */
+/** Zeit und Reisen haben den Stand geändert; sie lassen sich nicht löschen, ebenso Beginn und Ende einer Begegnung und die Ankunft (2026-11-29). */
 function deletable(item: LogItem | undefined): boolean {
-  return item !== undefined && item.kind !== 'time' && item.kind !== 'journey' && item.kind !== 'monthEnd' && item.kind !== 'skimming' && item.kind !== 'trade' && item.kind !== 'spaceBattle' && item.kind !== 'spaceAttack' && item.kind !== 'damageControl' && item.kind !== 'shipRepair' && item.kind !== 'spaceBattleEnd';
+  return item !== undefined && item.kind !== 'time' && item.kind !== 'journey' && item.kind !== 'monthEnd' && item.kind !== 'skimming' && item.kind !== 'trade' && item.kind !== 'spaceBattle' && item.kind !== 'spaceAttack' && item.kind !== 'damageControl' && item.kind !== 'shipRepair' && item.kind !== 'spaceBattleEnd' && item.kind !== 'encounterStart' && item.kind !== 'encounterEnd' && item.kind !== 'arrival';
 }
+
+/**
+ * Wo eine Reise im Log anfängt und aufhört (2026-11-29b), als Stellen in den Gruppen: eine Reise vom
+ * Abflug bis zu ihrer Ankunft, eine Fahrt vom ersten bis zum ankommenden Reisetag. Unterwegs endet sie
+ * vor dem neuesten Eintrag, damit der groß dasteht. Reisen von vorher ohne Ankunft fassen nichts zusammen.
+ */
+function travelSpans(groups: readonly { readonly item: LogItem; readonly index: number; readonly latest: boolean }[]): readonly { readonly from: number; readonly to: number }[] {
+  const spans: { from: number; to: number }[] = [];
+  const last = groups.length - 1;
+  const running = (to: number) => (groups[last]?.latest ? Math.min(to, last - 1) : to);
+  groups.forEach((group, g) => {
+    const item = group.item;
+    if (item.kind === 'journey' || item.kind === 'systemJourney') {
+      const end = groups.findIndex((other, o) => o > g && other.item.kind === 'arrival' && other.item.of === group.index);
+      const to = end >= 0 ? end : !item.arrived ? running(last) : g;
+      if (to > g) spans.push({ from: g, to });
+    }
+    if (item.kind === 'tripDay') {
+      // Der erste Reisetag einer Fahrt: vor ihm kein Reisetag, oder der letzte davor kam an.
+      const before = groups.slice(0, g).findLast((other) => other.item.kind === 'tripDay');
+      if (before !== undefined && before.item.kind === 'tripDay' && !before.item.arrived) return;
+      if (spans.some((s) => s.from < g && s.to >= g)) return;
+      const end = groups.findIndex((other, o) => o >= g && other.item.kind === 'tripDay' && other.item.arrived);
+      const to = end >= 0 ? end : running(last);
+      if (to > g) spans.push({ from: g, to });
+    }
+  });
+  return spans;
+}
+
 
 function EntryBody({ item }: { item: LogItem }) {
   const game = useGame();
@@ -789,6 +873,27 @@ function EntryBody({ item }: { item: LogItem }) {
           <span className="verdict small">{item.head}</span>
           <span className="entry-detail">{item.detail}</span>
         </>
+      );
+    case 'encounterStart':
+      return (
+        <>
+          <span className="verdict small">{item.name}</span>
+          {item.reaction !== '' && <span className="entry-detail">{item.reaction}</span>}
+        </>
+      );
+    case 'encounterEnd':
+      return (
+        <>
+          <span className={`verdict small${item.winner === 'npcs' ? ' negative' : ''}`}>{encounterOutcomeText(item)}</span>
+          {encounterEndText(item) !== '' && <span className="entry-detail">{encounterEndText(item)}</span>}
+        </>
+      );
+    case 'arrival':
+      return (
+        <span className="verdict small">
+          {item.to}
+          {item.from === '' ? '' : ` · von ${item.from}`}
+        </span>
       );
     case 'note':
       return <p className="note-text">{item.text}</p>;

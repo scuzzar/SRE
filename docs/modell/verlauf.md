@@ -802,7 +802,7 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > [`schiffe.md`](schiffe.md) unter *Schiff verkaufen*. Der Ausschnitt dazu liegt unter
 > [`changes/2026-11-28c-schiff-verkaufen.png`](../changes/2026-11-28c-schiff-verkaufen.png).
 
-> Am 29. November 2026 vorgeschlagen, **wartet auf Freigabe** (Kennzeichen **2026-11-29**; Owner:
+> Am 29. November 2026 freigegeben (Kennzeichen **2026-11-29**; Owner:
 > „Begegnungen sollten kurz im Log auftauchen. Und beim Kampf sollte der Ausgang kurz stehen“):
 > **Begegnung im Log.** Ein Eintrag, wenn eine Begegnung zustande kommt (`EncounterStart`), und
 > einer, wenn sie endet (`EncounterEnd`), mit dem Ausgang: wer als Letzter steht (`winner`, SC oder
@@ -811,7 +811,7 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Ausschnitt dazu liegt unter
 > [`changes/2026-11-29-begegnung-im-log.png`](../changes/2026-11-29-begegnung-im-log.png).
 
-> Am 29. November 2026 vorgeschlagen, **wartet auf Freigabe** (Kennzeichen **2026-11-29b**; Owner:
+> Am 29. November 2026 freigegeben (Kennzeichen **2026-11-29b**; Owner:
 > „Bei einer Reise auch ein Eintrag. Start der Reise bis Ende einer Reise wird dann zu einem Punkt
 > zusammengefasst, auch wenn unterwegs noch was passiert ist“): **Ankunft im Log.** Kommt eine Reise
 > an, steht ein Eintrag `Arrival`, der auf ihren Abflug verweist (`jump` bzw. `inSystem`). Von

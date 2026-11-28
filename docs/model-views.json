@@ -819,7 +819,7 @@
       "id": "2026-11-29",
       "file": "2026-11-29-begegnung-im-log",
       "title": "Begegnung im Log: ein Eintrag, wenn sie beginnt (EncounterStart), und einer, wenn sie endet (EncounterEnd), mit dem Ausgang des Kampfs: wer als Letzter steht (winner), welche SC tot (dead) und welche bewusstlos (down) sind",
-      "approved": false,
+      "approved": true,
       "show": [
         "LogEntry",
         "Character"
@@ -829,7 +829,7 @@
       "id": "2026-11-29b",
       "file": "2026-11-29b-ankunft-im-log",
       "title": "Ankunft im Log: Kommt eine Reise an (Sprung oder Reise im System), steht ein Eintrag Arrival, der auf ihren Abflug verweist; von Abflug bis Ankunft fasst der Log alles zu einer Zeile zusammen, auch Begegnungen und Kämpfe unterwegs",
-      "approved": false,
+      "approved": true,
       "show": [
         "LogEntry"
       ]
