@@ -12,7 +12,7 @@ import { roll2d6, sum, type Characteristic, type Dice } from './rules';
  * Text einer Notiz oder Deutung, Zeitpunkt und Würfel, bei der Antwort des Orakels dazu die Chance, bei Probe und Angriff DM und Zielwert.
  * Einträge werden nur angehängt, nie geändert; löschen lässt sich ein Eintrag nur ganz.
  */
-export type LogEntry = DiceRoll | CardPick | TaskResult | AttackResult | DamageRoll | Recovery | PatronRoll | RumorRoll | EventResult | SaveRoll | Butchering | TimePassed | MonthEnd | CheckRoll | Journey | SystemJourney | Skimming | SpaceBattle | SpaceAttack | DamageControl | ShipRepair | SpaceBattleEnd | TripDay | GoodsRoll | PriceRoll | Note;
+export type LogEntry = DiceRoll | CardPick | TaskResult | AttackResult | DamageRoll | Recovery | PatronRoll | RumorRoll | EventResult | SaveRoll | Butchering | TimePassed | MonthEnd | CheckRoll | Journey | SystemJourney | Skimming | SpaceBattle | SpaceAttack | DamageControl | ShipRepair | SpaceBattleEnd | TripDay | GoodsRoll | PriceRoll | EncounterStart | EncounterEnd | Arrival | Note;
 
 /** Ein Ergebnis: was Orakel, Würfel oder Karte liefern. Nur ein Ergebnis lässt sich deuten. */
 export type LogResult = Exclude<LogEntry, Note>;
@@ -242,6 +242,30 @@ export interface ShipRepair extends LogEntryBase {
   readonly dm: number;
   readonly zone: HitZone;
   readonly yard: boolean;
+}
+
+/** Der Beginn einer Begegnung (2026-11-29): verweist auf sie; Name, Art und Reaktion stehen dort. */
+export interface EncounterStart extends LogEntryBase {
+  readonly kind: 'encounterStart';
+  readonly encounter: string;
+}
+
+/**
+ * Das Ende einer Begegnung (2026-11-29) mit dem Ausgang, festgehalten beim Beenden: wer als Letzter
+ * steht (`winner`, fehlt ohne Sieger) und welche SC tot (`dead`) und bewusstlos (`down`) sind.
+ */
+export interface EncounterEnd extends LogEntryBase {
+  readonly kind: 'encounterEnd';
+  readonly encounter: string;
+  readonly winner?: 'pcs' | 'npcs';
+  readonly dead: readonly CharacterId[];
+  readonly down: readonly CharacterId[];
+}
+
+/** Die Ankunft einer Reise (2026-11-29b): verweist auf ihren Abflug, die Stelle des `Journey` bzw. `SystemJourney` im Log. */
+export interface Arrival extends LogEntryBase {
+  readonly kind: 'arrival';
+  readonly of: number;
 }
 
 /** Das Ende eines Raumkampfs (2026-11-21h). */

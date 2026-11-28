@@ -154,6 +154,11 @@ hide <<browser>> stereotype
     /surprising: Side [0..1]
     /first: Side
   }
+  class EncounterStart $begegnung {
+  }
+  class EncounterEnd $begegnung {
+    winner: Side [0..1]
+  }
   class Distance $begegnung {
     band: number
     close: boolean
@@ -347,6 +352,13 @@ RumorRoll "*" --> "1" Rumor : /of
 
 ' Begegnung
 Campaign "1" *-- "*" Encounter : encounters {ordered}
+LogEntry <|-- EncounterStart
+LogEntry <|-- EncounterEnd
+EncounterStart "*" --> "1" Encounter : of
+EncounterEnd "*" --> "1" Encounter : of
+EncounterEnd --> Side
+EncounterEnd "*" --> "*" Character : dead
+EncounterEnd "*" --> "*" Character : down
 Encounter "*" --> "0..1" EncounterType : of
 Encounter "*" --> "0..1" AnimalRow : animal
 World "1" *-- "*" AnimalTable : animals

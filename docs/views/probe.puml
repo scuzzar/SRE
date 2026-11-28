@@ -125,6 +125,7 @@ hide <<browser>> stereotype
   class MonthEnd $reise
   class CheckRoll $reise
   class Journey $reise
+  class Arrival $reise
   class SystemJourney $reise
 
 ' Entwürfe: flüchtig, zwischen zwei Eingaben da, nie gespeichert (im Code: model/draft/)
@@ -143,6 +144,8 @@ hide <<browser>> stereotype
   class AttackResult $kampf
   class Recovery $kampf
   class DamageRoll $kampf
+  class EncounterStart $begegnung
+  class EncounterEnd $begegnung
 
 ' Referenzdaten
   class Odds <<reference>> $karte
@@ -180,6 +183,7 @@ LogEntry <|-- CheckRoll
 LogEntry <|-- Journey
 LogEntry <|-- MonthEnd
 LogEntry <|-- SystemJourney
+LogEntry <|-- Arrival
 
 ' Charaktererschaffung und Lebenslauf
 
@@ -220,6 +224,8 @@ Task ..> TaskResult : on roll
 ' Angriff
 
 ' Begegnung
+LogEntry <|-- EncounterStart
+LogEntry <|-- EncounterEnd
 LogEntry <|-- EventResult
 LogEntry <|-- SaveRoll
 

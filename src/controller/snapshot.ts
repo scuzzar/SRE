@@ -588,7 +588,42 @@ export interface CampaignSheetView {
   readonly canDelete: boolean;
 }
 
-export type LogItem = DiceItem | CardItem | TaskItem | AttackItem | DamageItem | RecoveryItem | PatronItem | RumorItem | EventItem | SaveItem | ButcheringItem | CheckItem | TimeItem | MonthEndItem | JourneyItem | SystemJourneyItem | SkimmingItem | SpaceBattleItem | SpaceAttackItem | DamageControlItem | ShipRepairItem | SpaceBattleEndItem | TripDayItem | TradeLogItem | NoteItem;
+export type LogItem = DiceItem | CardItem | TaskItem | AttackItem | DamageItem | RecoveryItem | PatronItem | RumorItem | EventItem | SaveItem | ButcheringItem | CheckItem | TimeItem | MonthEndItem | JourneyItem | SystemJourneyItem | SkimmingItem | SpaceBattleItem | SpaceAttackItem | DamageControlItem | ShipRepairItem | SpaceBattleEndItem | TripDayItem | TradeLogItem | EncounterStartItem | EncounterEndItem | ArrivalItem | NoteItem;
+
+/** Der Beginn einer Begegnung im Log (2026-11-29): ihr Name und die Reaktion bzw. das Verhalten der Tiere. */
+export interface EncounterStartItem {
+  readonly kind: 'encounterStart';
+  readonly at: string;
+  readonly name: string;
+  readonly reaction: string;
+}
+
+/**
+ * Das Ende einer Begegnung im Log (2026-11-29): der Ausgang, wie er beim Beenden festgehalten wurde.
+ * `npcsDead` zählt die NSC der Begegnung, die heute tot sind (nur Anzeige; ein Toter wird nicht wieder lebendig).
+ */
+export interface EncounterEndItem {
+  readonly kind: 'encounterEnd';
+  readonly at: string;
+  readonly name: string;
+  /** Ob gekämpft wurde: ein SC hat eine Entfernung zur NSC-Gruppe bekommen. */
+  readonly fought: boolean;
+  readonly winner: 'pcs' | 'npcs' | undefined;
+  readonly dead: readonly string[];
+  readonly down: readonly string[];
+  readonly npcsDead: number;
+}
+
+/** Die Ankunft einer Reise im Log (2026-11-29b): von wo nach wo, mit welcher Art Reise. */
+export interface ArrivalItem {
+  readonly kind: 'arrival';
+  readonly at: string;
+  /** Die Stelle des Abflugs im Log. */
+  readonly of: number;
+  readonly from: string;
+  readonly to: string;
+  readonly system: boolean;
+}
 
 /** Ein Patron-Wurf: Liste, Würfel mit DMs, der Wurf 11–66 und die Zeile der Liste. */
 export interface PatronItem {
@@ -2881,6 +2916,20 @@ function logItem(campaign: Campaign, entry: LogEntry, index: number): LogItem {
       return spaceBattleEndItem(entry);
     case 'tripDay':
       return tripDayItem(campaign, entry);
+    case 'encounterStart': {
+      const encounter = campaign.encounters.find((e) => e.id === entry.encounter);
+      return { kind: 'encounterStart', at: entry.at, name: encounter === undefined ? 'Begegnung' : encounterNameOf(campaign, encounter), reaction: encounter === undefined ? '' : encounter.reaction === undefined ? behaviorText(behaviorOf(campaign, encounter)) : reactionText(encounter.reaction) };
+    }
+    case 'encounterEnd': {
+      const encounter = campaign.encounters.find((e) => e.id === entry.encounter);
+      const npcsDead = encounter === undefined ? 0 : npcSideIds(encounter).filter((id) => { const state = woundStateOf(campaign, id); return state === 'dead' || state === 'destroyed' || anyCharacterOf(campaign, id).dead; }).length;
+      return { kind: 'encounterEnd', at: entry.at, name: encounter === undefined ? 'Begegnung' : encounterNameOf(campaign, encounter), fought: (encounter?.distances ?? []).length > 0, winner: entry.winner, dead: entry.dead.map((id) => nameOf(campaign, id)), down: entry.down.map((id) => nameOf(campaign, id)), npcsDead };
+    }
+    case 'arrival': {
+      const of = campaign.log[entry.of];
+      const journey = of?.kind === 'journey' || of?.kind === 'systemJourney' ? of : undefined;
+      return { kind: 'arrival', at: entry.at, of: entry.of, from: journey === undefined ? '' : worldName(campaign.hexes, journey.from), to: journey === undefined ? '' : worldName(campaign.hexes, journey.to), system: journey?.kind === 'systemJourney' };
+    }
     case 'note':
       return { kind: 'note', at: entry.at, text: entry.text, interprets: entry.interprets, editedAt: entry.editedAt };
   }
@@ -3001,7 +3050,7 @@ export function buildSnapshot(state: ControllerState): Snapshot {
     taskPage: state.taskPage,
     log,
     logDays: campaign.log.map((e) => (e.day === undefined ? undefined : dateLabel(e.day))),
-    time: timeView(campaign, state.timeNote, animalsPossible(campaign)),
+    time: timeView(campaign, state.timeNote, animalsPossible(campaign), activeTripView(campaign)?.daysLeft),
     checks: checksView(campaign),
     legal: legalView(
       campaign,

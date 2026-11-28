@@ -295,7 +295,10 @@ test('Gleiche Würfe in Folge stehen als eine Zeile; antippen faltet sie auf', a
   const merged = entries(page).first().getByRole('button', { name: /^2 Würfe 2W6/ });
   await expect(merged).toContainText('2W6 × 2');
   await merged.click();
-  await expect(entries(page)).toHaveCount(3);
+  // Die drei Würfe und darüber „Zusammenfassung zuklappen“ (2026-11-28); die klappt sie wieder zu.
+  await expect(entries(page)).toHaveCount(4);
+  await page.getByRole('button', { name: 'Zusammenfassung zuklappen' }).click();
+  await expect(entries(page)).toHaveCount(2);
 });
 
 test('Eine ältere Karte ohne Frage zeigt ihre Felder in der Zeile nur einmal', async ({ page }) => {
@@ -318,6 +321,19 @@ test('Eine ältere Karte ohne Frage zeigt ihre Felder in der Zeile nur einmal', 
 test('Ein Tag mit dem Knopf in der Aktionsleiste unten (2026-11-22c, statt Deuten): ein Logeintrag Zeit', async ({ page }) => {
   await oracle(page).getByRole('button', { name: '1 Tag vergehen lassen' }).click();
   await expect(entries(page).last()).toContainText('Zeit');
+});
+
+test('Vergangene Zeit steht im Log als eine Zeile: dreimal 1 Tag ist „3 Tage vergangen“, ein Tipp klappt auf (2026-11-28)', async ({ page }) => {
+  const day = oracle(page).getByRole('button', { name: '1 Tag vergehen lassen' });
+  for (let i = 0; i < 3; i++) await day.click();
+  const row = page.locator('.log-row').filter({ hasText: '3 Tage vergangen' });
+  await expect(row).toHaveCount(1);
+  await row.getByRole('button').click();
+  const refold = page.getByRole('button', { name: 'Zusammenfassung zuklappen' });
+  await expect(refold).toBeVisible();
+  await expect(row).toHaveCount(0);
+  await refold.click();
+  await expect(row).toHaveCount(1);
 });
 
 test('Die Aktionsleiste unten steht auf dem Smartphone nur im Log', async ({ page }, testInfo) => {

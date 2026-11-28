@@ -1871,7 +1871,7 @@ export class GameController {
 
   /** Beendet die laufende Begegnung; der Kampf zeigt wieder die Waffentabelle, der Bereich Begegnung die Auswahl. */
   endEncounter(): void {
-    this.change(endEncounter(this.campaign), { attack: undefined, combatNote: undefined, simTarget: undefined, encounterIntro: false });
+    this.change(endEncounter(this.campaign, this.deps.clock), { attack: undefined, combatNote: undefined, simTarget: undefined, encounterIntro: false });
   }
 
   // --- Kampfsimulation ----------------------------------------------------------------------------

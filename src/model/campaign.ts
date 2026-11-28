@@ -276,6 +276,8 @@ export function removeLogEntry(campaign: Campaign, index: number): Campaign {
   if (kind === 'time' || kind === 'journey' || kind === 'systemJourney' || kind === 'tripDay' || kind === 'skimming')
     throw new DomainError(kind === 'time' ? 'Vergangene Zeit lässt sich nicht löschen.' : kind === 'tripDay' ? 'Ein Reisetag lässt sich nicht löschen.' : kind === 'skimming' ? 'Geschöpfter Treibstoff lässt sich nicht löschen.' : 'Eine Reise lässt sich nicht löschen.');
   if (kind === 'monthEnd') throw new DomainError('Eine Monatsabrechnung lässt sich nicht löschen.');
+  // Beginn und Ende einer Begegnung und die Ankunft halten fest, was war (2026-11-29).
+  if (kind === 'encounterStart' || kind === 'encounterEnd' || kind === 'arrival') throw new DomainError(kind === 'arrival' ? 'Eine Ankunft lässt sich nicht löschen.' : 'Beginn und Ende einer Begegnung lassen sich nicht löschen.');
   // Waren- und Preiswürfe haben den Markt bestimmt; auf sie verweisen Markt und Ladungen (2026-11-27).
   if (kind === 'goodsRoll' || kind === 'priceRoll') throw new DomainError('Ein Waren- oder Preiswurf lässt sich nicht löschen.');
   // Ein Wurf einer Garbe geht nur mit der ganzen Garbe.
@@ -292,6 +294,7 @@ export function removeLogEntry(campaign: Campaign, index: number): Campaign {
     if (entry.kind === 'save') return [{ ...entry, of: shift(entry.of) }];
     if (entry.kind === 'damage') return [entry.of === undefined ? { ...entry, after: shift(entry.after!) } : { ...entry, of: shift(entry.of) }];
     if (entry.kind === 'priceRoll' && entry.offer !== undefined) return [{ ...entry, offer: shift(entry.offer) }];
+    if (entry.kind === 'arrival') return [{ ...entry, of: shift(entry.of) }];
     return [entry];
   });
   // Ein Lotteriegewinn verweist auf seine Reise; sie bleibt, aber ihre Stelle rückt nach.

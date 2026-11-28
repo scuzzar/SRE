@@ -14,7 +14,7 @@ import { checkJourney } from './travel';
 import { checkSystemJourney } from './system-journey';
 import { START_DAY } from './time';
 import { checkOf, encounterChecks } from './encounter-check';
-import { checkInterprets, checkKinds, isRandomEvent, physical, recoveryKinds, strikes, withQuestion, type AttackResult, type Butchering, type CardPick, type CheckRoll, type GoodsRoll, type PriceRoll, type Journey, type SystemJourney, type SpaceBattle, type SpaceAttack, type DamageControl, type ShipRepair, type DamageRoll, type LogEntry, type Note, type Recovery, type TripDay } from './log';
+import { checkInterprets, checkKinds, isRandomEvent, physical, recoveryKinds, strikes, withQuestion, type AttackResult, type Butchering, type CardPick, type CheckRoll, type GoodsRoll, type PriceRoll, type Journey, type SystemJourney, type SpaceBattle, type SpaceAttack, type DamageControl, type ShipRepair, type DamageRoll, type LogEntry, type Note, type Recovery, type TripDay, type EncounterStart, type EncounterEnd, type Arrival } from './log';
 import { checkRecovery } from './wounds';
 import { missionStates, validateMissions, type Mission, type MissionPlace } from './mission';
 import { armorClasses, computerModelOf, encounterTypeOf, entryOf, eventFocusOf, itemOf, oddsOf, patronOf, ranges, ref, shipDesignOf, slotOfEntry, softwareOf, weaponOf } from './reference';
@@ -169,6 +169,10 @@ const LogEntrySchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('shipRepair'), at, day, place, ship: z.string().min(1), by: z.string().min(1), dice, dm: z.number().int(), zone: z.enum(hitZones), yard: z.boolean() }),
   z.object({ kind: z.literal('damageControl'), at, day, place, round: z.number().int().min(1), unit: z.string().min(1), dice, dm: z.number().int(), zone: z.enum(hitZones), by: z.string().min(1).optional() }),
   z.object({ kind: z.literal('spaceBattleEnd'), at, day, place, foe: z.string().min(1), outcome: z.enum(battleOutcomes) }),
+  // Beginn und Ende einer Begegnung, Ankunft einer Reise (2026-11-29, 2026-11-29b).
+  z.object({ kind: z.literal('encounterStart'), at, day, place, encounter: z.string().min(1) }),
+  z.object({ kind: z.literal('encounterEnd'), at, day, place, encounter: z.string().min(1), winner: z.enum(['pcs', 'npcs']).optional(), dead: z.array(z.string().min(1)), down: z.array(z.string().min(1)) }),
+  z.object({ kind: z.literal('arrival'), at, day, place, of: z.number().int().min(0) }),
   z.object({ kind: z.literal('systemJourney'), at, day, place, from: z.string().min(1), to: z.string().min(1), hours: z.number().int(), travellers: z.array(z.string().min(1)), ship: z.string().min(1).optional(), departureRoll: dice.optional(), arrivalRoll: dice.optional() }),
 ]);
 
@@ -930,6 +934,11 @@ function fileEntryOf(entry: WithoutDay<FileEntry>): LogEntry {
     case 'butchering':
       // Wer die Beute bekam, steht in Dateien von vor dem Gruppengepäck; die Beute liegt heute im Gepäck.
       return stripped(Object.fromEntries(Object.entries(entry).filter(([key]) => key !== 'for'))) as unknown as Butchering;
+    case 'encounterStart':
+    case 'arrival':
+      return stripped(entry) as EncounterStart | Arrival;
+    case 'encounterEnd':
+      return stripped({ ...entry, dead: [...entry.dead], down: [...entry.down] }) as EncounterEnd;
     case 'note':
       return stripped(entry) as Note;
   }
@@ -1038,6 +1047,16 @@ function validate(campaign: Campaign): void {
       case 'time':
       case 'tripDay':
         break;
+      case 'encounterStart':
+      case 'encounterEnd':
+        if (!campaign.encounters.some((e) => e.id === entry.encounter)) throw new DomainError('Ein Eintrag zur Begegnung verweist auf eine Begegnung, die es nicht gibt.');
+        if (entry.kind === 'encounterEnd') for (const id of [...entry.dead, ...entry.down]) anyCharacterOf(campaign, id);
+        break;
+      case 'arrival': {
+        const of = campaign.log[entry.of];
+        if (entry.of >= index || (of?.kind !== 'journey' && of?.kind !== 'systemJourney')) throw new DomainError('Eine Ankunft verweist auf keine Reise davor.');
+        break;
+      }
       case 'monthEnd':
         if (entry.costsFrom > entry.costsTo || entry.costsTo > campaign.bookings.length) throw new DomainError('Eine Monatsabrechnung verweist auf Buchungen, die es nicht gibt.');
         break;

@@ -53,6 +53,34 @@ gewürfelt.
   (`ended`); beendete Begegnungen bleiben in der Kampagne, weil der Log auf ihre NSC verweist,
   und werden nicht mehr gezeigt. Eine Begegnung, auf die der Log nicht verweist, wird beim Beenden
   gelöscht.
+- **Begegnung im Log** (freigegeben am 29. November 2026, Kennzeichen 2026-11-29; Owner:
+  „Begegnungen sollten kurz im Log auftauchen. Und beim Kampf sollte der Ausgang kurz stehen“).
+  - *Beginn* (`EncounterStart`): Kommt eine Begegnung zustande (Zufallsbegegnung, ein Test mit
+    Begegnung, eine Tierbegegnung), steht ein Eintrag im Log, der auf sie verweist. Er zeigt eine
+    Zeile: „Begegnung · 5 Thugs“, rechts die Reaktion, wenn gewürfelt. Name, Art und Reaktion stehen
+    an der Begegnung und ändern sich nach dem Anlegen nicht; der Eintrag kopiert sie darum nicht.
+  - *Ende* (`EncounterEnd`): Beim Beenden ein Eintrag mit dem Ausgang, festgehalten in diesem
+    Augenblick (*Verlauf verweist, statt zu kopieren – hält aber fest, was das Ergebnis entschieden
+    hat*): Ein späteres Heilen oder Sterben ändert ihn nicht.
+    - `winner` (Owner: „last man standing“): `pcs`, wenn alle NSC der Begegnung (gewürfelte und
+      dazugenommene) kampfunfähig sind und noch ein SC steht; `npcs`, wenn alle SC, die gekämpft
+      haben, kampfunfähig sind und noch ein NSC steht. Sonst fehlt er: ohne Kampf, wenn jemand
+      geflohen ist oder die Begegnung abgebrochen wird, und wenn beide Seiten am Boden liegen.
+    - `dead`: die SC, die am Ende tot sind; `down`: die SC, die am Ende bewusstlos sind.
+    - Im Log eine Zeile: „Begegnung · 5 Thugs“, rechts „SC gewonnen“, „NSC gewonnen“ oder „beendet“;
+      aufgeklappt darunter „Kira tot · Jonas bewusstlos“.
+  - ⚑ *Kampfunfähig* heißt bewusstlos, schwer verwundet, tot oder zerstört (`WoundState`
+    unconscious, serious, dead, destroyed). In `down` stehen die bewusstlosen und schwer verwundeten
+    SC, in `dead` die toten und zerstörten. Ein geflohener NSC liegt nicht am Boden: Mit ihm gibt es
+    keinen Sieger.
+  - ⚑ *Wer gekämpft hat*: die SC mit einer Entfernung in der Begegnung (`Encounter.distances`, sie
+    bekommen sie mit dem ersten Wurf im Kampf). Ohne Kampf hat niemand eine; dann fehlen `winner`,
+    `dead` und `down`.
+  - *Gelöscht wird nicht mehr*: Weil der Log jetzt immer auf die Begegnung verweist, bleibt jede
+    beendete Begegnung in der Kampagne (bisher wurde eine gelöscht, auf die der Log nicht verwies).
+  - *Raumkampf* hat seine Einträge schon (`SpaceBattle`, `SpaceBattleEnd`); daran ändert sich nichts.
+  - *Anzeige*: Die Kampfeinträge zwischen Beginn und Ende faltet der Log weiter zu einer Zeile
+    (2026-11-28). Spielstände von vorher bekommen für alte Begegnungen keine Einträge nachträglich.
 - **Dazugenommene NSC** (2026-11-14g). In der Karte Zufallsbegegnung wählt man vor dem Würfeln
   oder Wählen der Art beliebig viele **dauerhafte NSC vom Aufenthaltsort** dazu (lebend, nicht
   ausgeschieden; ohne Aufenthaltsort keine). Die Begegnung verweist auf sie (`joined`, in der

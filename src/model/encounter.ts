@@ -1,10 +1,11 @@
-import { activeSkills, adoptCharacter, isPlayerCharacter, livingCharacters, type Campaign, type Character, type CharacterId, type Possession, type Upp } from './campaign';
+import { activeSkills, adoptCharacter, anyCharacterOf, isPlayerCharacter, livingCharacters, type Campaign, type Character, type CharacterId, type Possession, type Upp } from './campaign';
 import { replay } from './career';
 import { DomainError } from './errors';
-import type { EventResult, LogEntry } from './log';
+import type { EncounterEnd, EncounterStart, EventResult, LogEntry } from './log';
 import type { Clock, Random } from './ports';
 import { animalName, animalRowOf, animalTypeOf, hasAnimals, terrainOf, withAnimalTable, type AnimalRef, type AnimalRow } from './animals';
 import { springTrap } from './hold';
+import { woundStateOf } from './wounds';
 import { survivalGear } from './loot';
 import { encounterTypeOf, itemOf, nameSlotIds, ref, slotWithId, weaponOf, type EncounterType, type Item, type Range } from './reference';
 import { locationOf } from './shop';
@@ -404,7 +405,13 @@ export function rollEncounter(campaign: Campaign, random: Random, clock: Clock, 
     round: 1,
     acted: [],
   };
-  return { roll, campaign: { ...campaign, encounters: [...campaign.encounters, encounter] }, encounter };
+  return { roll, campaign: withStart({ ...campaign, encounters: [...campaign.encounters, encounter] }, encounter), encounter };
+}
+
+/** Der Beginn der Begegnung im Log (2026-11-29). */
+function withStart(campaign: Campaign, encounter: Encounter): Campaign {
+  const entry: EncounterStart = { kind: 'encounterStart', at: encounter.at, ...(campaign.day === undefined ? {} : { day: campaign.day }), encounter: encounter.id };
+  return { ...campaign, log: [...campaign.log, entry] };
 }
 
 /** Eine Tierbegegnung verweist auf eine Zeile der Tiertabelle statt auf eine Art der Random Encounter List. */
@@ -533,7 +540,7 @@ export function rollAnimalEncounter(campaign: Campaign, random: Random, clock: C
     round: 1,
     acted: [],
   };
-  return { roll, campaign: { ...withTable, encounters: [...withTable.encounters, encounter] }, encounter, event: undefined, row };
+  return { roll, campaign: withStart({ ...withTable, encounters: [...withTable.encounters, encounter] }, encounter), encounter, event: undefined, row };
 }
 
 /** Der Köder einer Siren wirkt bei 11+ auch auf Menschen (SR 48). */
@@ -798,18 +805,37 @@ export function rollSurprise(campaign: Campaign, random: Random): Campaign {
   return { ...campaign, encounters: campaign.encounters.map((e) => (e.id === encounter.id ? trapped : e)) };
 }
 
-/** Verweist ein Angriff im Log auf einen NSC dieser Begegnung? */
-function isEncounterInLog(campaign: Campaign, encounter: Encounter): boolean {
-  const ids = new Set(encounter.npcs.map((n) => n.id));
-  return campaign.log.some((e) => (e.kind === 'attack' && (ids.has(e.for) || (e.against !== undefined && ids.has(e.against)))) || (e.kind === 'recovery' && ids.has(e.for)));
+/** Wie es um einen Kämpfer steht, für den Ausgang (2026-11-29): tot, bewusstlos (auch schwer verwundet) oder auf den Beinen. */
+function standing(campaign: Campaign, who: CharacterId): 'dead' | 'down' | 'up' {
+  const state = woundStateOf(campaign, who);
+  if (state === 'dead' || state === 'destroyed' || anyCharacterOf(campaign, who).dead) return 'dead';
+  return state === 'unconscious' || state === 'serious' ? 'down' : 'up';
 }
 
-/** Beendet die laufende Begegnung; verweist der Log nicht auf sie, ist sie danach weg. */
-export function endEncounter(campaign: Campaign): Campaign {
+/**
+ * Der Ausgang einer Begegnung beim Beenden (2026-11-29, Owner: „last man standing“): die SC, die
+ * gekämpft haben (mit einer Entfernung), gegen die ganze NSC-Seite. Wer steht, wenn die andere Seite
+ * ganz am Boden liegt, hat gewonnen; ohne Kampf, mit Geflohenen oder wenn beide liegen, niemand.
+ */
+export function encounterOutcome(campaign: Campaign, encounter: Encounter): Pick<EncounterEnd, 'winner' | 'dead' | 'down'> {
+  const pcs = (encounter.distances ?? []).map((d) => d.of).filter((id) => campaign.characters.some((c) => c.id === id));
+  if (pcs.length === 0) return { dead: [], down: [] };
+  const pcState = pcs.map((id) => [id, standing(campaign, id)] as const);
+  const npcsUp = npcSideIds(encounter).some((id) => standing(campaign, id) === 'up');
+  const pcsUp = pcState.some(([, s]) => s === 'up');
+  const winner = pcsUp && !npcsUp ? 'pcs' : npcsUp && !pcsUp ? 'npcs' : undefined;
+  return { ...(winner === undefined ? {} : { winner }), dead: pcState.filter(([, s]) => s === 'dead').map(([id]) => id), down: pcState.filter(([, s]) => s === 'down').map(([id]) => id) };
+}
+
+/**
+ * Beendet die laufende Begegnung. Seit 2026-11-29 steht ihr Ende mit dem Ausgang im Log, und sie
+ * bleibt in der Kampagne, weil der Log immer auf sie verweist.
+ */
+export function endEncounter(campaign: Campaign, clock: Clock): Campaign {
   const encounter = currentEncounter(campaign);
   if (!encounter) throw new DomainError('Es läuft keine Begegnung.');
-  if (!isEncounterInLog(campaign, encounter)) return { ...campaign, encounters: campaign.encounters.filter((e) => e.id !== encounter.id) };
-  return { ...campaign, encounters: campaign.encounters.map((e) => (e.id === encounter.id ? { ...e, ended: true } : e)) };
+  const entry: EncounterEnd = { kind: 'encounterEnd', at: clock.now(), ...(campaign.day === undefined ? {} : { day: campaign.day }), encounter: encounter.id, ...encounterOutcome(campaign, encounter) };
+  return { ...campaign, log: [...campaign.log, entry], encounters: campaign.encounters.map((e) => (e.id === encounter.id ? { ...e, ended: true } : e)) };
 }
 
 /**

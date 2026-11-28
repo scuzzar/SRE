@@ -90,7 +90,7 @@ describe('Dazugenommene NSC (2026-11-14g)', () => {
     expect(cannotLoot(campaign, tenzin)).toMatch(/kein NSC einer Begegnung/);
     expect(() => updateCharacter(rolled, tenzin, { ...inputOf(characterOf(rolled, tenzin)), npc: false })).toThrow(/laufenden Begegnung/);
     expect(() => removeCharacter(rolled, tenzin)).toThrow(/laufenden Begegnung/);
-    const ended = endEncounter(rolled);
+    const ended = endEncounter(rolled, fixedClock());
     expect(ended.characters.find((c) => c.id === tenzin)).toEqual(rolled.characters.find((c) => c.id === tenzin));
     expect(characterOf(updateCharacter(ended, tenzin, { ...inputOf(characterOf(ended, tenzin)), npc: false }), tenzin).npc).toBe(false);
   });

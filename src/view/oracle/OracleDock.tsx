@@ -129,6 +129,7 @@ export function OracleDock({
         >
           {day?.kind === 'day' ? <ClockIcon /> : <RouteIcon />}
           {day?.label ?? '1 Tag'}
+          {day?.left !== undefined && <span className="action-sub">{day.left}</span>}
         </button>
         <HoldButton
           className="action dice"

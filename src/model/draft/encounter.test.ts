@@ -6,6 +6,7 @@ import {
   createCampaign,
   currentEncounter,
   endEncounter,
+  encounterOutcome,
   fighterOf,
   focusOf,
   fromCampaignFile,
@@ -53,7 +54,7 @@ import {
   type Campaign,
   hexFromFlat, withMain, type Hex,
 } from '..';
-import { allPcsAt, fixedClock, fixedRandom, onTurn } from '../testing';
+import { allPcsAt, fixedClock, fixedRandom, onTurn, withoutStart } from '../testing';
 import { cascadeOptions, chooseCascade, enlist, finishGeneration, muster, reenlist, rollNext, rollSkill, stateOf, tableOptions, type Generation } from '../generation';
 import type { Random } from '../ports';
 import { aimAt, chooseTarget, rollAttack, startAttack, turnAttack } from './attack';
@@ -86,7 +87,8 @@ const clock = fixedClock();
  * UPP 222222 und die Reaktion 2.
  */
 function thugs(campaign: Campaign = there): Campaign {
-  return rollSurprise(rollEncounter(campaign, fixedRandom(1, 5), clock, undefined, 2).campaign, fixedRandom());
+  // Ohne den Eintrag „Beginn der Begegnung“ (2026-11-29): die Stellen im Log zählen hier ab dem ersten Wurf.
+  return rollSurprise(withoutStart(rollEncounter(campaign, fixedRandom(1, 5), clock, undefined, 2).campaign), fixedRandom());
 }
 
 describe('Begegnung', () => {
@@ -137,11 +139,33 @@ describe('Begegnung', () => {
     expect(npcs[1]).toMatchObject({ wields: 'body-pistol', wears: 'jack' });
   });
 
-  it('beenden: ohne Verweis im Log ist sie weg, sonst bleibt sie beendet in der Kampagne', () => {
-    expect(endEncounter(thugs()).encounters).toEqual([]);
+  // Seit 2026-11-29 verweist der Log immer auf sie (Beginn und Ende): sie bleibt beendet in der Kampagne.
+  it('der Ausgang: wer als Letzter steht, gewinnt; tote und bewusstlose SC stehen am Ende (2026-11-29)', () => {
+    const fighting = allPcsAt(thugs(), 2);
+    const encounter = currentEncounter(fighting)!;
+    const pcs = (encounter.distances ?? []).map((d) => d.of);
+    expect(pcs.length).toBeGreaterThan(1);
+    // Alle NSC tot: die SC haben gewonnen.
+    const npcsDead: Campaign = { ...fighting, encounters: fighting.encounters.map((e) => ({ ...e, npcs: e.npcs.map((n) => ({ ...n, dead: true })) })) };
+    expect(encounterOutcome(npcsDead, currentEncounter(npcsDead)!)).toEqual({ winner: 'pcs', dead: [], down: [] });
+    // Alle SC tot: die NSC haben gewonnen, und die Toten stehen da.
+    const pcsDead: Campaign = { ...fighting, characters: fighting.characters.map((c) => (pcs.includes(c.id) ? { ...c, dead: true } : c)) };
+    expect(encounterOutcome(pcsDead, currentEncounter(pcsDead)!)).toMatchObject({ winner: 'npcs', dead: pcs });
+    // Beide stehen noch: kein Sieger.
+    expect(encounterOutcome(fighting, encounter)).not.toHaveProperty('winner');
+    expect(endEncounter(npcsDead, clock).log.at(-1)).toMatchObject({ kind: 'encounterEnd', winner: 'pcs' });
+  });
+
+  it('beenden: sie bleibt beendet in der Kampagne, Beginn und Ende stehen im Log', () => {
+    const quiet = endEncounter(thugs(), clock);
+    expect(quiet.encounters[0]).toMatchObject({ ended: true });
+    expect(quiet.log.at(-1)?.kind).toBe('encounterEnd');
+    expect(rollEncounter(there, fixedRandom(1, 5), clock, undefined, 2).campaign.log.at(-1)).toMatchObject({ kind: 'encounterStart', encounter: 'e1' });
+    expect(quiet.log.at(-1)).toMatchObject({ dead: [], down: [] });
+    expect(quiet.log.at(-1)).not.toHaveProperty('winner');
     const fought = onTurn(thugs(), 'c1');
     const attack = rollAttack(chooseTarget(fought, 'mesh', 'close', aimAt(startAttack(fought), fought, 'n1')), fought, fixedRandom(1, 1), clock)[0]!;
-    const ended = endEncounter(appendLog(fought, attack));
+    const ended = endEncounter(appendLog(fought, attack), clock);
     expect(ended.encounters[0]).toMatchObject({ ended: true });
     expect(currentEncounter(ended)).toBeUndefined();
   });
@@ -212,7 +236,7 @@ describe('Angriff in beide Richtungen und Wunden', () => {
     expect(woundStateOf(campaign, 'c1')).toBe('serious');
     // Bewusstlos ist Kira nie am Zug; auch ohne Begegnung greift sie nicht an.
     expect(fightOrder(campaign, currentEncounter(campaign)!).map((s) => s.id)).toContain('c1');
-    const later = endEncounter(campaign);
+    const later = endEncounter(campaign, clock);
     expect(() => rollAttack(chooseTarget(later, 'nothing', 'close'), later, fixedRandom(6, 6), clock)).toThrow(/bewusstlos/);
   });
 
@@ -266,7 +290,7 @@ describe('Übernehmen', () => {
     campaign = appendLog(campaign, { kind: 'damage', at: clock.now(), of: 0, dice: [2], to: ['STR'], points: [2] });
     const adopted = adoptNpc(campaign, 'n2', true);
     expect(woundsOf(adopted, 'n2')).toEqual({ str: 2, dex: 0, end: 0 });
-    const next = rollEncounter(endEncounter(adopted), fixedRandom(1, 5), clock, undefined, 2).campaign;
+    const next = rollEncounter(endEncounter(adopted, clock), fixedRandom(1, 5), clock, undefined, 2).campaign;
     expect(currentEncounter(next)!.npcs.map((n) => n.id)).toEqual(['n3', 'n4']);
   });
 });

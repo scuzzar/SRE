@@ -2,13 +2,14 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { landformAt, type GlobeView, type LogItem, type TripPlanView, type TripView, type WorldView } from '../../controller';
 import { FARBTAFEL, mitDeckkraft } from '../farbtafel';
 import { TripHint, TripPlanCard } from './TripPanels';
-import { roleText } from '../format';
+import { resultLine, roleText } from '../format';
 import { useGame } from '../game-context';
 import { CloseIcon, FlagIcon, LocateIcon, PencilIcon, ShipIcon } from '../icons';
 import { createGlobeRenderer, type GlobeRenderer } from './globe-gl';
 import { hideLoading, showLoading } from '../loading';
 import { cellAt, radiusOf, renderGlobe, screenOf, screenOfPoint, type Camera, type Viewport } from './globe-render';
-import { HappenedList } from './HappenedList';
+import { LogList } from '../oracle/LogList';
+import { NoteSheet } from '../oracle/NoteSheet';
 import { trayTop } from '../Tray';
 import { Touchdown, TOUCHDOWN_MS } from './Touchdown';
 
@@ -706,10 +707,12 @@ export function FieldCard({
   const game = useGame();
   const [renaming, setRenaming] = useState<number | undefined>(undefined);
   const [newName, setNewName] = useState('');
+  // Details oder der Log dieses Felds (2026-11-29); welcher Reiter offen ist, ist reine Darstellung.
+  const [part, setPart] = useState<'details' | 'log'>('details');
   const picked = globe.picked;
   if (!picked) return null;
   return (
-    <section className="field-card scroll" aria-label="Angetipptes Feld">
+    <section className={part === 'log' ? 'field-card field-log' : 'field-card scroll'} aria-label="Angetipptes Feld">
       <div className="globe-sheet-head" data-tray-peek>
           {picked.cities[0] && renaming === picked.cities[0].index ? (
           <form
@@ -748,6 +751,18 @@ export function FieldCard({
         </button>
       </div>
       <p className="globe-sheet-sub">{picked.orbit ? `${picked.landform} · ${picked.position}` : `${picked.landform} · ${picked.position} · ${picked.temperature}`}</p>
+      <div className="shop-tabs" role="tablist" aria-label="Ansichten des Felds">
+        <button type="button" role="tab" aria-selected={part === 'details'} onClick={() => setPart('details')}>
+          Details
+        </button>
+        <button type="button" role="tab" aria-selected={part === 'log'} onClick={() => setPart('log')}>
+          Log{picked.happened.length > 0 ? ` (${picked.happened.length})` : ''}
+        </button>
+      </div>
+      {part === 'log' ? (
+        <FieldLog log={log} logDays={logDays} only={picked.happened} />
+      ) : (
+      <>
       <ul className="globe-facts">
         {picked.cities.map((c, i) => (
           <li key={c.index}>{i === 0 ? c.detail : `${c.name}: ${c.detail}`}</li>
@@ -792,8 +807,33 @@ export function FieldCard({
           {error}
         </p>
       )}
-      {picked.happened.length > 0 ? <HappenedList title="Was hier geschah" indices={picked.happened} log={log} logDays={logDays} /> : <p className="combat-hint">Hier ist noch nichts geschehen.</p>}
+      </>
+      )}
     </section>
+  );
+}
+
+/**
+ * Der Unterreiter Log eines Felds (2026-11-29, Owner: „das genau unser Log ist, aber gefiltert auf dieses
+ * Feld“): derselbe Log mit Zusammenfassungen, Deuten und Löschen, nur mit den Einträgen dieses Orts.
+ */
+function FieldLog({ log, logDays, only }: { readonly log: readonly LogItem[]; readonly logDays: readonly (string | undefined)[]; readonly only: readonly number[] }) {
+  const [sheet, setSheet] = useState<{ readonly reading?: number; readonly edit?: number } | undefined>(undefined);
+  const reading = sheet?.reading === undefined ? undefined : log[sheet.reading];
+  const edited = sheet?.edit === undefined ? undefined : log[sheet.edit];
+  const interpret = useCallback((index: number) => setSheet({ reading: index }), []);
+  const edit = useCallback((index: number) => setSheet({ edit: index }), []);
+  return (
+    <>
+      <LogList log={log} days={logDays} onInterpret={interpret} onEdit={edit} only={only} empty="Hier ist noch nichts geschehen." />
+      {sheet && (
+        <NoteSheet
+          target={sheet.reading !== undefined && reading ? { index: sheet.reading, ...resultLine(reading) } : undefined}
+          edit={sheet.edit !== undefined && edited?.kind === 'note' ? { index: sheet.edit, text: edited.text } : undefined}
+          onClose={() => setSheet(undefined)}
+        />
+      )}
+    </>
   );
 }
 
