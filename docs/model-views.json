@@ -805,6 +805,15 @@
         "Place",
         "World"
       ]
+    },
+    {
+      "id": "2026-11-28c",
+      "file": "2026-11-28c-schiff-verkaufen",
+      "title": "Schiff verkaufen: in der Werft für den gezahlten Preis abzüglich 10 % und 1 % je volles Jahr Alter (Ship.builtDay, Ship./age, Ship./resaleValue); eine Restschuld wird mit 40 % ihres Betrags abgelöst (Ship./payoff), den Rest bekommt die Kasse. Neu ShipIncome sale und ShipCost payoff. Kauft die Gruppe ein Schiff, obwohl sie eines hat, wird das alte so verkauft statt nur ausgeblendet",
+      "approved": false,
+      "show": [
+        "Booking"
+      ]
     }
   ]
 }

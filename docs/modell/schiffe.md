@@ -157,6 +157,40 @@ wie das Gruppengepäck.
   keine mehr eingezogen (wie beim Wechsel nach dem Ship-Vorteil). Nicht während eines Systemflugs.
   Zurückholen lässt sich ein ausgeblendetes Schiff noch nicht. Im Bild ändert sich nichts
   (`Ship.retired` gibt es seit 2026-11-16b).
+- **Schiff verkaufen** (Vorschlag 2026-11-28c, **wartet auf Freigabe**; Owner, 28. November 2026:
+  „Abschlag … 10 % + 1 % pro Jahr“). Ein Schiff lässt sich in der Werft verkaufen.
+  - *Wo:* nur an einer Werft, wie beim Kauf (*Wo gekauft wird*): ein Schiff mit Jump Drive an
+    Raumhafen A, ein Small Craft an A oder B. Nicht während eines Systemflugs.
+  - *Alter:* `Ship.builtDay` ist der Spieltag, an dem das Schiff gebaut wurde; beim Kauf in der
+    Werft und beim Ship-Vorteil der Tag des Erwerbs. `/age` sind die vollen Jahre (365 Tage) von
+    `builtDay` bis heute. Spielstände von vorher bekommen beim Laden den heutigen Tag (Alter 0).
+    Ein späteres gebrauchtes Schiff (SR 31) hätte ein `builtDay` vor dem Kauf.
+  - *Wiederverkaufswert* `/resaleValue` = `price` × (90 % − 1 % je Jahr `/age`), abgerundet auf
+    volle Credits, nie unter 0. Ein neues Schiff bringt also 90 %, ein zehn Jahre altes 80 %.
+  - *Ablöse* `/payoff` = 40 % der Restschuld, abgerundet; fehlt ohne Restschuld. Warum 40 %: Die
+    Restschuld enthält Zinsen und Gebühren für alle 480 Raten (Kreditsumme 200 % des Preises für
+    80 % finanzierten Preis, SR 29); abgelöst wird nur der finanzierte Anteil, gleichmäßig über die
+    Raten. Beispiel Free Trader (Cr37.080.000) auf Kredit, gleich wieder verkauft: Erlös 90 %
+    (Cr33.372.000), Ablöse 40 % von Cr74.160.000 = Cr29.664.000, in die Kasse Cr3.708.000 – von der
+    Anzahlung (Cr7.416.000) ist die Hälfte weg. Nach 20 Jahren: Erlös 70 %, Ablöse 40 % von 100 %
+    = 40 %, in die Kasse 30 % des Preises. Ein Schiff aus dem Merchant-Vorteil (Kreditsumme 100 %)
+    löst mit 40 % des Preises ab.
+  - *Buchungen* (Art `ship`, `forShip` auf das verkaufte Schiff): der Erlös mit `shipIncome` sale,
+    die Ablöse mit `shipCost` payoff. Danach ist `loanBalance` 0 und `nextPaymentDay` entfällt;
+    das Schiff wird mit `retired` ausgeblendet (*Ausblenden statt Löschen*), wie seine Beiboote.
+    Ist die Ablöse größer als der Erlös, zahlt die Kasse den Rest; reicht sie nicht, geht der
+    Verkauf nicht (Grund in der Werft).
+  - *Beiboote* gehen mit: Ihr Wiederverkaufswert zählt zum Erlös (Beiboote des Entwurfs haben
+    Preis 0, einzeln gekaufte ihren eigenen). Ein eigenständiges Small Craft verkauft man allein.
+  - *Kauf mit vorhandenem Schiff:* Kauft die Gruppe ein Schiff (kein Beiboot), während sie eines
+    hat, wird das alte zuerst so verkauft; Erlös und Ablöse gehen vor der Anzahlung bzw. dem
+    Barpreis durch die Kasse, und die Kasse muss danach reichen. Bisher wurde das alte Schiff
+    nur ausgeblendet, ohne Erlös, und seine Restschuld verfiel. Das gilt nicht für den
+    Ship-Vorteil (*wechseln* bleibt ohne Erlös, freigegeben) und nicht für das Ausblenden von
+    Hand durch die Spielleitung.
+  - ⚑ *Scout-Schiff:* Kann ein Schiff aus dem Scout-Vorteil (schuldenfrei) verkauft werden? Im
+    klassischen Traveller bleibt es Eigentum des Scout Service. Bis zur Entscheidung: ja, wie
+    jedes andere.
 - **Alle Schiffe bleiben in der Kampagne** (Kennzeichen 2026-11-16c, Inhalt mit 16b
   freigegeben). Die Kampagne hält eine Liste aller ihrer Schiffe (`ships`, Ids s1, s2, …,
   wie bei Charakteren nicht gezeichnet); das aktive ist abgeleitet: das nicht
@@ -231,7 +265,7 @@ wie das Gruppengepäck.
     ein Standard-Set je Entwurf (Owner, 16. November 2026); eine
     Auswahl in der Werft, der Einbau später gekaufter Programme und der Rechner-Tausch
     (SE 10) folgen mit dem Software-Handel.
-  - Ebenso offen: Pfändung bei Zahlungsverzug (siehe oben), Verkauf eines Schiffs, mehrere
+  - Ebenso offen: Pfändung bei Zahlungsverzug (siehe oben), mehrere
     Schiffe, Custom-Entwürfe, Small Craft als eigene `ShipDesign`, und der **Preisnachlass
     für ein gebrauchtes Standardschiff** (SR 31: 10–40 % je nach Alter) über `Ship.price`.
 
