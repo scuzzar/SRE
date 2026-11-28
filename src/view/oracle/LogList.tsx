@@ -5,7 +5,7 @@ import { useGame } from '../game-context';
 import { haptic } from '../haptics';
 import { FlagIcon, LightbulbIcon, PencilIcon, TrashIcon } from '../icons';
 import { MapIconSvg, ScatterRose } from './CardRollIcons';
-import { combatSummary, COMBAT_KINDS, timeSummary, travelSummary } from './log-fold';
+import { combatSummary, COMBAT_KINDS, passSummary, timeSummary, travelSummary } from './log-fold';
 
 interface LogListProps {
   log: readonly LogItem[];
@@ -88,12 +88,12 @@ export const LogList = memo(function LogList({ log, days, onInterpret, onEdit, o
 
   // Gefiltert (ein Feld des Globus) bleiben die Gruppen ganz: Deutungen und Schaden gehen mit ihrem Ergebnis.
   const onlyKey = only?.join(',');
+  const allGroups = useMemo(() => groupLog(log), [log]);
   const groups = useMemo(() => {
-    const all = groupLog(log);
-    if (onlyKey === undefined) return all;
+    if (onlyKey === undefined) return allGroups;
     const keep = new Set(onlyKey === '' ? [] : onlyKey.split(',').map(Number));
-    return all.filter((g) => keep.has(g.index));
-  }, [log, onlyKey]);
+    return allGroups.filter((g) => keep.has(g.index));
+  }, [allGroups, onlyKey]);
   // Einfache Würfe hintereinander (ohne Deutung, nicht das Neueste) stehen als eine Zeile; antippen
   // faltet sie auf. Was aufgefaltet ist, gilt wie die offene Zeile zu einer Länge des Logs.
   const [unfolding, setUnfolding] = useState<{ indices: readonly number[]; length: number } | undefined>(undefined);
@@ -101,7 +101,9 @@ export const LogList = memo(function LogList({ log, days, onInterpret, onEdit, o
   // Aufgeklappte Reisen und Fahrten (2026-11-29b), je mit der Stelle ihres ersten Eintrags.
   const [spanning, setSpanning] = useState<{ starts: readonly number[]; length: number } | undefined>(undefined);
   const openSpans = useMemo(() => (spanning?.length === log.length ? spanning.starts : []), [spanning, log.length]);
-  const spans = useMemo(() => travelSpans(groups), [groups]);
+  // Die Reisen werden im ganzen Log gesucht; gefiltert (ein Feld) bleibt von jeder ihr Teil hier, und ist
+  // es nicht die ganze Reise, heißt er Durchreise (Owner, 29. November 2026).
+  const spans = useMemo(() => partSpans(allGroups, groups), [allGroups, groups]);
   const rows = useMemo(() => {
     const out: (readonly number[])[] = [];
     // Eine Reise von Abflug bis Ankunft (bzw. eine Fahrt) als eine Zeile, solange sie zu ist.
@@ -235,9 +237,12 @@ export const LogList = memo(function LogList({ log, days, onInterpret, onEdit, o
               );
               const unfold = () => setUnfolding({ indices: row.map((g) => groups[g]!.index), length: log.length });
               const items = row.map((g) => groups[g]!.item);
-              if (row.length > 1 && spans.some((s) => s.from === row[0] && s.to === row.at(-1))) {
-                // Eine Reise oder Fahrt (2026-11-29b): eine Zeile, darunter was unterwegs geschah.
-                const { head, result, stats } = travelSummary(row.flatMap((g) => [groups[g]!.item, ...groups[g]!.volley.map((v) => v.item)]));
+              const span = spans.find((s) => s.from === row[0] && s.to === row.at(-1));
+              if (span !== undefined && (row.length > 1 || !span.whole) && !(row.length === 1 && openSpans.includes(index))) {
+                // Eine Reise oder Fahrt (2026-11-29b): eine Zeile, darunter was unterwegs geschah. Im Log
+                // eines Felds ist ein Teil davon die Durchreise mit ihrem Ziel.
+                const part = row.flatMap((g) => [groups[g]!.item, ...groups[g]!.volley.map((v) => v.item)]);
+                const { head, result, stats } = span.whole ? travelSummary(part) : passSummary(span.items, part);
                 return (
                   <Fragment key={index}>
                     {dayLine}
@@ -583,6 +588,28 @@ function kicker(item: LogItem, volley = false): string {
 function deletable(item: LogItem | undefined): boolean {
   return item !== undefined && item.kind !== 'time' && item.kind !== 'journey' && item.kind !== 'monthEnd' && item.kind !== 'skimming' && item.kind !== 'trade' && item.kind !== 'spaceBattle' && item.kind !== 'spaceAttack' && item.kind !== 'damageControl' && item.kind !== 'shipRepair' && item.kind !== 'spaceBattleEnd' && item.kind !== 'encounterStart' && item.kind !== 'encounterEnd' && item.kind !== 'arrival';
 }
+
+/**
+ * Die Reisen der gezeigten Gruppen: im ganzen Log gesucht, damit ein Feld auch den Teil einer Reise
+ * erkennt, der durch es führt. `whole`: die Reise steht hier ganz (ungefiltert immer); `items` sind
+ * alle Einträge der ganzen Reise, für ihr Ziel.
+ */
+function partSpans(all: readonly Group[], shown: readonly Group[]): readonly { readonly from: number; readonly to: number; readonly whole: boolean; readonly items: readonly LogItem[] }[] {
+  return travelSpans(all).flatMap((s) => {
+    const first = all[s.from]!.index;
+    const last = all[s.to]!.index;
+    const items = all.slice(s.from, s.to + 1).map((g) => g.item);
+    if (all === shown) return [{ from: s.from, to: s.to, whole: true, items }];
+    const here = shown.flatMap((g, at) => (g.index >= first && g.index <= last ? [at] : []));
+    if (here.length === 0) return [];
+    const from = here[0]!;
+    const to = here.at(-1)!;
+    return [{ from, to, whole: shown[from]!.index === first && shown[to]!.index === last, items }];
+  });
+}
+
+/** Eine Gruppe des Logs, wie `travelSpans` sie braucht. */
+type Group = { readonly item: LogItem; readonly index: number; readonly latest: boolean };
 
 /**
  * Wo eine Reise im Log anfängt und aufhört (2026-11-29b), als Stellen in den Gruppen: eine Reise vom

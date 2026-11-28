@@ -35,6 +35,17 @@ export function combatSummary(items: readonly LogItem[]): { readonly head: strin
   return { head: `Kampf · ${attacks.length} ${attacks.length === 1 ? 'Angriff' : 'Angriffe'}`, result: end?.kind === 'spaceBattleEnd' ? end.outcome : `${hits} Treffer` };
 }
 
+/**
+ * Der Teil einer Reise in einem Feld (Owner, 29. November 2026: „Durchreise – Ziel xy“): links
+ * „Durchreise“, rechts das Ziel der ganzen Reise, darunter was hier geschah.
+ */
+export function passSummary(whole: readonly LogItem[], part: readonly LogItem[]): { readonly head: string; readonly result: string; readonly stats: string } {
+  const start = whole.find((t) => t.kind === 'journey' || t.kind === 'systemJourney');
+  const lastDay = whole.findLast((t): t is TripDayItem => t.kind === 'tripDay');
+  const to = start !== undefined && (start.kind === 'journey' || start.kind === 'systemJourney') ? start.to : (lastDay?.where ?? '');
+  return { head: start !== undefined ? 'Durchreise · Reise' : 'Durchreise · Fahrt', result: to === '' ? '' : `Ziel ${to}`, stats: travelStats(part) };
+}
+
 /** Eine Reise oder Fahrt in einer Zeile (2026-11-29b): „Reise · Kessra → Regina“, rechts angekommen oder unterwegs, darunter was geschah. */
 export function travelSummary(items: readonly LogItem[]): { readonly head: string; readonly result: string; readonly stats: string } {
   const start = items.find((t) => t.kind === 'journey' || t.kind === 'systemJourney');
