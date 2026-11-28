@@ -295,7 +295,10 @@ test('Gleiche Würfe in Folge stehen als eine Zeile; antippen faltet sie auf', a
   const merged = entries(page).first().getByRole('button', { name: /^2 Würfe 2W6/ });
   await expect(merged).toContainText('2W6 × 2');
   await merged.click();
-  await expect(entries(page)).toHaveCount(3);
+  // Die drei Würfe und darüber „Zusammenfassung zuklappen“ (2026-11-28); die klappt sie wieder zu.
+  await expect(entries(page)).toHaveCount(4);
+  await page.getByRole('button', { name: 'Zusammenfassung zuklappen' }).click();
+  await expect(entries(page)).toHaveCount(2);
 });
 
 test('Eine ältere Karte ohne Frage zeigt ihre Felder in der Zeile nur einmal', async ({ page }) => {
