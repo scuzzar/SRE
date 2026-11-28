@@ -5,6 +5,15 @@ immer gilt: Was das Modell berührt, geht zuerst ins Domänenmodell und wird fre
 Code ([AGENTS.md](AGENTS.md)). Die Regeln stehen in den Regeldokus unter [`docs/`](docs/) (`regeln-kampf.md`, `regeln-laufbahnen.md`,
 `regeln-schiffe.md`, `regeln-handel.md`, `regeln-sternsystem.md`).
 
+## Organisation
+
+### Versionsnummer 0.21.0 (2026-11-28)
+Nach der neuen Regel in `ARCHITECTURE.md` („Versionsnummer“) wäre für diesen Merge **0.3.0** fällig
+gewesen. Der Owner will **0.21.0**, damit die angezeigte Version dicht an der Zahl der Merges bleibt.
+Folge: Die Regel in `ARCHITECTURE.md` passt nicht mehr zum Vorgehen und muss nachgezogen werden
+(etwa „die mittlere Zahl zählt die Merges nach `main` hoch“). — Erledigt: Zweig `werft-umbau` trägt
+jetzt 0.21.0 (`package.json` + `package-lock.json`).
+
 ## Handel
 
 ### 1. Handel, Schritt 1
