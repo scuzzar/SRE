@@ -3,7 +3,7 @@ import { EHEX, uwpKinds, type DiceExpr, type SurfaceRow, type SystemContents, ty
 import { DomainError } from './errors';
 import type { Random } from './ports';
 import { ref } from './reference';
-import { checkSurfaceMap, generateSurfaceMap, withHighport, type SurfaceMap } from './surface-map';
+import { checkSurfaceMap, generateSurfaceMap, withHighport, withCellName, type SurfaceMap } from './surface-map';
 
 export { EHEX, temperatureIds, uwpKinds, type DiceExpr, type SurfaceRow, type SurfaceTable, type SystemContents, type Temperature, type TemperatureId, type TradeCode, type UwpDigit, type UwpKind } from '../data';
 
@@ -678,6 +678,14 @@ export function renameCity(hexes: readonly Hex[], id: string, index: number, nam
     if (!world.map?.cities?.[index]) throw new DomainError('Diese Stadt gibt es nicht.');
     if (!trimmed) throw new DomainError('Eine Stadt braucht einen Namen.');
     return { ...world, map: { ...world.map, cities: world.map.cities.map((c, i) => (i === index ? { ...c, name: trimmed } : c)) } };
+  });
+}
+
+/** Benennt ein Feld ohne Stadt auf der Karte der Welt `id` (2026-11-29c); ein leerer Name nimmt ihn weg. */
+export function renameCell(hexes: readonly Hex[], id: string, cell: number, name: string): readonly Hex[] {
+  return withWorld(hexes, id, (world) => {
+    if (!world.map) throw new DomainError('Diese Welt hat keinen Globus.');
+    return { ...world, map: withCellName(world.map, cell, name) };
   });
 }
 

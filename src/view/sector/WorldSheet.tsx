@@ -512,6 +512,8 @@ export function WorldActions({ world, here, travel, onGlobe = false, orders, npc
   const npcBlocker = npcTotal === 0 ? 'Noch keine NSC' : undefined;
   return (
     <>
+      {/* Gehen Fracht, Passagiere und Post nicht, sagt eine Zeile warum (QoL 2026-11-29), solange nicht schon das Reisen einen Grund nennt. */}
+      {world.canNote && !here && !onGlobe && !travel?.blocker && orders?.blocker && <p className="combat-hint">Fracht, Passagiere, Post: {orders.blocker}</p>}
       {world.canNote && !here && travel?.blocker && (
         // Ist die Gruppe von ihrem Schiff weg, bringt „Zum Schiff“ sie hin (QoL 2026-11-29): der Globus beim Schiff, die Route geplant.
         <div className="hint-row">

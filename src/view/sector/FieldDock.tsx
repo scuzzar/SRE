@@ -49,7 +49,12 @@ export function FieldDock({ globe, trip, tripPlan, npcs, missionPicking, marketB
     ? 'Die Gruppe ist nicht auf dieser Welt; hinreisen geht nur auf ihrer Welt.'
     : globe.partyCell === undefined && globe.partyOrbit === undefined
       ? 'Die Gruppe hat noch kein Feld auf dieser Welt. „Gruppe setzen“ gibt ihr eins, dann geht „Hierhin reisen“.'
-      : undefined;
+      : // Auch die übrigen Gründe stehen als Zeile da, nicht nur im Titel (QoL 2026-11-29); was das Feld selbst zeigt (Gruppe hier), nicht.
+        travelBlocker !== undefined && !partyHere
+        ? `Hierhin reisen: ${travelBlocker}.`
+        : shopBlocker === undefined && marketBlocker !== undefined
+          ? `Markt: ${marketBlocker}`
+          : undefined;
   // Beim Ort wählen einer Mission: „OK“ nimmt dieses Feld (bzw. die Stadt darauf) als Ort.
   if (missionPicking) {
     return (

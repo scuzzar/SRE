@@ -10,13 +10,9 @@ Code ([AGENTS.md](AGENTS.md)). Die Regeln stehen in den Regeldokus unter [`docs/
 Aus einem Durchlauf der Demo am 29. November 2026 (Fahrt auf dem Globus, Reise im System zum Mond,
 Sprung zu einer neuen Welt). Erst abstimmen, welche Punkte in diese Version kommen.
 
-- [ ] **Feldname** (Modell 2026-11-29c, wartet auf Freigabe): Globusfelder per Schreibfeder im
-  Detailblatt benennen, dezent auf dem Globus wie ein Städtename.
-- [ ] **Ausgegraute Knöpfe nur mit Titel**: An vielen Stellen steht der Grund nur im Titel eines
-  ausgegrauten Knopfs (etwa *Eigenes Schiff* im Reisedialog: „2 Parsec sind zu weit“); auf dem
-  Smartphone sieht man ihn nicht. Den Grund als Zeile darüber zeigen, wie an der Weltkarte.
-- [ ] **System aus dem Globus**: Eine Welt im Reiter *System* der Weltkarte antippen schließt den
-  Globus und springt in den Subsektor; man verliert den Ort, an dem man war.
+- [ ] **Ausgegraute Knöpfe nur mit Titel, Rest**: Bei den Reisen (Reisedialoge, Weltkarte, Feld)
+  steht der Grund jetzt als Zeile da. Außerhalb (Shop, Werft, Bereich Schiff, Kampf) noch prüfen,
+  wo er nur im Titel steht; den sieht man auf dem Smartphone nicht.
 - [ ] **Eigenes Schiff vorwählen**: Reise im System und Sprung beginnen auf *Ticket* bzw.
   *Passage*, obwohl die Gruppe mit ihrem Schiff da ist. Steht das Schiff bei der Gruppe und reicht
   es, ist *Eigenes Schiff* vorgewählt.

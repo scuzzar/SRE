@@ -607,6 +607,12 @@ export function GlobeScreen({
                 </button>
               ),
             )}
+            {globe.named.map((n) => (
+              // Benannte Felder (2026-11-29c), dezent wie auf dem Globus.
+              <button key={`name-${n.cell}`} type="button" className="globe-row" onClick={() => flyTo(n.cell)}>
+                <span className="globe-dot named">◦</span> <em>{n.label}</em>
+              </button>
+            ))}
             {globe.volcanoes.map((v, i) => (
               <button key={v.cell} type="button" className="globe-row" onClick={() => flyTo(v.cell)}>
                 <span className="globe-dot volcano">▲</span> {v.label} {i + 1}
@@ -715,6 +721,8 @@ export function FieldCard({
 }) {
   const game = useGame();
   const [renaming, setRenaming] = useState<number | undefined>(undefined);
+  // Ein Feld ohne Stadt benennen (2026-11-29c); was man tippt, ist reine Darstellung.
+  const [naming, setNaming] = useState<number | undefined>(undefined);
   const [newName, setNewName] = useState('');
   // Details oder der Log dieses Felds (2026-11-29); welcher Reiter offen ist, ist reine Darstellung.
   const [part, setPart] = useState<'details' | 'log'>('details');
@@ -737,9 +745,37 @@ export function FieldCard({
               OK
             </button>
           </form>
+        ) : !picked.orbit && !picked.cities[0] && picked.cell !== undefined && naming === picked.cell ? (
+          <form
+            className="globe-rename"
+            onSubmit={(e) => {
+              e.preventDefault();
+              game.renameCell(naming, newName);
+              setNaming(undefined);
+            }}
+          >
+            <input aria-label="Name des Felds" placeholder={picked.landform} value={newName} autoFocus onChange={(e) => setNewName(e.target.value)} />
+            <button type="submit" className="primary compact">
+              OK
+            </button>
+          </form>
         ) : (
           <h3>
-            {picked.cities[0]?.name ?? picked.landform}
+            {picked.cities[0]?.name ?? picked.name ?? picked.landform}
+            {!picked.orbit && !picked.cities[0] && picked.cell !== undefined && (
+              <button
+                type="button"
+                className="icon-button globe-pencil"
+                aria-label="Feld benennen"
+                title="Feld benennen; leer nimmt den Namen weg"
+                onClick={() => {
+                  setNaming(picked.cell);
+                  setNewName(picked.name ?? '');
+                }}
+              >
+                <PencilIcon />
+              </button>
+            )}
             {picked.cities[0] && (
               <button
                 type="button"
@@ -949,6 +985,29 @@ function drawMarkers(ctx: CanvasRenderingContext2D, globe: GlobeView, camera: Ca
       ctx.strokeText(c.label, x, p.y);
       ctx.fillStyle = mitDeckkraft(FARBTAFEL.weltStadttext, 0.98);
       ctx.fillText(c.label, x, p.y);
+    }
+  }
+  // Feldnamen (2026-11-29c): wie Städtenamen, aber dezenter – ein kleiner Ring statt des Punkts,
+  // kursiv, kleiner und blasser, und erst ab dem Zoom, bei dem auch die Nebenstädte ihre Namen zeigen.
+  if (camera.zoom >= 3 && globe.named.length > 0) {
+    ctx.font = `italic 500 ${Math.round(10 * scale)}px system-ui, sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    for (const n of globe.named) {
+      const p = at(n.cell);
+      if (!p) continue;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 2.2 * scale, 0, Math.PI * 2);
+      ctx.strokeStyle = mitDeckkraft(FARBTAFEL.weltStadttext, 0.7);
+      ctx.lineWidth = 1.2 * scale;
+      ctx.stroke();
+      const x = p.x + 7 * scale;
+      ctx.lineWidth = 2.5 * scale;
+      ctx.strokeStyle = mitDeckkraft(FARBTAFEL.shadowSolid, 0.55);
+      ctx.strokeText(n.label, x, p.y);
+      ctx.fillStyle = mitDeckkraft(FARBTAFEL.weltStadttext, 0.72);
+      ctx.fillText(n.label, x, p.y);
     }
   }
   // Die Route: am Boden eine durchgezogene Linie von Feld zu Feld, ein Flug gestrichelt und gerade.

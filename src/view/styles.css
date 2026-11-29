@@ -8308,6 +8308,10 @@ button:disabled {
 .globe-dot.volcano {
   color: var(--welt-vulkan);
 }
+.globe-dot.named {
+  color: var(--welt-stadt);
+  opacity: 0.75;
+}
 .globe-dot.orbit {
   color: var(--welt-orbit);
 }

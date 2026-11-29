@@ -86,6 +86,7 @@ import {
   shipDesignOf,
   shipOf,
   shipDepartureBlocker,
+  cellNameOf,
   retiredCharacters,
   type DeckPlan,
   sectionOfSlot,
@@ -1835,7 +1836,8 @@ function placeWhere(campaign: Campaign, place: Place): string | undefined {
   const cell = placeCell(campaign.hexes, place);
   const city = place.city === undefined ? undefined : hex?.map?.cities?.[place.city]?.name;
   const grid = hex && gridSize(hex);
-  return city ?? (cell !== undefined && hex?.map && grid !== undefined ? `${LANDFORM_NAMES[landformAt(hex.map, cell)]} · ${position(surfaceGrid(grid), cell)}` : undefined);
+  const named = cell !== undefined && hex?.map ? cellNameOf(hex.map, cell) : undefined;
+  return city ?? named ?? (cell !== undefined && hex?.map && grid !== undefined ? `${LANDFORM_NAMES[landformAt(hex.map, cell)]} · ${position(surfaceGrid(grid), cell)}` : undefined);
 }
 
 function missionPersonView(campaign: Campaign, id: string, label?: string): MissionPersonView {

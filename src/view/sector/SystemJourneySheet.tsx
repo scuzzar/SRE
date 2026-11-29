@@ -52,6 +52,14 @@ export function SystemJourneySheet({ journey }: { journey: SystemJourneyView }) 
                 </button>
               ))}
             </div>
+            {/* Warum eine Art nicht geht, steht als Zeile da, nicht nur im Titel (QoL 2026-11-29); die gewählte steht weiter unten. */}
+            {journey.options
+              .filter((o) => o !== chosen && o.blocker !== undefined)
+              .map((o) => (
+                <p key={`why-${o.mode}-${o.craft ?? ''}`} className="combat-hint">
+                  {o.button}: {o.blocker}
+                </p>
+              ))}
             {chosen && (
               <dl className="profile">
                 <div>

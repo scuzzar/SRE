@@ -2492,6 +2492,21 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
     expect(game.snapshot().tripPlan?.target).toMatch(/· \d+° [NS], \d+° [OW]$/);
   });
 
+  it('System aus dem Globus (QoL 2026-11-29): eine Welt mit Globus öffnet ihren Globus samt Weltkarte, eine ohne bleibt im Subsektor', async () => {
+    const { game } = await started();
+    openWithGlobe(game, 4, 5);
+    const body = game.snapshot().world!.system!.orbits.flatMap((o) => [o.body, ...o.moons]).find((b) => b.openable && !b.main && b.label.startsWith('Welt'))!;
+    // Ohne Globus: die Weltkarte im Subsektor, dort „Globus erzeugen“.
+    game.openWorld(body.id!);
+    expect(game.snapshot().globe).toBeUndefined();
+    game.createGlobe();
+    expect(game.snapshot().globe?.id).toBe(body.id);
+    // Zurück zur Hauptwelt über den Reiter System: ihr Globus, nicht der Subsektor.
+    game.openWorld('0405');
+    expect(game.snapshot().globe?.id).toBe('0405');
+    expect(game.snapshot().worldCard).toBe(true);
+  });
+
   it('„Raum“ öffnet die Raumkarte um die Welt der offenen Weltkarte, auch um eine Nebenwelt (Owner, 21. November 2026)', async () => {
     const { game } = await started();
     game.openGlobeAt(4, 5);

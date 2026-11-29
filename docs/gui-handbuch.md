@@ -103,6 +103,13 @@ Smartphone                          Desktop-Modus (ab 1024 px)
   (QoL 2026-11-29, Owner: „Dann kann ich es auch nicht finden, ohne zu wissen, wo es ist“).
 - Oben links ✕ bzw. Zurück, oben rechts das **Menü ☰**. Zoom-Knöpfe nur, solange das Ziehblatt nicht über
   halb steht.
+- Am angetippten Feld steht neben der Überschrift der **Stift**: auf einer Stadt benennt er die Stadt
+  um, auf einem Feld ohne Stadt gibt er dem Feld einen Namen (leer nimmt ihn weg, 2026-11-29c). Der
+  Globus zeigt Feldnamen wie Städtenamen, nur dezenter: kleiner Ring, kursiv, blasser, ab dem Zoom
+  der Nebenstädte; die Liste *Orte* führt sie auch.
+- Wer auf dem Globus im Reiter *System* der Weltkarte eine andere Welt antippt, bleibt auf dem
+  Globus, wenn sie einen hat: Ihr Globus geht auf, ihre Weltkarte steht im Blatt. Ohne Globus geht
+  es zur Weltkarte im Subsektor, mit „Globus erzeugen“ (QoL 2026-11-29).
 - Was man auf der Karte antippt (ein Feld, eine Welt), öffnet sich als **Feld im Ziehblatt**,
   nicht in einem eigenen Dialog. Die Karte schiebt das Angetippte über das Ziehblatt, damit es sichtbar bleibt.
 
@@ -187,7 +194,9 @@ Smartphone                          Desktop-Modus (ab 1024 px)
   Gruppe von ihrem Schiff weg, heißt es „Erst zum Schiff: Kestrel steht in Edgerton.“ mit
   **Zum Schiff** daneben (QoL 2026-11-29). Hat die Gruppe ein Schiff, nennt die Zeile zuerst, was
   das Schiff hindert, nicht, warum eine Passage nicht geht. Der Titel allein reicht nicht: Auf dem
-  Smartphone sieht man ihn nicht.
+  Smartphone sieht man ihn nicht. Das gilt auch für Umschalter: Ist im Reisedialog eine Art
+  ausgegraut (*Eigenes Schiff*, *Passage*, ein Beiboot), steht darunter „Eigenes Schiff: 2 Parsec
+  sind zu weit …“.
 - Zählt ein Knopf etwas mit, steht das klein darunter („heute 1×“, „diese Woche 1×“).
 
 ### Detailseite

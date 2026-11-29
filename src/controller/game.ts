@@ -218,6 +218,7 @@ import {
   nameWorld,
   cityNamesTaken,
   renameCity,
+  renameCell,
   mapLocked,
   moveParty,
   planOptions,
@@ -2994,7 +2995,11 @@ export class GameController {
     const hex = hexAt(this.campaign.hexes, column, row);
     const world = worldById(this.campaign.hexes, id);
     if (!hex || !world) throw new DomainError(`Die Welt ${id} gibt es nicht.`);
-    this.update({ world: { column, row, rolls: [], ...(id === hex.main ? {} : { id }) }, worldError: undefined, selected: undefined, globe: undefined, globeFocus: undefined });
+    // Vom Globus aus (Reiter System der Weltkarte) bleibt man auf dem Globus, wenn die Welt einen hat:
+    // ihr Globus mit ihrer Weltkarte im Blatt, statt in den Subsektor zu springen (QoL 2026-11-29).
+    const fromGlobe = this.state.globe !== undefined;
+    this.update({ world: { column, row, rolls: [], ...(id === hex.main ? {} : { id }) }, worldError: undefined, selected: undefined, globe: undefined, globeFocus: undefined, tripPlan: undefined, npcPlacing: undefined });
+    if (fromGlobe && world.map) this.update({ globe: { picked: undefined, card: true } });
   }
 
   /** Schließt den Globus; die Weltkarte bleibt offen. */
@@ -3466,7 +3471,7 @@ export class GameController {
   rerollMap(): void {
     this.inWorld((hexes, at) => {
       const id = openWorldId(at);
-      if (mapLocked(this.campaign, id)) throw new DomainError('Gruppe, NSC oder Logeinträge stehen auf dieser Karte; neu würfeln geht nicht mehr.');
+      if (mapLocked(this.campaign, id)) throw new DomainError('Gruppe, NSC, Logeinträge, Missionen oder Feldnamen stehen auf dieser Karte; neu würfeln geht nicht mehr.');
       return { hexes: withSurfaceMapOf(hexes, id, this.deps.random, cityNamesTaken(hexes, id)), world: at };
     });
     if (this.state.globe) this.update({ globe: { picked: undefined } });
@@ -3475,6 +3480,11 @@ export class GameController {
   /** Benennt eine Stadt der offenen Welt um. */
   renameCity(index: number, name: string): void {
     this.inWorld((hexes, at) => ({ hexes: renameCity(hexes, openWorldId(at), index, name), world: at }));
+  }
+
+  /** Benennt das angetippte Feld der offenen Welt (2026-11-29c); ein leerer Name nimmt ihn weg. */
+  renameCell(cell: number, name: string): void {
+    this.inWorld((hexes, at) => ({ hexes: renameCell(hexes, openWorldId(at), cell, name), world: at }));
   }
 
   /** Der Ort des angetippten Feldes auf dem Globus: die erste Stadt darauf, sonst das Feld. */

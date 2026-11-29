@@ -73,6 +73,9 @@ export function JourneySheet({ journey }: { journey: JourneyView }) {
                 </button>
               </div>
             )}
+            {/* Warum eine Art nicht geht, steht als Zeile da, nicht nur im Titel: den sieht man auf dem Handy nicht (QoL 2026-11-29). */}
+            {ship !== undefined && journey.mode !== 'passage' && journey.passageBlocker !== undefined && <p className="combat-hint">Passage: {journey.passageBlocker}</p>}
+            {ship !== undefined && journey.mode !== 'ship' && ship.blocker !== undefined && <p className="combat-hint">Eigenes Schiff: {ship.blocker}</p>}
             {journey.mode === 'ship' && ship !== undefined ? (
               <>
                 <dl className="profile">

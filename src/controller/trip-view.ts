@@ -26,6 +26,7 @@ import {
   worldById,
   gridSize,
   surfaceGrid,
+  cellNameOf,
 } from '../model';
 import { LANDFORM_NAMES, position } from './globe-view';
 
@@ -111,7 +112,9 @@ const round1 = (h: number) => Math.round(h * 10) / 10;
 export function cellLabel(surface: TripSurface, cell: number): string {
   const city = surface.ways.cityAt.get(cell);
   if (city !== undefined) return surface.map.cities![city]!.name;
-  // Die Lage statt der Nummer des Felds (QoL 2026-11-29): „Wasser · 24° S, 44° W“.
+  // Ein benanntes Feld mit seinem Namen (2026-11-29c), sonst die Lage statt der Nummer des Felds (QoL 2026-11-29): „Wasser · 24° S, 44° W“.
+  const named = cellNameOf(surface.map, cell);
+  if (named !== undefined) return named;
   if (surface.ways.town.has(cell)) return `Kleinstadt · ${position(surface.grid, cell)}`;
   return `${LANDFORM_NAMES[landformAt(surface.map, cell)]} · ${position(surface.grid, cell)}`;
 }
@@ -174,6 +177,7 @@ export function tripDayItem(campaign: Campaign, entry: TripDay): TripDayItem {
   const size = hex ? gridSize(hex) : undefined;
   const where =
     city ??
+    (place?.cell !== undefined && hex?.map ? cellNameOf(hex.map, place.cell) : undefined) ??
     (place?.cell !== undefined && hex?.map
       ? `${LANDFORM_NAMES[landformAt(hex.map, place.cell)]}${size === undefined ? '' : ` · ${position(surfaceGrid(size), place.cell)}`}`
       : (hex?.name ?? ''));
