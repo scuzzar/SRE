@@ -26,6 +26,7 @@ import {
   worldOf,
   gridSize,
   cellNameOf,
+  distanceKm,
   diameterKm,
   shipOf,
 } from '../model';
@@ -76,6 +77,8 @@ export interface PickedCell {
   readonly position: string;
   /** Der Feldname (2026-11-29c); fehlt ohne Namen und auf Feldern mit Stadt. */
   readonly name: string | undefined;
+  /** Wie weit es von der Gruppe ist, „≈ 750 km von der Gruppe“ (QoL 2026-11-29); fehlt, wenn sie nicht auf dieser Welt am Boden ist oder hier steht. */
+  readonly fromParty: string | undefined;
   /** Die Städte auf dem Feld, mit Nummer (zum Umbenennen), Name und Beschreibung. */
   readonly cities: readonly { readonly index: number; readonly name: string; readonly detail: string }[];
   readonly towns: number;
@@ -252,6 +255,12 @@ export function globeView(campaign: Campaign, worldId: string, picked: number | 
       temperature: `${Math.round(cellTemperature(size, found.temperature, grid.lat[picked]!))} °C im Jahresmittel`,
       position: position(grid, picked),
       name: cellNameOf(map, picked),
+      fromParty: (() => {
+        const party = partyHere ? placeCell(hexes, campaign.location) : undefined;
+        if (party === undefined || party === picked) return undefined;
+        const km = distanceKm(grid, size, party, picked);
+        return `≈ ${(km < 100 ? Math.round(km / 10) * 10 : Math.round(km / 50) * 50).toLocaleString('de-DE')} km von der Gruppe`;
+      })(),
       cities: cities.filter((c) => c.cell === picked).map((c) => ({ index: c.index, name: c.label, detail: c.detail })),
       towns: map.towns?.find(([c]) => c === picked)?.[1] ?? 0,
       volcano: volcano?.label,
@@ -274,6 +283,7 @@ export function globeView(campaign: Campaign, worldId: string, picked: number | 
       temperature: '',
       position: 'im Orbit',
       name: undefined,
+      fromParty: undefined,
       cities: [{ index: own.index, name: own.label, detail: own.detail }],
       towns: 0,
       volcano: undefined,

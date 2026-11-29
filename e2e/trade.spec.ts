@@ -96,7 +96,7 @@ test('Aufträge: Fracht annehmen, springen, landen – die Abrechnung kommt nach
   await dialog.getByRole('radio', { name: 'Eigenes Schiff' }).click();
   await dialog.getByRole('button', { name: /^Springen|^Reisen/ }).click();
   await skipCheck(page);
-  await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+  await page.getByRole('dialog', { name: /Unterwegs: Kessra → Nachbar/ }).getByRole('button', { name: /^Weiterreisen/ }).click();
   await openOracle(page);
   const travelOn = page.getByRole('region', { name: 'Orakel und Proben' }).getByRole('button', { name: 'Weiterreisen' });
   const arrived = page.getByRole('dialog', { name: /Angekommen: Kessra → Nachbar/ });

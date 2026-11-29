@@ -1185,6 +1185,15 @@ export class GameController {
     }
   }
 
+  /**
+   * „Weiterreisen“ im Dialog *Unterwegs* (QoL 2026-11-29): schließt ihn und lässt den nächsten
+   * Reisetag vergehen, wie der Knopf unter dem Log; kommt die Reise an, geht *Angekommen* auf.
+   */
+  travelOnFromDialog(): void {
+    this.update({ journey: undefined, systemJourney: undefined });
+    this.travelOn();
+  }
+
   /** Der Knopf für einen Tag (2026-11-22c): während einer Fahrt weiterfahren, unterwegs weiterreisen, sonst ein Tag. */
   oneDay(): void {
     if (this.campaign.trip !== undefined) this.driveDay();
@@ -1241,7 +1250,8 @@ export class GameController {
     const at = this.state.world;
     if (!at) throw new DomainError('Es ist keine Weltkarte offen.');
     const to = openWorldId(at);
-    // Im selben System die Reise im System (2026-11-20d): Ticket vorgeschlagen, sonst das eigene Schiff.
+    // Im selben System die Reise im System (2026-11-20d). Vorgewählt ist das eigene Schiff, wenn es kann,
+    // dann ein Beiboot, sonst das Ticket (Owner, 29. November 2026: „sollte die Standardauswahl sein, für alle Reisen“).
     const from = this.campaign.location?.world;
     if (from !== undefined && from !== to && hexIdOfWorld(from) === hexIdOfWorld(to)) {
       const ticket = systemJourneyBlocker(this.campaign, to, 'ticket');
@@ -1249,13 +1259,15 @@ export class GameController {
       // Sonst ein Beiboot, mit dem die Gruppe von hier reisen kann (2026-11-21b).
       const craft = journeyCraft(this.campaign)[0];
       if (ticket !== undefined && ship !== undefined && craft === undefined) throw new DomainError(ticket);
-      const draft = ticket === undefined ? { mode: 'ticket' as const } : ship === undefined ? { mode: 'ship' as const } : { mode: 'craft' as const, craft: craft!.id };
+      const draft = ship === undefined ? { mode: 'ship' as const } : craft !== undefined ? { mode: 'craft' as const, craft: craft.id } : { mode: 'ticket' as const };
       this.update({ systemJourney: { to, ...draft, error: undefined, done: undefined }, world: undefined, worldError: undefined });
       return;
     }
     const passageBlocker = journeyBlocker(this.campaign, to);
-    if (passageBlocker !== undefined && shipJourneyBlocker(this.campaign, to) !== undefined) throw new DomainError(passageBlocker);
-    this.update({ journey: { to, mode: passageBlocker === undefined ? 'passage' : 'ship', npcDie: rollNpcLow(this.deps.random), choice: {}, guesses: {}, error: undefined, done: undefined }, world: undefined, worldError: undefined });
+    const shipBlocker = shipJourneyBlocker(this.campaign, to);
+    if (passageBlocker !== undefined && shipBlocker !== undefined) throw new DomainError(passageBlocker);
+    // Das eigene Schiff ist vorgewählt, wenn es springen kann (Owner, 29. November 2026); sonst die Passage.
+    this.update({ journey: { to, mode: shipBlocker === undefined ? 'ship' : 'passage', npcDie: rollNpcLow(this.deps.random), choice: {}, guesses: {}, error: undefined, done: undefined }, world: undefined, worldError: undefined });
   }
 
   /** Ob die Gruppe mit Passagen reist oder mit dem eigenen Schiff. */

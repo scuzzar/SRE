@@ -5072,6 +5072,12 @@ button:disabled {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+/* Am Feld des Globus fünf Knöpfe in einer Reihe (Hierhin reisen bis Markt), statt dass „Markt“ allein umbricht (QoL 2026-11-29). */
+.dock .actions.field-actions:has(> :nth-child(5)) {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
 /* Die Aktionsleiste an der Welt (Hierher reisen, Gruppe platzieren, Öffnen): dieselbe Technik wie beim
    Dock, ohne dass sie in einem stecken muss, denn sie liegt mitten im Blatt der Weltkarte. */
 .world-actions:has(> :only-child) {
@@ -11086,4 +11092,76 @@ button.tile-open {
   background: var(--welt-schiff);
   color: var(--ink);
   border-color: transparent;
+}
+
+/* Die Eckdaten einer Reise als Kacheln, zwei nebeneinander (QoL 2026-11-29). */
+.journey-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.journey-tiles .tile {
+  padding: 7px 10px 8px;
+  justify-content: flex-start;
+}
+.journey-tiles .tile-label {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.journey-tiles .tile-text {
+  font-size: 15px;
+}
+.journey-tiles .tile-sub {
+  margin-top: 1px;
+  font-size: 11.5px;
+}
+/* Die Strecke unter dem Titel: von → nach, mit der Art der Reise. */
+.journey-route {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.journey-formula {
+  margin: 0;
+  font-size: 11px;
+  color: var(--dim);
+}
+/* „Weiterreisen“ im Dialog Unterwegs, darunter klein, wie lange es noch dauert. */
+.primary.journey-on {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.primary.journey-on small {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.8;
+}
+/* Landeplatz (QoL 2026-11-29): Raumhäfen hervorgehoben, die Art des Hafens als Etikett rechts. */
+.landing-port.spaceport .landing-port-name {
+  font-weight: 600;
+}
+.landing-port-kind {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.landing-port.spaceport .landing-port-kind {
+  color: var(--text);
+}
+.landing-more {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 6px 4px;
+  font-size: 13px;
+}
+/* Wie weit das Feld von der Gruppe ist (QoL 2026-11-29), in der Farbe der Gruppe. */
+.globe-sheet-sub.globe-distance {
+  margin-top: -2px;
+  color: var(--welt-gruppe);
 }

@@ -933,7 +933,7 @@ describe('Begegnung und Kampfsimulation', () => {
     expect(game.snapshot().shipCheck?.kicker).toContain('Ankunft in Außenposten');
   });
 
-  it('Reise: beides geht – Umschalten zwischen Passage und eigenem Schiff, Passage ist vorgeschlagen', async () => {
+  it('Reise: beides geht – Umschalten zwischen Passage und eigenem Schiff, das eigene Schiff ist vorgewählt (Owner, 29. November 2026)', async () => {
     const random = queued();
     const nahe = { ...regina, column: 2, row: 1, name: 'Nahe' };
     const withShip = addShip(book(setHexes(createCampaign(), [regina, nahe].map(hexFromFlat)), 'income', 10_000, fixedClock()), 'A', undefined).campaign;
@@ -944,11 +944,11 @@ describe('Begegnung und Kampfsimulation', () => {
     game.chooseHex(2, 1);
     random.queue.push(3);
     game.openJourney();
-    expect(game.snapshot().journey).toMatchObject({ mode: 'passage', passageBlocker: undefined, ship: { name: 'Free Trader', jump: 1, perJump: 30 } });
-    game.chooseJourneyMode('ship');
-    expect(game.snapshot().journey).toMatchObject({ mode: 'ship', error: undefined });
+    expect(game.snapshot().journey).toMatchObject({ mode: 'ship', passageBlocker: undefined, ship: { name: 'Free Trader', jump: 1, perJump: 30 } });
     game.chooseJourneyMode('passage');
     expect(game.snapshot().journey?.mode).toBe('passage');
+    game.chooseJourneyMode('ship');
+    expect(game.snapshot().journey).toMatchObject({ mode: 'ship', error: undefined });
   });
 
   it('im Bereich Begegnung gewürfelt, zeigt erst die Übersicht; danach bleibt der Bereich Begegnung, zum Kampf geht es erst auf Wunsch', async () => {
@@ -2416,6 +2416,8 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
     expect(dialog.toName).toBe('Tertius');
     // Die Yacht der Demo bringt ihr Beiboot mit; auch damit ginge die Reise (2026-11-21b).
     expect(dialog.options.map((o) => o.button)).toEqual(['Ticket', 'Eigenes Schiff', 'Beiboot 1']);
+    // Das eigene Schiff ist vorgewählt (Owner, 29. November 2026).
+    expect(dialog.mode).toBe('ship');
     game.chooseSystemJourneyMode('ship');
     const day = game.snapshot().time?.label;
     game.travelInSystem();
@@ -2424,9 +2426,8 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
     game.skipShipCheck();
     expect(game.snapshot().systemJourney?.result).toMatchObject({ to: 'Tertius', how: expect.stringContaining('mit Kestrel'), arrived: false });
     expect(game.snapshot().log.at(-1)).toMatchObject({ kind: 'systemJourney', to: 'Tertius' });
-    game.closeSystemJourney();
-    expect(game.snapshot().systemJourney).toBeUndefined();
-    // Tag für Tag weiterreisen, bis die Gruppe ankommt (2026-11-22c).
+    // „Weiterreisen“ gleich im Dialog (QoL 2026-11-29): ein Reisetag, dann Tag für Tag unter dem Log (2026-11-22c).
+    game.travelOnFromDialog();
     while (game.snapshot().time?.voyage) game.oneDay();
     expect(game.snapshot().location).toBe(body.id);
     expect(game.snapshot().time?.label).not.toBe(day);

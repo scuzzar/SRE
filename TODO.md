@@ -13,22 +13,13 @@ Sprung zu einer neuen Welt). Erst abstimmen, welche Punkte in diese Version komm
 - [ ] **Ausgegraute Knöpfe nur mit Titel, Rest**: Bei den Reisen (Reisedialoge, Weltkarte, Feld)
   steht der Grund jetzt als Zeile da. Außerhalb (Shop, Werft, Bereich Schiff, Kampf) noch prüfen,
   wo er nur im Titel steht; den sieht man auf dem Smartphone nicht.
-- [ ] **Eigenes Schiff vorwählen**: Reise im System und Sprung beginnen auf *Ticket* bzw.
-  *Passage*, obwohl die Gruppe mit ihrem Schiff da ist. Steht das Schiff bei der Gruppe und reicht
-  es, ist *Eigenes Schiff* vorgewählt.
 - [ ] **Sprungweite im Subsektor zeigen**: Ob das eigene Schiff eine Welt erreicht, sagt erst der
   ausgegraute Knopf im Reisedialog („2 Parsec sind zu weit“). Die Felder in Sprungweite des Schiffs
   dezent markieren.
-- [ ] **Kurze Reise ohne Dialogkette**: Ein 7-h-Flug zum Mond braucht Reisen → Prüfung beim Start →
-  *Unterwegs* → Weiter → *Weiterreisen* unter dem Log → *Angekommen* → Weiter → Prüfung bei der
-  Ankunft → Landeplatz. *Unterwegs* bekommt selbst *Weiterreisen*; *Angekommen* und die Prüfung
-  bei der Ankunft stehen in einem Dialog.
-- [ ] **Landeplatz mit Karte**: Der Dialog listet alle Städte (auf Kessra 4 sind es 26) ohne zu
-  zeigen, wo sie liegen. Die besten Häfen oben, der Rest eingeklappt, oder gleich auf dem Globus
-  mit markierten Häfen wählen.
-- [ ] **Weltkarte auf halber Höhe**: Mit zwei Aktionsleisten (Fracht, Passagiere, Post und die fünf
-  Knöpfe der Welt) bleibt auf halber Höhe kaum eine Zeile Inhalt; der Reiter *System* ist dort
-  nicht brauchbar (GUI-Handbuch: „Ein neuer Bereich muss auf halber Höhe brauchbar sein“).
+- [ ] **Kurze Reise ohne Dialogkette, Rest**: *Unterwegs* reist jetzt selbst weiter. Offen:
+  *Angekommen* und die Prüfung bei der Ankunft in einem Dialog.
+- [ ] **Landeplatz mit Karte**: Die besten Häfen stehen jetzt oben, der Rest eingeklappt; wo sie
+  liegen, zeigt der Dialog weiter nicht. Idee: gleich auf dem Globus mit markierten Häfen wählen.
 - [ ] **Städtename unter Abzeichen**: Auf dem Globus verdecken Schiff und Hafenabzeichen den Namen
   der Stadt, in der die Gruppe steht („hantal Point“).
 - [ ] **Raumkarte**: Dort steht *Raum* weiter in der Aktionsleiste, obwohl man schon im Raum ist.

@@ -3,6 +3,7 @@ import type { SystemJourneyView } from '../../controller';
 import { useGame } from '../game-context';
 import { haptic } from '../haptics';
 import { CloseIcon } from '../icons';
+import { JourneyTiles } from './JourneyTiles';
 
 /** Cr mit Tausenderpunkt. */
 function cr(value: number): string {
@@ -37,14 +38,23 @@ export function SystemJourneySheet({ journey }: { journey: SystemJourneyView }) 
             <p className="journey-facts">
               {result.fromDate} → {result.toDate} · {result.flight} · {result.how}
             </p>
-            {!result.arrived && <p className="journey-facts">Unterwegs · noch {result.left === 1 ? '1 Tag' : `${result.left} Tage`}: „Weiterreisen“ unter dem Log oder im Bereich Begegnung.</p>}
-            <button type="button" className="primary" onClick={() => game.closeSystemJourney()}>
-              Weiter
-            </button>
+            {result.arrived ? (
+              <button type="button" className="primary" onClick={() => game.closeSystemJourney()}>
+                Weiter
+              </button>
+            ) : (
+              <>
+                <p className="journey-formula">Oder ✕: Dann geht es mit „Weiterreisen“ unter dem Log oder im Bereich Begegnung weiter.</p>
+                {/* Gleich hier weiterreisen (QoL 2026-11-29): Bei einer kurzen Reise ist man mit einem Tipp da. */}
+                <button type="button" className="primary journey-on" onClick={() => game.travelOnFromDialog()}>
+                  Weiterreisen
+                  {result.left !== undefined && <small>noch {result.left === 1 ? '1 Tag' : `${result.left} Tage`}</small>}
+                </button>
+              </>
+            )}
           </>
         ) : (
           <>
-            <p className="journey-facts">{journey.distance} · beschleunigen bis zur Mitte, dann abbremsen (T = 2·√(D/A))</p>
             <div className="segmented" style={{ '--seg-cols': journey.options.length } as CSSProperties} role="radiogroup" aria-label="Art zu reisen">
               {journey.options.map((o) => (
                 <button key={`${o.mode}-${o.craft ?? ''}`} type="button" role="radio" aria-checked={o === chosen} disabled={o.blocker !== undefined} title={o.blocker} onClick={() => game.chooseSystemJourneyMode(o.mode, o.craft)}>
@@ -61,31 +71,19 @@ export function SystemJourneySheet({ journey }: { journey: SystemJourneyView }) 
                 </p>
               ))}
             {chosen && (
-              <dl className="profile">
-                <div>
-                  <dt>Flug</dt>
-                  <dd>
-                    {chosen.mode === 'ticket' ? 'Fremdes Schiff' : chosen.label} mit {chosen.g} G: {chosen.hours} h
-                  </dd>
-                </div>
-                <div>
-                  <dt>Ankunft</dt>
-                  <dd>
-                    {chosen.arrival} ({chosen.days} {chosen.days === 1 ? 'Tag' : 'Tage'})
-                  </dd>
-                </div>
-                <div>
-                  <dt>Reisende</dt>
-                  <dd>{journey.travellers.join(', ')}</dd>
-                </div>
-                <div>
-                  <dt>Kosten</dt>
-                  <dd>{chosen.cost === 0 ? 'keine' : `${cr(chosen.cost)} (Cr 25 je Stunde und Reisendem)`}</dd>
-                </div>
-              </dl>
+              <JourneyTiles
+                label="Flug"
+                tiles={[
+                  { label: 'Flug', text: `${chosen.hours} h`, sub: `${chosen.mode === 'ticket' ? 'Fremdes Schiff' : chosen.label} · ${chosen.g} G` },
+                  { label: 'Ankunft', text: chosen.arrival.split(', ')[0] ?? chosen.arrival, sub: `${chosen.arrival.split(', ')[1] ?? ''} · ${chosen.days} ${chosen.days === 1 ? 'Tag' : 'Tage'}` },
+                  { label: 'Strecke', text: journey.distance, sub: `${journey.travellers.length} ${journey.travellers.length === 1 ? 'Reisender' : 'Reisende'}` },
+                  { label: 'Kosten', text: chosen.cost === 0 ? 'keine' : cr(chosen.cost), sub: chosen.cost === 0 ? `Kasse ${cr(journey.funds)}` : 'Cr 25 je Stunde und Reisendem', negative: chosen.cost > journey.funds },
+                ]}
+              />
             )}
             {chosen?.blocker && <p className="combat-hint">{chosen.blocker}</p>}
-            <p className="journey-facts">Kasse {cr(journey.funds)}</p>
+            <p className="journey-facts">Es reisen {journey.travellers.join(', ')}.</p>
+            <p className="journey-formula">Beschleunigen bis zur Mitte, dann abbremsen: T = 2·√(D/A).{chosen && chosen.cost > 0 ? ` Kasse ${cr(journey.funds)}.` : ''}</p>
             {journey.error && (
               <p className="error" role="alert">
                 {journey.error}

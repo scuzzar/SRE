@@ -796,6 +796,7 @@ export function FieldCard({
         </button>
       </div>
       <p className="globe-sheet-sub">{picked.orbit ? `${picked.landform} · ${picked.position}` : `${picked.landform} · ${picked.position} · ${picked.temperature}`}</p>
+      {picked.fromParty && <p className="globe-sheet-sub globe-distance">{picked.fromParty}</p>}
       <div className="shop-tabs" role="tablist" aria-label="Ansichten des Felds">
         <button type="button" role="tab" aria-selected={part === 'details'} onClick={() => setPart('details')}>
           Details
