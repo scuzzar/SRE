@@ -818,3 +818,11 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Abflug bis Ankunft fasst der Log alles zu einer Zeile zusammen, ebenso eine Fahrt vom ersten bis
 > zum letzten Reisetag. Regeln in [`reise.md`](reise.md) unter *Unterwegs*. Der Ausschnitt dazu
 > liegt unter [`changes/2026-11-29b-ankunft-im-log.png`](../changes/2026-11-29b-ankunft-im-log.png).
+
+> Am 29. November 2026 vorgeschlagen, wartet auf Freigabe (Kennzeichen **2026-11-29c**; Owner:
+> „Man sollte Globusfelder benennen können, per Schreibfeder im Detailblatt“): **Feldname.** Ein
+> Oberflächenfeld ohne Stadt kann einen Namen tragen (`SurfaceCell.name`), von Hand vergeben; der
+> Globus zeigt ihn wie einen Städtenamen, nur dezenter, und die App nennt das Feld überall mit ihm.
+> Ein benanntes Feld sperrt das Neuwürfeln der Karte. Regeln in
+> [`oberflaeche.md`](oberflaeche.md#feldname). Der Ausschnitt dazu liegt unter
+> [`changes/2026-11-29c-feldname.png`](../changes/2026-11-29c-feldname.png).

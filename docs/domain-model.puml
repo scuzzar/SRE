@@ -1294,6 +1294,7 @@ hide <<browser>> stereotype
   }
   class SurfaceCell <<value>> $oberflaeche {
     towns: number
+    $new("2026-11-29c", "name: string [0..1]")
   }
   enum Landform <<value>> $oberflaeche {
     water

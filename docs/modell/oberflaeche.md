@@ -51,7 +51,7 @@ Hausregeln, im [Konzept Oberflächenkarte](../konzept-oberflaechenkarte.md); sie
 dieses Modells. Das Wichtigste für das Bild:
 - Eine fertige Welt ab Größe 1 mit Oberfläche (`Surface`) kann eine Oberflächenkarte haben
   (`map`). Sie entsteht in einem Zug und ersetzt sich nur ganz (neu würfeln). Von Hand ändern
-  lässt sie sich nicht. Größe 0 hat keine. Geändert 2026-11-20d (Owner): Sie entsteht nur auf
+  lässt sie sich nicht, außer den Namen der Städte und Felder (siehe [Feldname](#feldname)). Größe 0 hat keine. Geändert 2026-11-20d (Owner): Sie entsteht nur auf
   ausdrücklichen Wunsch („Globus erzeugen“). Das gilt für jede Welt, Hauptwelt wie Nebenwelt. Ergänzt am 21. November 2026 (Owner): Kommt die Gruppe auf einer Welt an (Reise im
   System, Sprung, „Gruppe platzieren“, Wahl im Bereich Begegnung), entstehen dabei ihre Oberfläche
   und ihr Globus, falls sie fehlen; „Globus erzeugen“ bleibt für alle anderen Welten. Eine
@@ -95,6 +95,31 @@ dieses Modells. Das Wichtigste für das Bild:
 - Beim Import wird geprüft: die Zahl der Felder passt zur Größe, alle Feldnummern liegen im
   Raster, Flüsse und Straßen bestehen aus benachbarten Feldern, Städte und Kleinstädte nur bei
   Bevölkerung ab 1.
+
+### Feldname
+
+*2026-11-29c, wartet auf Freigabe.* Owner: „Man sollte Globusfelder benennen können, per
+Schreibfeder im Detailblatt. Das sollte dann auf der Globuskarte vergleichbar wie Städte, aber
+dezenter lesbar sein.“
+- Ein Oberflächenfeld kann einen **Namen** tragen (`SurfaceCell.name`), etwa „Halveks Pass“ oder
+  „Die Glasebene“. Er wird nie erzeugt, nur von Hand vergeben: im Detailblatt des Felds über die
+  Schreibfeder neben der Überschrift. Ein leerer Name nimmt ihn wieder weg; Leerraum am Rand fällt
+  weg. Doppelte Namen sind erlaubt, auch auf derselben Welt.
+- **Ein Feld mit Stadt hat keinen eigenen Namen**: Dort benennt die Schreibfeder wie bisher die
+  Stadt um, und es gilt der Name der Stadt. Kommt auf ein benanntes Feld nie nachträglich eine
+  Stadt (die Karte entsteht nur ganz), stellt sich die Frage nicht.
+- Das ist neben dem Städtenamen die zweite Stelle, an der man eine fertige Oberflächenkarte von
+  Hand ändert; Geländeart, Flüsse, Straßen und Städte bleiben fest.
+- **Wo der Name steht**: als Überschrift des Detailblatts (darunter Geländeart, Lage und
+  Temperatur wie bisher), überall, wo die App ein Feld nennt (Ort im Log, Ziel einer Fahrt, Orte
+  eines NSC oder einer Mission), statt „Gebirge · 12° N 30° O“, und in der Liste *Orte* des Globus.
+  Auf dem Globus steht er wie ein Städtename, nur dezenter: kleiner, kursiv, blasser und erst bei
+  dem Zoom, bei dem auch die Nebenstädte ihre Namen zeigen.
+- **Neu würfeln**: Ein benanntes Feld sperrt die Karte wie Gruppe, NSC, Logeinträge und Missionen
+  (siehe *Orte*); die Namen gingen sonst mit der alten Karte verloren.
+- **Gepackt gespeichert** wie Kleinstädte: `names` als Liste aus Feldnummer und Name, nur Felder
+  mit Namen, aufsteigend. Beim Import wird geprüft: Feld im Raster, Name nicht leer, kein Feld
+  doppelt, kein Feld mit Stadt.
 
 ## Orte
 
