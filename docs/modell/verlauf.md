@@ -826,3 +826,15 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Ein benanntes Feld sperrt das Neuwürfeln der Karte. Regeln in
 > [`oberflaeche.md`](oberflaeche.md#feldname). Der Ausschnitt dazu liegt unter
 > [`changes/2026-11-29c-feldname.png`](../changes/2026-11-29c-feldname.png).
+
+> Am 29. November 2026 auf Wunsch des Owners, ohne Änderung am Bild: **Begegnungen unterwegs selbst
+> würfeln.** Owner: „Ich finde, ich sollte selbst entscheiden, wie oft Begegnungen gewürfelt werden …
+> Auf einer Reise kann ich würfeln, wie oft ich will.“ Weiterfahren würfelt keinen Begegnungstest
+> mehr (ersetzt die *Begegnungen am Boden* vom 15. November 2026 samt dem *Abbrechen* im Würfeldialog
+> des Reisetags); auf einer Fahrt gelten Zufallsbegegnung und Tiere nie als erfüllt. Regeln in
+> [`logistik.md`](logistik.md) unter *Fahrt* und [`begegnung.md`](begegnung.md) unter *Test*.
+
+> Am 29. November 2026 auf Wunsch des Owners, ohne Änderung am Bild: **Wo die Gruppe auf einem Flug
+> ist.** Owner: „Das G sollte auf der Karte wandern, so dass man weiß, wo man an diesem Tag ist.“
+> Mitten in einem Flug ist der Ort der Fahrt das Feld unter dem Fluggerät auf dem Großkreis, nicht
+> mehr der Start. Regeln in [`logistik.md`](logistik.md) unter *Fahrt*.

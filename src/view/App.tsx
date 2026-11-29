@@ -35,7 +35,6 @@ import { SystemJourneySheet } from './sector/SystemJourneySheet';
 import { LandingDock, LandingSheet } from './sector/LandingSheet';
 import { ShipCheckDialog } from './space/ShipCheckDialog';
 import { FieldCard, GlobeScreen } from './sector/GlobeScreen';
-import { TripRollDialog } from './sector/TripPanels';
 import { FieldDock } from './sector/FieldDock';
 import { SpaceScreen, type ShotEffect } from './space/SpaceScreen';
 import { LoadingOverlay } from './loading';
@@ -275,7 +274,6 @@ export function App() {
       {view.systemJourney && <SystemJourneySheet journey={view.systemJourney} />}
       {view.landing && !view.landing.picking && !view.systemJourney && !view.journey && !view.shipCheck && <LandingSheet landing={view.landing} />}
       {view.card && !view.card.forNote && <CardSheet card={view.card} />}
-      {view.tripRoll && <TripRollDialog roll={view.tripRoll} />}
       {view.encounterChoice && <EncounterChoiceDialog kind={view.encounterChoice} view={view} />}
       {view.encounterRoll && <EncounterRollDialog key={`${view.encounterRoll.kind}-${view.log.length}`} roll={view.encounterRoll} view={view} />}
       {view.result?.kind === 'damage' ? (

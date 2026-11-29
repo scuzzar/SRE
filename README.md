@@ -78,7 +78,7 @@ Diese README sagt, **was die App können soll**. Wie es im Modell aussieht, mit 
 ### Reisen und Fahrten
 
 - **Reisen** zu einer anderen Welt bis 2 Parsec mit High, Middle oder Low Passage (eine Woche; Low Passage mit Aufwachwurf und Low Lottery) oder mit dem **eigenen Schiff** nach seiner Sprungzahl und mit Treibstoff.
-- **Fahrten über die Oberfläche**: Zu einem Feld des Globus schlägt die App Varianten vor wie eine Karten-App (zu Fuß, eigene oder gemietete Fahrzeuge, Linienflug, auch gemischt), mit Dauer und Miete. **Weiterfahren** fährt Tag für Tag, mit dem Begegnungstest des Tages.
+- **Fahrten über die Oberfläche**: Zu einem Feld des Globus schlägt die App Varianten vor wie eine Karten-App (zu Fuß, eigene oder gemietete Fahrzeuge, Linienflug, auch gemischt), mit Dauer und Miete. **Weiterfahren** fährt Tag für Tag; Begegnungen würfelt man unterwegs selbst, so oft man will.
 
 ### Shop
 

@@ -352,8 +352,6 @@ export interface Snapshot {
   readonly tripPlan: TripPlanView | undefined;
   /** Was beim Fahren nicht ging. */
   readonly tripNote: string | undefined;
-  /** Der Würfeldialog des Begegnungstests eines Reisetags. */
-  readonly tripRoll: TripRoll | undefined;
   /** Die Würfelbühne eines Begegnungswurfs aus dem Bereich Begegnung. */
   readonly encounterRoll: TripRoll | undefined;
   /** „Manuell wählen“: die Auswahl der Art bzw. Zeile ist offen. */
@@ -1658,8 +1656,6 @@ export interface ControllerState {
   readonly tripPlan: { readonly target: number | undefined; /** Ziel ist eine Orbitalstadt, der Highport (2026-11-28b). */ readonly orbit?: number; readonly options: readonly Trip[]; readonly chosen: number; readonly error: string | undefined } | undefined;
   /** Was beim Fahren nicht ging. */
   readonly tripNote: string | undefined;
-  /** Der Begegnungstest eines Reisetags am Boden, solange sein Würfeldialog offen ist. */
-  readonly tripRoll: TripRoll | undefined;
   /** Der Modus „Wo ich war“ auf dem Globus. */
   readonly trace: boolean;
   /** Das Ziel dessen, der in der Kampfsimulation am Zug ist (Id eines SC oder NSC). */
@@ -3060,7 +3056,7 @@ export function buildSnapshot(state: ControllerState): Snapshot {
   const { campaign } = state;
   const base = { sync: state.sync, conflicts: state.conflicts.map((c) => conflictView(c, state.campaigns)), persistent: state.persistent, durable: state.durable, storageError: state.storageError, elsewhere: state.elsewhere, notice: state.notice, screen: state.screen, stripCollapsed: state.stripCollapsed, hiddenHints: state.hiddenHints, trayStop: state.trayStop, difficulties, skills, items };
   if (!campaign) {
-    return { ...base, ready: false, campaign: { id: '', name: '' }, campaigns: [], campaignSheet: undefined, taskPage: false, log: [], logDays: [], time: undefined, checks: undefined, legal: undefined, journey: undefined, systemJourney: undefined, trip: undefined, tripPlan: undefined, tripNote: undefined, tripRoll: undefined, encounterRoll: undefined, encounterChoice: undefined, travel: undefined, shipAway: undefined, card: undefined, names: undefined, characters: [], focus: undefined, dead: [], npcRun: undefined,
+    return { ...base, ready: false, campaign: { id: '', name: '' }, campaigns: [], campaignSheet: undefined, taskPage: false, log: [], logDays: [], time: undefined, checks: undefined, legal: undefined, journey: undefined, systemJourney: undefined, trip: undefined, tripPlan: undefined, tripNote: undefined, encounterRoll: undefined, encounterChoice: undefined, travel: undefined, shipAway: undefined, card: undefined, names: undefined, characters: [], focus: undefined, dead: [], npcRun: undefined,
     npcs: { all: false, here: undefined, worlds: [], dead: [], total: 0, roles: [], services: [], generateBlocker: undefined, termsGoal: [], placing: undefined }, missions: { open: [], done: [], failed: [], retired: [], editor: undefined, picking: undefined, here: undefined, hereBlocker: undefined, persons: [], clients: [] }, retired: [], task: undefined, combat: undefined, patron: undefined, rumor: undefined, shop: undefined, trade: undefined, hold: undefined, settlement: undefined, marketBlocker: undefined, orders: undefined, ship: undefined, stash: { items: [], members: [], load: 0, capacity: 0, burden: 0, error: undefined }, location: undefined, result: undefined, editor: undefined, generation: undefined, generationRunning: false, sector: [], worlds: [], world: undefined, globe: undefined, worldCard: false, landing: undefined, shipCheck: undefined, shipEncounter: undefined, space: undefined, spaceVolley: undefined, globeFocus: undefined, selected: undefined, picking: undefined };
   }
   const editing = state.editor?.id === undefined ? undefined : characterOf(campaign, state.editor.id);
@@ -3087,7 +3083,6 @@ export function buildSnapshot(state: ControllerState): Snapshot {
     trip: activeTripView(campaign),
     tripPlan: tripPlanView(campaign, state.tripPlan),
     tripNote: state.tripNote,
-    tripRoll: state.tripRoll,
     encounterRoll: state.encounterRoll,
     encounterChoice: state.encounterChoice,
     travel: state.world && (() => {

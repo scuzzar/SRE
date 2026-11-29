@@ -9,14 +9,13 @@ import {
   fundsOf,
   LANDFORM_CODES,
   legHours,
+  flies,
+  vehicleOf,
   moveParty,
   parkVehicles,
   planOptions,
   isTravelEntry,
   travelTrace,
-  travelDay,
-  travelCheckKind,
-  groundToday,
   leftBehind,
   livingCharacters,
   planTrip,
@@ -38,7 +37,7 @@ import {
   type Landform,
   type SurfaceMap,
 } from '.';
-import { fixedClock, fixedRandom } from './testing';
+import { fixedClock } from './testing';
 
 const grid = surfaceGrid(2);
 const clock = fixedClock();
@@ -338,40 +337,31 @@ describe('Eigene Fahrzeuge in der Planung', () => {
   });
 });
 
-describe('Begegnungen am Boden', () => {
-  it('jeder Reisetag am Boden würfelt den Test; in der Wildnis Tiere, im besiedelten Land die Zufallsbegegnung', () => {
-    const c0 = campaignOn(mapWith({ [line[0]!]: 'settled' }), line[0]!);
-    const trip = startTrip(c0, planTrip(c0, line[1]!, { rent: false }));
-    expect(groundToday(trip)).toBe(true);
-    // Test 1 (5+ nötig): keine Begegnung.
-    const day = travelDay(trip, fixedRandom(1), clock);
-    expect(day.check?.result.passed).toBe(false);
-    expect(day.campaign.log.at(-1)).toMatchObject({ kind: 'check', dice: [1] });
-    expect(day.campaign.log.at(-2)).toMatchObject({ kind: 'tripDay' });
-    // Noch am Start, besiedelt: Zufallsbegegnung. Offenes Land ist Wildnis (Forest hat Tiere).
-    expect(travelCheckKind(day.campaign)).toBe('random');
-    expect(travelCheckKind(moveParty(c0, { world: '0101', cell: line[2]! }))).toBe('animal');
-  });
-
-  it('besteht der Test, folgt gleich die Begegnung; ein Tag nur in der Luft würfelt nichts', () => {
+describe('Wo die Gruppe auf einem Flug ist (2026-11-29)', () => {
+  it('mitten im Flug über dem Feld unter dem Fluggerät, auf dem Großkreis; am Start und am Ende die Felder des Abschnitts', () => {
     const c0 = campaignOn(mapWith({ [line[0]!]: 'settled' }, { towns: [[line[0]!, 1]] }), line[0]!, { funds: 100_000 });
-    const walk = startTrip(c0, planTrip(c0, line[1]!, { rent: false }));
-    const met = travelDay(walk, fixedRandom(6), clock);
-    expect(met.check?.result.passed).toBe(true);
-    expect(met.encounter !== undefined || met.roll !== undefined).toBe(true);
     const flight = startTrip(c0, planTrip(c0, grid.cells - 1, { rent: true }));
-    expect(flight.trip!.legs.map((l) => l.by)).not.toContain('walk');
-    expect(groundToday(flight)).toBe(false);
-    expect(travelDay(flight, fixedRandom(), clock).check).toBeUndefined();
+    const surface = tripSurface(flight)!;
+    const trip = flight.trip!;
+    const leg = trip.legs.findIndex((l) => flies(vehicleOf(l.by)));
+    expect(leg).toBeGreaterThanOrEqual(0);
+    let before = 0;
+    for (let l = 0; l < leg; l++) before += legHours(surface, trip.legs[l]!);
+    const hours = legHours(surface, trip.legs[leg]!);
+    const [a, b] = [trip.legs[leg]!.cells[0]!, trip.legs[leg]!.cells.at(-1)!];
+    expect(positionAt(surface, trip, before).cell).toBe(a);
+    const middle = positionAt(surface, trip, before + hours / 2).cell;
+    expect(middle).not.toBe(a);
+    expect(middle).not.toBe(b);
   });
 });
 
 describe('Wo ich war', () => {
-  it('erkennt Reisetage und ihre Tests und zeichnet die Strecken aus dem Log nach', () => {
+  it('erkennt Reisetage und zeichnet die Strecken aus dem Log nach', () => {
     let c = campaignOn(mapWith({ [line[0]!]: 'settled' }), line[0]!);
     c = { ...c, log: [{ kind: 'dice', at: '2026-01-01T00:00:00.000Z', dice: [1, 2], place: { world: '0101', cell: line[0]! } }] };
     let t = startTrip(c, planTrip(c, line[2]!, { rent: false }));
-    while (t.trip) t = travelDay(t, fixedRandom(), clock).campaign;
+    while (t.trip) t = driveDay(t, clock);
     const travel = t.log.map((_, i) => isTravelEntry(t.log, i));
     expect(travel[0]).toBe(false);
     expect(travel.slice(1).every(Boolean)).toBe(true);

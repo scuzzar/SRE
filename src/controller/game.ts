@@ -223,7 +223,7 @@ import {
   moveParty,
   planOptions,
   startTrip,
-  travelDay,
+  driveDay,
   cancelTrip,
   moveNpc,
   type Place,
@@ -355,7 +355,7 @@ const NPC_REPAINT_EVERY = 10;
 /** Der Schlüssel eines Deckplan-Platzes in den Marken: „Entwurf/Platz“. */
 const slotKey = (slot: { readonly design: string; readonly name: string }): string => `${slot.design}/${slot.name}`;
 
-const closedDrafts = { card: undefined, cardFor: undefined, names: undefined, task: undefined, taskPage: false, attack: undefined, wounding: undefined, combatNote: undefined, joining: [], lootOpen: undefined, butchered: undefined, patronNote: undefined, rumorNote: undefined, animalNote: undefined, legalNote: undefined, timeNote: undefined, journey: undefined, systemJourney: undefined, shipCheck: undefined, nextShipCheck: undefined, tripPlan: undefined, tripNote: undefined, tripRoll: undefined, encounterRoll: undefined, encounterChoice: undefined, npcJoining: undefined, npcPlacing: undefined, shopFrom: undefined, simTarget: undefined, encounterIntro: false, surpriseShown: false, moraleShown: false, shopError: undefined, shipError: undefined, deckPlans: [], opened: undefined, result: undefined, editor: undefined, missionEditor: undefined, generating: false, generationError: undefined, world: undefined, worldError: undefined, globe: undefined, globeFocus: undefined, space: undefined, selected: undefined, picking: false } as const;
+const closedDrafts = { card: undefined, cardFor: undefined, names: undefined, task: undefined, taskPage: false, attack: undefined, wounding: undefined, combatNote: undefined, joining: [], lootOpen: undefined, butchered: undefined, patronNote: undefined, rumorNote: undefined, animalNote: undefined, legalNote: undefined, timeNote: undefined, journey: undefined, systemJourney: undefined, shipCheck: undefined, nextShipCheck: undefined, tripPlan: undefined, tripNote: undefined, encounterRoll: undefined, encounterChoice: undefined, npcJoining: undefined, npcPlacing: undefined, shopFrom: undefined, simTarget: undefined, encounterIntro: false, surpriseShown: false, moraleShown: false, shopError: undefined, shipError: undefined, deckPlans: [], opened: undefined, result: undefined, editor: undefined, missionEditor: undefined, generating: false, generationError: undefined, world: undefined, worldError: undefined, globe: undefined, globeFocus: undefined, space: undefined, selected: undefined, picking: false } as const;
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -478,7 +478,7 @@ export class GameController {
       picking: false,
       tripPlan: undefined,
       tripNote: undefined,
-      tripRoll: undefined,
+     
       trace: false,
     };
     this.current = buildSnapshot(this.state);
@@ -3429,58 +3429,17 @@ export class GameController {
     }
   }
 
-  /** „Einen Tag fahren“: die Fahrstunden eines Tages oder bis zur Ankunft. */
+  /**
+   * „Einen Tag fahren“: die Fahrstunden eines Tages oder bis zur Ankunft. Einen Begegnungstest würfelt
+   * es nicht mehr; das tut der Spieler im Bereich Begegnung, so oft er will (Owner, 29. November 2026).
+   */
   driveDay(): void {
     try {
-      // Am Boden folgt der Begegnungstest des Tages (in der Wildnis Tiere) und, wenn er besteht, die Begegnung.
-      const day = travelDay(this.campaign, this.deps.random, this.deps.clock);
-      const prepared = day.encounter ? this.prepareTurn(day.campaign, undefined) : { campaign: day.campaign, simTarget: undefined };
-      const check = day.check;
-      const animal = check?.entry.check === 'animal';
-      const text = !check
-        ? ''
-        : !check.result.passed
-          ? animal
-            ? 'Heute keine Tiere.'
-            : 'Heute keine Begegnung.'
-          : day.event !== undefined
-            ? `Wurf ${day.roll}: Ereignis ${animalEventOf(day.event).name}.`
-            : day.encounter
-              ? animal
-                ? `Wurf ${day.roll}: Tiere!`
-                : `Wurf ${day.roll}: eine Begegnung!`
-              : `Wurf ${day.roll}: doch keine Begegnung.`;
-      this.change(prepared.campaign, {
-        tripNote: undefined,
-        timeNote: undefined,
-        ...(day.encounter ? { attack: undefined, simTarget: prepared.simTarget, joining: [] } : {}),
-        tripRoll: check ? { kind: check.entry.check, dice: check.result.dice, target: check.result.target, passed: check.result.passed, text, encounter: day.encounter !== undefined } : undefined,
-      });
+      this.change(driveDay(this.campaign, this.deps.clock), { tripNote: undefined, timeNote: undefined });
     } catch (error) {
       if (!(error instanceof DomainError)) throw error;
       this.update({ tripNote: error.message });
     }
-  }
-
-  /** Schließt den Würfeldialog des Reisetags; kam es zur Begegnung, folgt ihre Übersicht im Bereich Begegnung. */
-  closeTripRoll(): void {
-    const roll = this.state.tripRoll;
-    if (!roll) return;
-    this.update({ tripRoll: undefined });
-    if (roll.encounter) {
-      this.showScreen('encounter');
-      this.update({ encounterIntro: true });
-    }
-  }
-
-  /**
-   * Bricht die Begegnung eines Reisetags gleich ab (Owner, 29. November 2026: wie bei der Prüfung bei
-   * Abreise und Ankunft): Sie endet ohne Kampf, ihr Ende steht im Log, und die Fahrt geht weiter.
-   */
-  skipTripEncounter(): void {
-    const roll = this.state.tripRoll;
-    if (!roll?.encounter) return;
-    this.change(endEncounter(this.campaign, this.deps.clock), { tripRoll: undefined, attack: undefined, combatNote: undefined, simTarget: undefined, encounterIntro: false });
   }
 
   /** Bricht die Fahrt ab; die Gruppe bleibt, wo sie ist. */
