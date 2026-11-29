@@ -127,6 +127,9 @@ Zufallsbegegnung die Art aus der Liste wählt, überspringt den Test.
 - *Wie oft schon*: Gezählt wird, wie oft der Test jeder Art in seinem Zeitraum schon gewürfelt ist
   (heute bzw. diese Woche). Ist die Regel schon erfüllt (Zufallsbegegnung 1× am Tag, Tiere 2× am
   Tag, Patron, Gerücht und Polizei 1× in der Woche), gehen mehr Begegnungen, aber nur mit Absicht. Die Zeit vergeht dadurch nicht; Zeit und Begegnungen bleiben getrennt.
+  **Auf einer Fahrt** (Owner, 29. November 2026: „Auf einer Reise kann ich würfeln, wie oft ich will“)
+  gilt die Regel für Zufallsbegegnung und Tiere nie als erfüllt: Gezählt wird weiter, gewürfelt ohne
+  langes Drücken. Patron, Gerücht und Polizei bleiben bei ihrer Woche.
 
 ## Patron
 

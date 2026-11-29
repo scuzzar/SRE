@@ -87,6 +87,8 @@ export function checksDone(campaign: Campaign, kind: CheckKind): number {
 
 /** Ob die Regel für diesen Zeitraum schon erfüllt ist; dann würfelt der Knopf nur auf langes Drücken. */
 export function checksMet(campaign: Campaign, kind: CheckKind): boolean {
+  // Auf einer Fahrt würfelt man Zufallsbegegnung und Tiere, so oft man will (Owner, 29. November 2026).
+  if (campaign.trip !== undefined && (kind === 'random' || kind === 'animal')) return false;
   return checksDone(campaign, kind) >= encounterChecks[kind].times;
 }
 

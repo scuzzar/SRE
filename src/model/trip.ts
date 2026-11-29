@@ -11,7 +11,7 @@ import type { Clock } from './ports';
 import { itemOf, ref } from './reference';
 import { gridSize, worldOf, type NamedWorld } from './sector';
 import type { Booking } from './shop';
-import { surfaceGrid, type SurfaceGrid } from './surface-grid';
+import { cosAngle, nearestCell, surfaceGrid, type SurfaceGrid } from './surface-grid';
 import { isWaterLandform, landformAt, type SurfaceMap } from './surface-map';
 import { dayOf } from './time';
 import { afterTime } from './upkeep';
@@ -227,12 +227,32 @@ export function positionAt(surface: TripSurface, trip: Trip, hours = trip.hours)
     }
     const steps = flies(vehicle) ? [leg.cells[0]!, leg.cells.at(-1)!] : leg.cells;
     for (let i = 1; i < steps.length; i++) {
+      const start = t;
       t += hoursBetween(surface, vehicle, steps[i - 1]!, steps[i]!);
-      if (t > hours + EPS) return at;
+      if (t > hours + EPS) {
+        // Mitten in einem Flug ist die Gruppe über dem Feld unter dem Fluggerät, auf dem Großkreis
+        // zwischen Start und Landepunkt (Owner, 29. November 2026: „das G sollte wandern“).
+        if (flies(vehicle) && hours > start + EPS) return { cell: cellAlong(surface.grid, steps[i - 1]!, steps[i]!, (hours - start) / (t - start)), leg: l };
+        return at;
+      }
       at = { cell: steps[i]!, leg: l };
     }
   }
   return at;
+}
+
+/** Das Feld beim Anteil `f` (0 bis 1) des Großkreises von `a` nach `b`. */
+function cellAlong(grid: SurfaceGrid, a: number, b: number, f: number): number {
+  const p = grid.xyz;
+  const dot = Math.max(-1, Math.min(1, cosAngle(grid, a, b)));
+  const angle = Math.acos(dot);
+  if (angle < 1e-9 || Math.sin(angle) < 1e-9) return f < 0.5 ? a : b;
+  const wa = Math.sin((1 - f) * angle) / Math.sin(angle);
+  const wb = Math.sin(f * angle) / Math.sin(angle);
+  const x = wa * p[a * 3]! + wb * p[b * 3]!;
+  const y = wa * p[a * 3 + 1]! + wb * p[b * 3 + 1]!;
+  const z = wa * p[a * 3 + 2]! + wb * p[b * 3 + 2]!;
+  return nearestCell(grid, x, y, z, a);
 }
 
 /** Die eigenen Fahrzeuge im Gruppengepäck: unterwegs mit der Gruppe oder abgestellt. */

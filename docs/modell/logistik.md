@@ -123,20 +123,20 @@ mehrere Tage läuft und dazwischen anderes passiert (Rasten, Begegnungen, Ausspi
   Logeintrag `TripDay` mit den gefahrenen Stunden, der Miete des Tages und ob die Gruppe
   angekommen ist; `Campaign.day` wächst um 1, `Trip.hours` um die Stunden. Die Miete geht als
   Buchung `rent` aus der Kasse (`rentFor`). Reicht die Kasse nicht, geht der Tag nicht.
-- **Wo die Gruppe ist:** Das Feld der Fahrt (`/at`) ist das letzte ganz erreichte Feld. Nach jedem
+- **Wo die Gruppe ist:** Das Feld der Fahrt (`/at`) ist das letzte ganz erreichte Feld. **Mitten in
+  einem Flug** (Owner, 29. November 2026: „das G sollte wandern, so dass man weiß, wo man an diesem
+  Tag ist“) ist es das Feld unter dem Fluggerät, auf dem Großkreis zwischen Start und Landepunkt nach
+  dem Anteil der geflogenen Stunden; bisher blieb die Gruppe bis zur Landung am Start. Nach jedem
   Reisetag ist es der Aufenthaltsort; der Reisetag bekommt es als Ort. Bei der Ankunft ist der
   Aufenthaltsort das Ziel (Feld oder Stadt) und die Fahrt fällt weg.
-- **Begegnungen am Boden** (Owner, 15. November 2026): Hat ein Reisetag Strecke am Boden (nicht nur
-  einen Flug), würfelt Weiterfahren danach Pflicht den Begegnungstest am erreichten Ort: in der **Wildnis** (ein Feld ohne Stadt und Kleinstadt, nicht besiedelt, dessen
-  Gelände Tiere hat) den Test auf **Tiere**, sonst den auf eine **Zufallsbegegnung** (je 5+ auf 1W6,
-  wie im Bereich Begegnung). Er steht als Test im Log und zählt als Test des Tages. Besteht er, folgt
-  gleich der Wurf auf die Tiertabelle bzw. die Random Encounter List; daraus wird eine Begegnung,
-  ein Tierereignis steht im Log. Solange die Begegnung läuft,
-  fährt man nicht weiter. **Abbrechen** (Owner, 29. November 2026: „wie bei Begegnungen beim
-  Betreten/Verlassen eines Systems direkt abbrechen“): Im Würfeldialog des Reisetags steht neben „Zur
-  Begegnung“ ein *Abbrechen*, das nur lange gedrückt wirkt. Die Begegnung endet dann gleich, ohne
-  Kampf; im Log stehen ihr Beginn und ihr Ende mit dem Ausgang „beendet“ (*Begegnung im Log*), und
-  man kann weiterfahren.
+- **Begegnungen unterwegs** (Owner, 29. November 2026: „Ich finde, ich sollte selbst entscheiden, wie
+  oft Begegnungen gewürfelt werden“; ersetzt die *Begegnungen am Boden* vom 15. November 2026):
+  Weiterfahren würfelt **keinen** Begegnungstest mehr. Wann und wie oft unterwegs gewürfelt wird,
+  entscheidet der Spieler im Bereich Begegnung, in den Losfahren wechselt; dort stehen die Würfe und
+  Weiterfahren nebeneinander. Auf einer Fahrt gilt die Zählung „Wie oft schon“ für **Zufallsbegegnung
+  und Tiere** nicht als erfüllt: Man würfelt sie, so oft man will, ohne langes Drücken (siehe
+  [Test](begegnung.md#test)). Solange eine Begegnung läuft, fährt man nicht weiter. Reisetage und Tests
+  davor stehen weiter im Log; alte Tests nach einem Reisetag bleiben, wie sie sind.
 - **Wo ich war:** Reisetage und ihre Tests gelten nicht als Ereignisse eines Ortes, außer man will
   den gereisten Weg sehen (Owner, 15. November 2026); diese Wahl wird nicht gespeichert.
 - **Dazwischen:** Zwischen zwei Reisetagen kann man alles tun: Begegnungen würfeln, ausspielen,

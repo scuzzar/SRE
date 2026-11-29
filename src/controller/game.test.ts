@@ -2328,21 +2328,24 @@ describe('Fahrt (2026-11-15)', () => {
     const again = new GameController({ repository, random: fixedRandom(), clock: fixedClock(), download: memoryDownload(), keys: countingKeys() });
     await again.init();
     expect(again.snapshot().screen).toBe('encounter');
+    // Unterwegs würfelt man Zufallsbegegnungen, so oft man will, ohne langes Drücken (Owner, 29. November 2026).
+    const tests = game['campaign'].log.length;
+    game.rollEncounter(undefined, undefined, false);
+    game.closeEncounterRoll();
+    game.rollEncounter(undefined, undefined, false);
+    expect(game['campaign'].log.slice(tests).filter((e) => e.kind === 'check')).toHaveLength(2);
     const before = game['campaign'].day;
     for (let d = 0; d < days; d++) {
+      // Weiterfahren würfelt keinen Begegnungstest mehr; der letzte Eintrag ist der Reisetag.
       game.driveDay();
-      // Am Boden: der Begegnungstest des Tages im Würfeldialog (der Zufall der Tests gibt 1: keine Begegnung).
-      expect(game.snapshot().tripRoll).toMatchObject({ dice: [1], target: 5, passed: false, encounter: false });
-      game.closeTripRoll();
-      expect(game.snapshot().tripRoll).toBeUndefined();
+      expect(game.snapshot().log.at(-1)).toMatchObject({ kind: 'tripDay' });
     }
     expect(game.snapshot().trip).toBeUndefined();
     expect(game['campaign'].day).toBe(before + days);
     expect(game['campaign'].location).toEqual({ world: '0405', cell: target });
-    expect(game.snapshot().log.at(-2)).toMatchObject({ kind: 'tripDay', arrived: true });
-    expect(game.snapshot().log.at(-1)).toMatchObject({ kind: 'check' });
+    expect(game.snapshot().log.at(-1)).toMatchObject({ kind: 'tripDay', arrived: true });
     await game.whenSaved();
-    expect(fromCampaignFile(toCampaignFile(repository.saved!), 'c2').log.at(-2)).toMatchObject({ kind: 'tripDay', arrived: true });
+    expect(fromCampaignFile(toCampaignFile(repository.saved!), 'c2').log.at(-1)).toMatchObject({ kind: 'tripDay', arrived: true });
     // Auf dem Globus zählt die Reise nicht als Eintrag, außer im Modus „Wo ich war“; dann steht die Strecke da.
     expect(game.snapshot().globe!.events.some((e) => e.cell === target)).toBe(false);
     game.toggleTrace();
@@ -2350,18 +2353,6 @@ describe('Fahrt (2026-11-15)', () => {
     expect(game.snapshot().globe!.traceSegments.at(-1)?.[1]).toBe(target);
     game.toggleTrace();
     expect(game.snapshot().globe!.traceSegments).toEqual([]);
-  });
-
-  it('eine Begegnung eines Reisetags lässt sich im Würfeldialog gleich abbrechen (2026-11-29)', async () => {
-    const { game } = await started();
-    // Wie nach einem bestandenen Test des Reisetags: eine Begegnung läuft, der Würfeldialog steht.
-    game.rollEncounter(15);
-    expect(game.snapshot().log.at(-1)).toMatchObject({ kind: 'encounterStart' });
-    game['update']({ tripRoll: { kind: 'random', dice: [6], target: 5, passed: true, text: 'Wurf 15: eine Begegnung!', encounter: true } });
-    game.skipTripEncounter();
-    expect(game.snapshot().tripRoll).toBeUndefined();
-    expect(game['campaign'].encounters.every((e) => e.ended)).toBe(true);
-    expect(game.snapshot().log.at(-1)).toMatchObject({ kind: 'encounterEnd', winner: undefined });
   });
 
   it('zeigt mit Geld in der Kasse mehrere Varianten; eine gewählte zeigt der Globus und mit ihr fährt man los', async () => {
