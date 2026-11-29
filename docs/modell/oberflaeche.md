@@ -98,7 +98,7 @@ dieses Modells. Das Wichtigste für das Bild:
 
 ### Feldname
 
-*2026-11-29c, wartet auf Freigabe.* Owner: „Man sollte Globusfelder benennen können, per
+*freigegeben am 29. November 2026, 2026-11-29c.* Owner: „Man sollte Globusfelder benennen können, per
 Schreibfeder im Detailblatt. Das sollte dann auf der Globuskarte vergleichbar wie Städte, aber
 dezenter lesbar sein.“
 - Ein Oberflächenfeld kann einen **Namen** tragen (`SurfaceCell.name`), etwa „Halveks Pass“ oder

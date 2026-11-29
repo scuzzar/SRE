@@ -838,7 +838,7 @@
       "id": "2026-11-29c",
       "file": "2026-11-29c-feldname",
       "title": "Feldname: Ein Oberflächenfeld ohne Stadt kann einen Namen tragen (name), von Hand vergeben im Detailblatt; der Globus zeigt ihn wie einen Städtenamen, nur dezenter",
-      "approved": false,
+      "approved": true,
       "show": [
         "City",
         "Place"
