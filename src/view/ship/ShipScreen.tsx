@@ -161,7 +161,17 @@ export function ShipScreen({ view }: { view: Snapshot }) {
             {ship.error}
           </p>
         )}
-        {boat !== undefined && !ship.flying && ship.launchBlocker && <p className="combat-hint ship-launch-hint">Starten: {ship.launchBlocker}</p>}
+        {boat !== undefined && !ship.flying && view.shipAway ? (
+          // Wo das Schiff steht, wenn die Gruppe nicht bei ihm ist, mit dem Weg dorthin (QoL 2026-11-29).
+          <div className="hint-row ship-launch-hint">
+            <p className="combat-hint">{view.shipAway}</p>
+            <button type="button" className="ghost compact" onClick={() => game.goToShip()}>
+              <ShipIcon /> Zum Schiff
+            </button>
+          </div>
+        ) : (
+          boat !== undefined && !ship.flying && ship.launchBlocker && <p className="combat-hint ship-launch-hint">Starten: {ship.launchBlocker}</p>
+        )}
         {boat === undefined ? (
           <p className="log-empty">
             Die Gruppe hat noch kein Schiff. Unten die <b>Werft</b> öffnen und einen Standardentwurf kaufen; bei der Abmusterung gibt es Schiffe als Vorteil (Scout/Courier schuldenfrei, Subsidized

@@ -5,7 +5,7 @@ import { useGame } from '../game-context';
 import { animated } from '../haptics';
 import { HoldButton } from '../HoldButton';
 import { withLoading } from '../loading';
-import { CloseIcon, DiceIcon, LocateIcon } from '../icons';
+import { CloseIcon, DiceIcon, LocateIcon, ShipIcon } from '../icons';
 import { trayTop } from '../Tray';
 import { RollStage } from './WorldSheet';
 import { worldImageUrl } from './world-icon';
@@ -116,7 +116,7 @@ function HexCell({ hex, selected, disabled, detail, here = false, opens = false 
       className={`hex hex-${hex.state}${selected ? ' hex-selected' : ''}${here ? ' hex-here' : ''}`}
       role="button"
       tabIndex={0}
-      aria-label={`${here ? `${label(hex)}, die Gruppe ist hier` : label(hex)}${hex.mission ? ', mit offener Mission' : ''}`}
+      aria-label={`${here ? `${label(hex)}, die Gruppe ist hier` : label(hex)}${hex.ship ? ', euer Schiff steht hier' : ''}${hex.mission ? ', mit offener Mission' : ''}`}
       aria-pressed={hex.state === 'open' || hex.state === 'empty' ? selected : undefined}
       onClick={choose}
       onKeyDown={(e) => {
@@ -145,6 +145,13 @@ function HexCell({ hex, selected, disabled, detail, here = false, opens = false 
       {shown && hex.scoutBase && <polygon className="hex-base" points={`${x - S * 0.45},${y + S * 0.1} ${x - S * 0.45 - 5},${y + S * 0.1 + 8.5} ${x - S * 0.45 + 5},${y + S * 0.1 + 8.5}`} />}
       {shown && hex.gasGiant && <circle className="hex-giant" cx={x + S * 0.45} cy={y - S * 0.12} r={3.2} />}
       {hex.marked && <circle className="hex-marked" cx={x + S * 0.45} cy={y + S * 0.18} r={2.8} />}
+      {hex.ship && (
+        // Das Schiff der Gruppe steht hier, in einem anderen System als sie (QoL 2026-11-29): gelb wie auf dem Globus.
+        <g className="hex-ship" aria-hidden="true">
+          <circle cx={x - S * 0.5} cy={y + S * 0.3} r={7} />
+          <path d={`M${x - S * 0.5} ${y + S * 0.3 - 4}l3.3 7h-6.6z`} />
+        </g>
+      )}
       {hex.mission && (
         <g className="hex-mission" aria-hidden="true">
           <line x1={x + S * 0.66} y1={y + S * 0.34} x2={x + S * 0.66} y2={y - S * 0.04} />
@@ -510,7 +517,7 @@ export function SectorScreen({ view, heading = 'Subsektor', fill = false, dockTo
       }}
     >
       <section className="scroll sector" aria-labelledby="sector-title">
-        <div className="sector-bar">
+        <div className={view.shipAway && !view.picking ? 'sector-bar with-ship' : 'sector-bar'}>
           <h2 id="sector-title" className="section-title">
             {heading}
           </h2>
@@ -525,6 +532,12 @@ export function SectorScreen({ view, heading = 'Subsektor', fill = false, dockTo
           {here && (
             <button type="button" className="globe-round globe-locate sector-locate" aria-label={`Aufenthaltsort ${here.name}, Globus öffnen`} title={`Zur Gruppe: ${here.name}`} onClick={() => withLoading('Welt wird aufgebaut …', () => game.openGlobeAt(here.column, here.row, view.location))}>
               <LocateIcon />
+            </button>
+          )}
+          {view.shipAway && !view.picking && (
+            // Zum Schiff (QoL 2026-11-29): öffnet seine Welt, auf ihrer Welt mit dem Globus beim Schiff.
+            <button type="button" className="globe-round globe-to-ship sector-locate" aria-label="Zum Schiff" title={view.shipAway} onClick={() => withLoading('Welt wird aufgebaut …', () => game.goToShip())}>
+              <ShipIcon />
             </button>
           )}
         </div>

@@ -11165,3 +11165,18 @@ button.tile-open {
   margin-top: -2px;
   color: var(--welt-gruppe);
 }
+/* Das Schiff der Gruppe im Subsektor, wenn es in einem anderen System steht (QoL 2026-11-29). */
+.hex-ship circle {
+  fill: var(--welt-schiff);
+  stroke: var(--welt-kante);
+  stroke-width: 0.8;
+}
+.hex-ship path {
+  fill: var(--ink);
+}
+/* Mit dem Knopf „Zum Schiff“ wird es oben eng: Auf dem Handy weicht dann das Wort „Subsektor“ (QoL 2026-11-29). */
+@media (max-width: 480px) {
+  .sector-bar.with-ship #sector-title {
+    display: none;
+  }
+}

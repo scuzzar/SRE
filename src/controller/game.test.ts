@@ -933,6 +933,19 @@ describe('Begegnung und Kampfsimulation', () => {
     expect(game.snapshot().shipCheck?.kicker).toContain('Ankunft in Außenposten');
   });
 
+  it('Zum Schiff in einem anderen System (QoL 2026-11-29): das Abzeichen im Subsektor und der Grund im Bereich Schiff', async () => {
+    const nahe = { ...regina, column: 2, row: 1, name: 'Nahe' };
+    const withShip = addShip(book(setHexes(createCampaign(), [regina, nahe].map(hexFromFlat)), 'income', 10_000, fixedClock()), 'A', undefined).campaign;
+    const away = { ...withShip, location: { world: '0201' }, ships: withShip.ships.map((sh) => ({ ...sh, place: { world: '0101' } })) };
+    const { game } = await started(queued(), memoryRepository(away));
+    expect(game.snapshot().sector.find((h) => h.id === '0101')?.ship).toBe(true);
+    expect(game.snapshot().sector.find((h) => h.id === '0201')?.ship).toBe(false);
+    expect(game.snapshot().shipAway).toMatch(/^Erst zum Schiff: .+ steht auf Regina\.$/);
+    // Ohne Globus geht die Weltkarte des Schiffs auf, mit „Hierher reisen“.
+    game.goToShip();
+    expect(game.snapshot().world?.id).toBe('0101');
+  });
+
   it('Reise: beides geht – Umschalten zwischen Passage und eigenem Schiff, das eigene Schiff ist vorgewählt (Owner, 29. November 2026)', async () => {
     const random = queued();
     const nahe = { ...regina, column: 2, row: 1, name: 'Nahe' };
@@ -2491,6 +2504,40 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
     expect(game.snapshot().globe).toMatchObject({ shipCell });
     expect(game.snapshot().globe?.picked?.cell).toBe(shipCell);
     expect(game.snapshot().tripPlan?.target).toMatch(/· \d+° [NS], \d+° [OW]$/);
+  });
+
+  it('Zum Schiff auf einer anderen Welt (QoL 2026-11-29): Der Bereich Schiff sagt, wo es steht; der Tipp zeigt dessen Weltkarte und dreht den Globus hin', async () => {
+    const { game } = await started();
+    openWithGlobe(game, 4, 5);
+    const port = game.snapshot().landing!.ports.find((p) => !p.highport)!;
+    game.landAtPort(port.city);
+    expect(game.snapshot().shipAway).toBeUndefined();
+    // Mit Ticket zu einer anderen Welt des Systems: Das Schiff bleibt auf Kessra.
+    const body = game.snapshot().world!.system!.orbits.flatMap((o) => [o.body, ...o.moons]).find((b) => b.openable && !b.main && b.label.startsWith('Welt'))!;
+    game.openWorld(body.id!);
+    game.openJourney();
+    game.chooseSystemJourneyMode('ticket');
+    game.travelInSystem();
+    if (game.snapshot().shipCheck) game.skipShipCheck();
+    game.travelOnFromDialog();
+    while (game.snapshot().time?.voyage) game.oneDay();
+    game.closeSystemJourney();
+    if (game.snapshot().shipCheck) game.skipShipCheck();
+    const landing = game.snapshot().landing;
+    if (landing?.ports[0]) game.landAtPort(landing.ports[0].city);
+    else if (landing) {
+      game.startFreeLanding();
+      game.pickCell(0);
+      game.landHere();
+    }
+    expect(game.snapshot().location).toBe(body.id);
+    expect(game.snapshot().shipAway).toBe("Erst zum Schiff: Kestrel steht auf Kessra.");
+    // Im selben System kein Abzeichen im Subsektor (das Feld ist das der Gruppe).
+    expect(game.snapshot().sector.find((h) => h.id === '0405')?.ship).toBe(false);
+    game.goToShip();
+    expect(game.snapshot().globe?.id).toBe('0405');
+    expect(game.snapshot().worldCard).toBe(true);
+    expect(game.snapshot().globeFocus?.cell).toBe(game.snapshot().globe?.shipCell);
   });
 
   it('System aus dem Globus (QoL 2026-11-29): eine Welt mit Globus öffnet ihren Globus samt Weltkarte, eine ohne bleibt im Subsektor', async () => {

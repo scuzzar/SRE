@@ -142,6 +142,8 @@ export interface HexView {
   readonly marked: boolean;
   /** Eine offene Mission hat hier einen Ort (Fahne, 2026-11-18). */
   readonly mission: boolean;
+  /** Hier steht das Schiff der Gruppe, in einem anderen System als sie (QoL 2026-11-29). */
+  readonly ship: boolean;
 }
 
 /** Das gewählte Feld auf der Karte: noch nicht erzeugt, oder mit seinem Vorkommen. */
@@ -340,7 +342,7 @@ function hexState(hex: Hex | undefined): HexView['state'] {
 }
 
 /** Alle 80 Felder des Subsektors, spaltenweise. */
-export function sectorView(hexes: readonly Hex[], marked: ReadonlySet<string> = new Set(), missions: ReadonlySet<string> = new Set()): readonly HexView[] {
+export function sectorView(hexes: readonly Hex[], marked: ReadonlySet<string> = new Set(), missions: ReadonlySet<string> = new Set(), shipHex?: string): readonly HexView[] {
   const cells: HexView[] = [];
   for (let column = 1; column <= SECTOR_COLUMNS; column++) {
     for (let row = 1; row <= SECTOR_ROWS; row++) {
@@ -365,6 +367,7 @@ export function sectorView(hexes: readonly Hex[], marked: ReadonlySet<string> = 
         look: lookOf(hex),
         marked: marked.has(hexId(column, row)),
         mission: missions.has(hexId(column, row)),
+        ship: shipHex === hexId(column, row),
       });
     }
   }
