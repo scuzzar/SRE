@@ -85,6 +85,7 @@ import {
   pendingShipGain,
   shipDesignOf,
   shipOf,
+  shipDepartureBlocker,
   retiredCharacters,
   type DeckPlan,
   sectionOfSlot,
@@ -356,7 +357,7 @@ export interface Snapshot {
   /** „Manuell wählen“: die Auswahl der Art bzw. Zeile ist offen. */
   readonly encounterChoice: 'random' | 'animal' | undefined;
   /** Auf der offenen Weltkarte: warum die Gruppe nicht hierher reisen kann; `undefined`, wenn sie kann. Fehlt ohne Weltkarte. */
-  readonly travel: { readonly blocker: string | undefined; readonly inSystem: boolean } | undefined;
+  readonly travel: { readonly blocker: string | undefined; readonly inSystem: boolean; /** Die Gruppe ist von ihrem Schiff weg und kann darum nicht abfliegen: „Zum Schiff“ bringt sie hin. */ readonly toShip: boolean } | undefined;
   /** Die offene Inspirationskarte; solange es sie gibt, steht sie im Vordergrund. */
   readonly card: CardView | undefined;
   /** Die offene Namenswahl (Name von der Karte); solange es sie gibt, steht sie im Vordergrund. */
@@ -468,14 +469,24 @@ function travelBlocker(campaign: Campaign, to: string): string | undefined {
     const ticket = blocked(() => systemJourneyBlocker(campaign, to, 'ticket'));
     if (ticket === undefined || shipOf(campaign) === undefined) return ticket;
     if (journeyCraft(campaign).length > 0) return undefined;
-    return blocked(() => systemJourneyBlocker(campaign, to, 'ship')) === undefined ? undefined : ticket;
+    if (blocked(() => systemJourneyBlocker(campaign, to, 'ship')) === undefined) return undefined;
+    // Wer ein Schiff hat und von ihm weg ist, soll erfahren, wo es steht, nicht nur, dass Tickets nicht gehen.
+    return shipAway(campaign) ?? ticket;
   }
   const passage = blocked(() => journeyBlocker(campaign, to));
   if (passage === undefined) return undefined;
   const ship = blocked(() => shipJourneyBlocker(campaign, to));
   if (ship === undefined) return undefined;
-  // Wo beide nicht gehen: der Treibstoff ist die handfestere Warnung als die Parsec-Grenze der Passage.
-  return ship !== undefined && ship.includes('Treibstoff') ? ship : passage;
+  // Wo beide nicht gehen: der Treibstoff ist die handfestere Warnung als die Parsec-Grenze der Passage,
+  // und wer von seinem Schiff weg ist, erfährt zuerst, wo es steht.
+  return ship.includes('Treibstoff') || ship === shipAway(campaign) ? ship : passage;
+}
+
+/** Warum das eigene Schiff nicht abfliegt, weil die Gruppe nicht bei ihm ist; sonst nichts. */
+function shipAway(campaign: Campaign): string | undefined {
+  if (shipOf(campaign) === undefined) return undefined;
+  const away = shipDepartureBlocker(campaign);
+  return away?.startsWith('Erst zum Schiff') ? away : undefined;
 }
 
 export interface SkillChoice extends Skill {
@@ -3065,7 +3076,10 @@ export function buildSnapshot(state: ControllerState): Snapshot {
     tripRoll: state.tripRoll,
     encounterRoll: state.encounterRoll,
     encounterChoice: state.encounterChoice,
-    travel: state.world && { blocker: travelBlocker(campaign, openWorldId(state.world)), inSystem: inSystem(campaign, openWorldId(state.world)) },
+    travel: state.world && (() => {
+      const blocker = travelBlocker(campaign, openWorldId(state.world));
+      return { blocker, inSystem: inSystem(campaign, openWorldId(state.world)), toShip: blocker !== undefined && blocker === shipAway(campaign) };
+    })(),
     card: state.card && cardView(campaign, state.card, state.cardFor === 'note'),
     names: state.names,
     characters: livingCharacters(campaign).map((c) => characterView(campaign, c, state)),

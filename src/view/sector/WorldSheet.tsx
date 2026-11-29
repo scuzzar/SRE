@@ -46,7 +46,7 @@ function dmText(line: WorldLine): string {
 export function useWorldDock(
   world: WorldView | undefined,
   here: boolean,
-  travel: { readonly blocker: string | undefined } | undefined,
+  travel: { readonly blocker: string | undefined; readonly inSystem?: boolean; readonly toShip?: boolean } | undefined,
   log: readonly LogItem[],
   logDays: readonly (string | undefined)[],
   /** Auf dem Globus: ✕ schließt nur das Blatt, und „Öffnen“ fehlt, weil der Globus schon offen ist. */
@@ -502,7 +502,7 @@ export function SystemSection({ system }: { system: SystemView }) {
  * setzen“ am Feld; ist die Gruppe schon hier, ausgegraut) und Öffnen (die Hexkarte der Welt, nicht
  * auf dem Globus selbst).
  */
-export function WorldActions({ world, here, travel, onGlobe = false, orders, npcTotal = 0 }: { world: WorldView; here: boolean; travel: { readonly blocker: string | undefined; readonly inSystem?: boolean } | undefined; onGlobe?: boolean; /** Aufträge zu dieser Welt (2026-11-27); fehlt ohne Schiff. */ orders?: { readonly blocker: string | undefined } | undefined; /** Wie viele lebende NSC es gibt (2026-11-27). */ npcTotal?: number }) {
+export function WorldActions({ world, here, travel, onGlobe = false, orders, npcTotal = 0 }: { world: WorldView; here: boolean; travel: { readonly blocker: string | undefined; readonly inSystem?: boolean; readonly toShip?: boolean } | undefined; onGlobe?: boolean; /** Aufträge zu dieser Welt (2026-11-27); fehlt ohne Schiff. */ orders?: { readonly blocker: string | undefined } | undefined; /** Wie viele lebende NSC es gibt (2026-11-27). */ npcTotal?: number }) {
   const game = useGame();
   // Den Globus gibt es erst auf ausdrücklichen Knopfdruck (2026-11-20d): „Globus erzeugen“, danach „Öffnen“.
   const showGlobe = !onGlobe && world.canGlobe;
@@ -512,7 +512,17 @@ export function WorldActions({ world, here, travel, onGlobe = false, orders, npc
   const npcBlocker = npcTotal === 0 ? 'Noch keine NSC' : undefined;
   return (
     <>
-      {world.canNote && !here && travel?.blocker && <p className="combat-hint">{travel.blocker}</p>}
+      {world.canNote && !here && travel?.blocker && (
+        // Ist die Gruppe von ihrem Schiff weg, bringt „Zum Schiff“ sie hin (QoL 2026-11-29): der Globus beim Schiff, die Route geplant.
+        <div className="hint-row">
+          <p className="combat-hint">{travel.blocker}</p>
+          {travel.toShip && (
+            <button type="button" className="ghost compact" onClick={() => game.goToShip()}>
+              <ShipIcon /> Zum Schiff
+            </button>
+          )}
+        </div>
+      )}
       {world.canNote && !onGlobe && orders && (
         // Aufträge zu dieser Welt: eine zweite Aktionsleiste darüber (GUI-Handbuch, *Handel*).
         <div className="actions oracle-actions world-actions trade-orders">

@@ -11056,3 +11056,30 @@ button.tile-open {
   margin: 4px 0;
   font-size: 12px;
 }
+
+/* Ein Hinweis mit einer Handlung daneben, etwa „Erst zum Schiff …“ mit „Zum Schiff“ (QoL 2026-11-29). */
+.hint-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.hint-row .combat-hint {
+  flex: 1;
+}
+.hint-row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.hint-row button svg {
+  width: 16px;
+  height: 16px;
+}
+/* Zum Schiff: gelb wie das Abzeichen des Schiffs auf der Karte, damit es sich vom Knopf „Raum“ abhebt. */
+.globe-round.globe-to-ship {
+  background: var(--welt-schiff);
+  color: var(--ink);
+  border-color: transparent;
+}

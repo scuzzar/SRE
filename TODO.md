@@ -12,6 +12,11 @@ Sprung zu einer neuen Welt). Erst abstimmen, welche Punkte in diese Version komm
 
 - [ ] **Feldname** (Modell 2026-11-29c, wartet auf Freigabe): Globusfelder per Schreibfeder im
   Detailblatt benennen, dezent auf dem Globus wie ein Städtename.
+- [ ] **Ausgegraute Knöpfe nur mit Titel**: An vielen Stellen steht der Grund nur im Titel eines
+  ausgegrauten Knopfs (etwa *Eigenes Schiff* im Reisedialog: „2 Parsec sind zu weit“); auf dem
+  Smartphone sieht man ihn nicht. Den Grund als Zeile darüber zeigen, wie an der Weltkarte.
+- [ ] **System aus dem Globus**: Eine Welt im Reiter *System* der Weltkarte antippen schließt den
+  Globus und springt in den Subsektor; man verliert den Ort, an dem man war.
 - [ ] **Eigenes Schiff vorwählen**: Reise im System und Sprung beginnen auf *Ticket* bzw.
   *Passage*, obwohl die Gruppe mit ihrem Schiff da ist. Steht das Schiff bei der Gruppe und reicht
   es, ist *Eigenes Schiff* vorgewählt.
@@ -25,8 +30,6 @@ Sprung zu einer neuen Welt). Erst abstimmen, welche Punkte in diese Version komm
 - [ ] **Landeplatz mit Karte**: Der Dialog listet alle Städte (auf Kessra 4 sind es 26) ohne zu
   zeigen, wo sie liegen. Die besten Häfen oben, der Rest eingeklappt, oder gleich auf dem Globus
   mit markierten Häfen wählen.
-- [ ] **Keine Feldnummern im Text**: „Route nach Wasser (Feld 922)“ nennt die interne Nummer; statt
-  dessen Lage („24° S, 44° W“) bzw. den Feldnamen.
 - [ ] **Weltkarte auf halber Höhe**: Mit zwei Aktionsleisten (Fracht, Passagiere, Post und die fünf
   Knöpfe der Welt) bleibt auf halber Höhe kaum eine Zeile Inhalt; der Reiter *System* ist dort
   nicht brauchbar (GUI-Handbuch: „Ein neuer Bereich muss auf halber Höhe brauchbar sein“).

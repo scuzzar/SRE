@@ -831,7 +831,7 @@ describe('Begegnung und Kampfsimulation', () => {
     game.stayHere();
     game.closeWorld();
     game.chooseHex(2, 1);
-    expect(game.snapshot().travel).toEqual({ blocker: undefined, inSystem: false });
+    expect(game.snapshot().travel).toEqual({ blocker: undefined, inSystem: false, toShip: false });
     random.queue.push(3);
     game.openJourney();
     const kira = game.snapshot().characters[0]!.id;
@@ -876,7 +876,7 @@ describe('Begegnung und Kampfsimulation', () => {
     game.stayHere();
     game.closeWorld();
     game.chooseHex(1, 3);
-    expect(game.snapshot().travel).toEqual({ blocker: undefined, inSystem: false }); // ohne Schiff: „keinen Raumhafen“
+    expect(game.snapshot().travel).toEqual({ blocker: undefined, inSystem: false, toShip: false }); // ohne Schiff: „keinen Raumhafen“
     random.queue.push(3);
     game.openJourney();
     expect(game.snapshot().journey).toMatchObject({ toName: 'Außenposten', mode: 'ship', cost: 0, ship: { name: 'Scout/Courier', design: 'Scout/Courier', jump: 2, fuel: 40, perJump: 20, after: 20, blocker: undefined } });
@@ -2464,6 +2464,32 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
     // Die Landeanimation spielt einmal je Landung; die Weltkarte steht unten.
     expect(game.snapshot().globe).toMatchObject({ touchdown: 1, partyCell: cell });
     expect(game.snapshot().worldCard).toBe(true);
+  });
+
+  it('Zum Schiff (QoL 2026-11-29): Wer vom Schiff weg ist, erfährt an der Weltkarte, warum es nicht abfliegt, und kommt mit einem Tipp zurück', async () => {
+    const { game } = await started();
+    openWithGlobe(game, 4, 5);
+    game.startFreeLanding();
+    const city = new Set(game.snapshot().globe!.cities.map((c) => c.cell));
+    const free = [...Array(400).keys()].filter((i) => !city.has(i));
+    const shipCell = free[0]!;
+    game.pickCell(shipCell);
+    game.landHere();
+    // Die Gruppe geht ohne Schiff woanders hin.
+    game.pickCell(free[150]!);
+    game.moveParty();
+    expect(game.snapshot().globe).toMatchObject({ shipCell, partyCell: free[150] });
+    // Eine andere Welt des Systems: Hierher reisen geht nicht, und zwar wegen des Schiffs, nicht wegen der Passagen.
+    const body = game.snapshot().world!.system!.orbits.flatMap((o) => [o.body, ...o.moons]).find((b) => b.openable && !b.main)!;
+    game.openWorld(body.id!);
+    const travel = game.snapshot().travel!;
+    expect(travel.blocker).toMatch(/^Erst zum Schiff: .+ steht an einem anderen Ort dieser Welt\.$/);
+    expect(travel.toShip).toBe(true);
+    // „Zum Schiff“: Der Globus geht beim Schiff auf, sein Feld ist angetippt und die Route dorthin geplant.
+    game.goToShip();
+    expect(game.snapshot().globe).toMatchObject({ shipCell });
+    expect(game.snapshot().globe?.picked?.cell).toBe(shipCell);
+    expect(game.snapshot().tripPlan?.target).toMatch(/· \d+° [NS], \d+° [OW]$/);
   });
 
   it('„Raum“ öffnet die Raumkarte um die Welt der offenen Weltkarte, auch um eine Nebenwelt (Owner, 21. November 2026)', async () => {

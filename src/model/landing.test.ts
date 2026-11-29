@@ -54,6 +54,16 @@ describe('Landeplatz (2026-11-21)', () => {
     expect(() => startFlight(walked, '0405', clock)).toThrow(/Erst zum Schiff/);
   });
 
+  it('sagt, wo das Schiff steht: die Stadt, in der es gelandet ist', () => {
+    const c = onKessra();
+    const map = worldById(c.hexes, '0405')!.map!;
+    const port = portCities(worldById(c.hexes, '0405'))[0]!;
+    const landed = landAt(c, { city: port.city }, clock);
+    const pampa = map.landforms.split('').findIndex((_, i) => !(map.cities ?? []).some((x) => x.cell === i));
+    const walked = { ...landed, location: { world: '0405', cell: pampa } };
+    expect(shipDepartureBlocker(walked)).toBe(`Erst zum Schiff: ${activeShip(landed).name} steht in ${map.cities![port.city]!.name}.`);
+  });
+
   it('die Liegegebühr nur nach einer Ankunft: wer schon da war, zahlt beim Landeplatz nicht noch einmal', () => {
     const c = onKessra();
     const port = portCities(worldById(c.hexes, '0405'))[0]!;

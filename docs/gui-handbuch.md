@@ -97,6 +97,10 @@ Smartphone                          Desktop-Modus (ab 1024 px)
 ### Grundkarte
 
 - Globus der offenen Welt, herausgezoomt der **Subsektor**, über den Knopf „Raum“ die **Raumkarte**.
+- Rechts am Globus untereinander: **Raum**, **Zur Gruppe** (blaues Fadenkreuz) und, solange das Schiff
+  der Gruppe auf dieser Welt woanders steht als sie, **Zum Schiff** (gelb wie das Abzeichen des Schiffs).
+  „Zum Schiff“ dreht die Karte hin, tippt das Feld des Schiffs an und plant gleich die Fahrt dorthin
+  (QoL 2026-11-29, Owner: „Dann kann ich es auch nicht finden, ohne zu wissen, wo es ist“).
 - Oben links ✕ bzw. Zurück, oben rechts das **Menü ☰**. Zoom-Knöpfe nur, solange das Ziehblatt nicht über
   halb steht.
 - Was man auf der Karte antippt (ein Feld, eine Welt), öffnet sich als **Feld im Ziehblatt**,
@@ -179,6 +183,11 @@ Smartphone                          Desktop-Modus (ab 1024 px)
   **„Abbrechen“** links und die Bestätigung rechts (**„OK“**, „Losfahren“).
 - Ein Knopf, der gerade nicht geht, bleibt stehen, ist ausgegraut und sagt im Titel oder in einer
   Zeile darüber, warum.
+  Gibt es einen Weg, es zu beheben, steht er als kleiner Knopf rechts in dieser Zeile: Ist die
+  Gruppe von ihrem Schiff weg, heißt es „Erst zum Schiff: Kestrel steht in Edgerton.“ mit
+  **Zum Schiff** daneben (QoL 2026-11-29). Hat die Gruppe ein Schiff, nennt die Zeile zuerst, was
+  das Schiff hindert, nicht, warum eine Passage nicht geht. Der Titel allein reicht nicht: Auf dem
+  Smartphone sieht man ihn nicht.
 - Zählt ein Knopf etwas mit, steht das klein darunter („heute 1×“, „diese Woche 1×“).
 
 ### Detailseite

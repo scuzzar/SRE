@@ -120,6 +120,8 @@ import {
   sellShip,
   resolveShipGains,
   shipOf,
+  whereIs,
+  placeCell,
   updateShip,
   type DeckPlan,
   type ShipChoice,
@@ -2732,6 +2734,31 @@ export class GameController {
     if (!this.state.globe) return;
     if (this.state.trayStop === 'full') this.setTrayStop('half');
     this.update({ globe: { picked: cell }, globeFocus: { cell, n: (this.state.globeFocus?.n ?? 0) + 1 } });
+  }
+
+  /**
+   * „Zum Schiff“ (QoL 2026-11-29): Ist die Gruppe von ihrem Schiff weg, zeigt der Globus, wo es steht,
+   * tippt sein Feld an und plant, ist es auf ihrer Welt, gleich die Fahrt dorthin. Steht es auf einer
+   * Welt ohne Globus, geht ihre Weltkarte auf.
+   */
+  goToShip(): void {
+    const own = shipOf(this.campaign);
+    const place = own && whereIs(this.campaign, own)?.place;
+    if (!place) return;
+    const map = worldById(this.campaign.hexes, place.world)?.map;
+    if (!map) return this.openWorld(place.world);
+    const hex = hexIdOfWorld(place.world);
+    const open = this.state.world && this.state.globe && openWorldId(this.state.world) === place.world;
+    if (!open) this.openGlobeAt(Number(hex.slice(0, 2)), Number(hex.slice(2, 4)), place.world);
+    if (!this.state.globe) return;
+    if (this.state.trayStop === 'full') this.setTrayStop('half');
+    const cell = placeCell(this.campaign.hexes, place);
+    if (cell !== undefined) this.update({ globe: { picked: cell }, globeFocus: { cell, n: (this.state.globeFocus?.n ?? 0) + 1 }, npcPlacing: undefined, tripPlan: undefined });
+    else if (place.city !== undefined) this.pickOrbit(place.city);
+    else return;
+    const here = this.campaign.location;
+    const together = cell === undefined ? here?.city === place.city : placeCell(this.campaign.hexes, here) === cell;
+    if (here?.world === place.world && !together) this.planTrip();
   }
 
   /** Ein Missionsort, der eine ganze Welt ist (2026-11-27): öffnet ihre Weltkarte im Subsektor. */

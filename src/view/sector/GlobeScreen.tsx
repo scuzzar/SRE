@@ -515,6 +515,9 @@ export function GlobeScreen({
     game.pickCell(cell);
   };
 
+  // Schiff und Gruppe getrennt auf dieser Welt: am Boden auf verschiedenen Feldern oder einer von beiden am Highport.
+  const shipAway =
+    (globe.shipCell !== undefined && globe.shipCell !== globe.partyCell) || (globe.shipOrbit !== undefined && globe.shipOrbit !== globe.partyOrbit);
   const toggle = (p: Panel) => {
     if (card) game.hideWorldCard();
     setPanel(panel === p ? undefined : p);
@@ -669,6 +672,12 @@ export function GlobeScreen({
         {globe.partyCell !== undefined && (
           <button type="button" className="globe-round globe-locate" aria-label="Zur Gruppe" title="Zur Gruppe" onClick={flyToParty}>
             <LocateIcon />
+          </button>
+        )}
+        {shipAway && (
+          // Zum Schiff (QoL 2026-11-29): steht es nicht bei der Gruppe, fliegt die Karte hin, tippt sein Feld an und plant die Fahrt.
+          <button type="button" className="globe-round globe-to-ship" aria-label="Zum Schiff" title={`Zum Schiff${globe.shipName ? ` · ${globe.shipName}` : ''}`} onClick={() => game.goToShip()}>
+            <ShipIcon />
           </button>
         )}
         <div className="globe-zoom-buttons">
