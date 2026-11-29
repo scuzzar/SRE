@@ -4,6 +4,7 @@ import { useGame } from '../game-context';
 import { haptic } from '../haptics';
 import { CloseIcon } from '../icons';
 import { JourneyBody } from '../oracle/LogList';
+import { JourneyTiles } from './JourneyTiles';
 
 /** Cr mit Tausenderpunkt. */
 function cr(value: number): string {
@@ -54,15 +55,27 @@ export function JourneySheet({ journey }: { journey: JourneyView }) {
                 </ul>
               </section>
             )}
-            <button type="button" className="primary" onClick={() => game.closeJourney()}>
-              Weiter
-            </button>
+            {/* Unterwegs gleich hier weiterreisen (QoL 2026-11-29); ✕ schließt, weiter geht es dann unter dem Log. */}
+            {result.arrived ? (
+              <button type="button" className="primary" onClick={() => game.closeJourney()}>
+                Weiter
+              </button>
+            ) : (
+              <button type="button" className="primary journey-on" onClick={() => game.travelOnFromDialog()}>
+                Weiterreisen
+                {result.left !== undefined && <small>noch {result.left === 1 ? '1 Tag' : `${result.left} Tage`}</small>}
+              </button>
+            )}
           </>
         ) : (
           <>
-            <p className="journey-facts">
-              {journey.parsecs} Parsec · {journey.days} Tage im Sprung · Ankunft {journey.arrival}
-            </p>
+            <JourneyTiles
+              label="Strecke"
+              tiles={[
+                { label: 'Sprung', text: `${journey.parsecs} Parsec`, sub: `${journey.days} Tage im Sprung` },
+                { label: 'Ankunft', text: journey.arrival.split(', ')[0] ?? journey.arrival, sub: journey.arrival.split(', ')[1] },
+              ]}
+            />
             {ship !== undefined && (
               <div className="segmented" role="radiogroup" aria-label="Art zu reisen">
                 <button type="button" role="radio" aria-checked={journey.mode === 'passage'} disabled={journey.passageBlocker !== undefined} title={journey.passageBlocker ?? 'Mit gebuchten Passagen (SE S. 8)'} onClick={() => game.chooseJourneyMode('passage')}>
@@ -73,35 +86,26 @@ export function JourneySheet({ journey }: { journey: JourneyView }) {
                 </button>
               </div>
             )}
+            {/* Warum eine Art nicht geht, steht als Zeile da, nicht nur im Titel: den sieht man auf dem Handy nicht (QoL 2026-11-29). */}
+            {ship !== undefined && journey.mode !== 'passage' && journey.passageBlocker !== undefined && <p className="combat-hint">Passage: {journey.passageBlocker}</p>}
+            {ship !== undefined && journey.mode !== 'ship' && ship.blocker !== undefined && <p className="combat-hint">Eigenes Schiff: {ship.blocker}</p>}
             {journey.mode === 'ship' && ship !== undefined ? (
               <>
-                <dl className="profile">
-                  <div>
-                    <dt>Schiff</dt>
-                    <dd>
-                      {ship.name} ({ship.design}), Sprung {ship.jump}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Treibstoff</dt>
-                    <dd>
-                      {ship.fuel} t → {ship.after} t ({ship.perJump} t je Sprung)
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Kabinen</dt>
-                    <dd>
-                      {ship.travellers} Reisende, {ship.staterooms} Kabinen{ship.travellers > ship.staterooms && ship.travellers <= ship.staterooms * 2 ? ' (Doppelbelegung)' : ''}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Lebenserhaltung</dt>
-                    <dd>{cr(ship.lifeSupport)}</dd>
-                  </div>
-                </dl>
-                <p className="journey-facts">
-                  Es reisen alle mit; niemand braucht eine Passage. Fehlsprung bei 13+ auf 2W6 (SR 28; ohne DMs nie) – der Wurf steht an der Reise im Log, was daraus folgt, entscheidest du.
-                </p>
+                <JourneyTiles
+                  label="Schiff"
+                  tiles={[
+                    { label: 'Schiff', text: ship.name, sub: `${ship.design} · Sprung ${ship.jump}` },
+                    { label: 'Treibstoff', text: `${ship.fuel} → ${ship.after} t`, sub: `${ship.perJump} t je Sprung`, negative: ship.after < 0 },
+                    {
+                      label: 'Kabinen',
+                      text: `${ship.travellers} Reisende`,
+                      sub: `${ship.staterooms} Kabinen${ship.travellers > ship.staterooms && ship.travellers <= ship.staterooms * 2 ? ' · Doppelbelegung' : ''}`,
+                    },
+                    { label: 'Lebenserhaltung', text: cr(ship.lifeSupport), sub: `Kasse ${cr(journey.funds)}` },
+                  ]}
+                />
+                <p className="journey-facts">Es reisen alle mit; niemand braucht eine Passage.</p>
+                <p className="journey-formula">Fehlsprung bei 13+ auf 2W6 (SR 28; ohne DMs nie) – der Wurf steht an der Reise im Log, was daraus folgt, entscheidest du.</p>
               </>
             ) : (
               <>
@@ -138,9 +142,13 @@ export function JourneySheet({ journey }: { journey: JourneyView }) {
                     Low Passage: aufwachen mit 5+ auf 2W6, sonst tot. Mit euch reisen {journey.npcs} NSC im Kälteschlaf; die Low Lottery hat {cr(journey.pot)} im Topf.
                   </p>
                 )}
-                <p className="journey-facts">
-                  Kosten: {journey.cost === 0 ? 'alles aus dem Gepäck' : cr(journey.cost)} · Kasse {cr(journey.funds)}
-                </p>
+                <JourneyTiles
+                  label="Kosten"
+                  tiles={[
+                    { label: 'Kosten', text: journey.cost === 0 ? 'keine' : cr(journey.cost), sub: journey.cost === 0 ? 'alles aus dem Gepäck' : undefined },
+                    { label: 'Kasse', text: cr(journey.funds), negative: journey.cost > journey.funds },
+                  ]}
+                />
               </>
             )}
             {journey.error && (

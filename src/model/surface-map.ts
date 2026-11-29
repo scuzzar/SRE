@@ -5,6 +5,7 @@
 
 import { cityNames } from '../data';
 import type { Random } from './ports';
+import { DomainError } from './errors';
 import { adjacent, BOOK_CELLS_PER_EDGE, cellCount, DEGREES_PER_ROW, distances, surfaceGrid, type SurfaceGrid } from './surface-grid';
 
 export type Landform = 'water' | 'waterIce' | 'landIce' | 'tundra' | 'mountain' | 'rugged' | 'desert' | 'jungle' | 'swamp' | 'open' | 'settled';
@@ -58,6 +59,27 @@ export interface SurfaceMap {
   readonly cities?: readonly City[];
   /** Die Nummer der Orbitalstadt, die der Highport ist (2026-11-28b). */
   readonly highport?: number;
+  /** Feldnamen (2026-11-29c): [Feld, Name], nur benannte Felder ohne Stadt, aufsteigend; von Hand vergeben. */
+  readonly names?: readonly (readonly [number, string])[];
+}
+
+/** Der Name eines Felds (2026-11-29c); ohne Namen keiner. */
+export function cellNameOf(map: SurfaceMap, cell: number): string | undefined {
+  return map.names?.find(([c]) => c === cell)?.[1];
+}
+
+/**
+ * Gibt einem Feld ohne Stadt einen Namen (2026-11-29c); ein leerer Name nimmt ihn weg. Leerraum am
+ * Rand fällt weg; doppelte Namen sind erlaubt.
+ */
+export function withCellName(map: SurfaceMap, cell: number, name: string): SurfaceMap {
+  if (!Number.isInteger(cell) || cell < 0 || cell >= map.landforms.length) throw new DomainError(`Das Feld ${cell} gibt es nicht.`);
+  if ((map.cities ?? []).some((c) => c.cell === cell)) throw new DomainError('Ein Feld mit Stadt trägt den Namen der Stadt.');
+  const trimmed = name.trim();
+  const rest = (map.names ?? []).filter(([c]) => c !== cell);
+  const names = trimmed ? [...rest, [cell, trimmed] as const].sort((a, b) => a[0] - b[0]) : rest;
+  const without = Object.fromEntries(Object.entries(map).filter(([key]) => key !== 'names')) as Omit<SurfaceMap, 'names'>;
+  return names.length ? { ...without, names } : without;
 }
 
 /** Ob eine Welt einen Highport hat (2026-11-28b): Hauptwelt (kein Spaceport) mit Raumhafen A oder B. */
@@ -1535,6 +1557,13 @@ export function checkSurfaceMap(map: SurfaceMap, size: number, population: numbe
     if (city.cell !== undefined && !inGrid(city.cell)) return 'Eine Stadt der Oberflächenkarte liegt außerhalb des Rasters.';
     if (typeof city.name !== 'string' || !city.name.trim()) return 'Eine Stadt der Oberflächenkarte hat keinen Namen.';
     if (!Number.isInteger(city.population) || city.population < 0 || !Number.isInteger(city.multiplier) || city.multiplier < 1 || city.multiplier > 9) return 'Eine Stadt der Oberflächenkarte hat ungültige Werte.';
+  }
+  last = -1;
+  const cityCells = new Set((map.cities ?? []).map((c) => c.cell));
+  for (const [cell, name] of map.names ?? []) {
+    if (!inGrid(cell) || cell <= last || typeof name !== 'string' || !name.trim() || name !== name.trim()) return 'Die Feldnamen der Oberflächenkarte sind ungültig.';
+    if (cityCells.has(cell)) return 'Ein Feld mit Stadt trägt keinen eigenen Namen.';
+    last = cell;
   }
   if (map.highport !== undefined) {
     const station = map.cities?.[map.highport];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createDemoCampaign, readyForParty, fromCampaignFile, fundsOf, mapLocked, mapPossible, removeLogEntry, renameCity, renameWorld, noteWorld, rollWorldSurface, surfaceDue, toCampaignFile, withSurfaceMapOf, worldById, type Campaign } from '.';
+import { cellNameOf, renameCell, createDemoCampaign, readyForParty, fromCampaignFile, fundsOf, mapLocked, mapPossible, removeLogEntry, renameCity, renameWorld, noteWorld, rollWorldSurface, surfaceDue, toCampaignFile, withSurfaceMapOf, worldById, type Campaign } from '.';
 import { flightHours, journeyDays, systemDistance, systemJourneyBlocker, ticketCost, travelInSystem, TICKET_RATE } from './system-journey';
 import { fixedClock, seededRandom, arriveNow, lastJourney } from './testing';
 
@@ -94,6 +94,17 @@ describe('Nebenwelten mit Namen, Oberfläche und Globus (2026-11-20d)', () => {
     const back = fromCampaignFile(toCampaignFile({ ...c, hexes }), c.id);
     expect(worldById(back.hexes, world.id)).toEqual(worldById(hexes, world.id));
     expect(mapLocked({ ...c, hexes }, world.id)).toBe(false);
+
+    // Feldname (2026-11-29c): wandert mit der Kampagnendatei, sperrt das Neuwürfeln, leer nimmt ihn weg.
+    const cityCells = new Set((mapped.map!.cities ?? []).map((x) => x.cell));
+    const free = [...mapped.map!.landforms].findIndex((_, i) => !cityCells.has(i));
+    const named = renameCell(hexes, world.id, free, '  Halveks Pass ');
+    expect(cellNameOf(worldById(named, world.id)!.map!, free)).toBe('Halveks Pass');
+    expect(worldById(fromCampaignFile(toCampaignFile({ ...c, hexes: named }), c.id).hexes, world.id)).toEqual(worldById(named, world.id));
+    expect(mapLocked({ ...c, hexes: named }, world.id)).toBe(true);
+    const unnamed = renameCell(named, world.id, free, '   ');
+    expect(worldById(unnamed, world.id)!.map!.names).toBeUndefined();
+    if (cityCells.size > 0 && [...cityCells][0] !== undefined) expect(() => renameCell(hexes, world.id, [...cityCells][0]!, 'X')).toThrow(/Stadt/);
   });
 
   it('Gürtel und Ringe bekommen keine Oberfläche', () => {

@@ -282,6 +282,34 @@ test('Globus: aus dem Subsektor öffnen, Feld antippen, zurück zum Subsektor', 
   await expect(page.getByRole('group', { name: 'Karte des Subsektors' })).toBeVisible();
 });
 
+test('Globus: Ein Feld ohne Stadt bekommt mit der Schreibfeder einen Namen; er steht in der Liste Orte und sperrt das Neuwürfeln (2026-11-29c)', async ({ page }) => {
+  await page.goto('/');
+  await openHomeGlobe(page);
+  const globe = page.getByRole('region', { name: 'Globus · Kessra' });
+  const canvas = globe.getByRole('img', { name: /Globus von Kessra/ });
+  const box = (await canvas.boundingBox())!;
+  const field = page.getByRole('region', { name: 'Angetipptes Feld' });
+  // Ein Feld ohne Stadt suchen: nur dort benennt die Feder das Feld (auf einer Stadt benennt sie die Stadt um).
+  for (const [x, y] of [[0.3, 0.3], [0.7, 0.3], [0.35, 0.42], [0.65, 0.42], [0.5, 0.2], [0.25, 0.4]]) {
+    await canvas.click({ position: { x: box.width * x!, y: box.height * y! } });
+    if (await field.getByRole('button', { name: 'Feld benennen' }).isVisible()) break;
+  }
+  await field.getByRole('button', { name: 'Feld benennen' }).click();
+  await field.getByLabel('Name des Felds').fill('  Glasebene ');
+  await field.getByRole('button', { name: 'OK' }).click();
+  await expect(field.getByRole('heading', { name: 'Glasebene' })).toBeVisible();
+  await globe.getByRole('button', { name: /^Orte/ }).click();
+  const places = globe.getByRole('region', { name: 'Orte' });
+  await expect(places.getByRole('button', { name: /Glasebene/ })).toBeVisible();
+  await expect(places).toContainText('Feldnamen stehen auf dieser Karte');
+  // Leer nimmt den Namen wieder weg.
+  await places.getByRole('button', { name: /Glasebene/ }).click();
+  await field.getByRole('button', { name: 'Feld benennen' }).click();
+  await field.getByLabel('Name des Felds').fill('');
+  await field.getByRole('button', { name: 'OK' }).click();
+  await expect(field.getByRole('heading', { name: 'Glasebene' })).toHaveCount(0);
+});
+
 test('Globus: Beim angetippten Feld steht unten statt des Orakels die Aktionsleiste des Felds; NSC platzieren wählt in der NSC-Liste aus, Hierhin reisen plant die Route', async ({ page }) => {
   // Zwei Globen hintereinander: auf dem Desktop knapp 30 s, also schwer.
   schwererLauf(60_000);

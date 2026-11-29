@@ -120,6 +120,8 @@ import {
   sellShip,
   resolveShipGains,
   shipOf,
+  whereIs,
+  placeCell,
   updateShip,
   type DeckPlan,
   type ShipChoice,
@@ -216,6 +218,7 @@ import {
   nameWorld,
   cityNamesTaken,
   renameCity,
+  renameCell,
   mapLocked,
   moveParty,
   planOptions,
@@ -1182,6 +1185,15 @@ export class GameController {
     }
   }
 
+  /**
+   * „Weiterreisen“ im Dialog *Unterwegs* (QoL 2026-11-29): schließt ihn und lässt den nächsten
+   * Reisetag vergehen, wie der Knopf unter dem Log; kommt die Reise an, geht *Angekommen* auf.
+   */
+  travelOnFromDialog(): void {
+    this.update({ journey: undefined, systemJourney: undefined });
+    this.travelOn();
+  }
+
   /** Der Knopf für einen Tag (2026-11-22c): während einer Fahrt weiterfahren, unterwegs weiterreisen, sonst ein Tag. */
   oneDay(): void {
     if (this.campaign.trip !== undefined) this.driveDay();
@@ -1238,7 +1250,8 @@ export class GameController {
     const at = this.state.world;
     if (!at) throw new DomainError('Es ist keine Weltkarte offen.');
     const to = openWorldId(at);
-    // Im selben System die Reise im System (2026-11-20d): Ticket vorgeschlagen, sonst das eigene Schiff.
+    // Im selben System die Reise im System (2026-11-20d). Vorgewählt ist das eigene Schiff, wenn es kann,
+    // dann ein Beiboot, sonst das Ticket (Owner, 29. November 2026: „sollte die Standardauswahl sein, für alle Reisen“).
     const from = this.campaign.location?.world;
     if (from !== undefined && from !== to && hexIdOfWorld(from) === hexIdOfWorld(to)) {
       const ticket = systemJourneyBlocker(this.campaign, to, 'ticket');
@@ -1246,13 +1259,15 @@ export class GameController {
       // Sonst ein Beiboot, mit dem die Gruppe von hier reisen kann (2026-11-21b).
       const craft = journeyCraft(this.campaign)[0];
       if (ticket !== undefined && ship !== undefined && craft === undefined) throw new DomainError(ticket);
-      const draft = ticket === undefined ? { mode: 'ticket' as const } : ship === undefined ? { mode: 'ship' as const } : { mode: 'craft' as const, craft: craft!.id };
+      const draft = ship === undefined ? { mode: 'ship' as const } : craft !== undefined ? { mode: 'craft' as const, craft: craft.id } : { mode: 'ticket' as const };
       this.update({ systemJourney: { to, ...draft, error: undefined, done: undefined }, world: undefined, worldError: undefined });
       return;
     }
     const passageBlocker = journeyBlocker(this.campaign, to);
-    if (passageBlocker !== undefined && shipJourneyBlocker(this.campaign, to) !== undefined) throw new DomainError(passageBlocker);
-    this.update({ journey: { to, mode: passageBlocker === undefined ? 'passage' : 'ship', npcDie: rollNpcLow(this.deps.random), choice: {}, guesses: {}, error: undefined, done: undefined }, world: undefined, worldError: undefined });
+    const shipBlocker = shipJourneyBlocker(this.campaign, to);
+    if (passageBlocker !== undefined && shipBlocker !== undefined) throw new DomainError(passageBlocker);
+    // Das eigene Schiff ist vorgewählt, wenn es springen kann (Owner, 29. November 2026); sonst die Passage.
+    this.update({ journey: { to, mode: shipBlocker === undefined ? 'ship' : 'passage', npcDie: rollNpcLow(this.deps.random), choice: {}, guesses: {}, error: undefined, done: undefined }, world: undefined, worldError: undefined });
   }
 
   /** Ob die Gruppe mit Passagen reist oder mit dem eigenen Schiff. */
@@ -2734,6 +2749,31 @@ export class GameController {
     this.update({ globe: { picked: cell }, globeFocus: { cell, n: (this.state.globeFocus?.n ?? 0) + 1 } });
   }
 
+  /**
+   * „Zum Schiff“ (QoL 2026-11-29): Ist die Gruppe von ihrem Schiff weg, zeigt der Globus, wo es steht,
+   * tippt sein Feld an und plant, ist es auf ihrer Welt, gleich die Fahrt dorthin. Steht es auf einer
+   * Welt ohne Globus, geht ihre Weltkarte auf.
+   */
+  goToShip(): void {
+    const own = shipOf(this.campaign);
+    const place = own && whereIs(this.campaign, own)?.place;
+    if (!place) return;
+    const map = worldById(this.campaign.hexes, place.world)?.map;
+    if (!map) return this.openWorld(place.world);
+    const hex = hexIdOfWorld(place.world);
+    const open = this.state.world && this.state.globe && openWorldId(this.state.world) === place.world;
+    if (!open) this.openGlobeAt(Number(hex.slice(0, 2)), Number(hex.slice(2, 4)), place.world);
+    if (!this.state.globe) return;
+    if (this.state.trayStop === 'full') this.setTrayStop('half');
+    const cell = placeCell(this.campaign.hexes, place);
+    if (cell !== undefined) this.update({ globe: { picked: cell }, globeFocus: { cell, n: (this.state.globeFocus?.n ?? 0) + 1 }, npcPlacing: undefined, tripPlan: undefined });
+    else if (place.city !== undefined) this.pickOrbit(place.city);
+    else return;
+    const here = this.campaign.location;
+    const together = cell === undefined ? here?.city === place.city : placeCell(this.campaign.hexes, here) === cell;
+    if (here?.world === place.world && !together) this.planTrip();
+  }
+
   /** Ein Missionsort, der eine ganze Welt ist (2026-11-27): öffnet ihre Weltkarte im Subsektor. */
   showMissionWorld(world: string): void {
     this.update({ missionEditor: undefined });
@@ -2967,7 +3007,11 @@ export class GameController {
     const hex = hexAt(this.campaign.hexes, column, row);
     const world = worldById(this.campaign.hexes, id);
     if (!hex || !world) throw new DomainError(`Die Welt ${id} gibt es nicht.`);
-    this.update({ world: { column, row, rolls: [], ...(id === hex.main ? {} : { id }) }, worldError: undefined, selected: undefined, globe: undefined, globeFocus: undefined });
+    // Vom Globus aus (Reiter System der Weltkarte) bleibt man auf dem Globus, wenn die Welt einen hat:
+    // ihr Globus mit ihrer Weltkarte im Blatt, statt in den Subsektor zu springen (QoL 2026-11-29).
+    const fromGlobe = this.state.globe !== undefined;
+    this.update({ world: { column, row, rolls: [], ...(id === hex.main ? {} : { id }) }, worldError: undefined, selected: undefined, globe: undefined, globeFocus: undefined, tripPlan: undefined, npcPlacing: undefined });
+    if (fromGlobe && world.map) this.update({ globe: { picked: undefined, card: true } });
   }
 
   /** Schließt den Globus; die Weltkarte bleibt offen. */
@@ -3439,7 +3483,7 @@ export class GameController {
   rerollMap(): void {
     this.inWorld((hexes, at) => {
       const id = openWorldId(at);
-      if (mapLocked(this.campaign, id)) throw new DomainError('Gruppe, NSC oder Logeinträge stehen auf dieser Karte; neu würfeln geht nicht mehr.');
+      if (mapLocked(this.campaign, id)) throw new DomainError('Gruppe, NSC, Logeinträge, Missionen oder Feldnamen stehen auf dieser Karte; neu würfeln geht nicht mehr.');
       return { hexes: withSurfaceMapOf(hexes, id, this.deps.random, cityNamesTaken(hexes, id)), world: at };
     });
     if (this.state.globe) this.update({ globe: { picked: undefined } });
@@ -3448,6 +3492,11 @@ export class GameController {
   /** Benennt eine Stadt der offenen Welt um. */
   renameCity(index: number, name: string): void {
     this.inWorld((hexes, at) => ({ hexes: renameCity(hexes, openWorldId(at), index, name), world: at }));
+  }
+
+  /** Benennt das angetippte Feld der offenen Welt (2026-11-29c); ein leerer Name nimmt ihn weg. */
+  renameCell(cell: number, name: string): void {
+    this.inWorld((hexes, at) => ({ hexes: renameCell(hexes, openWorldId(at), cell, name), world: at }));
   }
 
   /** Der Ort des angetippten Feldes auf dem Globus: die erste Stadt darauf, sonst das Feld. */

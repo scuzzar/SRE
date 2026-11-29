@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Random } from './ports';
 import { adjacent, cellCount, nearestCell, surfaceGrid } from './surface-grid';
-import { bookRow, cellTemperature, checkSurfaceMap, cityName, generateSurfaceMap, highportOf, isWaterLandform, landformAt, rollDigit19, withHighport, type MapWorld, type SurfaceMap } from './surface-map';
+import { bookRow, cellTemperature, checkSurfaceMap, cityName, generateSurfaceMap, highportOf, isWaterLandform, landformAt, rollDigit19, withCellName, withHighport, type MapWorld, type SurfaceMap } from './surface-map';
 
 /** Ein kleiner Zufallsgenerator mit festem Startwert, damit die Tests gleich ausgehen. */
 function seeded(seed: number): Random {
@@ -84,6 +84,12 @@ describe('Erzeugen der Oberflächenkarte', () => {
     expect(populationMultiplier).toBeGreaterThanOrEqual(1);
     expect(populationMultiplier).toBeLessThanOrEqual(9);
     expect(checkSurfaceMap(map, 8, 9)).toBeUndefined();
+    // Feldnamen (2026-11-29c): nur auf Feldern ohne Stadt, aufsteigend, nicht leer.
+    const city = map.cities!.find((c) => c.cell !== undefined)!.cell!;
+    const free = [...map.landforms].findIndex((_, i) => !map.cities!.some((c) => c.cell === i));
+    expect(checkSurfaceMap(withCellName(map, free, 'Glasebene'), 8, 9)).toBeUndefined();
+    expect(checkSurfaceMap({ ...map, names: [[city, 'Doppelt']] }, 8, 9)).toMatch(/Stadt/);
+    expect(checkSurfaceMap({ ...map, names: [[free, ' ']] }, 8, 9)).toMatch(/Feldnamen/);
     expect(map.cities?.length).toBeGreaterThan(0);
     expect(map.cities?.[0]?.port).toBe('A');
   });

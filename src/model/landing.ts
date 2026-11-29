@@ -88,14 +88,20 @@ export function shipDepartureBlocker(campaign: Campaign, which: Ship | undefined
   const at = campaign.location;
   if (ship?.inOrbit) return `${ship.name} ist in der Umlaufbahn; die Gruppe ist nicht an Bord.`;
   if (!ship || at === undefined || ship.place === undefined) return undefined;
-  if (ship.place.world !== at.world) return `${ship.name} steht auf einer anderen Welt.`;
+  if (ship.place.world !== at.world) {
+    const there = worldById(campaign.hexes, ship.place.world)?.name;
+    return there ? `Erst zum Schiff: ${ship.name} steht auf ${there}.` : `${ship.name} steht auf einer anderen Welt.`;
+  }
   if (ship.place.cell === undefined && ship.place.city === undefined) return undefined;
   if (samePlace(ship.place, at)) return undefined;
   // Eine Stadt und ihr Feld sind derselbe Ort.
   const map = worldById(campaign.hexes, at.world)?.map;
   const cellOf = (p: Place) => (p.city !== undefined ? map?.cities?.[p.city]?.cell : p.cell);
   const shipCell = cellOf(ship.place);
-  return shipCell !== undefined && shipCell === cellOf(at) ? undefined : `Erst zum Schiff: ${ship.name} steht an einem anderen Ort dieser Welt.`;
+  if (shipCell !== undefined && shipCell === cellOf(at)) return undefined;
+  // Wo es steht, damit man es findet: die Stadt, sonst „an einem anderen Ort“.
+  const city = ship.place.city !== undefined ? map?.cities?.[ship.place.city]?.name : undefined;
+  return city ? `Erst zum Schiff: ${ship.name} steht in ${city}.` : `Erst zum Schiff: ${ship.name} steht an einem anderen Ort dieser Welt.`;
 }
 
 /** Warum eine Passage oder ein Ticket hier nicht abfliegt: nur aus einer Stadt mit Hafen (auf Welten mit Globus). */

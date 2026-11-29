@@ -97,8 +97,21 @@ Smartphone                          Desktop-Modus (ab 1024 px)
 ### Grundkarte
 
 - Globus der offenen Welt, herausgezoomt der **Subsektor**, über den Knopf „Raum“ die **Raumkarte**.
+- Rechts am Globus untereinander: **Raum**, **Zur Gruppe** (blaues Fadenkreuz) und, solange das Schiff
+  der Gruppe auf dieser Welt woanders steht als sie, **Zum Schiff** (gelb wie das Abzeichen des Schiffs).
+  „Zum Schiff“ dreht die Karte hin, tippt das Feld des Schiffs an und plant gleich die Fahrt dorthin
+  (QoL 2026-11-29, Owner: „Dann kann ich es auch nicht finden, ohne zu wissen, wo es ist“).
 - Oben links ✕ bzw. Zurück, oben rechts das **Menü ☰**. Zoom-Knöpfe nur, solange das Ziehblatt nicht über
   halb steht.
+- Ist die Gruppe auf der Welt, steht unter Geländeart und Lage des angetippten Felds in ihrer
+  Farbe, wie weit es von ihr ist („≈ 750 km von der Gruppe“, QoL 2026-11-29).
+- Am angetippten Feld steht neben der Überschrift der **Stift**: auf einer Stadt benennt er die Stadt
+  um, auf einem Feld ohne Stadt gibt er dem Feld einen Namen (leer nimmt ihn weg, 2026-11-29c). Der
+  Globus zeigt Feldnamen wie Städtenamen, nur dezenter: kleiner Ring, kursiv, blasser, ab dem Zoom
+  der Nebenstädte; die Liste *Orte* führt sie auch.
+- Wer auf dem Globus im Reiter *System* der Weltkarte eine andere Welt antippt, bleibt auf dem
+  Globus, wenn sie einen hat: Ihr Globus geht auf, ihre Weltkarte steht im Blatt. Ohne Globus geht
+  es zur Weltkarte im Subsektor, mit „Globus erzeugen“ (QoL 2026-11-29).
 - Was man auf der Karte antippt (ein Feld, eine Welt), öffnet sich als **Feld im Ziehblatt**,
   nicht in einem eigenen Dialog. Die Karte schiebt das Angetippte über das Ziehblatt, damit es sichtbar bleibt.
 
@@ -179,6 +192,13 @@ Smartphone                          Desktop-Modus (ab 1024 px)
   **„Abbrechen“** links und die Bestätigung rechts (**„OK“**, „Losfahren“).
 - Ein Knopf, der gerade nicht geht, bleibt stehen, ist ausgegraut und sagt im Titel oder in einer
   Zeile darüber, warum.
+  Gibt es einen Weg, es zu beheben, steht er als kleiner Knopf rechts in dieser Zeile: Ist die
+  Gruppe von ihrem Schiff weg, heißt es „Erst zum Schiff: Kestrel steht in Edgerton.“ mit
+  **Zum Schiff** daneben (QoL 2026-11-29). Hat die Gruppe ein Schiff, nennt die Zeile zuerst, was
+  das Schiff hindert, nicht, warum eine Passage nicht geht. Der Titel allein reicht nicht: Auf dem
+  Smartphone sieht man ihn nicht. Das gilt auch für Umschalter: Ist im Reisedialog eine Art
+  ausgegraut (*Eigenes Schiff*, *Passage*, ein Beiboot), steht darunter „Eigenes Schiff: 2 Parsec
+  sind zu weit …“.
 - Zählt ein Knopf etwas mit, steht das klein darunter („heute 1×“, „diese Woche 1×“).
 
 ### Detailseite
@@ -221,6 +241,12 @@ Dialog                               Kurzdialog
   (`primary`). Das ✕ bleibt erreichbar, auch wenn unten weggescrollt ist. So gebaut:
   Erschaffung, Neuer NSC, Kampagnen, Heilung, Kaufen und Verkaufen, Reise, Systemflug,
   Inspirationskarte, Ortswahl im Sektor.
+- **Reisedialoge** (Sprung, Reise im System; QoL 2026-11-29): oben die Art zu reisen als Umschalter,
+  vorgewählt das **eigene Schiff**, wenn es kann (bei der Reise im System danach ein Beiboot, sonst
+  Ticket bzw. Passage). Darunter die Eckdaten als **Kacheln**, zwei nebeneinander: Sprung bzw. Flug
+  und Ankunft, dazu Schiff, Treibstoff, Kabinen und Lebenserhaltung bzw. Strecke und Kosten; Regeln
+  und Formeln nur klein darunter. Ist die Gruppe unterwegs, ist die Hauptaktion **Weiterreisen**
+  (darunter klein „noch 3 Tage“); ✕ schließt, weiter geht es dann unter dem Log.
 - **Kurzdialog** (eine kurze Eingabe oder Entscheidung): kein ✕, unten **„Abbrechen“** (`ghost`) links
   und die Hauptaktion (`primary`) rechts, beide im Daumenbereich. So gebaut: Notiz und Deutung, Name
   von der Karte, Beute, Wahl der Begegnungsart, Würfelbühne beim Patron.
@@ -360,7 +386,9 @@ Gruppe mit ihrem Schiff dort ist (sonst ausgegraut mit Grund).
 **Aufträge** (Detailseiten Fracht, Passagiere, Post): an der Welt im Subsektor, wenn sie in
 Sprungweite des Schiffs liegt und die Gruppe mit dem Schiff an einer Welt mit Raumhafen ist; drei
 Knöpfe **Fracht · Passagiere · Post** in der Aktionsleiste der Welt (sind es mit den vorhandenen mehr
-als fünf, als zweite Aktionsleiste darüber).
+als fünf, als zweite Aktionsleiste darüber). Auf der eigenen Welt und bei Welten im eigenen System
+fehlen sie ganz, denn Aufträge gibt es nur zu anderen Systemen; so bleibt die Weltkarte auf halber
+Höhe lesbar (QoL 2026-11-29).
 
 ```
 ┌──────────────────────────────┐
@@ -469,7 +497,9 @@ Kauf in [`modell/schiffe.md`](modell/schiffe.md) unter *Erwerb*.
   geostationär steht (auf der Länge des Downports; ohne Stadt am Boden auf einer festen Länge). Ein
   Tipp darauf öffnet ihn wie die Liste *Orte*; steht die Gruppe dort, daneben „G“.
 - **Dialog Landeplatz**: Der Highport steht wie jede Stadt mit Hafen in der Auswahl, mit
-  „Andocken · Hafen A“ statt „Hafen A“.
+  „Andocken · Raumhafen A“. Oben stehen die Raumhäfen A–E am Boden, dann der Highport; die
+  Landeplätze F–H stehen eingeklappt darunter („Weitere Landeplätze (20) ▾“). Gibt es keinen
+  Raumhafen, stehen die ersten fünf Landeplätze da, der Rest eingeklappt (QoL 2026-11-29).
 - **Systemflug**: Der Highport kreist auf der Raumkarte als kleiner Körper auf seiner Bahn. Im Blatt
   steht der Chip **„Am … andocken“** (wie „… andocken“ bei den Beibooten), gesperrt mit Grund
   darunter („Zu weit weg: 5,6 G bis …“); läuft der Andockflug, „Andockflug zum … ✓“, ein Tipp hebt ihn auf.

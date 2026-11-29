@@ -25,6 +25,8 @@ import {
   worldById,
   worldOf,
   gridSize,
+  cellNameOf,
+  distanceKm,
   diameterKm,
   shipOf,
 } from '../model';
@@ -73,6 +75,10 @@ export interface PickedCell {
   readonly landform: string;
   readonly temperature: string;
   readonly position: string;
+  /** Der Feldname (2026-11-29c); fehlt ohne Namen und auf Feldern mit Stadt. */
+  readonly name: string | undefined;
+  /** Wie weit es von der Gruppe ist, „≈ 750 km von der Gruppe“ (QoL 2026-11-29); fehlt, wenn sie nicht auf dieser Welt am Boden ist oder hier steht. */
+  readonly fromParty: string | undefined;
   /** Die Städte auf dem Feld, mit Nummer (zum Umbenennen), Name und Beschreibung. */
   readonly cities: readonly { readonly index: number; readonly name: string; readonly detail: string }[];
   readonly towns: number;
@@ -108,6 +114,8 @@ export interface GlobeView {
   readonly cellKm: number;
   readonly cities: readonly GlobeCity[];
   readonly volcanoes: readonly GlobeVolcano[];
+  /** Die benannten Felder (2026-11-29c), zum Zeichnen und für die Liste *Orte*. */
+  readonly named: readonly { readonly cell: number; readonly label: string }[];
   readonly picked: PickedCell | undefined;
   /** Die Gruppe ist auf dieser Welt; `partyCell` ist ihr Feld, wenn sie eins hat. */
   readonly partyHere: boolean;
@@ -235,7 +243,7 @@ export function globeView(campaign: Campaign, worldId: string, picked: number | 
     const cell = placeCell(hexes, campaign.log[i]!.place);
     if (cell !== undefined) counts.set(cell, { count: (counts.get(cell)?.count ?? 0) + 1, latest: i });
   }
-  const cellName = (cell: number) => cities.find((c) => c.cell === cell)?.label ?? `${LANDFORM_NAMES[landformAt(map, cell)]} · ${position(grid, cell)}`;
+  const cellName = (cell: number) => cities.find((c) => c.cell === cell)?.label ?? cellNameOf(map, cell) ?? `${LANDFORM_NAMES[landformAt(map, cell)]} · ${position(grid, cell)}`;
   const partyHere = campaign.location?.world === id;
   let pickedCell: PickedCell | undefined;
   if (picked !== undefined && picked >= 0 && picked < grid.cells) {
@@ -246,6 +254,13 @@ export function globeView(campaign: Campaign, worldId: string, picked: number | 
       landform: LANDFORM_NAMES[landformAt(map, picked)],
       temperature: `${Math.round(cellTemperature(size, found.temperature, grid.lat[picked]!))} °C im Jahresmittel`,
       position: position(grid, picked),
+      name: cellNameOf(map, picked),
+      fromParty: (() => {
+        const party = partyHere ? placeCell(hexes, campaign.location) : undefined;
+        if (party === undefined || party === picked) return undefined;
+        const km = distanceKm(grid, size, party, picked);
+        return `≈ ${(km < 100 ? Math.round(km / 10) * 10 : Math.round(km / 50) * 50).toLocaleString('de-DE')} km von der Gruppe`;
+      })(),
       cities: cities.filter((c) => c.cell === picked).map((c) => ({ index: c.index, name: c.label, detail: c.detail })),
       towns: map.towns?.find(([c]) => c === picked)?.[1] ?? 0,
       volcano: volcano?.label,
@@ -267,6 +282,8 @@ export function globeView(campaign: Campaign, worldId: string, picked: number | 
       landform: orbit === map.highport ? 'Highport' : 'Orbitalstadt',
       temperature: '',
       position: 'im Orbit',
+      name: undefined,
+      fromParty: undefined,
       cities: [{ index: own.index, name: own.label, detail: own.detail }],
       towns: 0,
       volcano: undefined,
@@ -290,6 +307,7 @@ export function globeView(campaign: Campaign, worldId: string, picked: number | 
     cellKm: Math.round((Math.PI * diameterKm(found)) / (5 * grid.n)),
     cities,
     volcanoes,
+    named: (map.names ?? []).map(([cell, label]) => ({ cell, label })),
     picked: pickedCell,
     partyHere,
     partyCell: partyHere ? placeCell(hexes, campaign.location) : undefined,
@@ -311,7 +329,7 @@ export function globeView(campaign: Campaign, worldId: string, picked: number | 
     touchdown,
     npcs,
     events: [...counts.entries()].map(([cell, { count, latest }]) => ({ cell, count, latest, label: cellName(cell) })).sort((a, b) => b.latest - a.latest),
-    rerollBlocker: mapLocked(campaign, worldId) ? 'Gruppe, NSC, Logeinträge oder Missionen stehen auf dieser Karte; neu würfeln geht nicht mehr.' : undefined,
+    rerollBlocker: mapLocked(campaign, worldId) ? 'Gruppe, NSC, Logeinträge, Missionen oder Feldnamen stehen auf dieser Karte; neu würfeln geht nicht mehr.' : undefined,
     route: routeOf(partyHere ? (plan ?? campaign.trip) : undefined),
     vehicles: parkedVehicles(campaign, id),
     missionCells: missionCells(campaign, id),

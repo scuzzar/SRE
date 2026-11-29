@@ -25,7 +25,7 @@ test('Nebenwelt aus dem Unterreiter System öffnen, benennen und mit dem eigenen
   await page.getByRole('button', { name: 'Hierher reisen', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: /Reise im System: Kessra → Tertius/ });
   await dialog.getByRole('radio', { name: 'Eigenes Schiff' }).click();
-  await expect(dialog).toContainText('Kestrel mit 1 G');
+  await expect(dialog).toContainText('Kestrel · 1 G');
   await dialog.getByRole('button', { name: 'Reisen' }).click();
   // Mit dem eigenen Schiff erst die Begegnungsprüfung beim Start (2026-11-22b): Zielwert, und lang
   // gedrücktes „Abbrechen“ lässt den Wurf aus.
@@ -34,12 +34,18 @@ test('Nebenwelt aus dem Unterreiter System öffnen, benennen und mit dem eigenen
   await expect(check).toContainText(/Schiff bei \d/);
   await skipCheck(page);
   // Unterwegs (2026-11-22c): Die Tage vergehen mit „Weiterreisen“ in der Aktionsleiste unter dem Log.
-  await expect(page.getByRole('dialog', { name: /Unterwegs: Kessra → Tertius/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Weiter', exact: true }).click();
-  await openOracle(page);
-  const travelOn = page.getByRole('region', { name: 'Orakel und Proben' }).getByRole('button', { name: 'Weiterreisen' });
-  for (let i = 0; i < 30 && !(await page.getByRole('dialog', { name: /Angekommen: Kessra → Tertius/ }).isVisible()); i++) await travelOn.click();
-  await expect(page.getByRole('dialog', { name: /Angekommen: Kessra → Tertius/ })).toBeVisible();
+  // Der Dialog Unterwegs reist selbst weiter (QoL 2026-11-29); danach geht es unter dem Log weiter, bis sie ankommt.
+  const underway = page.getByRole('dialog', { name: /Unterwegs: Kessra → Tertius/ });
+  await expect(underway).toBeVisible();
+  await underway.getByRole('button', { name: /^Weiterreisen/ }).click();
+  await expect(underway).toHaveCount(0);
+  const arrived = page.getByRole('dialog', { name: /Angekommen: Kessra → Tertius/ });
+  if (!(await arrived.isVisible())) {
+    await openOracle(page);
+    const travelOn = page.getByRole('region', { name: 'Orakel und Proben' }).getByRole('button', { name: 'Weiterreisen' });
+    for (let i = 0; i < 30 && !(await arrived.isVisible()); i++) await travelOn.click();
+  }
+  await expect(arrived).toBeVisible();
   await page.getByRole('button', { name: 'Weiter', exact: true }).click();
   // Danach die Prüfung der Ankunft.
   await expect(check).toContainText('Ankunft in Tertius');

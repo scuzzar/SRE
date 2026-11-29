@@ -78,7 +78,9 @@ describe('Missionen (2026-11-18)', () => {
     game.openWorld('0405');
     expect(game.snapshot().world?.id).toBe('0405');
     game.confirmMissionWorld();
-    expect(game.snapshot().world).toBeUndefined();
+    // Vom Globus aus geöffnet bleibt der Globus (QoL 2026-11-29); „OK“ nimmt nur die Weltkarte aus dem Blatt.
+    expect(game.snapshot().globe?.id).toBe('0405');
+    expect(game.snapshot().worldCard).toBe(false);
     const editor = game.snapshot().missions.editor!;
     expect(editor.places.map((p) => [p.world, p.cell, p.text])).toEqual([['0405', undefined, 'Kessra']]);
     expect(game.snapshot().screen).toBe('missions');

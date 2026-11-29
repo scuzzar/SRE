@@ -5,6 +5,28 @@ immer gilt: Was das Modell berührt, geht zuerst ins Domänenmodell und wird fre
 Code ([AGENTS.md](AGENTS.md)). Die Regeln stehen in den Regeldokus unter [`docs/`](docs/) (`regeln-kampf.md`, `regeln-laufbahnen.md`,
 `regeln-schiffe.md`, `regeln-handel.md`, `regeln-sternsystem.md`).
 
+## Reisen: Globus, System und Sektor im Zusammenspiel
+
+Aus einem Durchlauf der Demo am 29. November 2026 (Fahrt auf dem Globus, Reise im System zum Mond,
+Sprung zu einer neuen Welt). Erst abstimmen, welche Punkte in diese Version kommen.
+
+- [ ] **Ausgegraute Knöpfe nur mit Titel, Rest**: Bei den Reisen (Reisedialoge, Weltkarte, Feld)
+  steht der Grund jetzt als Zeile da. Außerhalb (Shop, Werft, Bereich Schiff, Kampf) noch prüfen,
+  wo er nur im Titel steht; den sieht man auf dem Smartphone nicht.
+- [ ] **Sprungweite im Subsektor zeigen**: Ob das eigene Schiff eine Welt erreicht, sagt erst der
+  ausgegraute Knopf im Reisedialog („2 Parsec sind zu weit“). Die Felder in Sprungweite des Schiffs
+  dezent markieren.
+- [ ] **Kurze Reise ohne Dialogkette, Rest**: *Unterwegs* reist jetzt selbst weiter. Offen:
+  *Angekommen* und die Prüfung bei der Ankunft in einem Dialog.
+- [ ] **Landeplatz mit Karte**: Die besten Häfen stehen jetzt oben, der Rest eingeklappt; wo sie
+  liegen, zeigt der Dialog weiter nicht. Idee: gleich auf dem Globus mit markierten Häfen wählen.
+- [ ] **Städtename unter Abzeichen**: Auf dem Globus verdecken Schiff und Hafenabzeichen den Namen
+  der Stadt, in der die Gruppe steht („hantal Point“).
+- [ ] **Raumkarte**: Dort steht *Raum* weiter in der Aktionsleiste, obwohl man schon im Raum ist.
+- [ ] **Eigenes Schiff oder Beiboot auf der Fahrt** (Idee, braucht das Modell): Die Fahrt über die
+  Oberfläche bietet nur Fußweg und gemietete oder eigene Fahrzeuge, nicht das gelandete Schiff mit
+  Stromlinienform oder ein Beiboot.
+
 ## Handel
 
 ### 1. Handel, Schritt 1
