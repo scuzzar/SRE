@@ -5,6 +5,38 @@ immer gilt: Was das Modell berührt, geht zuerst ins Domänenmodell und wird fre
 Code ([AGENTS.md](AGENTS.md)). Die Regeln stehen in den Regeldokus unter [`docs/`](docs/) (`regeln-kampf.md`, `regeln-laufbahnen.md`,
 `regeln-schiffe.md`, `regeln-handel.md`, `regeln-sternsystem.md`).
 
+## Reisen: Globus, System und Sektor im Zusammenspiel
+
+Aus einem Durchlauf der Demo am 29. November 2026 (Fahrt auf dem Globus, Reise im System zum Mond,
+Sprung zu einer neuen Welt). Erst abstimmen, welche Punkte in diese Version kommen.
+
+- [ ] **Feldname** (Modell 2026-11-29c, wartet auf Freigabe): Globusfelder per Schreibfeder im
+  Detailblatt benennen, dezent auf dem Globus wie ein Städtename.
+- [ ] **Eigenes Schiff vorwählen**: Reise im System und Sprung beginnen auf *Ticket* bzw.
+  *Passage*, obwohl die Gruppe mit ihrem Schiff da ist. Steht das Schiff bei der Gruppe und reicht
+  es, ist *Eigenes Schiff* vorgewählt.
+- [ ] **Sprungweite im Subsektor zeigen**: Ob das eigene Schiff eine Welt erreicht, sagt erst der
+  ausgegraute Knopf im Reisedialog („2 Parsec sind zu weit“). Die Felder in Sprungweite des Schiffs
+  dezent markieren.
+- [ ] **Kurze Reise ohne Dialogkette**: Ein 7-h-Flug zum Mond braucht Reisen → Prüfung beim Start →
+  *Unterwegs* → Weiter → *Weiterreisen* unter dem Log → *Angekommen* → Weiter → Prüfung bei der
+  Ankunft → Landeplatz. *Unterwegs* bekommt selbst *Weiterreisen*; *Angekommen* und die Prüfung
+  bei der Ankunft stehen in einem Dialog.
+- [ ] **Landeplatz mit Karte**: Der Dialog listet alle Städte (auf Kessra 4 sind es 26) ohne zu
+  zeigen, wo sie liegen. Die besten Häfen oben, der Rest eingeklappt, oder gleich auf dem Globus
+  mit markierten Häfen wählen.
+- [ ] **Keine Feldnummern im Text**: „Route nach Wasser (Feld 922)“ nennt die interne Nummer; statt
+  dessen Lage („24° S, 44° W“) bzw. den Feldnamen.
+- [ ] **Weltkarte auf halber Höhe**: Mit zwei Aktionsleisten (Fracht, Passagiere, Post und die fünf
+  Knöpfe der Welt) bleibt auf halber Höhe kaum eine Zeile Inhalt; der Reiter *System* ist dort
+  nicht brauchbar (GUI-Handbuch: „Ein neuer Bereich muss auf halber Höhe brauchbar sein“).
+- [ ] **Städtename unter Abzeichen**: Auf dem Globus verdecken Schiff und Hafenabzeichen den Namen
+  der Stadt, in der die Gruppe steht („hantal Point“).
+- [ ] **Raumkarte**: Dort steht *Raum* weiter in der Aktionsleiste, obwohl man schon im Raum ist.
+- [ ] **Eigenes Schiff oder Beiboot auf der Fahrt** (Idee, braucht das Modell): Die Fahrt über die
+  Oberfläche bietet nur Fußweg und gemietete oder eigene Fahrzeuge, nicht das gelandete Schiff mit
+  Stromlinienform oder ein Beiboot.
+
 ## Handel
 
 ### 1. Handel, Schritt 1
