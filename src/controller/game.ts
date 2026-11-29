@@ -2759,13 +2759,22 @@ export class GameController {
     const place = own && whereIs(this.campaign, own)?.place;
     if (!place) return;
     const map = worldById(this.campaign.hexes, place.world)?.map;
-    if (!map) return this.openWorld(place.world);
+    if (!map) {
+      this.update({ globe: undefined });
+      return this.openWorld(place.world);
+    }
     const hex = hexIdOfWorld(place.world);
     const open = this.state.world && this.state.globe && openWorldId(this.state.world) === place.world;
     if (!open) this.openGlobeAt(Number(hex.slice(0, 2)), Number(hex.slice(2, 4)), place.world);
     if (!this.state.globe) return;
     if (this.state.trayStop === 'full') this.setTrayStop('half');
     const cell = placeCell(this.campaign.hexes, place);
+    // Auf einer anderen Welt (anderes System oder anderer Körper): die Weltkarte im Blatt, damit „Hierher reisen“
+    // gleich dasteht, und der Globus dreht sich zum Schiff (QoL 2026-11-29).
+    if (this.campaign.location?.world !== place.world) {
+      this.update({ globe: { picked: undefined, card: true }, npcPlacing: undefined, tripPlan: undefined, ...(cell === undefined ? {} : { globeFocus: { cell, n: (this.state.globeFocus?.n ?? 0) + 1 } }) });
+      return;
+    }
     if (cell !== undefined) this.update({ globe: { picked: cell }, globeFocus: { cell, n: (this.state.globeFocus?.n ?? 0) + 1 }, npcPlacing: undefined, tripPlan: undefined });
     else if (place.city !== undefined) this.pickOrbit(place.city);
     else return;

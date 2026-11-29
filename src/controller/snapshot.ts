@@ -86,6 +86,7 @@ import {
   shipDesignOf,
   shipOf,
   shipDepartureBlocker,
+  whereIs,
   cellNameOf,
   retiredCharacters,
   type DeckPlan,
@@ -357,6 +358,8 @@ export interface Snapshot {
   readonly encounterRoll: TripRoll | undefined;
   /** „Manuell wählen“: die Auswahl der Art bzw. Zeile ist offen. */
   readonly encounterChoice: 'random' | 'animal' | undefined;
+  /** Ist die Gruppe von ihrem Schiff weg: „Erst zum Schiff: Lookout steht auf Kessra.“ (QoL 2026-11-29); sonst nichts. */
+  readonly shipAway: string | undefined;
   /** Auf der offenen Weltkarte: warum die Gruppe nicht hierher reisen kann; `undefined`, wenn sie kann. Fehlt ohne Weltkarte. */
   readonly travel: { readonly blocker: string | undefined; readonly inSystem: boolean; /** Die Gruppe ist von ihrem Schiff weg und kann darum nicht abfliegen: „Zum Schiff“ bringt sie hin. */ readonly toShip: boolean } | undefined;
   /** Die offene Inspirationskarte; solange es sie gibt, steht sie im Vordergrund. */
@@ -481,6 +484,15 @@ function travelBlocker(campaign: Campaign, to: string): string | undefined {
   // Wo beide nicht gehen: der Treibstoff ist die handfestere Warnung als die Parsec-Grenze der Passage,
   // und wer von seinem Schiff weg ist, erfährt zuerst, wo es steht.
   return ship.includes('Treibstoff') || ship === shipAway(campaign) ? ship : passage;
+}
+
+/** Das Feld des Subsektors, in dem das Schiff der Gruppe steht, wenn es ein anderes ist als ihres (QoL 2026-11-29). */
+function shipElsewhere(campaign: Campaign): { readonly hex: string } | undefined {
+  const own = shipOf(campaign);
+  const world = own && whereIs(campaign, own)?.place?.world;
+  const party = campaign.location?.world;
+  if (world === undefined || party === undefined || hexIdOfWorld(world) === hexIdOfWorld(party)) return undefined;
+  return { hex: hexIdOfWorld(world) };
 }
 
 /** Warum das eigene Schiff nicht abfliegt, weil die Gruppe nicht bei ihm ist; sonst nichts. */
@@ -3048,7 +3060,7 @@ export function buildSnapshot(state: ControllerState): Snapshot {
   const { campaign } = state;
   const base = { sync: state.sync, conflicts: state.conflicts.map((c) => conflictView(c, state.campaigns)), persistent: state.persistent, durable: state.durable, storageError: state.storageError, elsewhere: state.elsewhere, notice: state.notice, screen: state.screen, stripCollapsed: state.stripCollapsed, hiddenHints: state.hiddenHints, trayStop: state.trayStop, difficulties, skills, items };
   if (!campaign) {
-    return { ...base, ready: false, campaign: { id: '', name: '' }, campaigns: [], campaignSheet: undefined, taskPage: false, log: [], logDays: [], time: undefined, checks: undefined, legal: undefined, journey: undefined, systemJourney: undefined, trip: undefined, tripPlan: undefined, tripNote: undefined, tripRoll: undefined, encounterRoll: undefined, encounterChoice: undefined, travel: undefined, card: undefined, names: undefined, characters: [], focus: undefined, dead: [], npcRun: undefined,
+    return { ...base, ready: false, campaign: { id: '', name: '' }, campaigns: [], campaignSheet: undefined, taskPage: false, log: [], logDays: [], time: undefined, checks: undefined, legal: undefined, journey: undefined, systemJourney: undefined, trip: undefined, tripPlan: undefined, tripNote: undefined, tripRoll: undefined, encounterRoll: undefined, encounterChoice: undefined, travel: undefined, shipAway: undefined, card: undefined, names: undefined, characters: [], focus: undefined, dead: [], npcRun: undefined,
     npcs: { all: false, here: undefined, worlds: [], dead: [], total: 0, roles: [], services: [], generateBlocker: undefined, termsGoal: [], placing: undefined }, missions: { open: [], done: [], failed: [], retired: [], editor: undefined, picking: undefined, here: undefined, hereBlocker: undefined, persons: [], clients: [] }, retired: [], task: undefined, combat: undefined, patron: undefined, rumor: undefined, shop: undefined, trade: undefined, hold: undefined, settlement: undefined, marketBlocker: undefined, orders: undefined, ship: undefined, stash: { items: [], members: [], load: 0, capacity: 0, burden: 0, error: undefined }, location: undefined, result: undefined, editor: undefined, generation: undefined, generationRunning: false, sector: [], worlds: [], world: undefined, globe: undefined, worldCard: false, landing: undefined, shipCheck: undefined, shipEncounter: undefined, space: undefined, spaceVolley: undefined, globeFocus: undefined, selected: undefined, picking: undefined };
   }
   const editing = state.editor?.id === undefined ? undefined : characterOf(campaign, state.editor.id);
@@ -3123,7 +3135,8 @@ export function buildSnapshot(state: ControllerState): Snapshot {
     },
     generation: state.generating && campaign.generation ? generationView(campaign.generation, campaign.hexes, state.generationError, shipGainChoice(campaign)) : undefined,
     generationRunning: campaign.generation !== undefined,
-    sector: sectorView(campaign.hexes, markedWorlds(campaign), missionWorlds(campaign)),
+    sector: sectorView(campaign.hexes, markedWorlds(campaign), missionWorlds(campaign), shipElsewhere(campaign)?.hex),
+    shipAway: shipAway(campaign),
     worlds: worldList(campaign.hexes),
     world: state.world && { ...worldView(campaign.hexes, state.world.column, state.world.row, state.world.rolls, state.worldError, happenedAt(campaign, openWorldId(state.world)), state.world.id), ...worldPeople(campaign, openWorldId(state.world)) },
     worldCard: state.world !== undefined && state.globe?.card === true,

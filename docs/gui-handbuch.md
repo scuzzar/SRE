@@ -101,6 +101,12 @@ Smartphone                          Desktop-Modus (ab 1024 px)
   der Gruppe auf dieser Welt woanders steht als sie, **Zum Schiff** (gelb wie das Abzeichen des Schiffs).
   „Zum Schiff“ dreht die Karte hin, tippt das Feld des Schiffs an und plant gleich die Fahrt dorthin
   (QoL 2026-11-29, Owner: „Dann kann ich es auch nicht finden, ohne zu wissen, wo es ist“).
+- Steht das Schiff auf einer **anderen Welt** (Owner: „Wie finde ich mein Schiff jetzt?“): Im
+  Subsektor trägt sein Feld ein gelbes Schiffsabzeichen, wenn es ein anderes System ist, und oben
+  neben dem Fadenkreuz steht der gelbe Knopf **Zum Schiff**. Im Bereich Schiff steht statt des
+  Grunds zum Starten „Erst zum Schiff: Lookout steht auf Kessra.“ mit **Zum Schiff** daneben. Der
+  Knopf öffnet die Welt des Schiffs mit ihrer Weltkarte im Blatt (dort „Hierher reisen“); hat sie
+  einen Globus, dreht er sich zum Schiff.
 - Oben links ✕ bzw. Zurück, oben rechts das **Menü ☰**. Zoom-Knöpfe nur, solange das Ziehblatt nicht über
   halb steht.
 - Ist die Gruppe auf der Welt, steht unter Geländeart und Lage des angetippten Felds in ihrer
