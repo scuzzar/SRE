@@ -67,7 +67,6 @@ import {
   departureOf,
   flightJumpDm,
   isVessel,
-  battleSetup,
   launchBlocker,
   reloadBlocker,
   magazinesOf,
@@ -302,8 +301,6 @@ export interface SpaceView {
         readonly highport: { readonly id: string; readonly name: string; readonly blocker: string | undefined; readonly now: boolean; readonly armed: boolean } | undefined;
         /** Raketen und Sandwolken (2026-11-30). */
         readonly ordnance: readonly SpaceOrdnanceView[];
-        /** Aufstellung vor der ersten Bewegung im Raumkampf: auch das Archiv lässt sich umstecken (2026-11-30). */
-        readonly setup: boolean;
         /** Die Orte der Einheiten während der letzten Raumrunde, von der Welt aus gesehen. */
         readonly run: { readonly round: number; readonly frames: readonly (readonly Vec[])[] } | undefined;
       }
@@ -487,7 +484,6 @@ export function spaceView(campaign: Campaign, space: OpenSpace): SpaceView | und
       })(),
       elapsed: duration(elapsedOf(flight)),
       run: run && { round: run.round, frames: run.frames.map((frame, k) => frame.map((p) => sub(p, originAt(scene, space.world, run.t + k * run.every * STEP_SECONDS).position))) },
-      setup: battleSetup(campaign),
       ordnance: flight.units.flatMap((unit, index): SpaceOrdnanceView[] => {
         if (unit.kind === undefined) return [];
         const at = unit.kind === 'missile' ? missileTargetOf(flight, unit) : undefined;

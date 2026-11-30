@@ -861,6 +861,11 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Computer eine Waffe je Raumrunde, und ein Hold-Treffer kann den Munitionsvorrat treffen. Regeln in
 > [`schiffe.md`](schiffe.md) unter *Umrüsten* und [`raum.md`](raum.md) unter *Raumkampf, Stufe 3*.
 
+> Am 30. November 2026 auf Wunsch des Owners, ohne Änderung am Bild: **Umstecken frei, Computer im
+> Kampfblatt.** Owner: „Wir nehmen alle Einschränkungen für den Wechsel raus. Ich halte mich einfach
+> dran.“ Programme lassen sich immer umstecken, auch im Raumkampf und aus dem Archiv (ersetzt die
+> Sperre aus 2026-11-22d); unten im Kampfblatt steht der Rechner. Regel in [`schiffe.md`](schiffe.md).
+
 > Wartet auf Freigabe (Kennzeichen **2026-11-30b**): **Bewaffnung fremder Schiffe.** Ein fremdes
 > Schiff hält seine Turrets an der Einheit (`SpaceUnit.turrets`), gewürfelt beim Auftauchen;
 > `SpaceUnit.loaded` entfällt. Regeln in [`raum.md`](raum.md) unter *Bewaffnung fremder Schiffe*;

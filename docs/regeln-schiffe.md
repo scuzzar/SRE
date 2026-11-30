@@ -556,9 +556,9 @@ Programm von Bord, ist es weg und muss neu gekauft werden. Fehlt ein Pflichtprog
 **Maneuver** für den Antrieb und **Target** für jedes Feuer der Turrets –, sagt es die Zeile unter dem
 Rechnernamen. Gekauft wird in der **Werft** desselben Reiters: die Software-Liste der SE 13 in
 Offensiv, Defensiv und Routine, bar aus der Kasse, jedes Programm höchstens einmal an Bord; Preise in
-MCr, unter 0,2 MCr in Cr („MCr 2,00“, „Cr 100.000“). Ein neues Programm liegt im Archiv. Während
-eines Systemflugs ist Umstecken nur zwischen CPU und Speicher erlaubt und nur, bevor das Schiff in
-der Runde geschossen hat (die Reprogramming-Phase der SR). Wirkung zeigen in Stufe 2b Target,
+MCr, unter 0,2 MCr in Cr („MCr 2,00“, „Cr 100.000“). Ein neues Programm liegt im Archiv. Umstecken
+ist immer frei, auch im Raumkampf (✱ Owner, 30. November 2026: die Reprogramming-Phase der SR hält
+der Spieler selbst ein). Wirkung zeigen in Stufe 2b Target,
 Maneuver, Predict, Gunner Interact, Auto-Evade und Return Fire; die übrigen Programme stehen
 ausgegraut da. Small Craft hat keinen Rechner: „kein Rechner, fliegt und feuert ohne Programme,
 DM −1“. Offen bleiben das Schreiben eigener Programme (Tabelle „Schreiben“ und „Wurf“) mit den

@@ -8,7 +8,6 @@ import {
   crewRoleNames,
   crewRoles,
   fitsIn,
-  plugBlocker,
   hasProgram,
   holderOf,
   minimumSkill,
@@ -495,7 +494,7 @@ function crewRow(campaign: Campaign, ship: Ship): VesselCrewRow {
 }
 
 /** Der Rechner eines Schiffs mit CPU, Speicher und Archiv (SE 10, SE 13). */
-function computerRow(campaign: Campaign, ship: Ship): VesselSoftwareRow {
+function computerRow(ship: Ship): VesselSoftwareRow {
   const computer = computerOf(ship);
   return {
     shipId: ship.id,
@@ -510,7 +509,7 @@ function computerRow(campaign: Campaign, ship: Ship): VesselSoftwareRow {
       const blocked = Object.fromEntries(
         softwareSlots.map((slot) => [
           slot,
-          slot === s.slot ? undefined : plugBlocker(campaign, ship.id, program.id, slot) ?? (fitsIn(ship, program.id, slot) ? undefined : 'zu wenig Platz'),
+          slot === s.slot ? undefined : fitsIn(ship, program.id, slot) ? undefined : 'zu wenig Platz',
         ]),
       ) as Record<SoftwareSlot, string | undefined>;
       return { id: program.id, name: program.name, slot: s.slot, space: program.space, kind: softwareKinds[program.kind], effect: program.effect, price: program.price, works: worksIn2b(program.id), mandatory: s.program === THRUST_PROGRAM || s.program === TARGET_PROGRAM, blocked };
@@ -621,7 +620,7 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
             monthlyPayment: monthlyPaymentOf(ship),
             nextPayment: ship.nextPaymentDay === undefined ? undefined : dateLabel(ship.nextPaymentDay),
             crews: vesselsOf(campaign).map((v) => crewRow(campaign, v)),
-            computers: vesselsOf(campaign).map((v) => computerRow(campaign, v)),
+            computers: vesselsOf(campaign).map((v) => computerRow(v)),
             turrets: turretRows(ship),
             armamentBlocker: armamentBlocker(campaign),
             ammo: ammoRows(campaign, ship),

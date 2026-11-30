@@ -12,7 +12,6 @@ import { withPostsOf } from './crew';
 import { computerOf, discard, hasProgram, plugIn, stow, type SoftwareSlot } from './software';
 import { softwareOf } from './reference';
 import type { ShipCost } from './shop';
-import { plugBlocker } from './space-combat';
 
 // Bewaffnung in der Werft (Domänenmodell 2026-11-21g): Auf jedem Hardpoint des eigenen Schiffs kann ein
 // Turret sitzen, bestückt mit so vielen Waffen, wie die Turmart Plätze hat (SE 10, SR 32). Eingebaut und
@@ -158,9 +157,7 @@ export function discardSoftware(campaign: Campaign, program: string): Campaign {
 /** Steckt ein Programm in eine andere Ablage (2026-11-22d). */
 export function plugSoftware(campaign: Campaign, program: string, slot: SoftwareSlot): Campaign {
   const ship = activeShip(campaign);
-  // Im Raumkampf gelten die Sperren der Reprogramming-Phase (2026-11-22d) und die Aufstellung (2026-11-30).
-  const blocker = plugBlocker(campaign, ship.id, program, slot);
-  if (blocker) throw new DomainError(blocker);
+  // Umstecken ist immer frei, auch im Raumkampf (Owner, 30. November 2026: „Ich halte mich einfach dran.“).
   return withSoftware(campaign, ship, plugIn(ship, program, slot));
 }
 

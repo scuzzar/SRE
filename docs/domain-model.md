@@ -434,7 +434,7 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Rechnermodell | `ComputerModel` | Modell 1 bis 7 (je mit „bis“): Preis, Tonnen, CPU und Storage in Space, TL; die Modellzahl ist die höchste Sprungzahl und der Wert des Softwarepakets in MCr (SE 10) |
 | Software an Bord | `ShipSoftware` | Ein Programm, das ein konkretes Schiff dabeihat; beim Kauf aus dem Softwarepaket des Computers gewählt |
 | Platz eines Programms | `ShipSoftware.slot`, `SoftwareSlot` | Wo ein Programm an Bord liegt: in der **CPU** (es läuft und wirkt), im **Speicher** (Storage, bereit zum Umstecken) oder im **Archiv** (an Bord, aber nicht im Rechner) (2026-11-22d) |
-| Umstecken | (Ändern von `ShipSoftware.slot`) | Ein Programm in einen anderen Platz legen; im Raumkampf nur zwischen CPU und Speicher, solange das eigene Schiff in der Raumrunde noch nicht gefeuert hat (Reprogramming-Phase der SR) (2026-11-22d) |
+| Umstecken | (Ändern von `ShipSoftware.slot`) | Ein Programm in einen anderen Platz legen; immer frei, auch im Raumkampf (2026-11-22d, frei seit 30. November 2026) |
 | Schiffsposition | `CrewPost`, `CrewRole`, `Ship.crew` | Ein Posten an Bord nach SR 33 (Pilot, Navigator, Engineer, Steward, Medic, Gunner je Turret), besetzt mit einem SC oder NSC (2026-11-22d) |
 | Fertigkeit auf dem Posten | `CrewPost./skill` | Die Stufe der passenden Fertigkeit des Charakters auf seinem Posten, mit −1, wenn er zwei Posten hat (SE 11) (2026-11-22d) |
 | Antriebsbuchstabe | `ShipDesign.maneuverDrive`, `jumpDrive`, `powerPlant` | Der Buchstabe von Maneuver Drive, Jump Drive und Power Plant (A–Z, SE 10); seine Leistung folgt aus dem Drive Potential (2026-11-22d) |

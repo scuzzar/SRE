@@ -514,9 +514,8 @@ ohne Strahl.
 
 Ganz unten im Kampfblatt steht der **Computer** (2026-11-30), derselbe Baustein wie im Unterreiter
 Computer des Bereichs Schiff (Ablagen CPU, Speicher, Archiv; Umstecken durch Ziehen oder Antippen),
-ohne die Zeile zur Werft. Darüber eine Zeile, was gerade geht: in der **Aufstellung** (bis zur ersten
-Bewegung nach dem Auftauchen) alles, sonst nur CPU ↔ Speicher vor dem eigenen Schuss. Ein angetipptes
-Programm öffnet seine Detailseite an der Stelle des Blatts.
+ohne die Zeile zur Werft. Umstecken ist immer frei, auch aus dem Archiv. Ein angetipptes Programm
+öffnet seine Detailseite an der Stelle des Blatts.
 
 ### Highport
 

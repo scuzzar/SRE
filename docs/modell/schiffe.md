@@ -341,14 +341,10 @@ zusammengefasst in [`regeln-schiffe.md`](../regeln-schiffe.md)). Entscheidungen 
   Summe der Space aller Programme in der CPU ist höchstens die CPU des Rechners, die im Speicher
   höchstens sein Storage (Model/1: 2 und 4; Model/1bis: 4 und 0). Jedes Programm liegt höchstens
   einmal an Bord.
-  - *Umstecken* (Owner): außerhalb des Raumkampfs frei. Im Raumkampf nur zwischen CPU und Speicher,
-    und nur, solange das eigene Schiff in dieser Raumrunde noch nicht gefeuert hat (die
-    Reprogramming-Phase der SR); ⚑ Archiv ↔ Speicher geht im Raumkampf nicht.
-  - *Aufstellung* (Owner, 30. November 2026: „quasi in Runde 0 auch aus dem Archiv … als Setup“): Taucht
-    ein fremdes Schiff auf, darf bis zur ersten Bewegung danach alles umgesteckt werden, auch aus dem
-    Archiv und ins Archiv. Abgeleitet, ohne eigenes Feld: Schubphase, und kein fremdes Schiff hat sich
-    seit seinem Auftauchen bewegt (seine Spur besteht nur aus seinem Ort). Die Regel prüft das Modell
-    selbst (`plugSoftware`), nicht nur die Oberfläche.
+  - *Umstecken* (Owner, 30. November 2026: „Wir nehmen alle Einschränkungen für den Wechsel raus. Ich
+    halte mich einfach dran.“): immer frei, auch im Raumkampf und auch aus dem Archiv; es zählt nur der
+    Platz in CPU und Speicher. Die Reprogramming-Phase der SR (am Ende des Zugs) hält der Spieler
+    selbst ein. Vorher (2026-11-22d) ging im Raumkampf nur CPU ↔ Speicher vor dem eigenen Schuss.
   - *Im Kampfblatt* (2026-11-30) steht unten der Rechner wie im Unterreiter Computer, damit man im
     Raumkampf Programme tauschen kann, etwa Maneuver gegen Launch.
   - Ein Small Craft hat keinen Rechner und keine Programme; es fliegt und feuert ohne sie, mit DM −1

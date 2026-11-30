@@ -19,8 +19,8 @@
 > Blatt am Feld, Umziehen und Tauschen durch Ziehen zwischen den Feldern, mit den zwei Posten je
 > Charakter und dem Small Craft. Und
 > [`docs/mock/computer-programme.html`](mock/computer-programme.html) – Programme in CPU, Speicher
-> und Archiv, Umstecken durch Ziehen (im Raumkampf nur zwischen CPU und Speicher und nur vor dem
-> eigenen Schuss), Warnung ohne *Maneuver* und ohne *Target* in der CPU, Kauf in der Werft.
+> und Archiv, Umstecken durch Ziehen (damals im Raumkampf nur zwischen CPU und Speicher und nur vor dem
+> eigenen Schuss; seit 30. November 2026 frei), Warnung ohne *Maneuver* und ohne *Target* in der CPU, Kauf in der Werft.
 > Was davon im Kampf läuft und was fehlt, zeigt das Kampf-Interface selbst; ein eigenes Modell
 > dafür gibt es nicht (Owner, 23. November 2026). Software kosten **MCr, unter 0,2 MCr in Cr**
 > (Owner, 23. November 2026) – also „MCr 2,00“, aber „Cr 100.000“ für *Maneuver*; die Kasse steht

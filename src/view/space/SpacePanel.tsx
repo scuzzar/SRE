@@ -366,7 +366,6 @@ function SpaceBattlePanel({ space }: { space: SpaceView }) {
       {ship?.ship !== undefined && (
         <div className="rk-computer">
           <h4 className="section-title">Computer</h4>
-          <p className="combat-hint">{space.flight?.setup ? 'Aufstellung: Bis zur ersten Bewegung lässt sich alles umstecken, auch aus dem Archiv.' : 'Im Raumkampf nur zwischen CPU und Speicher, und nur bevor das Schiff in dieser Runde gefeuert hat.'}</p>
           <ComputerTab ship={ship} onOpenProgram={(shipId, id) => setProgram({ shipId, id })} />
         </div>
       )}
