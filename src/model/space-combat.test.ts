@@ -96,7 +96,9 @@ describe('Raumkampf: ein fremdes Schiff (2026-11-21h)', () => {
   });
 
   it('jeder Hardpoint feuert einmal je Raumrunde; das Ziel feuert zurück und greift dann an (2026-11-21i)', () => {
-    let c = placeFoe(flying(), 'T', 'ignore', clock);
+    const placed = placeFoe(flying(), 'T', 'ignore', clock);
+    // Der Kreuzer hat Return Fire gewürfelt (2026-11-30e); ohne das Programm feuerte er nicht zurück.
+    let c: Campaign = { ...placed, flight: { ...placed.flight!, units: placed.flight!.units.map((u, i) => (i === 1 ? { ...u, programs: ['return-fire'] } : u)) } };
     // Alle Würfe 2: 2 + 2 = 4 verfehlt immer.
     const shot = fireAt(c, 0, 1, always(2), clock);
     c = shot.campaign;

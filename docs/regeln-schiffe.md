@@ -63,7 +63,7 @@ dabei.
 | [Kleine Schiffe (Small Craft)](#kleine-schiffe-small-craft) | SR 33–35 | ◐ (die acht Entwürfe als Beiboote der Standardentwürfe, aussetzen, andocken, landen und Reise im System, 2026-11-21b;andocken am Knopf „Andocken“ der Knopfreihe mit Hausregel (2026-11-23c: genug Schub, um den Ort des Mutterschiffs in der nächsten Bewegung zu erreichen, und Platz – Liegeplatz des Entwurfs oder freier Laderaum; aus 100 km dockt es sofort an, weiter weg fliegt es mit der nächsten Bewegung heim), 2026-11-23; einzeln zu kaufen als Beiboot im Laderaum oder eigenständig, 2026-11-21c; ab Werft mit Beam Lasern, feuern im Raumkampf, Trefferzonen der Small Craft, 2026-11-22; Umrüsten mit Lasern, Racks und Sandcastern samt Munition, 2026-11-30; Fittings, Module, Computer und Charter offen) |
 | [Schiffsbegegnungen im System](#schiffsbegegnungen-im-system) | SR 42 | ◐ (bei Abreise und Ankunft mit eigenem Schiff und von Hand, mit Dialog; ohne Small Craft; 2026-11-21h, 2026-11-22b) |
 | [Handel und Gewerbe](#handel-und-gewerbe) | SR 52 | ◐ ✱ (Handel, Schritt 1, 2026-11-27; Stand in [`regeln-handel.md`](regeln-handel.md)) |
-| [Raumkampf](#raumkampf) | SR 39–42 | ◐ ✱ (Laserfeuer, Rückfeuer, Trefferzonen, Schaden, ein fremdes Schiff mit Absicht, 2026-11-21h; Schiffspositionen und Programme mit Ausweichen, Antriebsschaden über den Buchstaben, Schadenskontrolle, 2026-11-22d; Flucht per Sprung, 2026-11-22b; Raketen und Sand mit Magazin, Nachladen, Anti-Missile, ECM 7+ und Munition aus der Werft, 2026-11-30. Ortung, Entern, Dekompression ○) |
+| [Raumkampf](#raumkampf) | SR 39–42 | ◐ ✱ (Laserfeuer, Rückfeuer, Trefferzonen, Schaden, ein fremdes Schiff mit Absicht, 2026-11-21h; Schiffspositionen und Programme mit Ausweichen, Antriebsschaden über den Buchstaben, Schadenskontrolle, 2026-11-22d; Flucht per Sprung, 2026-11-22b; Raketen und Sand mit Magazin, Nachladen, Anti-Missile, ECM 7+ und Munition aus der Werft, 2026-11-30; Software fremder Schiffe gewürfelt – Predict nur Kriegsschiffe und Piraten, Return Fire und Anti-Missile nur Kriegsschiffe, ECM ab 400 t –, 2026-11-30e. Ortung, Entern, Dekompression ○) |
 | [Vektorbewegung (Mayday, Supplement 3)](#vektorbewegung-mayday-supplement-3) | MD, SS3 4–11 | ◐ ✱ (Bewegung mit echter Schwerkraft als Systemflug, 2026-11-18c; Standardrakete 5G6 als gelenkte Einheit, Abfangen auf 2.500 km, Sand als treibende Wolke, 2026-11-30; Raketen aus Bauteilen offen) |
 
 ---
@@ -810,7 +810,8 @@ handelt nicht mehr; Explode: zerstört. Ortung, Entern ○. Raketen und Sand ✔
 Regeln unter *Raumkampf, Stufe 3* in `modell/raum.md`): Start je Hardpoint und Raumrunde, Raketen,
 Sand oder beides; Magazin 3, Nachladen eines Launchers je Raumrunde aus dem Vorrat; Abfangen,
 Anti-Missile, ECM 7+, Sand gegen Raketen 12+ und Detonation am Ende der Feuerphase; −3 je Raumband
-Sand gegen Laser. Seit 2026-11-22d wirken
+Sand gegen Laser, eine Wolke um den Schützen zählt nicht (2026-11-30d: Sand ist nach SR 40 ein
+Verteidigungs-DM des Ziels). Seit 2026-11-22d wirken
 Schiffspositionen und Programme (Target, Predict, Gunner Interact, Maneuver/Evade, Auto-Evade,
 Return Fire; `modell/schiffe.md`). Antriebsschaden ✔ seit 2026-11-27 über den Buchstaben: jeder
 Treffer senkt Maneuver, Jump oder Power Plant um eine Stufe, die Leistung kommt aus dem Drive

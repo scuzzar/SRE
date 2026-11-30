@@ -379,6 +379,8 @@ const FlightSchema = z.object({
         launchedTurrets: z.array(z.number().int().min(0)).optional(),
         /** Die Turrets eines fremden Schiffs (2026-11-30b); `loaded` ist das Magazin von davor (wird verworfen). */
         turrets: z.array(z.object({ type: z.string().min(1), weapons: z.array(z.string().min(1)).max(3), loaded: z.array(z.number().int().min(0)).max(3).optional() })).optional(),
+        /** Die gewürfelten Programme eines fremden Schiffs (2026-11-30e); fehlen in Dateien von vorher. */
+        programs: z.array(z.string().min(1)).optional(),
         loaded: z.array(z.number().int().min(0)).optional(),
         /** Hat in dieser Raumrunde schon zurückgefeuert (2026-11-23). */
         returned: z.boolean().optional(),
@@ -846,6 +848,7 @@ function flightFromFile(flight: z.infer<typeof FlightSchema>): SystemFlight {
       ...(u.interceptSpeed === undefined ? {} : { interceptSpeed: u.interceptSpeed }),
       ...(u.launchedTurrets === undefined ? {} : { launchedTurrets: [...u.launchedTurrets] }),
       ...(u.turrets === undefined ? {} : { turrets: u.turrets.map((t) => (t.loaded === undefined ? { type: t.type, weapons: [...t.weapons] } : withLoaded({ type: t.type, weapons: [...t.weapons] }, t.loaded))) }),
+      ...(u.programs === undefined ? {} : { programs: [...u.programs] }),
       ...(u.returned === undefined ? {} : { returned: u.returned }),
       ...(u.docking === undefined ? {} : { docking: u.docking }),
       ...(u.dockAt === undefined ? {} : { dockAt: u.dockAt }),

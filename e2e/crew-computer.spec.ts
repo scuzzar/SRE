@@ -99,14 +99,21 @@ test('Rechner: Pflicht in der CPU, Umstecken aus dem Blatt und per Zug, Kauf in 
   // Die CPU ist voll; erst wird Target in den Speicher geräumt, dann zieht Navigation hinein.
   await computer(page).locator('.zone.cpu').getByRole('button', { name: /Target/ }).click();
   await page.getByRole('region', { name: 'Target' }).getByRole('button', { name: /Speicher/ }).click();
-  await dragTo(page, computer(page).locator('.zone.archive').getByRole('button', { name: /Navigation/ }), computer(page).locator('.zone.cpu'));
+  // Auf die freie Fläche der CPU (ihren Kopf); auf ein Programm darin gezogen, tauschte es mit ihm.
+  await dragTo(page, computer(page).locator('.zone.archive').getByRole('button', { name: /Navigation/ }), computer(page).locator('.zone.cpu .zone-head'));
   await expect(computer(page).locator('.zone.cpu')).toContainText('Navigation');
   // Ohne Target in der CPU feuert kein Geschütz; die Zeile unter dem Rechnernamen sagt es.
   await expect(computer(page).locator('.comp-warn')).toContainText('Target');
 
-  // In eine volle Ablage lässt sich nichts legen: der Zug wird abgewiesen.
-  await dragTo(page, computer(page).locator('.zone.storage').getByRole('button', { name: /Jump-1/ }), computer(page).locator('.zone.cpu'));
+  // In eine volle Ablage lässt sich nichts legen: der Zug auf ihre freie Fläche (den Kopf) wird abgewiesen.
+  // Auf ein Programm darin gezogen, tauscht es dagegen (siehe unten).
+  await dragTo(page, computer(page).locator('.zone.storage').getByRole('button', { name: /Jump-1/ }), computer(page).locator('.zone.cpu .zone-head'));
   await expect(computer(page).locator('.zone.cpu')).not.toContainText('Jump-1');
+
+  // Auf ein Programm einer anderen Ablage gezogen, tauschen beide (Owner, 30. November 2026): kein freier Platz nötig.
+  await dragTo(page, computer(page).locator('.zone.storage').getByRole('button', { name: /Target/ }), computer(page).locator('.zone.cpu').getByRole('button', { name: /Navigation/ }));
+  await expect(computer(page).locator('.zone.cpu')).toContainText('Target');
+  await expect(computer(page).locator('.zone.storage')).toContainText('Navigation');
 
   // Die Werft: ein Tippen kauft bar aus der Kasse, das neue Programm liegt im Archiv.
   await computer(page).getByRole('button', { name: /Werft/ }).click();
@@ -116,4 +123,54 @@ test('Rechner: Pflicht in der CPU, Umstecken aus dem Blatt und per Zug, Kauf in 
   await expect(yard.getByRole('button', { name: /Auto-Evade/ })).toContainText('an Bord');
   await page.getByRole('button', { name: 'Werft · Software schließen' }).click();
   await expect(computer(page).locator('.zone.archive')).toContainText('Auto-Evade');
+});
+
+/**
+ * Ziehen mit dem Finger wie im Gepäck (Owner, 30. November 2026: „viel smoother“): gleich wischen greift
+ * nicht; kurz halten greift, dann bleibt das Ziehblatt stehen, auch wenn der Finger nach unten wandert,
+ * und am unteren Rand rollt die Liste mit, bis das Ziel zu sehen ist. Echte Touch-Ereignisse über CDP.
+ */
+test('Rechner mit dem Finger: halten, ziehen, die Liste rollt mit, das Ziehblatt bleibt stehen (2026-11-30)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobil', 'Touch nur im Handy-Projekt');
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  await page.goto('/');
+  await openTab(page, 'Schiff');
+  await page.getByRole('tablist', { name: 'Ansichten des Schiffs' }).getByRole('tab', { name: 'Computer', exact: true }).click();
+  const tray = page.locator('section.tray');
+  const stop = await tray.getAttribute('data-stop');
+  const target = computer(page).locator('.zone.cpu').getByRole('button', { name: /Target/ });
+  await target.scrollIntoViewIfNeeded();
+  const a = (await target.boundingBox())!;
+  const x = a.x + a.width / 2;
+  const y = a.y + a.height / 2;
+
+  // Gleich wischen: Das ist Scrollen, nichts wird gegriffen.
+  await touch('touchStart', x, y);
+  for (let i = 1; i <= 6; i++) await touch('touchMove', x, y + i * 12);
+  await expect(page.locator('.drag-ghost')).toHaveCount(0);
+  await touch('touchEnd');
+  await page.waitForTimeout(400);
+
+  // Kurz halten greift; dann nach unten an den Rand der Liste – das Blatt bleibt, die Liste rollt.
+  const b = (await target.boundingBox())!;
+  const top = (await tray.boundingBox())!.y;
+  const body = (await page.locator('.tray-body').boundingBox())!;
+  await touch('touchStart', b.x + b.width / 2, b.y + b.height / 2);
+  await page.waitForTimeout(350);
+  for (let i = 1; i <= 8; i++) await touch('touchMove', b.x + b.width / 2, b.y + b.height / 2 + ((body.y + body.height - 8 - b.y - b.height / 2) * i) / 8);
+  await expect(page.locator('.drag-ghost')).toHaveCount(1);
+  const archive = computer(page).locator('.zone.archive');
+  await expect.poll(async () => { const z = await archive.boundingBox(); return z !== null && z.y + 20 < body.y + body.height; }, { timeout: 8_000 }).toBe(true);
+  expect(Math.abs((await tray.boundingBox())!.y - top)).toBeLessThan(2);
+  // Aus dem Randstreifen heraus, dann steht die Liste; erst jetzt das Archiv anpeilen.
+  await touch('touchMove', b.x + b.width / 2, body.y + body.height / 2);
+  await page.waitForTimeout(150);
+  const z = (await archive.boundingBox())!;
+  await touch('touchMove', z.x + 30, Math.min(z.y + 16, body.y + body.height - 40));
+  await page.waitForTimeout(150);
+  await touch('touchEnd');
+  await expect(page.locator('.drag-ghost')).toHaveCount(0);
+  await expect(archive).toContainText('Target');
+  expect(await tray.getAttribute('data-stop')).toBe(stop);
 });

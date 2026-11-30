@@ -19,6 +19,8 @@ import {
   softwareBlocker,
   standardSoftware,
   stow,
+  swapBlocker,
+  swapPrograms,
   fromCampaignFile,
   toCampaignFile,
   slotUsed,
@@ -87,6 +89,21 @@ describe('Programme in CPU, Speicher und Archiv (2026-11-22d)', () => {
     const platz = plugIn(yacht(c), 'target', 'archive');
     expect(plugIn(platz, 'predict-1', 'cpu').software.find((p) => p.program === 'predict-1')?.slot).toBe('cpu');
     expect(() => plugIn(boot(c), 'maneuver', 'cpu')).toThrow(/keinen Rechner/);
+  });
+
+  it('tauscht zwei Programme, eins auf das andere gezogen (Owner, 30. November 2026)', () => {
+    const c = { ...demo(), ships: demo().ships.map((s) => (s.mother === undefined ? { ...s, software: [...s.software, { program: 'jump-2', slot: 'archive' as const }] } : s)) };
+    const slot = (ship: ReturnType<typeof yacht>, program: string) => ship.software.find((p) => p.program === program)?.slot;
+    // Die CPU ist voll (Maneuver, Target); Target tauscht mit Library aus dem Archiv, ohne freien Platz.
+    const getauscht = swapPrograms(yacht(c), 'target', 'library');
+    expect(slot(getauscht, 'target')).toBe('archive');
+    expect(slot(getauscht, 'library')).toBe('cpu');
+    expect(slotUsed(getauscht, 'cpu')).toBe(2);
+    // In derselben Ablage gibt es nichts zu tauschen; Jump-2 braucht 2 Plätze und passt nicht für Target in die CPU.
+    expect(swapBlocker(yacht(c), 'maneuver', 'target')).toBe('Beide liegen schon in derselben Ablage.');
+    expect(swapBlocker(yacht(c), 'target', 'jump-2')).toBe('Zu wenig Platz in CPU · läuft.');
+    expect(() => swapPrograms(yacht(c), 'target', 'jump-2')).toThrow(/zu wenig Platz/i);
+    expect(swapBlocker(boot(c), 'maneuver', 'target')).toMatch(/keinen Rechner/);
   });
 
   it('kaufen in der Werft: bar aus der Kasse, in den Speicher oder ins Archiv', () => {

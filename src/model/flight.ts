@@ -56,6 +56,11 @@ export interface SpaceUnit {
   readonly launchedTurrets?: readonly number[];
   /** Die Turrets eines fremden Schiffs mit Magazin (Domänenmodell 2026-11-30b), gewürfelt beim Auftauchen. */
   readonly turrets?: readonly Turret[];
+  /**
+   * Die gewürfelten Programme eines fremden Schiffs (Domänenmodell 2026-11-30e): Predict-1/-2, Return
+   * Fire, Anti-Missile, ECM. Fehlt die Liste, hat es keins davon; Maneuver, Target und Launch hat es immer.
+   */
+  readonly programs?: readonly string[];
   /** Das Schiff oder Small Craft der Kampagne; fehlt bei einem fremden Schiff (2026-11-21h). */
   readonly ship?: string;
   /** Fremdes Schiff: Standardentwurf, Name, Absicht (fehlt beim Wrack) und Schaden (2026-11-21h). */

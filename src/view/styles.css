@@ -10362,6 +10362,100 @@ button:disabled {
   top: auto;
   bottom: 2px;
 }
+/* Schmaler Kopf und schlanke Karten im Teil Kampf (Owner, 30. November 2026): Auf halber Höhe des
+   Ziehblatts sollen Karten und Hardpoints zu sehen sein. */
+.space-card-fight .space-battle {
+  margin-top: 2px;
+}
+.rk-card {
+  gap: 2px;
+  align-content: start;
+}
+/* Die Treffer in den Schiffskarten erst auf der Stufe voll (Owner, 30. November 2026); im Desktop-Modus
+   gibt es kein Ziehblatt, dort stehen sie immer. */
+.tray:not([data-stop='full']) .rk-card .space-foe-damage {
+  display: none;
+}
+.rk-card .space-foe-head b {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rk-card .space-foe-stats {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+/* Die Waffen als verbundene Gruppen (Owner, 30. November 2026): eine Gruppe je Hardpoint, vorn die
+   Ziffer des Schiffs, das feuert; die Knöpfe einer Gruppe hängen aneinander wie ein Segmentschalter. */
+.rk-weapons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rk-hp {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.rk-hp > .rk-hp-no {
+  display: flex;
+  align-items: center;
+  padding: 0 7px;
+  border: 0;
+  border-right: 1px solid var(--line-strong);
+}
+.rk-hp > button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 10px;
+  font-size: 14px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.rk-hp > button + button {
+  border-left: 1px solid var(--line-strong);
+}
+.rk-hp > button:disabled {
+  color: var(--dim);
+}
+.rk-hp > button:disabled .rk-hp-need {
+  color: var(--dim);
+}
+.rk-hp:not(:has(> button:enabled)) {
+  border-style: dashed;
+}
+.rk-hp:not(:has(> button:enabled)) > .rk-hp-no {
+  color: var(--dim);
+}
+.rk-hp > button.rk-empty .rk-hp-need {
+  color: var(--gold-bright);
+}
+.rk-done {
+  color: var(--muted);
+}
+.rk-page-count {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  width: 24px;
+  transform: translateY(-50%);
+  text-align: center;
+  font-size: 10px;
+  color: var(--muted);
+}
+.rk-card .space-intent {
+  display: inline-block;
+  padding: 0 5px;
+  font-size: 11px;
+  white-space: nowrap;
+}
 .rk-hardpoints button {
   display: flex;
   align-items: baseline;
@@ -10576,7 +10670,11 @@ button:disabled {
   border-radius: 8px;
   background: var(--raised);
   font-size: 14px;
-  touch-action: none;
+  /* Wischen scrollt, erst kurzes Halten greift (wie im Gepäck, 2026-11-30); kein Textmarkieren beim Halten. */
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   cursor: grab;
 }
 
@@ -10682,7 +10780,11 @@ button:disabled {
   border-radius: 8px;
   background: var(--raised);
   font-size: 13px;
-  touch-action: none;
+  /* Wischen scrollt, erst kurzes Halten greift (wie im Gepäck, 2026-11-30); kein Textmarkieren beim Halten. */
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   cursor: grab;
 }
 
@@ -10694,6 +10796,16 @@ button:disabled {
 .computer .prog.off {
   border-style: dashed;
   color: var(--dim);
+}
+
+/* Ein Programm, auf das ein anderes gezogen wird: es tauscht die Ablage (2026-11-30); rot, wenn nicht. */
+.computer .prog.swap {
+  border-color: var(--gold);
+  background: var(--gold-wash);
+  outline: 2px solid var(--gold);
+}
+.computer .prog.nope {
+  border-color: var(--accent);
 }
 
 .prog-space {

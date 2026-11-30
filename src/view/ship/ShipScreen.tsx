@@ -130,7 +130,9 @@ export function ShipScreen({ view }: { view: Snapshot }) {
   if (field !== undefined) return <div className="screen">{field}</div>;
   // Auf der Raumkarte steht hier die Bedienung des Systemflugs (Owner, 21. November 2026), seit 2026-11-30
   // in den Teilen Flug, Kampf und Schiff; im Teil Schiff der Bereich wie sonst.
-  const tabs = view.space?.flight ? <FlightTabs part={part} battle={battle} onPart={setPart} /> : undefined;
+  // Im Raumkampf steht Raumrunde und Phase im Reiter Kampf (Owner, 30. November 2026: „Kopf weg, Runde im Reiter“).
+  const flight = view.space?.flight;
+  const tabs = flight ? <FlightTabs part={part} battle={battle} round={battle ? `R${flight.round} ${flight.phase === 'fire' ? 'Feuer' : 'Schub'}` : undefined} onPart={setPart} /> : undefined;
   if (view.space && (part !== 'ship' || !view.space.flight)) {
     return (
       <div className="screen">
@@ -856,8 +858,8 @@ function DeckSheet({ name, image, onClose }: { name: string; image: string; onCl
 type FlightTab = 'flight' | 'battle' | 'ship';
 
 /** Der Unterreiter des Systemflugs: Flug, Kampf (nur im Raumkampf) und Schiff (GUI-Handbuch *Systemflug*). */
-function FlightTabs({ part, battle, onPart }: { readonly part: FlightTab; readonly battle: boolean; readonly onPart: (part: FlightTab) => void }) {
-  const parts: readonly { readonly id: FlightTab; readonly name: string }[] = [{ id: 'flight', name: 'Flug' }, ...(battle ? [{ id: 'battle' as const, name: 'Kampf' }] : []), { id: 'ship', name: 'Schiff' }];
+function FlightTabs({ part, battle, round, onPart }: { readonly part: FlightTab; readonly battle: boolean; /** Raumrunde und Phase für den Reiter Kampf, z. B. „R1 Schub“. */ readonly round?: string | undefined; readonly onPart: (part: FlightTab) => void }) {
+  const parts: readonly { readonly id: FlightTab; readonly name: string }[] = [{ id: 'flight', name: 'Flug' }, ...(battle ? [{ id: 'battle' as const, name: round === undefined ? 'Kampf' : `Kampf · ${round}` }] : []), { id: 'ship', name: 'Schiff' }];
   return (
     <div className="sub-tabs" role="tablist" aria-label="Systemflug">
       {parts.map((p) => (

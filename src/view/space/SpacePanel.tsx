@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import type { SpaceUnitView, SpaceView } from '../../controller';
+import type { SpaceLauncherView, SpaceUnitView, SpaceView } from '../../controller';
 import { useGame, useSnapshot } from '../game-context';
+import { HoldButton } from '../HoldButton';
 import { CloseIcon } from '../icons';
 import { ComputerTab, ProgramSheet } from '../ship/ComputerTab';
 
@@ -24,15 +25,20 @@ export function SpaceCard({ space, part = 'flight' }: { space: SpaceView; part?:
   const hidden = useSnapshot().hiddenHints;
   const flight = space.flight;
   const unit = flight?.units[flight.party];
+  const fight = unit !== undefined && part === 'battle' && flight !== undefined && flight.units.some((u) => u.foe);
   return (
-    <section className="field-card scroll space-card" aria-label="Systemflug">
-      <div className="globe-sheet-head" data-tray-peek>
-        <h3>{flight ? `Systemflug · Raumrunde ${flight.round}${space.battle && flight.phase === 'fire' ? ' · Feuer' : ''}` : 'Raumkarte'}</h3>
-        <button type="button" className="icon-button" aria-label="Raumkarte schließen" onClick={() => game.closeSpace()}>
-          <CloseIcon />
-        </button>
-      </div>
-      <p className="globe-sheet-sub">{flight ? `${space.world.name} · seit ${flight.elapsed}` : space.world.name}</p>
+    <section className={`field-card scroll space-card${fight ? ' space-card-fight' : ''}`} aria-label="Systemflug">
+      {/* Im Teil Kampf kein Kopf (Owner, 30. November 2026): Raumrunde und Phase stehen im Reiter, Ort und
+          Dauer im Teil Flug, ✕ oben links auf der Karte; eingeklappt zeigt das Blatt die Schiffskarten. */}
+      {!fight && (
+        <div className="globe-sheet-head" data-tray-peek>
+          <h3>{!flight ? 'Raumkarte' : `Systemflug · Raumrunde ${flight.round}${space.battle && flight.phase === 'fire' ? ' · Feuer' : ''}`}</h3>
+          <button type="button" className="icon-button" aria-label="Raumkarte schließen" onClick={() => game.closeSpace()}>
+            <CloseIcon />
+          </button>
+        </div>
+      )}
+      {!fight && <p className="globe-sheet-sub">{flight ? `${space.world.name} · seit ${flight.elapsed}` : space.world.name}</p>}
       {!flight && space.choices.length > 1 && (
         <div className="chips space-choices" role="group" aria-label="Raumkarte von">
           {space.choices.map((c) => (
@@ -206,133 +212,129 @@ function SpaceBattlePanel({ space }: { space: SpaceView }) {
   const next = (list: number, at: number, set: (n: number) => void) => (list < 2 ? undefined : () => set((at + 1) % list));
   const up = page(mine.length, Math.min(shown, mine.length - 1), setShown);
   const down = next(mine.length, Math.min(shown, mine.length - 1), setShown);
-  const foeUp = target === undefined ? (aimMissile ? () => game.spaceTarget(foes[0]!.index) : undefined) : () => game.spaceTarget(foes[(foes.findIndex((f) => f.index === target.index) + foes.length - 1) % foes.length]!.index);
-  const foeDown = target === undefined ? (aimMissile ? () => game.spaceTarget(foes[0]!.index) : undefined) : () => game.spaceTarget(foes[(foes.findIndex((f) => f.index === target.index) + 1) % foes.length]!.index);
+  // Alle Ziele in einer Reihe (Owner, 30. November 2026): erst die fremden Schiffe, dann die fremden
+  // Raketen; gewählt wird nur hier an der Zielkarte mit ▲/▼.
+  const foeMissiles = flight.ordnance.filter((o) => o.kind === 'missile' && !o.own);
+  const aims = [...foes.map((f) => f.index), ...foeMissiles.map((o) => o.index)];
+  const aimAt = Math.max(0, aims.indexOf(aimMissile?.index ?? target?.index ?? -1));
+  const foeUp = aims.length < 2 ? undefined : () => game.spaceTarget(aims[(aimAt + aims.length - 1) % aims.length]!);
+  const foeDown = aims.length < 2 ? undefined : () => game.spaceTarget(aims[(aimAt + 1) % aims.length]!);
+  const aimCount = aims.length < 2 ? undefined : `${aimAt + 1}/${aims.length}`;
+  const aimName = aimMissile?.name.split(' · ')[0] ?? target?.name;
+  const fireOpen = flight.phase === 'fire';
+  // Die Waffen als eine Reihe verbundener Gruppen (Owner, 30. November 2026): eine Gruppe je Hardpoint,
+  // vorn die Ziffer des Schiffs, das feuert; keine Einteilung nach Schiffen.
+  const groups = mine.flatMap((ship) =>
+    [...new Set([...ship.hardpoints.map((h) => h.turret), ...ship.launchers.map((l) => l.turret)])]
+      .sort((x, y) => x - y)
+      .map((turret) => ({ ship, turret, gun: ship.hardpoints.find((h) => h.turret === turret), launcher: ship.launchers.find((l) => l.turret === turret) })),
+  );
+  // Was ein ganzes Schiff aufhält, steht als Zeile darunter (je Grund einmal); was nur einen Hardpoint
+  // betrifft (gefeuert, leer, ausgefallen), sagt der Titel des Knopfs.
+  const hints = [
+    ...new Set(
+      !fireOpen
+        ? []
+        : groups.flatMap(({ ship, gun, launcher }) =>
+            [gun && !gun.fired ? gun.blocker : undefined, ...(launcher ? [pressOf(launcher, 'missile').blocker, pressOf(launcher, 'sand').blocker] : [])]
+              .filter((b): b is string => b !== undefined && !b.includes('Hardpoint') && b !== 'Erst die Bewegung abwarten.')
+              .map((b) => (mine.length > 1 && !b.includes(ship.name) ? `${ship.name}: ${b}` : b)),
+          ),
+    ),
+  ];
+  const unarmed = mine.filter((ship) => !groups.some((g) => g.ship === ship));
+  const stocked = mine.filter((ship) => ship.launchers.length > 0);
+  const incoming = [...foeMissiles.reduce((m, o) => m.set(o.target ?? '?', (m.get(o.target ?? '?') ?? 0) + 1), new Map<string, number>())];
+  const ownMissiles = flight.ordnance.filter((o) => o.kind === 'missile' && o.own).length;
+  const sandLeft = Math.max(0, ...flight.ordnance.filter((o) => o.kind === 'sand').map((o) => o.rounds ?? 0));
   return (
     <div className="space-battle" aria-label="Raumkampf" ref={box}>
-      <div className="rk-cards">
-        <div className="space-foe rk-card rk-own">
-          <p className="kicker">Mein Schiff</p>
+      {/* Die Karten zeigen nur, was im Kampf zählt (Owner, 30. November 2026): Name, eine Zeile Kennzahlen,
+          Treffer nur, wenn es welche gibt. Mein Schiff blau, das Ziel rot umrandet. */}
+      <div className="rk-cards" data-tray-peek>
+        <div className="space-foe rk-card rk-own" role="group" aria-label="Mein Schiff">
           <p className="space-foe-head">
             <b>
               {own.mark} {own.name}
             </b>
           </p>
-          <p className="space-foe-stats mono">
-            {own.designName} · {own.maxG} G · {own.lasers} Laser · {num(own.speed, 2)} km/s
+          <p className="space-foe-stats">
+            {num(own.speed, 2)} km/s · {own.maxG} G
           </p>
-          {own.damage.length > 0 ? <p className="space-foe-damage">Treffer: {own.damage.join(', ')}</p> : <p className="space-foe-damage muted">keine Treffer</p>}
+          {own.damage.length > 0 && <p className="space-foe-damage">Treffer: {own.damage.join(', ')}</p>}
           <Pager up={up} down={down} label="eigenes Schiff" />
         </div>
         {aimMissile ? (
-          <div className="space-foe rk-card">
-            <p className="kicker">Ziel</p>
-            <div className="space-foe-head">
+          <div className="space-foe rk-card" role="group" aria-label="Ziel" title="Ein Lasertreffer zerstört sie.">
+            <p className="space-foe-head">
               <b>{aimMissile.name}</b>
-              <span className="space-intent intent-greift">Rakete</span>
-            </div>
-            <p className="space-foe-stats mono">
-              → {aimMissile.target ?? '?'} · {num(aimMissile.burn, 1)} G-Runden · {aimMissile.bands} RB · {aimMissile.sight ? 'freie Sicht' : 'verdeckt'}
             </p>
-            <p className="space-foe-damage muted">Ein Lasertreffer zerstört sie.</p>
-            <Pager up={foeUp} down={foeDown} label="fremdes Schiff" />
+            <p className="space-foe-stats">
+              <span className="space-intent intent-greift">Rakete</span> → {aimMissile.target ?? '?'} · {aimMissile.bands} RB{aimMissile.sight ? '' : ' · verdeckt'}
+            </p>
+            <Pager up={foeUp} down={foeDown} label="Ziel" count={aimCount} />
           </div>
         ) : target ? (
-          <div className={`space-foe rk-card${target.wreck ? ' wreck' : ''}`}>
-            <p className="kicker">Ziel</p>
-            <div className="space-foe-head">
+          <div className={`space-foe rk-card${target.wreck ? ' wreck' : ''}`} role="group" aria-label="Ziel" title={target.designName}>
+            <p className="space-foe-head">
               <b>
                 {target.mark} {target.name}
               </b>
-              <span className={`space-intent intent-${target.wreck ? 'wreck' : (target.intent ?? '').split(' ')[0]}`}>{target.wreck ? 'Wrack' : target.intent}</span>
-            </div>
-            <p className="space-foe-stats mono">
-              {target.designName} · {target.maxG} G · {target.lasers} Laser · {target.bands} RB{target.rangeDm !== 0 ? ` (DM ${target.rangeDm})` : ''} · {target.sight ? 'freie Sicht' : 'verdeckt'}
             </p>
-            {target.damage.length > 0 ? <p className="space-foe-damage">Treffer: {target.damage.join(', ')}</p> : <p className="space-foe-damage muted">keine Treffer</p>}
-            <Pager up={foeUp} down={foeDown} label="fremdes Schiff" />
+            <p className="space-foe-stats">
+              <span className={`space-intent intent-${target.wreck ? 'wreck' : (target.intent ?? '').split(' ')[0]}`}>{target.wreck ? 'Wrack' : target.intent}</span> {target.lasers} Laser · {target.bands} RB{target.rangeDm !== 0 ? ` (DM ${target.rangeDm})` : ''}
+              {target.sight ? '' : ' · verdeckt'}
+            </p>
+            {target.damage.length > 0 && <p className="space-foe-damage">Treffer: {target.damage.join(', ')}</p>}
+            <Pager up={foeUp} down={foeDown} label="Ziel" count={aimCount} />
           </div>
         ) : (
           <p className="combat-hint">Kein fremdes Schiff mehr im Ziel.</p>
         )}
       </div>
 
-      <h4 className="section-title">Hardpoints · alle meine Schiffe</h4>
-      <div className="chips rk-hardpoints" role="group" aria-label="Hardpoints">
-        {mine.flatMap((ship) =>
-          ship.hardpoints.map((h) => (
-            <button
-              key={`${ship.index}-${h.turret}`}
-              type="button"
-              disabled={h.blocker !== undefined || flight.phase !== 'fire'}
-              title={flight.phase !== 'fire' ? 'Erst die Bewegung abwarten' : (h.blocker ?? `Feuert auf ${target?.name ?? 'kein Ziel'}`)}
-              onClick={() => game.fireHardpoint(ship.index, h.turret)}
-            >
-              <span className="rk-hp-no mono">{ship.mark.slice(1)}</span>
-              <span>{h.label}</span>
-              <span className="rk-hp-need mono">{h.need}</span>
-              {h.fired && <span className="muted">· gefeuert</span>}
-            </button>
-          )),
-        )}
-      </div>
-
-      {mine.some((s) => s.launchers.length > 0) && (
-        <div className="rk-repair rk-ordnance">
-          <h4 className="section-title">Raketen und Sand · alle meine Schiffe</h4>
-          {mine.flatMap((ship) =>
-            ship.launchers.map((l) => {
-              const hint = flight.phase !== 'fire' ? 'Erst die Bewegung abwarten.' : (l.hasRack ? l.missileBlocker : undefined) ?? (l.hasCaster ? l.sandBlocker : undefined);
-              return (
-                <div key={`launch-${ship.index}-${l.turret}`} className="rk-launcher">
-                  <p className="space-foe-stats mono">
-                    {ship.mark.slice(1)} · Hardpoint {l.turret + 1}: {l.label}
-                  </p>
-                  <div className="chips rk-hardpoints" role="group" aria-label={`Start Hardpoint ${l.turret + 1} ${ship.name}`}>
-                    {l.hasRack && (
-                      <button type="button" disabled={l.missileBlocker !== undefined} title={l.missileBlocker ?? `${l.missiles} schussbereit`} onClick={() => game.launchOrdnance(ship.index, l.turret, 'missile')}>
-                        <span>Rakete starten</span>
-                        <span className="rk-hp-need mono">{l.missiles}</span>
-                      </button>
-                    )}
-                    {l.hasCaster && (
-                      <button type="button" disabled={l.sandBlocker !== undefined} title={l.sandBlocker ?? `${l.sand} schussbereit`} onClick={() => game.launchOrdnance(ship.index, l.turret, 'sand')}>
-                        <span>Sand ausstoßen</span>
-                        <span className="rk-hp-need mono">{l.sand}</span>
-                      </button>
-                    )}
-                    <button type="button" disabled={l.reloadBlocker !== undefined} title={l.reloadBlocker ?? 'Einen Rack oder Sandcaster aus dem Vorrat füllen'} onClick={() => game.reloadHardpoint(ship.index, l.turret)}>
-                      <span>Nachladen</span>
-                    </button>
-                  </div>
-                  {hint !== undefined && <p className="combat-hint">{hint}</p>}
-                </div>
-              );
-            }),
-          )}
-          <p className="combat-hint">
-            Vorrat: {mine.map((s) => `${mine.length > 1 ? `${s.name} ` : ''}${s.stock.missiles} Raketen, ${s.stock.sand} Sandladungen`).join(' · ')}. Raketen fliegen ab der nächsten Bewegung und lenken sich selbst; Nachladen füllt einen Launcher, der Hardpoint feuert dann in dieser Runde nicht.
-          </p>
-        </div>
-      )}
-
-      {flight.ordnance.some((o) => o.kind === 'missile' && !o.own) && (
-        <div className="chips rk-hardpoints" role="group" aria-label="Fremde Raketen als Ziel">
-          {flight.ordnance
-            .filter((o) => o.kind === 'missile' && !o.own)
-            .map((o) => (
-              <button key={o.index} type="button" aria-pressed={flight.target === o.index} title={`${o.name} als Ziel der Laser`} onClick={() => game.spaceTarget(o.index)}>
-                <span>Ziel: {o.name.split(' · ')[0]}</span>
-                <span className="rk-hp-need mono">{o.bands} RB</span>
+      <h4 className="section-title">Waffen</h4>
+      <div className="rk-weapons" role="group" aria-label="Waffen">
+        {groups.map(({ ship, turret, gun, launcher }) => (
+          <div key={`${ship.index}-${turret}`} className="rk-hp" role="group" aria-label={`${ship.name} · Hardpoint ${turret + 1}`}>
+            <span className="rk-hp-no mono" title={ship.name}>
+              {ship.mark.slice(1)}
+            </span>
+            {gun && (
+              <button
+                type="button"
+                disabled={gun.blocker !== undefined || !fireOpen}
+                title={!fireOpen ? 'Erst die Bewegung abwarten' : (gun.blocker ?? `Feuert auf ${aimName ?? 'kein Ziel'}${dmText(ship, gun.label)}`)}
+                onClick={() => game.fireHardpoint(ship.index, turret)}
+              >
+                <span>{gun.label}</span>
+                <span className="rk-hp-need mono">{gun.need}</span>
+                {gun.fired && <span className="rk-done">✓</span>}
               </button>
-            ))}
-        </div>
+            )}
+            {launcher?.hasRack && <LaunchButton launcher={launcher} kind="missile" aim={aimName} onLaunch={() => game.launchOrdnance(ship.index, turret, 'missile')} onReload={() => game.reloadHardpoint(ship.index, turret, 'missile')} />}
+            {launcher?.hasCaster && <LaunchButton launcher={launcher} kind="sand" aim={aimName} onLaunch={() => game.launchOrdnance(ship.index, turret, 'sand')} onReload={() => game.reloadHardpoint(ship.index, turret, 'sand')} />}
+          </div>
+        ))}
+      </div>
+      {hints.map((h) => (
+        <p key={h} className="combat-hint">
+          {h}
+        </p>
+      ))}
+      {stocked.length > 0 && (
+        <p className="combat-hint">
+          Vorrat: {stocked.map((s) => `${stocked.length > 1 ? `${s.mark.slice(1)} · ` : ''}${s.stock.missiles} Raketen, ${s.stock.sand} Sand`).join(' · ')}
+        </p>
       )}
-      {flight.ordnance.length > 0 && (
+      {unarmed.length > 0 && <p className="combat-hint">{unarmed.map((s) => s.name).join(', ')}: keine Waffen.</p>}
+      {(incoming.length > 0 || ownMissiles > 0 || sandLeft > 0) && (
         <p className="combat-hint rk-ordnance-list">
-          {flight.ordnance
-            .map((o) => (o.kind === 'missile' ? `${o.name} → ${o.target ?? '?'} · ${num(o.burn, 1)} G-Runden${o.intercept !== undefined ? ` · abgefangen (${o.intercept.toLocaleString('de-DE')} km)` : ''}` : `${o.name} · noch ${o.rounds} ${o.rounds === 1 ? 'Runde' : 'Runden'}`))
-            .join(' · ')}
+          {[
+            ...incoming.map(([who, n]) => `⚠ ${n} ${n === 1 ? 'Rakete' : 'Raketen'} im Anflug auf ${who}`),
+            ...(ownMissiles > 0 ? [`${ownMissiles} eigene ${ownMissiles === 1 ? 'Rakete' : 'Raketen'} unterwegs`] : []),
+            ...(sandLeft > 0 ? [`Sand hält noch ${sandLeft} ${sandLeft === 1 ? 'Runde' : 'Runden'}`] : []),
+          ].join(' · ')}
         </p>
       )}
 
@@ -358,24 +360,6 @@ function SpaceBattlePanel({ space }: { space: SpaceView }) {
             ],
       )}
 
-      {target && own.fire.length > 0 && (
-        <div className="space-dms">
-          <p>
-            Treffer mit <b>2W6 + DM ≥ 8</b>, je Laser ein Wurf auf {target.name}:
-          </p>
-          <ul>
-            {own.fire.map((w) => (
-              <li key={w.weapon}>
-                {w.count}× {w.weapon}: {w.parts.length === 0 ? '' : `8 ${w.parts.map((p) => `${p.dm < 0 ? '−' : '+'} ${Math.abs(p.dm)} ${p.label}`).join(' ')} → `}
-                <b>{w.need}+</b> auf 2W6
-              </li>
-            ))}
-          </ul>
-          {own.fire.every((w) => w.parts.length === 0) && <p className="muted">Keine DMs: bis 25 Raumbänder ohne Abzug.</p>}
-        </div>
-      )}
-      {mine.some((s) => s.hardpoints.length === 0) && <p className="combat-hint">{mine.filter((s) => s.hardpoints.length === 0).map((s) => s.name).join(', ')} hat keinen Hardpoint mit Laser.</p>}
-
       {/* Der Rechner im Raumkampf (Owner, 30. November 2026): Programme tauschen, etwa Maneuver gegen Launch. */}
       {ship?.ship !== undefined && (
         <div className="rk-computer">
@@ -387,18 +371,59 @@ function SpaceBattlePanel({ space }: { space: SpaceView }) {
   );
 }
 
-/** ▲/▼ an der rechten Kartenseite: blättert durch die Schiffe dieser Seite. */
-function Pager({ up, down, label }: { up: (() => void) | undefined; down: (() => void) | undefined; label: string }) {
+/** ▲/▼ an der rechten Kartenseite: blättert durch die Schiffe dieser Seite; dazwischen, wenn gegeben, „2/4“. */
+function Pager({ up, down, label, count }: { up: (() => void) | undefined; down: (() => void) | undefined; label: string; count?: string | undefined }) {
   if (up === undefined || down === undefined) return null;
   return (
     <>
       <button type="button" className="rk-page" aria-label={`Vorheriges ${label}`} onClick={up}>
         ▲
       </button>
+      {count !== undefined && <span className="rk-page-count mono">{count}</span>}
       <button type="button" className="rk-page down" aria-label={`Nächstes ${label}`} onClick={down}>
         ▼
       </button>
     </>
+  );
+}
+
+/** Was ein Tipp auf Rakete bzw. Sand tut (2026-11-30b): mit Munition starten, leer nachladen; und warum es nicht geht. */
+function pressOf(l: SpaceLauncherView, kind: 'missile' | 'sand'): { readonly empty: boolean; readonly blocker: string | undefined } {
+  const empty = (kind === 'missile' ? l.missiles : l.sand) === 0;
+  if (kind === 'missile' ? !l.hasRack : !l.hasCaster) return { empty, blocker: undefined };
+  return { empty, blocker: empty ? (kind === 'missile' ? l.reloadMissileBlocker : l.reloadSandBlocker) : kind === 'missile' ? l.missileBlocker : l.sandBlocker };
+}
+
+/** Die DMs eines Lasers für den Titel des Knopfs, z. B. „ · 8 − 1 Entfernung → 9+ auf 2W6“. */
+function dmText(ship: SpaceUnitView, label: string): string {
+  const lines = ship.fire.filter((w) => label.endsWith(w.weapon));
+  return lines.map((w) => ` · ${w.parts.length === 0 ? '' : `8 ${w.parts.map((p) => `${p.dm < 0 ? '−' : '+'} ${Math.abs(p.dm)} ${p.label}`).join(' ')} → `}${w.need}+ auf 2W6`).join('');
+}
+
+/**
+ * Rakete oder Sand in der Gruppe eines Hardpoints (Owner, 30. November 2026): Tippen startet; ist das
+ * Magazin leer, lädt Tippen nach; lange drücken lädt immer nach. Kein eigener Knopf zum Nachladen.
+ */
+function LaunchButton({ launcher, kind, aim, onLaunch, onReload }: { launcher: SpaceLauncherView; kind: 'missile' | 'sand'; aim: string | undefined; onLaunch: () => void; onReload: () => void }) {
+  const { empty, blocker } = pressOf(launcher, kind);
+  const reload = kind === 'missile' ? launcher.reloadMissileBlocker : launcher.reloadSandBlocker;
+  const name = kind === 'missile' ? 'Rakete' : 'Sand';
+  const loaded = kind === 'missile' ? launcher.missiles : launcher.sand;
+  const what = empty ? 'Leer: tippen lädt aus dem Vorrat nach' : kind === 'missile' ? `Startet auf ${aim ?? 'kein Ziel'}, fliegt ab der nächsten Bewegung und lenkt sich selbst` : 'Stößt eine Sandwolke aus; sie schützt vor Lasern und Raketen';
+  const title = blocker ?? `${what}${!empty && reload === undefined ? ' · lange drücken: nachladen (der Hardpoint ist dann für diese Runde fertig)' : ''}`;
+  return (
+    <HoldButton
+      className={empty ? 'rk-empty' : ''}
+      disabled={blocker !== undefined && (empty || reload !== undefined)}
+      label={empty ? `${name} nachladen` : `${name} ${kind === 'missile' ? 'starten' : 'ausstoßen'} (${loaded} bereit)`}
+      hint="Lange drücken: nachladen"
+      title={title}
+      onPress={empty ? onReload : onLaunch}
+      onHold={onReload}
+    >
+      <span>{name}</span>
+      <span className="rk-hp-need mono">{empty ? '⟳' : loaded}</span>
+    </HoldButton>
   );
 }
 

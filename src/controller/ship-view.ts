@@ -8,6 +8,7 @@ import {
   crewRoleNames,
   crewRoles,
   fitsIn,
+  swapBlocker,
   hasProgram,
   holderOf,
   minimumSkill,
@@ -259,6 +260,8 @@ export interface ProgramRow {
   readonly mandatory: boolean;
   /** Warum es gerade nicht in die Ablage kann; `undefined`: es passt und die Zeit ist frei. */
   readonly blocked: Readonly<Record<SoftwareSlot, string | undefined>>;
+  /** Warum es nicht mit einem anderen Programm (Schlüssel: dessen id) tauschen kann; `undefined`: es geht (2026-11-30). */
+  readonly swaps: Readonly<Record<string, string | undefined>>;
 }
 
 /** Der Rechner eines Schiffs mit seinen Ablagen; ein Small Craft hat keinen. */
@@ -525,7 +528,8 @@ function computerRow(ship: Ship): VesselSoftwareRow {
           slot === s.slot ? undefined : fitsIn(ship, program.id, slot) ? undefined : 'zu wenig Platz',
         ]),
       ) as Record<SoftwareSlot, string | undefined>;
-      return { id: program.id, name: program.name, slot: s.slot, space: program.space, kind: softwareKinds[program.kind], effect: program.effect, price: program.price, works: worksIn2b(program.id), mandatory: s.program === THRUST_PROGRAM || s.program === TARGET_PROGRAM, blocked };
+      const swaps = Object.fromEntries(onboard(ship).filter((o) => o.program !== s.program).map((o) => [o.program, swapBlocker(ship, s.program, o.program)]));
+      return { id: program.id, name: program.name, slot: s.slot, space: program.space, kind: softwareKinds[program.kind], effect: program.effect, price: program.price, works: worksIn2b(program.id), mandatory: s.program === THRUST_PROGRAM || s.program === TARGET_PROGRAM, blocked, swaps };
     }),
     missing: missingPrograms(ship),
   };

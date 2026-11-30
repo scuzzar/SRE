@@ -27,11 +27,37 @@ export function ComputerTab({ ship, onOpenProgram, onOpenYard }: { readonly ship
   const boats = ship.ship?.computers ?? [];
   const [vessel, setVessel] = useState(0);
   const boat = boats[Math.min(vessel, boats.length - 1)];
+  // Ziele sind die Ablagen (`slot:cpu`) und die Programme selbst (`prog:<id>`, Owner, 30. November 2026):
+  // auf ein Programm einer anderen Ablage gezogen tauschen beide; in derselben Ablage zählt es wie die Ablage.
+  const aim = (program: string, target: string): { readonly swap: string } | { readonly slot: SoftwareSlot } => {
+    if (!target.startsWith('prog:')) return { slot: target.slice(5) as SoftwareSlot };
+    const other = boat?.programs.find((p) => p.id === target.slice(5));
+    const mine = boat?.programs.find((p) => p.id === program);
+    return other === undefined || mine === undefined || other.slot === mine.slot ? { slot: other?.slot ?? mine?.slot ?? 'storage' } : { swap: other.id };
+  };
+  const why = (program: string, target: string): string | undefined => {
+    const row = boat?.programs.find((p) => p.id === program);
+    if (row === undefined) return 'kein Rechner';
+    const to = aim(program, target);
+    return 'swap' in to ? row.swaps[to.swap] : row.blocked[to.slot];
+  };
   const drag = useDrag<string>({
-    onDrop: (program, target) => game.plugProgram(program, target.slice(5) as SoftwareSlot),
-    blocker: (program, target) => (boat === undefined ? 'kein Rechner' : boat.programs.find((p) => p.id === program)?.blocked[target.slice(5) as SoftwareSlot]),
+    onDrop: (program, target) => {
+      const to = aim(program, target);
+      if ('swap' in to) game.swapPrograms(program, to.swap);
+      else game.plugProgram(program, to.slot);
+    },
+    blocker: why,
   });
   if (boat === undefined) return null;
+  // Die Ablage leuchtet, wenn das Gezogene in ihr landet: über ihr selbst oder über einem Programm darin, mit dem es nicht tauscht.
+  const zoneMark = (slot: SoftwareSlot): string => {
+    const d = drag.dragging;
+    if (d?.over === undefined) return '';
+    const to = aim(d.payload, d.over);
+    if ('swap' in to || to.slot !== slot) return '';
+    return d.refused ? ' nope' : ' drop';
+  };
   const gezogene = drag.dragging === undefined ? undefined : boat.programs.find((p) => p.id === drag.dragging?.payload)?.name;
 
   return (
@@ -59,7 +85,7 @@ export function ComputerTab({ ship, onOpenProgram, onOpenYard }: { readonly ship
       ) : (
         <>
           {SLOTS.map(({ slot, label }) => (
-            <div className={`zone ${slot}${drag.dragging?.over === `slot:${slot}` ? (drag.dragging.refused ? ' nope' : ' drop') : ''}`} key={slot} {...drag.target(`slot:${slot}`)}>
+            <div className={`zone ${slot}${zoneMark(slot)}`} key={slot} {...drag.target(`slot:${slot}`)}>
               <div className="zone-head">
                 <span>{label}</span>
                 <span className="spacer" />
@@ -67,7 +93,14 @@ export function ComputerTab({ ship, onOpenProgram, onOpenYard }: { readonly ship
               </div>
               <div className="prog-row">
                 {inSlot(boat, slot).map((p) => (
-                  <span className={`prog${p.slot === 'cpu' ? ' runs' : ''}${p.works ? '' : ' off'}`} role="button" aria-label={`${p.name} in ${label}`} key={p.id} {...drag.props(p.id, () => onOpenProgram(boat.shipId, p.id))}>
+                  <span
+                    className={`prog${p.slot === 'cpu' ? ' runs' : ''}${p.works ? '' : ' off'}${drag.dragging?.over === `prog:${p.id}` && drag.dragging.payload !== p.id ? (drag.dragging.refused ? ' nope' : ' swap') : ''}`}
+                    role="button"
+                    aria-label={`${p.name} in ${label}`}
+                    key={p.id}
+                    {...drag.target(`prog:${p.id}`)}
+                    {...drag.props(p.id, () => onOpenProgram(boat.shipId, p.id))}
+                  >
                     <b>{p.name}</b>
                     <span className="mono prog-space">{p.space}</span>
                     <span className="prog-effect">{p.effect}</span>
@@ -90,7 +123,8 @@ export function ComputerTab({ ship, onOpenProgram, onOpenYard }: { readonly ship
         <div className={`drag-ghost${drag.dragging.refused ? ' refused' : ''}`} style={{ '--ghost-x': `${drag.dragging.x}px`, '--ghost-y': `${drag.dragging.y}px` } as CSSProperties}>
           {gezogene}
           {/* Warum es hier nicht hineinpasst, steht am Finger (2026-11-30), etwa „zu wenig Platz“. */}
-          {drag.dragging.refused && drag.dragging.over !== undefined && <small> · {boat.programs.find((p) => p.id === drag.dragging?.payload)?.blocked[drag.dragging.over.slice(5) as SoftwareSlot]}</small>}
+          {drag.dragging.over !== undefined && 'swap' in aim(drag.dragging.payload, drag.dragging.over) && !drag.dragging.refused && <small> ⇄ {boat.programs.find((p) => `prog:${p.id}` === drag.dragging?.over)?.name}</small>}
+          {drag.dragging.refused && drag.dragging.over !== undefined && <small> · {why(drag.dragging.payload, drag.dragging.over)}</small>}
         </div>
       )}
     </div>
