@@ -21,7 +21,7 @@ const inSlot = (boat: VesselSoftwareRow, slot: SoftwareSlot): readonly ProgramRo
  * Die Detailseiten dazu öffnet der Bereich Schiff, an der Stelle des Bereichs wie die
  * übrigen; `onOpenProgram` nennt das Schiff, `onOpenYard` führt in die Software-Werft.
  */
-export function ComputerTab({ ship, onOpenProgram, onOpenYard }: { readonly ship: ShipView; readonly onOpenProgram: (shipId: string, program: string) => void; readonly onOpenYard: () => void }) {
+export function ComputerTab({ ship, onOpenProgram, onOpenYard }: { readonly ship: ShipView; readonly onOpenProgram: (shipId: string, program: string) => void; /** Ohne: keine Zeile zur Werft (im Raumkampf, 2026-11-30). */ readonly onOpenYard?: () => void }) {
   const game = useGame();
   const boats = ship.ship?.computers ?? [];
   const [vessel, setVessel] = useState(0);
@@ -75,12 +75,14 @@ export function ComputerTab({ ship, onOpenProgram, onOpenYard }: { readonly ship
               </div>
             </div>
           ))}
+          {onOpenYard !== undefined && (
           <button type="button" className="yard-line" onClick={onOpenYard}>
             <b>Werft</b>
             <span className="muted">Software kaufen</span>
             <span className="spacer" />
             <span className="mono">{mcr(ship.funds)}</span>
           </button>
+          )}
         </>
       )}
       {drag.dragging !== undefined && (

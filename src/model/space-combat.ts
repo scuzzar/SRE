@@ -233,10 +233,25 @@ export function plugBlocker(campaign: Campaign, shipId: string, program: string,
   const from = slotOfProgram(shipById(campaign, shipId), program);
   if (from === undefined || from === to) return undefined;
   if (!battleRunning(campaign)) return undefined;
+  // Aufstellung (Owner, 30. November 2026): Bis zur ersten Bewegung nach dem Auftauchen geht alles, auch das Archiv.
+  if (battleSetup(campaign)) return undefined;
   const unit = campaign.flight?.units.find((u) => u.ship === shipId);
   if (unit !== undefined && (unit.firedTurrets?.length ?? 0) > 0) return 'Nach dem eigenen Schuss wird in dieser Raumrunde nichts mehr umgesteckt.';
   if (from === 'archive' || to === 'archive') return 'Im Raumkampf wird nur zwischen CPU und Speicher umgesteckt.';
   return undefined;
+}
+
+/**
+ * Die **Aufstellung** (Owner, 30. November 2026: „quasi in Runde 0 … als Setup“): Im Raumkampf ist es
+ * die Schubphase, solange seit dem Auftauchen der fremden Schiffe noch keine Bewegung lief. Abgeleitet:
+ * Ein fremdes Schiff bekommt beim Auftauchen eine Spur, die nur aus seinem Ort besteht; nach der
+ * ersten Bewegung steht es woanders.
+ */
+export function battleSetup(campaign: Campaign): boolean {
+  const flight = campaign.flight;
+  if (flight === undefined || phaseOf(flight) !== 'thrust' || !battleRunning(campaign)) return false;
+  const same = (a: Vec, b: Vec) => Math.abs(a.x - b.x) < 1e-6 && Math.abs(a.y - b.y) < 1e-6;
+  return flight.units.filter((u) => activeFoe(campaign, u)).every((f) => f.track.every((p) => same(p.position, f.position)));
 }
 
 /** Das Raumband einer Entfernung: Entfernung ÷ 10.000 km, aufgerundet (Hausregel, mindestens 1). */

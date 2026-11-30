@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   endFirePhase,
+  battleSetup,
+  plugSoftware,
   fireHardpoint,
   hardpointBlocker,
   hardpointsOf,
@@ -368,5 +370,23 @@ describe('Antriebsbuchstaben und Schadenskontrolle (Stufe 2b, 2026-11-22d)', () 
     expect(end.flight!.units[1]!.damage!.patched).toEqual([1]);
     expect(end.log.filter((e) => e.kind === 'damageControl')).toEqual([expect.objectContaining({ unit: 'Patrol Cruiser', zone: 'maneuver', dm: 1 })]);
     expect(end.log.at(-1)).toMatchObject({ kind: 'damageControl' });
+  });
+});
+
+describe('Aufstellung und Umstecken im Raumkampf (Owner, 30. November 2026)', () => {
+  it('bis zur ersten Bewegung nach dem Auftauchen geht auch das Archiv; danach nur CPU und Speicher', () => {
+    const base = flying();
+    // Launch liegt im Archiv.
+    const c = { ...base, ships: base.ships.map((s, i) => (i === 0 ? { ...s, software: [{ program: 'maneuver', slot: 'cpu' as const }, { program: 'target', slot: 'cpu' as const }, { program: 'launch', slot: 'archive' as const }] } : s)) };
+    const battle = placeFoe(c, 'A', 'attack', clock);
+    expect(battleSetup(battle)).toBe(true);
+    const ready = plugSoftware(battle, 'launch', 'storage');
+    expect(ready.ships[0]!.software.find((p) => p.program === 'launch')!.slot).toBe('storage');
+    const moved = runRound(battle, clock, always(1)).campaign;
+    expect(battleSetup(moved)).toBe(false);
+    expect(() => plugSoftware(moved, 'launch', 'storage')).toThrow(/CPU und Speicher/);
+    // Ohne Raumkampf geht alles.
+    expect(battleSetup(c)).toBe(false);
+    expect(plugSoftware(c, 'launch', 'storage').ships[0]!.software.find((p) => p.program === 'launch')!.slot).toBe('storage');
   });
 });

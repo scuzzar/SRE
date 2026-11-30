@@ -512,6 +512,12 @@ zarter gestrichelter Kreis in echter Größe; eigene in Gold, fremde in Rot. Ein
 auf der Würfelbühne wie ein Laserschuss (ECM, Sand oder der 1W der Treffer) und blitzt im Ziel auf,
 ohne Strahl.
 
+Ganz unten im Kampfblatt steht der **Computer** (2026-11-30), derselbe Baustein wie im Unterreiter
+Computer des Bereichs Schiff (Ablagen CPU, Speicher, Archiv; Umstecken durch Ziehen oder Antippen),
+ohne die Zeile zur Werft. Darüber eine Zeile, was gerade geht: in der **Aufstellung** (bis zur ersten
+Bewegung nach dem Auftauchen) alles, sonst nur CPU ↔ Speicher vor dem eigenen Schuss. Ein angetipptes
+Programm öffnet seine Detailseite an der Stelle des Blatts.
+
 ### Highport
 
 *Gebaut am 28. November 2026* (Kennzeichen 2026-11-28b; Regeln in

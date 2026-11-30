@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SpaceUnitView, SpaceView } from '../../controller';
-import { useGame } from '../game-context';
+import { useGame, useSnapshot } from '../game-context';
 import { CloseIcon } from '../icons';
+import { ComputerTab, ProgramSheet } from '../ship/ComputerTab';
 
 const num = (n: number, digits = 0) => n.toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
@@ -166,6 +167,9 @@ function targetOf(space: SpaceView): SpaceUnitView | undefined {
  */
 function SpaceBattlePanel({ space }: { space: SpaceView }) {
   const game = useGame();
+  const ship = useSnapshot().ship;
+  // Ein angetipptes Programm öffnet seine Detailseite an der Stelle des Blatts (2026-11-30).
+  const [program, setProgram] = useState<{ readonly shipId: string; readonly id: string } | undefined>(undefined);
   const flight = space.flight!;
   const box = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(0);
@@ -177,6 +181,9 @@ function SpaceBattlePanel({ space }: { space: SpaceView }) {
     if (card) card.scrollTop = 0;
   }, [foes.length]);
   if (foes.length === 0) return null;
+  const compBoat = program === undefined ? undefined : ship?.ship?.computers.find((c) => c.shipId === program.shipId);
+  const opened = program === undefined ? undefined : compBoat?.programs.find((p) => p.id === program.id);
+  if (compBoat !== undefined && opened !== undefined) return <ProgramSheet boat={compBoat} program={opened} onClose={() => setProgram(undefined)} />;
   const own = mine[Math.min(shown, mine.length - 1)]!;
   // Eine fremde Rakete als Ziel der Laser (Owner, 30. November 2026): dann zeigt die Zielkarte sie.
   const aimMissile = flight.ordnance.find((o) => o.index === flight.target && o.kind === 'missile' && !o.own);
@@ -354,6 +361,15 @@ function SpaceBattlePanel({ space }: { space: SpaceView }) {
         </div>
       )}
       {mine.some((s) => s.hardpoints.length === 0) && <p className="combat-hint">{mine.filter((s) => s.hardpoints.length === 0).map((s) => s.name).join(', ')} hat keinen Hardpoint mit Laser.</p>}
+
+      {/* Der Rechner im Raumkampf (Owner, 30. November 2026): Programme tauschen, etwa Maneuver gegen Launch. */}
+      {ship?.ship !== undefined && (
+        <div className="rk-computer">
+          <h4 className="section-title">Computer</h4>
+          <p className="combat-hint">{space.flight?.setup ? 'Aufstellung: Bis zur ersten Bewegung lässt sich alles umstecken, auch aus dem Archiv.' : 'Im Raumkampf nur zwischen CPU und Speicher, und nur bevor das Schiff in dieser Runde gefeuert hat.'}</p>
+          <ComputerTab ship={ship} onOpenProgram={(shipId, id) => setProgram({ shipId, id })} />
+        </div>
+      )}
     </div>
   );
 }
