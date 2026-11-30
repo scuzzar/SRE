@@ -29,7 +29,10 @@ import {
   type SpaceUnit,
   type SystemFlight,
   type Vec,
+  isVessel,
+  withVessel,
 } from './flight';
+import { foeMagazine, MISSILE_G, missileThreat, sandBandsBetween } from './ordnance';
 
 const d6 = (random: Random): number => random.int(1, 6);
 
@@ -100,7 +103,7 @@ export const isCritical = (zone: HitZone) => zone.startsWith('critical') || zone
 const isPatched = (damage: ShipDamage | undefined, at: number) => damage?.patched?.includes(at) === true;
 /** Die Treffer, die wirken: alle außer den geflickten (2026-11-22d). */
 const activeHits = (damage: ShipDamage | undefined): readonly HitZone[] => (damage?.hits ?? []).filter((_, at) => !isPatched(damage, at));
-const count = (damage: ShipDamage | undefined, ...zones: HitZone[]) => activeHits(damage).filter((h) => zones.includes(h)).length;
+export const count = (damage: ShipDamage | undefined, ...zones: HitZone[]) => activeHits(damage).filter((h) => zones.includes(h)).length;
 
 /**
  * Die ausgefallenen Turrets: je Treffer auf Turret oder Weapons das Turret aus `turretsOut`, außer
@@ -154,7 +157,7 @@ export function destroyedBy(damage: ShipDamage | undefined): boolean {
 }
 
 /** Kann das Schiff feuern? Nicht ohne Crew, nicht mit zerstörtem Computer, nicht zerstört; ein Small Craft nicht mit Drive-Treffer (SR 41). */
-function canFire(damage: ShipDamage | undefined): boolean {
+export function canFire(damage: ShipDamage | undefined): boolean {
   return count(damage, 'crew', 'criticalComputer', 'explode', 'drive', 'criticalDrive') === 0;
 }
 
@@ -172,7 +175,7 @@ function workingLasers(design: string, turrets: readonly Turret[], damage: ShipD
 }
 
 /** Die Laser einer Einheit, die jetzt feuern können. */
-function lasersOfUnit(campaign: Campaign, unit: SpaceUnit): readonly { turret: number; weapon: string }[] {
+export function lasersOfUnit(campaign: Campaign, unit: SpaceUnit): readonly { turret: number; weapon: string }[] {
   return workingLasers(designOfUnit(campaign, unit), turretsOfUnit(campaign, unit), damageOfUnit(campaign, unit));
 }
 
@@ -196,6 +199,7 @@ export function designOfUnit(campaign: Campaign, unit: SpaceUnit): string {
 
 /** Die Turrets einer Einheit: die des eigenen Schiffs, beim fremden die seines Entwurfs. */
 export function turretsOfUnit(campaign: Campaign, unit: SpaceUnit): readonly Turret[] {
+  if (!isVessel(unit)) return [];
   return unit.ship !== undefined ? shipById(campaign, unit.ship).turrets : shipDesignOf(designOfUnit(campaign, unit)).turrets;
 }
 
@@ -250,7 +254,7 @@ export function spaceRangeDm(bands: number): number {
 export function encounterBlocker(campaign: Campaign): string | undefined {
   const flight = campaign.flight;
   if (flight === undefined) return 'Es läuft kein Systemflug.';
-  if (flight.units.some((u) => u.ship === undefined)) return 'Es ist schon ein fremdes Schiff da (Stufe 2: höchstens eins).';
+  if (flight.units.some((u) => u.ship === undefined && isVessel(u))) return 'Es ist schon ein fremdes Schiff da (Stufe 2: höchstens eins).';
   if (flight.units[partyIndexOf(flight)]?.crashed) return 'Das Schiff der Gruppe ist aufgeschlagen.';
   return undefined;
 }
@@ -407,9 +411,10 @@ export function placeFoe(campaign: Campaign, design: string, intent: Intent, clo
   const position = { x: own.position.x + km * Math.cos(angle), y: own.position.y + km * Math.sin(angle) };
   const ownName = shipOf(campaign)?.name;
   const name = plan.name === ownName ? `${plan.name} (fremd)` : plan.name;
-  const foe: SpaceUnit = { design: plan.id, name, intent, position, velocity: own.velocity, crashed: false, track: own.track.map(() => ({ position, velocity: own.velocity })) };
+  const loaded = foeMagazine(plan.id);
+  const foe: SpaceUnit = { design: plan.id, name, intent, ...(loaded === undefined ? {} : { loaded }), position, velocity: own.velocity, crashed: false, track: own.track.map(() => ({ position, velocity: own.velocity })) };
   const entry: SpaceBattle = { kind: 'spaceBattle', at: clock.now(), day: campaign.day, foe: name, design: plan.id, intent, ...extra };
-  return { ...campaign, flight: { ...flight, units: [...flight.units, foe] }, log: [...campaign.log, entry] };
+  return { ...campaign, flight: { ...flight, units: withVessel(flight.units, foe) }, log: [...campaign.log, entry] };
 }
 
 /** Warum eine Einheit gar nicht feuern kann: Ziel, Aufschlag, Entfernung und Sichtlinie. */
@@ -429,7 +434,7 @@ function shotBaseBlocker(campaign: Campaign, index: number, target: number): str
 }
 
 /** Das Schiff einer eigenen Einheit; ein fremdes Schiff hat keins (Domänenmodell 2026-11-22d). */
-function shipOfUnit(campaign: Campaign, unit: SpaceUnit): Ship | undefined {
+export function shipOfUnit(campaign: Campaign, unit: SpaceUnit): Ship | undefined {
   return unit.ship === undefined ? undefined : shipById(campaign, unit.ship);
 }
 
@@ -528,6 +533,9 @@ export function fireBlocker(campaign: Campaign, index: number, target: number): 
  * (Domänenmodell 2026-11-22d). Fremde Schiffe haben Maneuver und Target in der CPU, sonst nichts.
  */
 export function unitMaxG(campaign: Campaign, unit: SpaceUnit): number {
+  // Eine Rakete lenkt sich mit höchstens 5 G, solange sie Treibstoff hat; Sand treibt (2026-11-30).
+  if (unit.kind === 'missile') return Math.min(MISSILE_G, unit.burn ?? 0);
+  if (unit.kind === 'sand') return 0;
   const base = maneuverAfter(designOfUnit(campaign, unit), damageOfUnit(campaign, unit));
   const ship = shipOfUnit(campaign, unit);
   if (ship === undefined) return base;
@@ -566,6 +574,8 @@ export function planFoe(campaign: Campaign, scene: Scene, index: number, t: numb
         score += Math.abs(d - ATTACK_KM);
         if (!lineOfSight(scene, s.position, ownPath[at]!.position, t + (at / ROUND_STEPS) * ROUND_SECONDS)) score += 20 * BAND_KM;
       } else score -= d;
+      // ⚑ Der Planer meidet fremde Raketen, die auf ihn zufliegen (2026-11-30).
+      if (at === ROUND_STEPS) score += missileThreat(campaign, scene, index, s.position, t);
     }
     if (score < bestScore - 1e-6) {
       bestScore = score;
@@ -589,6 +599,8 @@ interface Shot {
   readonly predict: number;
   readonly gunnery: number;
   readonly evade: number;
+  /** Raumbänder Sand im Weg (2026-11-30), je −3. */
+  readonly sand: number;
 }
 
 /**
@@ -611,18 +623,19 @@ function shotsOf(campaign: Campaign, flight: SystemFlight, scene: Scene, from: n
   const predict = shooter === undefined ? 0 : predictDm(shooter);
   const target = shipOfUnit(campaign, b);
   const evade = target === undefined ? 0 : evadeDmOf(target, pilotSkillOf(campaign, b));
+  const sand = sandBandsBetween(flight, a.position, b.position);
   return lasersOfUnit(campaign, a)
     .filter(({ turret: at }) => (turret === undefined || at === turret) && !skip.includes(at))
     .map(({ turret: at, weapon }) => {
       const gunnery = shooter !== undefined && usesGunner(shooter) ? gunnerSkillOf(campaign, shooter, at) : 0;
-      const parts = dmPartsOf(weapon, bands, computerHits, noComputer, { predict, gunnery, evade });
-      return { from, to, turret: at, weapon, bands, computerHits, noComputer, predict, gunnery, evade, dm: sumDms(parts) };
+      const parts = dmPartsOf(weapon, bands, computerHits, noComputer, { predict, gunnery, evade, sand });
+      return { from, to, turret: at, weapon, bands, computerHits, noComputer, predict, gunnery, evade, sand, dm: sumDms(parts) };
     });
 }
 
 /** Ein Teil des DM eines Laserschusses (2026-11-21i): wofür und wie viel. */
 export interface SpaceDmPart {
-  readonly reason: 'range' | 'pulse' | 'computer' | 'noComputer' | 'predict' | 'gunnery' | 'evade';
+  readonly reason: 'range' | 'pulse' | 'computer' | 'noComputer' | 'predict' | 'gunnery' | 'evade' | 'sand';
   readonly dm: number;
 }
 
@@ -637,7 +650,7 @@ export function dmPartsOf(
   bands: number,
   computerHits: number,
   noComputer = false,
-  program: { readonly predict?: number; readonly gunnery?: number; readonly evade?: number } = {},
+  program: { readonly predict?: number; readonly gunnery?: number; readonly evade?: number; readonly sand?: number } = {},
 ): readonly SpaceDmPart[] {
   const parts: SpaceDmPart[] = [];
   if (spaceRangeDm(bands) !== 0) parts.push({ reason: 'range', dm: spaceRangeDm(bands) });
@@ -647,8 +660,13 @@ export function dmPartsOf(
   if ((program.predict ?? 0) !== 0) parts.push({ reason: 'predict', dm: program.predict! });
   if ((program.gunnery ?? 0) !== 0) parts.push({ reason: 'gunnery', dm: program.gunnery! });
   if ((program.evade ?? 0) !== 0) parts.push({ reason: 'evade', dm: program.evade! });
+  // Sand im Weg (SE 12, 2026-11-30): −3 je Raumband.
+  if ((program.sand ?? 0) > 0) parts.push({ reason: 'sand', dm: SAND_DM * program.sand! });
   return parts;
 }
+
+/** DM je Raumband Sand im Weg eines Laserschusses (SE 12). */
+export const SAND_DM = -3;
 
 const sumDms = (parts: readonly SpaceDmPart[]) => parts.reduce((n, p) => n + p.dm, 0);
 
@@ -660,6 +678,8 @@ export interface FirePreview {
   readonly predict: number;
   readonly gunner: number;
   readonly evade: number;
+  /** Raumbänder Sand im Weg (2026-11-30). */
+  readonly sand: number;
   readonly weapons: readonly { readonly weapon: string; readonly count: number; readonly parts: readonly SpaceDmPart[]; readonly dm: number; readonly need: number }[];
 }
 
@@ -678,6 +698,7 @@ export function firePreview(campaign: Campaign, from: number, to: number, turret
   const evade = targetShip === undefined ? 0 : evadeDmOf(targetShip, pilotSkillOf(campaign, b));
   // Gunner Interact: die Fertigkeit des Gunners des Hardpoints, der feuert (ohne Gunner 0).
   const gunner = shooter === undefined || !usesGunner(shooter) ? 0 : gunnerSkillOf(campaign, shooter, turret ?? 0);
+  const sand = sandBandsBetween(flight, a.position, b.position);
   const weapons = new Map<string, number>();
   for (const { weapon, turret: at } of lasersOfUnit(campaign, a)) {
     if (turret !== undefined && at !== turret) continue;
@@ -689,8 +710,9 @@ export function firePreview(campaign: Campaign, from: number, to: number, turret
     predict,
     gunner,
     evade,
+    sand,
     weapons: [...weapons].map(([weapon, n]) => {
-      const parts = dmPartsOf(weapon, bands, computerHits, noComputer, { predict, gunnery: gunner, evade });
+      const parts = dmPartsOf(weapon, bands, computerHits, noComputer, { predict, gunnery: gunner, evade, sand });
       return { weapon, count: n, parts, dm: sumDms(parts), need: HIT_TARGET - sumDms(parts) };
     }),
   };
@@ -707,7 +729,7 @@ export function gunnerSkillOf(campaign: Campaign, ship: Ship, turret: number): n
  * kritisch (1W6). Ein Small Craft als Ziel würfelt in seiner Spalte; ohne Computer zählt ein
  * Computer-Treffer als Drive (SE 12, 2026-11-22).
  */
-function rollHits(weapon: string, target: string, random: Random): readonly HitZone[] {
+export function rollHits(weapon: string, target: string, random: Random): readonly HitZone[] {
   const craft = shipDesignOf(target).kind === 'smallCraft';
   const zones: HitZone[] = [];
   for (let k = 0; k < (weapon === 'pulse-laser' ? 2 : 1); k++) {
@@ -720,7 +742,7 @@ function rollHits(weapon: string, target: string, random: Random): readonly HitZ
 }
 
 /** Wendet Trefferzonen auf eine Einheit an: am eigenen Schiff mit Treibstoff und Fracht, Turrets fallen zufällig aus (1W6). */
-function applyHits(campaign: Campaign, index: number, zones: readonly HitZone[], random: Random): Campaign {
+export function applyHits(campaign: Campaign, index: number, zones: readonly HitZone[], random: Random): Campaign {
   if (zones.length === 0) return campaign;
   const flight = activeFlight(campaign);
   const unit = flight.units[index]!;
@@ -806,6 +828,7 @@ function fire(campaign: Campaign, shots: readonly Shot[], random: Random, clock:
       ...(shot.gunnery !== 0 ? { gunnery: shot.gunnery } : {}),
       ...(shot.evade !== 0 ? { evade: shot.evade } : {}),
       ...(returnFire ? { returnFire: true } : {}),
+      ...(shot.sand > 0 ? { sand: shot.sand } : {}),
       hits: zones,
     };
     log.push(entry);

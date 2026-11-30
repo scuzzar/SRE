@@ -104,6 +104,11 @@ import {
   placeFoe,
   endFirePhase,
   fireHardpoint,
+  launchOrdnance,
+  reloadHardpoint,
+  buyAmmunition,
+  type AmmoKind,
+  type LaunchChoice,
   controlDamage,
   repairShip,
   repairSelected,
@@ -2413,6 +2418,11 @@ export class GameController {
     this.inShip(() => plugSoftware(this.campaign, program, slot));
   }
 
+  /** Kauft Munition in der Werft, bar aus der Kasse (2026-11-30). */
+  buyAmmunition(kind: AmmoKind, count: number): void {
+    this.inShip(() => buyAmmunition(this.campaign, kind, count, this.deps.clock));
+  }
+
   /** Kauft ein Softwareprogramm in der Werft, bar aus der Kasse. */
   buyProgram(program: string): void {
     this.inShip(() => buySoftware(this.campaign, program, this.deps.clock));
@@ -3126,7 +3136,7 @@ export class GameController {
     const before = this.campaign.log.length;
     const run = runRound(this.campaign, this.deps.clock, this.deps.random);
     // Feuern fremde Schiffe nach der Bewegung, rollen ihre Würfe, sobald die Bewegung abgespielt ist (2026-11-21i).
-    const volley = run.campaign.log.slice(before).some((e) => e.kind === 'spaceAttack') ? { volley: { from: before, delay: 2200 } } : {};
+    const volley = run.campaign.log.slice(before).some((e) => e.kind === 'spaceAttack' || e.kind === 'missileStrike') ? { volley: { from: before, delay: 2200 } } : {};
     // Im Raumkampf zerstört (2026-11-21h): Der Flug ist zu Ende, das Schiff ausgeblendet.
     if (run.lost) return this.change(run.campaign, { space: { world: space.world }, ...volley, notice: `${ship} ist im Raumkampf zerstört worden. Was aus der Gruppe wird, entscheidet das Spiel.` });
     // Gelandet: Der Flug ist zu Ende, die Gruppe auf dieser Welt; die Raumkarte bleibt offen (Owner, 21. November 2026).
@@ -3222,6 +3232,32 @@ export class GameController {
       const shot = fireHardpoint(this.campaign, ship, target, turret, this.deps.random, this.deps.clock);
       const lost = shot.lost ? { notice: `${shipById(this.campaign, activeFlight(this.campaign).party).name} ist im Raumkampf zerstört worden. Was aus der Gruppe wird, entscheidet das Spiel.` } : {};
       this.change(shot.campaign, { space: without(space, 'run'), volley: { from: before, delay: 0 }, ...lost });
+    } catch (error) {
+      if (!(error instanceof DomainError)) throw error;
+      this.update({ notice: error.message });
+    }
+  }
+
+  /**
+   * Der Hardpoint `turret` des eigenen Schiffs `ship` startet Raketen auf das gewählte Ziel oder stößt
+   * Sand aus – ein Tipp im Blatt (2026-11-30, SR 41).
+   */
+  launchOrdnance(ship: number, turret: number, choice: LaunchChoice): void {
+    const space = this.openSpaceState();
+    const target = choice === 'sand' ? undefined : targetIndex(this.campaign, space);
+    try {
+      this.change(launchOrdnance(this.campaign, ship, turret, choice, target, this.deps.clock), { space: without(space, 'run') });
+    } catch (error) {
+      if (!(error instanceof DomainError)) throw error;
+      this.update({ notice: error.message });
+    }
+  }
+
+  /** Der Hardpoint `turret` des eigenen Schiffs `ship` lädt einen Rack oder Sandcaster aus dem Vorrat nach (2026-11-30). */
+  reloadHardpoint(ship: number, turret: number): void {
+    const space = this.openSpaceState();
+    try {
+      this.change(reloadHardpoint(this.campaign, ship, turret), { space: without(space, 'run') });
     } catch (error) {
       if (!(error instanceof DomainError)) throw error;
       this.update({ notice: error.message });

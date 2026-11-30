@@ -241,6 +241,53 @@ function SpaceBattlePanel({ space }: { space: SpaceView }) {
         )}
       </div>
 
+      {mine.some((s) => s.launchers.length > 0) && (
+        <div className="rk-repair rk-ordnance">
+          <h4 className="section-title">Raketen und Sand · alle meine Schiffe</h4>
+          {mine.flatMap((ship) =>
+            ship.launchers.map((l) => {
+              const hint = flight.phase !== 'fire' ? 'Erst die Bewegung abwarten.' : (l.hasRack ? l.missileBlocker : undefined) ?? (l.hasCaster ? l.sandBlocker : undefined);
+              return (
+                <div key={`launch-${ship.index}-${l.turret}`} className="rk-launcher">
+                  <p className="space-foe-stats mono">
+                    {ship.mark.slice(1)} · Hardpoint {l.turret + 1}: {l.label}
+                  </p>
+                  <div className="chips rk-hardpoints" role="group" aria-label={`Start Hardpoint ${l.turret + 1} ${ship.name}`}>
+                    {l.hasRack && (
+                      <button type="button" disabled={l.missileBlocker !== undefined} title={l.missileBlocker ?? `${l.missiles} schussbereit`} onClick={() => game.launchOrdnance(ship.index, l.turret, 'missile')}>
+                        <span>Rakete starten</span>
+                        <span className="rk-hp-need mono">{l.missiles}</span>
+                      </button>
+                    )}
+                    {l.hasCaster && (
+                      <button type="button" disabled={l.sandBlocker !== undefined} title={l.sandBlocker ?? `${l.sand} schussbereit`} onClick={() => game.launchOrdnance(ship.index, l.turret, 'sand')}>
+                        <span>Sand ausstoßen</span>
+                        <span className="rk-hp-need mono">{l.sand}</span>
+                      </button>
+                    )}
+                    <button type="button" disabled={l.reloadBlocker !== undefined} title={l.reloadBlocker ?? 'Einen Rack oder Sandcaster aus dem Vorrat füllen'} onClick={() => game.reloadHardpoint(ship.index, l.turret)}>
+                      <span>Nachladen</span>
+                    </button>
+                  </div>
+                  {hint !== undefined && <p className="combat-hint">{hint}</p>}
+                </div>
+              );
+            }),
+          )}
+          <p className="combat-hint">
+            Vorrat: {mine.map((s) => `${mine.length > 1 ? `${s.name} ` : ''}${s.stock.missiles} Raketen, ${s.stock.sand} Sandladungen`).join(' · ')}. Raketen fliegen ab der nächsten Bewegung und lenken sich selbst; Nachladen füllt einen Launcher, der Hardpoint feuert dann in dieser Runde nicht.
+          </p>
+        </div>
+      )}
+
+      {flight.ordnance.length > 0 && (
+        <p className="combat-hint rk-ordnance-list">
+          {flight.ordnance
+            .map((o) => (o.kind === 'missile' ? `${o.name} → ${o.target ?? '?'} · ${num(o.burn, 1)} G-Runden${o.intercept !== undefined ? ` · abgefangen (${o.intercept.toLocaleString('de-DE')} km)` : ''}` : `${o.name} · noch ${o.rounds} ${o.rounds === 1 ? 'Runde' : 'Runden'}`))
+            .join(' · ')}
+        </p>
+      )}
+
       {mine.flatMap((ship) =>
         ship.repair === undefined
           ? []

@@ -189,7 +189,7 @@ describe('Raumkampf: ein fremdes Schiff (2026-11-21h)', () => {
     ]);
     expect(dmPartsOf('beam-laser', 51, 0)).toEqual([{ reason: 'range', dm: -5 }]);
     const c = placeFoe(flying(), 'A', 'ignore', clock);
-    expect(firePreview(c, 0, 1)).toEqual({ bands: 7, computerHits: 0, predict: 0, gunner: 0, evade: 0, weapons: [{ weapon: 'beam-laser', count: 1, parts: [], dm: 0, need: 8 }] });
+    expect(firePreview(c, 0, 1)).toEqual({ bands: 7, computerHits: 0, predict: 0, gunner: 0, evade: 0, sand: 0, weapons: [{ weapon: 'beam-laser', count: 1, parts: [], dm: 0, need: 8 }] });
     // Der Schuss hält fest, woraus sein DM kam.
     const shot = fireAt(c, 0, 1, always(2), clock).campaign.log.find((e) => e.kind === 'spaceAttack');
     expect(shot).toMatchObject({ bands: 7, computerHits: 0, dm: 0 });

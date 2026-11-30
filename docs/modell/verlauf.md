@@ -848,3 +848,6 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > `OrdnanceLaunch` und `MissileStrike`; `SpaceAttack` bekommt `sand` und `antiMissile`. Regeln in
 > [`raum.md`](raum.md) unter *Raumkampf, Stufe 3*; Ausschnitt
 > [`changes/2026-11-30-raketen-und-sand.png`](../changes/2026-11-30-raketen-und-sand.png).
+> Gebaut am 30. November 2026 (`model/ordnance.ts`). Im Code heißt die Art eines Starts
+> `OrdnanceLaunch.ordnance`, weil `kind` die Art des Logeintrags ist, und das Ziel einer Rakete ist
+> der Schlüssel der Ziel-Einheit (Id ihres Schiffs, bei fremden ihr Name), wie `party` die Id des Schiffs.

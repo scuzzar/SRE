@@ -12,7 +12,7 @@ import { roll2d6, sum, type Characteristic, type Dice } from './rules';
  * Text einer Notiz oder Deutung, Zeitpunkt und Würfel, bei der Antwort des Orakels dazu die Chance, bei Probe und Angriff DM und Zielwert.
  * Einträge werden nur angehängt, nie geändert; löschen lässt sich ein Eintrag nur ganz.
  */
-export type LogEntry = DiceRoll | CardPick | TaskResult | AttackResult | DamageRoll | Recovery | PatronRoll | RumorRoll | EventResult | SaveRoll | Butchering | TimePassed | MonthEnd | CheckRoll | Journey | SystemJourney | Skimming | SpaceBattle | SpaceAttack | DamageControl | ShipRepair | SpaceBattleEnd | TripDay | GoodsRoll | PriceRoll | EncounterStart | EncounterEnd | Arrival | Note;
+export type LogEntry = DiceRoll | CardPick | TaskResult | AttackResult | DamageRoll | Recovery | PatronRoll | RumorRoll | EventResult | SaveRoll | Butchering | TimePassed | MonthEnd | CheckRoll | Journey | SystemJourney | Skimming | SpaceBattle | SpaceAttack | OrdnanceLaunch | MissileStrike | DamageControl | ShipRepair | SpaceBattleEnd | TripDay | GoodsRoll | PriceRoll | EncounterStart | EncounterEnd | Arrival | Note;
 
 /** Ein Ergebnis: was Orakel, Würfel oder Karte liefern. Nur ein Ergebnis lässt sich deuten. */
 export type LogResult = Exclude<LogEntry, Note>;
@@ -211,6 +211,44 @@ export interface SpaceAttack extends LogEntryBase {
   readonly evade?: number;
   /** Der Schuss war ein Rückfeuer (2026-11-23); fehlt heißt nein. */
   readonly returnFire?: boolean;
+  /** Raumbänder Sand im Weg des Schusses, je −3 (SE 12, 2026-11-30); fehlt heißt keine. */
+  readonly sand?: number;
+  /** Ein Schuss auf eine Rakete mit dem Programm Anti-Missile (SR 40, 2026-11-30); trifft er, ist sie zerstört. Fehlt heißt nein. */
+  readonly antiMissile?: boolean;
+  readonly hits: readonly HitZone[];
+}
+
+/**
+ * Ein Start im Raumkampf (Domänenmodell 2026-11-30, `OrdnanceLaunch`): Hardpoint `turret` der Einheit
+ * `unit` startet `count` Raketen auf `target` oder stößt `count` Sandladungen aus. Die Art heißt hier
+ * `ordnance`, weil `kind` die Art des Logeintrags ist (im Modell: `kind: UnitKind`).
+ */
+export interface OrdnanceLaunch extends LogEntryBase {
+  readonly kind: 'ordnanceLaunch';
+  readonly round: number;
+  readonly unit: string;
+  readonly turret: number;
+  readonly ordnance: 'missile' | 'sand';
+  readonly count: number;
+  readonly target?: string;
+}
+
+/**
+ * Eine abfangende Rakete am Ende der Feuerphase (Domänenmodell 2026-11-30, `MissileStrike`): von
+ * `attacker` auf `target`, nächste Annäherung `distance` km bei `speed` km/s. ECM (2W6, 7+) und
+ * Sand (je 2W6, 12+) können sie aufhalten (`/stopped`); sonst 1W (`dice`) Treffer, bei Kontakt
+ * (unter 100 km) doppelt, je volle 30 km/s einer mehr (`/hitCount`), mit ihren Trefferzonen.
+ */
+export interface MissileStrike extends LogEntryBase {
+  readonly kind: 'missileStrike';
+  readonly round: number;
+  readonly attacker: string;
+  readonly target: string;
+  readonly distance: number;
+  readonly speed: number;
+  readonly ecm?: Dice;
+  readonly sand?: readonly Dice[];
+  readonly dice?: number;
   readonly hits: readonly HitZone[];
 }
 

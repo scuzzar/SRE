@@ -353,3 +353,35 @@ test('Detailseite Schaden: nach dem Kampf Treffer auswählen und in der Werft re
   await expect(yard).toBeVisible();
   await expect(yard.getByRole('tab', { name: 'Mein Schiff', exact: true })).toHaveAttribute('aria-selected', 'true');
 });
+
+test('Raketen und Sand (2026-11-30): Rack einbauen, Munition kaufen, im Raumkampf der Abschnitt mit Start und Nachladen', async ({ page }) => {
+  await page.goto('/');
+  await openHomeGlobe(page);
+  await openTab(page, 'Schiff');
+  await page.getByRole('button', { name: 'Werft', exact: true }).click();
+  const yard = page.getByRole('region', { name: 'Werft' });
+  await yard.getByRole('button', { name: 'Waffe in Hardpoint 1 einbauen' }).click();
+  const fill = page.getByRole('dialog', { name: 'Waffe in Hardpoint 1' });
+  await fill.getByRole('radio', { name: /Missile Rack/ }).click();
+  await fill.getByRole('button', { name: /Einbauen/ }).click();
+  // Ein neuer Rack ist leer; drei Raketen füllen ihn, drei weitere gehen in den Vorrat (SR 33, SR 41).
+  await expect(yard).toContainText('Raketen: 0 schussbereit · 0 im Vorrat · Cr 5.000 je Stück');
+  await yard.getByRole('button', { name: '+3 · Cr 15.000' }).click();
+  await yard.getByRole('button', { name: '+3 · Cr 15.000' }).click();
+  await expect(yard).toContainText('Raketen: 3 schussbereit · 3 im Vorrat');
+  await page.getByRole('button', { name: 'Werft schließen' }).click();
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  const card = page.getByRole('region', { name: 'Systemflug' });
+  await card.getByRole('button', { name: 'Von Hand …' }).click();
+  await card.getByRole('combobox', { name: 'Entwurf des fremden Schiffs' }).selectOption('A');
+  await card.getByRole('combobox', { name: 'Absicht' }).selectOption('ignore');
+  await card.getByRole('button', { name: 'Auftauchen lassen' }).click();
+  await page.getByRole('button', { name: 'Bewegen' }).click();
+  await expect(card).toContainText('· Feuer');
+  const start = page.getByRole('group', { name: /^Start Hardpoint 1/ });
+  await expect(start.getByRole('button', { name: /Rakete starten/ })).toBeDisabled();
+  // Ohne Launch in der CPU startet nichts; der Grund steht als Zeile da (die Yacht hat nur Maneuver und Target).
+  await expect(card).toContainText('Ohne Launch und Target in der CPU startet nichts');
+  await expect(start.getByRole('button', { name: 'Nachladen' })).toBeDisabled();
+  await expect(card).toContainText('Vorrat: 3 Raketen, 0 Sandladungen');
+});

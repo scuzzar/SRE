@@ -1,7 +1,7 @@
 import type { EncounterEndItem, LogItem, TimeItem, TripDayItem } from '../../controller';
 
 /** Was zu einem Kampf gehört und im Log zu einer Zeile gefaltet wird (Owner, 28. November 2026). */
-export const COMBAT_KINDS: ReadonlySet<LogItem['kind']> = new Set(['attack', 'damage', 'spaceBattle', 'spaceAttack', 'damageControl', 'spaceBattleEnd']);
+export const COMBAT_KINDS: ReadonlySet<LogItem['kind']> = new Set(['attack', 'damage', 'spaceBattle', 'spaceAttack', 'ordnanceLaunch', 'missileStrike', 'damageControl', 'spaceBattleEnd']);
 
 /** Was unterwegs geschah, für die Zeile einer Reise (Owner, 29. November 2026): „3 Begegnungen · 1 Kampf · 1 NSC gestorben“. */
 export function travelStats(items: readonly LogItem[]): string {

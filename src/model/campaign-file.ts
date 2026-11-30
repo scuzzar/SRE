@@ -14,7 +14,7 @@ import { checkJourney } from './travel';
 import { checkSystemJourney } from './system-journey';
 import { START_DAY } from './time';
 import { checkOf, encounterChecks } from './encounter-check';
-import { checkInterprets, checkKinds, isRandomEvent, physical, recoveryKinds, strikes, withQuestion, type AttackResult, type Butchering, type CardPick, type CheckRoll, type GoodsRoll, type PriceRoll, type Journey, type SystemJourney, type SpaceBattle, type SpaceAttack, type DamageControl, type ShipRepair, type DamageRoll, type LogEntry, type Note, type Recovery, type TripDay, type EncounterStart, type EncounterEnd, type Arrival } from './log';
+import { checkInterprets, checkKinds, isRandomEvent, physical, recoveryKinds, strikes, withQuestion, type AttackResult, type Butchering, type CardPick, type CheckRoll, type GoodsRoll, type PriceRoll, type Journey, type SystemJourney, type SpaceBattle, type SpaceAttack, type DamageControl, type OrdnanceLaunch, type MissileStrike, type ShipRepair, type DamageRoll, type LogEntry, type Note, type Recovery, type TripDay, type EncounterStart, type EncounterEnd, type Arrival } from './log';
 import { checkRecovery } from './wounds';
 import { missionStates, validateMissions, type Mission, type MissionPlace } from './mission';
 import { armorClasses, computerModelOf, encounterTypeOf, entryOf, eventFocusOf, itemOf, oddsOf, patronOf, ranges, ref, shipDesignOf, slotOfEntry, softwareOf, weaponOf } from './reference';
@@ -165,7 +165,9 @@ const LogEntrySchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('priceRoll'), at, day, place, world: z.string().min(1), sale: z.boolean(), dice, tradeDm: z.number().int(), skillDm: z.number().int(), brokerDm: z.number().int().min(0).max(4), offer: z.number().int().min(0).optional(), lot: z.string().min(1).optional(), helper: z.string().min(1).optional(), good: z.number().int() }),
   z.object({ kind: z.literal('skimming'), at, day, place, giant: z.string().min(1), ship: z.string().min(1), tons: z.number().positive() }),
   z.object({ kind: z.literal('spaceBattle'), at, day, place, foe: z.string().min(1), design: z.string().min(1), intent: z.enum(intents), encounter: dice.optional(), reaction: dice.optional(), attack: dice.optional(), occasion: z.enum(['departure', 'arrival']).optional(), jumpTo: z.string().min(1).optional(), travelTo: z.string().min(1).optional() }),
-  z.object({ kind: z.literal('spaceAttack'), at, day, place, round: z.number().int().min(1), attacker: z.string().min(1), target: z.string().min(1), turret: z.number().int().min(0), weapon: z.string().min(1), dice, dm: z.number().int(), bands: z.number().int().min(1).optional(), computerHits: z.number().int().min(0).optional(), noComputer: z.boolean().optional(), predict: z.number().int().optional(), gunnery: z.number().int().optional(), evade: z.number().int().optional(), returnFire: z.boolean().optional(), hits: z.array(z.enum(hitZones)).max(4) }),
+  z.object({ kind: z.literal('spaceAttack'), at, day, place, round: z.number().int().min(1), attacker: z.string().min(1), target: z.string().min(1), turret: z.number().int().min(0), weapon: z.string().min(1), dice, dm: z.number().int(), bands: z.number().int().min(1).optional(), computerHits: z.number().int().min(0).optional(), noComputer: z.boolean().optional(), predict: z.number().int().optional(), gunnery: z.number().int().optional(), evade: z.number().int().optional(), returnFire: z.boolean().optional(), sand: z.number().int().min(1).optional(), antiMissile: z.boolean().optional(), hits: z.array(z.enum(hitZones)).max(4) }),
+  z.object({ kind: z.literal('ordnanceLaunch'), at, day, place, round: z.number().int().min(1), unit: z.string().min(1), turret: z.number().int().min(0), ordnance: z.enum(['missile', 'sand']), count: z.number().int().min(1).max(3), target: z.string().min(1).optional() }),
+  z.object({ kind: z.literal('missileStrike'), at, day, place, round: z.number().int().min(1), attacker: z.string().min(1), target: z.string().min(1), distance: z.number().min(0), speed: z.number().min(0), ecm: dice.optional(), sand: z.array(dice).optional(), dice: z.number().int().min(1).max(6).optional(), hits: z.array(z.enum(hitZones)) }),
   z.object({ kind: z.literal('shipRepair'), at, day, place, ship: z.string().min(1), by: z.string().min(1), dice, dm: z.number().int(), zone: z.enum(hitZones), yard: z.boolean() }),
   z.object({ kind: z.literal('damageControl'), at, day, place, round: z.number().int().min(1), unit: z.string().min(1), dice, dm: z.number().int(), zone: z.enum(hitZones), by: z.string().min(1).optional() }),
   z.object({ kind: z.literal('spaceBattleEnd'), at, day, place, foe: z.string().min(1), outcome: z.enum(battleOutcomes) }),
@@ -365,6 +367,17 @@ const FlightSchema = z.object({
         /** Die Hardpoints, die in dieser Raumrunde schon gefeuert haben (2026-11-23); `fired` ist die alte Angabe. */
         firedTurrets: z.array(z.number().int().min(0)).optional(),
         fired: z.boolean().optional(),
+        /** Raketen und Sandwolken (2026-11-30). */
+        kind: z.enum(['missile', 'sand']).optional(),
+        target: z.string().min(1).optional(),
+        own: z.boolean().optional(),
+        launchedRound: z.number().int().min(1).optional(),
+        burn: z.number().min(0).optional(),
+        sandCrossed: z.number().int().min(0).optional(),
+        interceptKm: z.number().min(0).optional(),
+        interceptSpeed: z.number().min(0).optional(),
+        launchedTurrets: z.array(z.number().int().min(0)).optional(),
+        loaded: z.array(z.number().int().min(0)).optional(),
         /** Hat in dieser Raumrunde schon zurückgefeuert (2026-11-23). */
         returned: z.boolean().optional(),
         /** Der Andockflug: die Einheit steuert in der nächsten Bewegung ihr Mutterschiff an (2026-11-23c). */
@@ -402,7 +415,10 @@ const ShipSchema = z.object({
   /** Die besetzten Posten (2026-11-22d); fehlt die Liste, ist jeder Posten des Schiffs frei. */
   crew: z.array(z.object({ post: CrewRoleSchema, turret: z.number().int().min(0).optional(), who: z.string().min(1).optional() })).optional(),
   /** Die Turrets (2026-11-21g); fehlen in Dateien von vorher: dann die des Entwurfs. */
-  turrets: z.array(z.object({ type: z.string().min(1), weapons: z.array(z.string().min(1)).max(3) })).optional(),
+  turrets: z.array(z.object({ type: z.string().min(1), weapons: z.array(z.string().min(1)).max(3), loaded: z.array(z.number().int().min(0)).max(3).optional() })).optional(),
+  /** Der Munitionsvorrat (2026-11-30); fehlt heißt 0. */
+  missiles: z.number().int().min(0).optional(),
+  sand: z.number().int().min(0).optional(),
   damage: DamageSchema.optional(),
   place: PlaceSchema.optional(),
   mother: z.string().min(1).optional(),
@@ -675,7 +691,7 @@ function readCampaignFile(text: string, id: CampaignId, stampOf: (file: { readon
         const { cargo, ...ship } = s;
         // Fracht von vor den Ladungen (2026-11-27): eine Ladung ohne Ziel, die nie Geld bringt.
         const hold = s.hold?.map((c) => stripped(c) as Cargo) ?? legacyHold(cargo, (s.place === undefined ? undefined : placeFromFile(s.place).world) ?? (file.location === undefined ? undefined : placeFromFile(file.location).world) ?? firstWorldOf(file.hexes.map(hexOf)));
-        return stripped({ ...ship, hold: hold.length === 0 ? undefined : hold, fares: s.fares?.length ? s.fares.map((f) => ({ ...f })) : undefined, mailContract: s.mailContract === true ? true : undefined, builtDay: s.builtDay ?? file.day, serviceShip: s.serviceShip === true || (s.builtDay === undefined && legacyServiceShip(s)) ? true : undefined, turrets: turretsFromFile(s), software: softwareFromFile(s), crew: crewFromFile(s, characters), aboard: s.aboard === true ? true : undefined, inOrbit: s.inOrbit === true ? true : undefined, inHold: s.inHold === true ? true : undefined, ...(s.place === undefined ? {} : { place: placeFromFile(s.place) }) }) as Ship;
+        return stripped({ ...ship, hold: hold.length === 0 ? undefined : hold, fares: s.fares?.length ? s.fares.map((f) => ({ ...f })) : undefined, mailContract: s.mailContract === true ? true : undefined, missiles: s.missiles ? s.missiles : undefined, sand: s.sand ? s.sand : undefined, builtDay: s.builtDay ?? file.day, serviceShip: s.serviceShip === true || (s.builtDay === undefined && legacyServiceShip(s)) ? true : undefined, turrets: turretsFromFile(s), software: softwareFromFile(s), crew: crewFromFile(s, characters), aboard: s.aboard === true ? true : undefined, inOrbit: s.inOrbit === true ? true : undefined, inHold: s.inHold === true ? true : undefined, ...(s.place === undefined ? {} : { place: placeFromFile(s.place) }) }) as Ship;
       }),
       ...(file.markets === undefined || file.markets.length === 0 ? {} : { markets: file.markets.map((m) => ({ ...m, goods: [...m.goods], purchases: [...m.purchases], sales: [...m.sales], bought: m.bought.map((b) => ({ ...b })), freight: m.freight.map((f) => ({ to: f.to, dice: f.dice.map((d) => (d === null ? null : [...d])), dm: f.dm, lots: f.lots.map((l) => ({ ...l })) })), passengers: m.passengers.map((p) => ({ ...p, highDice: [...p.highDice], middleDice: [...p.middleDice], lowDice: [...p.lowDice] })), messages: m.messages.map((x) => ({ to: x.to, dice: [x.dice[0], x.dice[1]] as const, die: x.die, taken: x.taken })) })) as Market[] }),
       stash: file.stash.map((p) => stripped({ ...p, ...(p.parked === undefined ? {} : { parked: placeFromFile(p.parked) }) }) as Possession),
@@ -818,6 +834,16 @@ function flightFromFile(flight: z.infer<typeof FlightSchema>): SystemFlight {
       // Die Hardpoints, die in dieser Raumrunde schon gefeuert haben (2026-11-23). Dateien von vorher
       // kannten nur `fired`; beim Laden darf jede Einheit wieder feuern.
       ...(u.firedTurrets === undefined ? {} : { firedTurrets: [...u.firedTurrets] }),
+      ...(u.kind === undefined ? {} : { kind: u.kind }),
+      ...(u.target === undefined ? {} : { target: u.target }),
+      ...(u.own === true ? { own: true } : {}),
+      ...(u.launchedRound === undefined ? {} : { launchedRound: u.launchedRound }),
+      ...(u.burn === undefined ? {} : { burn: u.burn }),
+      ...(u.sandCrossed ? { sandCrossed: u.sandCrossed } : {}),
+      ...(u.interceptKm === undefined ? {} : { interceptKm: u.interceptKm }),
+      ...(u.interceptSpeed === undefined ? {} : { interceptSpeed: u.interceptSpeed }),
+      ...(u.launchedTurrets === undefined ? {} : { launchedTurrets: [...u.launchedTurrets] }),
+      ...(u.loaded === undefined ? {} : { loaded: [...u.loaded] }),
       ...(u.returned === undefined ? {} : { returned: u.returned }),
       ...(u.docking === undefined ? {} : { docking: u.docking }),
       ...(u.dockAt === undefined ? {} : { dockAt: u.dockAt }),
@@ -919,6 +945,10 @@ function fileEntryOf(entry: WithoutDay<FileEntry>): LogEntry {
       return stripped({ ...entry, hits: [...entry.hits] }) as SpaceAttack;
     case 'damageControl':
       return stripped(entry) as DamageControl;
+    case 'ordnanceLaunch':
+      return stripped(entry) as OrdnanceLaunch;
+    case 'missileStrike':
+      return stripped({ ...entry, hits: [...entry.hits], ...(entry.sand === undefined ? {} : { sand: entry.sand.map((d) => [d[0], d[1]] as const) }) }) as MissileStrike;
     case 'shipRepair':
       return stripped(entry) as ShipRepair;
     case 'tripDay':

@@ -59,6 +59,14 @@ import {
   type Skimming,
   type SpaceBattle,
   type SpaceAttack,
+  type OrdnanceLaunch,
+  type MissileStrike,
+  ECM_TARGET,
+  SAND_STOP,
+  SPEED_PER_HIT,
+  contactAt,
+  strikeHits,
+  strikeStopped,
   type SpaceBattleEnd,
   type DamageControl,
   type ShipRepair,
@@ -233,6 +241,8 @@ export interface SpaceAttackItem {
   readonly hits: readonly string[];
   /** Der Schuss war ein Rückfeuer (2026-11-23). */
   readonly returnFire?: boolean;
+  /** Ein Schuss auf eine Rakete (Anti-Missile, 2026-11-30): ein Treffer zerstört sie. */
+  readonly antiMissile?: boolean;
 }
 
 /** Schadenskontrolle im Log (SR 42, 2026-11-22d): wer an welchem Treffer flickte, mit Wurf und Erfolg. */
@@ -310,7 +320,9 @@ export function dmLines(parts: readonly SpaceDmPart[], bands: number, computerHi
                 ? 'Gunner'
                 : p.reason === 'evade'
                   ? 'Ausweichen'
-                  : `Computer-Treffer${computerHits > 1 ? ` ×${computerHits}` : ''}`,
+                  : p.reason === 'sand'
+                    ? `Sand ${-p.dm / 3} RB`
+                    : `Computer-Treffer${computerHits > 1 ? ` ×${computerHits}` : ''}`,
     dm: p.dm,
   }));
 }
@@ -340,11 +352,54 @@ export function spaceAttackItem(entry: SpaceAttack): SpaceAttackItem {
             ...(entry.predict === undefined ? {} : { predict: entry.predict }),
             ...(entry.gunnery === undefined ? {} : { gunnery: entry.gunnery }),
             ...(entry.evade === undefined ? {} : { evade: entry.evade }),
+            ...(entry.sand === undefined ? {} : { sand: entry.sand }),
           }),
           entry.bands,
           entry.computerHits ?? 0,
         );
-  return { kind: 'spaceAttack', at: entry.at, round: entry.round, attacker: entry.attacker, target: entry.target, turret: entry.turret, weapon: shipWeaponOf(entry.weapon).name, dice: entry.dice, dm: entry.dm, parts, need: HIT_TARGET - entry.dm, total, hit: total >= HIT_TARGET, hits: entry.hits.map((h) => hitZoneNames[h]), ...(entry.returnFire === true ? { returnFire: true } : {}) };
+  return { kind: 'spaceAttack', at: entry.at, round: entry.round, attacker: entry.attacker, target: entry.target, turret: entry.turret, weapon: shipWeaponOf(entry.weapon).name, dice: entry.dice, dm: entry.dm, parts, need: HIT_TARGET - entry.dm, total, hit: total >= HIT_TARGET, hits: entry.hits.map((h) => hitZoneNames[h]), ...(entry.returnFire === true ? { returnFire: true } : {}), ...(entry.antiMissile === true ? { antiMissile: true } : {}) };
+}
+
+/** Ein Start im Log (2026-11-30): „Yacht startet 2 Raketen auf Pirat (Hardpoint 1)“. */
+export interface OrdnanceLaunchItem {
+  readonly kind: 'ordnanceLaunch';
+  readonly at: string;
+  readonly round: number;
+  readonly head: string;
+}
+
+export function ordnanceLaunchItem(entry: OrdnanceLaunch): OrdnanceLaunchItem {
+  const what = entry.ordnance === 'missile' ? (entry.count === 1 ? 'eine Rakete' : `${entry.count} Raketen`) : entry.count === 1 ? 'eine Sandladung' : `${entry.count} Sandladungen`;
+  const head = entry.ordnance === 'missile' ? `${entry.unit} startet ${what} auf ${entry.target ?? '?'}` : `${entry.unit} stößt ${what} aus`;
+  return { kind: 'ordnanceLaunch', at: entry.at, round: entry.round, head: `${head} (Hardpoint ${entry.turret + 1})` };
+}
+
+/** Eine abfangende Rakete im Log (2026-11-30): Abwehr, Würfel und Treffer. */
+export interface MissileStrikeItem {
+  readonly kind: 'missileStrike';
+  readonly at: string;
+  readonly round: number;
+  readonly attacker: string;
+  readonly target: string;
+  readonly stopped: boolean;
+  readonly hitCount: number;
+  readonly hits: readonly string[];
+  /** Die Würfel für die Würfelbühne: ECM, sonst der letzte Sandwurf, sonst der 1W der Treffer. */
+  readonly dice: readonly number[];
+  /** In Zahlen: Annäherung, ECM, Sand, 1W, Kontakt und Geschwindigkeit. */
+  readonly detail: string;
+}
+
+export function missileStrikeItem(entry: MissileStrike): MissileStrikeItem {
+  const parts = [`Runde ${entry.round}`, `Annäherung ${entry.distance.toLocaleString('de-DE')} km bei ${entry.speed.toLocaleString('de-DE')} km/s`];
+  if (entry.ecm) parts.push(`ECM ${entry.ecm[0]} + ${entry.ecm[1]} = ${entry.ecm[0] + entry.ecm[1]} (${ECM_TARGET}+${entry.ecm[0] + entry.ecm[1] >= ECM_TARGET ? ', verpufft' : ''})`);
+  for (const d of entry.sand ?? []) parts.push(`Sand ${d[0]} + ${d[1]} = ${d[0] + d[1]} (${SAND_STOP}+${d[0] + d[1] >= SAND_STOP ? ', unschädlich' : ''})`);
+  if (entry.dice !== undefined) {
+    const bonus = Math.floor(entry.speed / SPEED_PER_HIT);
+    parts.push(`1W ${entry.dice}${contactAt(entry.distance) ? ' × 2 (Kontakt)' : ''}${bonus > 0 ? ` + ${bonus} (Geschwindigkeit)` : ''} = ${strikeHits(entry)} Treffer`);
+  }
+  if (entry.hits.length > 0) parts.push(entry.hits.map((h) => hitZoneNames[h]).join(', '));
+  return { kind: 'missileStrike', at: entry.at, round: entry.round, attacker: entry.attacker, target: entry.target, stopped: strikeStopped(entry), hitCount: strikeHits(entry), hits: entry.hits.map((h) => hitZoneNames[h]), dice: entry.dice !== undefined ? [entry.dice] : entry.sand?.length ? [...entry.sand.at(-1)!] : entry.ecm ? [...entry.ecm] : [], detail: parts.join(' · ') };
 }
 
 export function spaceBattleEndItem(entry: SpaceBattleEnd): SpaceBattleEndItem {
@@ -577,7 +632,7 @@ export interface MonthEndItem {
   readonly total: number;
 }
 
-const costNames: Record<Exclude<ShipCost, 'price' | 'armament' | 'repair' | 'software' | 'goods' | 'payoff'>, string> = { rate: 'Rate', fuel: 'Treibstoff', berthing: 'Liegegebühren', lifeSupport: 'Lebenserhaltung', handling: 'Teilkaufgebühren', broker: 'Makler', lottery: 'Low Lottery' };
+const costNames: Record<Exclude<ShipCost, 'price' | 'armament' | 'repair' | 'software' | 'ammunition' | 'goods' | 'payoff'>, string> = { rate: 'Rate', fuel: 'Treibstoff', berthing: 'Liegegebühren', lifeSupport: 'Lebenserhaltung', handling: 'Teilkaufgebühren', broker: 'Makler', lottery: 'Low Lottery' };
 
 export function monthEndItem(campaign: Campaign, entry: MonthEnd): MonthEndItem {
   const costs = costsOf(campaign, entry).map((c) => c.booking);

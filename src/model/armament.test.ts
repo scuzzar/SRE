@@ -15,8 +15,9 @@ describe('Bewaffnung in der Werft (2026-11-21g)', () => {
     expect(demo().ships[0]!.turrets).toEqual([{ type: 'double', weapons: [] }]);
     const patrol = addShip(demo(), 'T', undefined).ship;
     expect(patrol.turrets).toEqual([
-      { type: 'triple', weapons: ['beam-laser', 'beam-laser', 'missile-rack'] },
-      { type: 'triple', weapons: ['beam-laser', 'beam-laser', 'missile-rack'] },
+      // Ab Werft sind die Racks voll (⚑ 2026-11-30).
+      { type: 'triple', weapons: ['beam-laser', 'beam-laser', 'missile-rack'], loaded: [0, 0, 3] },
+      { type: 'triple', weapons: ['beam-laser', 'beam-laser', 'missile-rack'], loaded: [0, 0, 3] },
     ]);
     expect(addShip(demo(), 'A', undefined).ship.turrets).toEqual([]);
   });

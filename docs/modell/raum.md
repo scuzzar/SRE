@@ -148,7 +148,7 @@ der Owner entscheidet sie mit dem Ausprobieren.
   Programme in der CPU des Schützen und des Ziels (Stufe 2b, 2026-11-23a): ohne **Target** kein Schuss
   eines Turrets, **Predict** und die Fertigkeit des Gunners (**Gunner Interact**) als DM des Schusses,
   das Ausweichprogramm des Ziels als sein Verteidigungs-DM. Missile Racks und
-  Sandcaster feuern noch nicht (Stufe 3). Der Schaden einer Salve wirkt erst nach allen ihren
+  Sandcaster starten seit Stufe 3 (siehe unten). Der Schaden einer Salve wirkt erst nach allen ihren
   Würfen.
 - **DMs erklären** (freigegeben am 21. November 2026, Kennzeichen 2026-11-21i). Zu jedem Hardpoint
   gehört der Zielwert auf 2W6 (8 − DM) und jeder DM mit seinem Grund (Entfernung mit Raumbändern,

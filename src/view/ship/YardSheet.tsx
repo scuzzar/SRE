@@ -164,6 +164,27 @@ export function YardSheet({
                     <YardHint id="yardArmament" hidden={hiddenHints.includes('yardArmament')} text="Einbauen bucht den Preis aus der Kasse, ohne Kredit. Ausbauen bringt nichts zurück. Preise nach SE 10." />
                   </>
                 )}
+                {boat.ammo !== undefined && (
+                  <>
+                    <h2 className="section-title">Munition</h2>
+                    {boat.ammo.map((a) => (
+                      <div key={a.kind} className="yard-ammo">
+                        <p className="yard-hold muted mono">
+                          {a.name}: {a.ready} schussbereit · {a.stock} im Vorrat · {price(a.price)} je Stück
+                        </p>
+                        <div className="yard-chips">
+                          {([1, 3] as const).map((n, i) => (
+                            <button key={n} type="button" className="yard-chip add" disabled={a.blockers[i] !== undefined} title={a.blockers[i]} onClick={() => game.buyAmmunition(a.kind, n)}>
+                              +{n} · {price(n * a.price)}
+                            </button>
+                          ))}
+                        </div>
+                        {a.blockers[0] !== undefined && boat.armamentBlocker === undefined && <p className="shop-hint muted">{a.blockers[0]}</p>}
+                      </div>
+                    ))}
+                    <p className="shop-hint muted">Gekauftes füllt zuerst die leeren Magazine, der Rest geht in den Vorrat: 20 Stück je Tonne Laderaum. Preise nach SR 33.</p>
+                  </>
+                )}
               </>
             )
           ) : tab === 'sale' ? (

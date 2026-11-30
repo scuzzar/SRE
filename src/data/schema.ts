@@ -208,11 +208,16 @@ export const TurretTypeSchema = z.object({
  */
 export const StarshipEncountersSchema = z.record(z.enum(['A', 'B', 'C', 'D', 'E', 'X']), z.array(z.string().regex(/^[A-Z]P?\*?$/).nullable()).length(14));
 
-/** Eine Schiffswaffe aus SE 10 (2026-11-21g); Preis in Cr. */
+/**
+ * Eine Schiffswaffe aus SE 10 (2026-11-21g); Preis in Cr. Missile Rack und Sandcaster haben ein Magazin
+ * (`magazine`, SR 41: 3) und einen Preis je Rakete bzw. Ladung (`ammoPrice`, SR 33; 2026-11-30).
+ */
 export const ShipWeaponSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   price: z.number().int().min(0),
+  magazine: z.number().int().min(1).optional(),
+  ammoPrice: z.number().int().min(0).optional(),
 });
 
 /**

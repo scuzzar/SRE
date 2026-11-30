@@ -300,7 +300,7 @@ import { globeView, LANDFORM_NAMES, position, type GlobeView } from './globe-vie
 import { activeTripView, tripDayItem, tripPlanOf, type TripDayItem, type TripPlanView, type TripView } from './trip-view';
 import { tradeView, holdView, settlementView, type TradePage, type TradeView, type HoldView, type SettlementView } from './trade-view';
 import { tradeLogItem, type TradeLogItem } from './trade-log';
-import { skimmingItem, type SkimmingItem, spaceBattleItem, spaceAttackItem, spaceBattleEndItem, damageControlItem, type DamageControlItem, shipRepairItem, type ShipRepairItem, type SpaceBattleItem, type SpaceAttackItem, type SpaceBattleEndItem, checkItem, checksView, journeyItem, journeyView, legalView, monthEndItem, systemJourneyItem, systemJourneyView, timeItem, timeView, type SystemJourneyDraft, type SystemJourneyView, type SystemJourneyItem, type CheckItem, type ChecksView, type JourneyDraft, type JourneyItem, type JourneyView, type LegalView, type MonthEndItem, type TimeItem, type TimeView } from './time-view';
+import { skimmingItem, type SkimmingItem, spaceBattleItem, spaceAttackItem, spaceBattleEndItem, damageControlItem, ordnanceLaunchItem, missileStrikeItem, type OrdnanceLaunchItem, type MissileStrikeItem, type DamageControlItem, shipRepairItem, type ShipRepairItem, type SpaceBattleItem, type SpaceAttackItem, type SpaceBattleEndItem, checkItem, checksView, journeyItem, journeyView, legalView, monthEndItem, systemJourneyItem, systemJourneyView, timeItem, timeView, type SystemJourneyDraft, type SystemJourneyView, type SystemJourneyItem, type CheckItem, type ChecksView, type JourneyDraft, type JourneyItem, type JourneyView, type LegalView, type MonthEndItem, type TimeItem, type TimeView } from './time-view';
 
 /**
  * Was die View zu sehen bekommt: den Spielstand aus dem Model, schon ausgewertet, und den Zustand des
@@ -439,7 +439,7 @@ export interface Snapshot {
   readonly space: SpaceView | undefined;
   /** Raumkampf (2026-11-21i): die Schüsse, deren Würfe gerade im Vordergrund rollen, und wie es danach steht. */
   /** Die Würfe im Vordergrund: Laserschüsse und Schadenskontrollen in der Reihenfolge des Logs (2026-11-21i, 2026-11-22d). */
-  readonly spaceVolley: { readonly key: number; readonly delay: number; readonly shots: readonly (SpaceAttackItem | DamageControlItem)[]; readonly endings: readonly string[] } | undefined;
+  readonly spaceVolley: { readonly key: number; readonly delay: number; readonly shots: readonly (SpaceAttackItem | DamageControlItem | MissileStrikeItem)[]; readonly endings: readonly string[] } | undefined;
   /** Wohin der Globus fliegen und zoomen soll, nachdem ein Ortsverweis angetippt wurde (siehe ControllerState). */
   readonly globeFocus: { readonly cell: number; readonly n: number } | undefined;
   /** Das gewählte Feld auf der Karte, mit seinem Vorkommen, sobald gewürfelt. */
@@ -610,7 +610,7 @@ export interface CampaignSheetView {
   readonly canDelete: boolean;
 }
 
-export type LogItem = DiceItem | CardItem | TaskItem | AttackItem | DamageItem | RecoveryItem | PatronItem | RumorItem | EventItem | SaveItem | ButcheringItem | CheckItem | TimeItem | MonthEndItem | JourneyItem | SystemJourneyItem | SkimmingItem | SpaceBattleItem | SpaceAttackItem | DamageControlItem | ShipRepairItem | SpaceBattleEndItem | TripDayItem | TradeLogItem | EncounterStartItem | EncounterEndItem | ArrivalItem | NoteItem;
+export type LogItem = DiceItem | CardItem | TaskItem | AttackItem | DamageItem | RecoveryItem | PatronItem | RumorItem | EventItem | SaveItem | ButcheringItem | CheckItem | TimeItem | MonthEndItem | JourneyItem | SystemJourneyItem | SkimmingItem | SpaceBattleItem | SpaceAttackItem | OrdnanceLaunchItem | MissileStrikeItem | DamageControlItem | ShipRepairItem | SpaceBattleEndItem | TripDayItem | TradeLogItem | EncounterStartItem | EncounterEndItem | ArrivalItem | NoteItem;
 
 /** Der Beginn einer Begegnung im Log (2026-11-29): ihr Name und die Reaktion bzw. das Verhalten der Tiere. */
 export interface EncounterStartItem {
@@ -2856,7 +2856,7 @@ function markedWorlds(campaign: Campaign): ReadonlySet<string> {
 function volleyView(campaign: Campaign, volley: ControllerState['volley']): Snapshot['spaceVolley'] {
   if (volley === undefined) return undefined;
   const entries = campaign.log.slice(volley.from);
-  const shots = entries.flatMap((e): (SpaceAttackItem | DamageControlItem)[] => (e.kind === 'spaceAttack' ? [spaceAttackItem(e)] : e.kind === 'damageControl' ? [damageControlItem(campaign, e)] : []));
+  const shots = entries.flatMap((e): (SpaceAttackItem | DamageControlItem | MissileStrikeItem)[] => (e.kind === 'spaceAttack' ? [spaceAttackItem(e)] : e.kind === 'damageControl' ? [damageControlItem(campaign, e)] : e.kind === 'missileStrike' ? [missileStrikeItem(e)] : []));
   if (shots.length === 0) return undefined;
   const endings = entries.flatMap((e) => (e.kind === 'spaceBattleEnd' ? [`${spaceBattleEndItem(e).foe}: ${spaceBattleEndItem(e).outcome}`] : []));
   return { key: volley.from, delay: volley.delay, shots, endings };
@@ -2931,6 +2931,10 @@ function logItem(campaign: Campaign, entry: LogEntry, index: number): LogItem {
       return spaceAttackItem(entry);
     case 'damageControl':
       return damageControlItem(campaign, entry);
+    case 'ordnanceLaunch':
+      return ordnanceLaunchItem(entry);
+    case 'missileStrike':
+      return missileStrikeItem(entry);
     case 'shipRepair':
       return shipRepairItem(campaign, entry);
     case 'spaceBattleEnd':

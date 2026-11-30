@@ -119,11 +119,10 @@ Die offenen Stufen aus dem Stufenplan in [`docs/konzept-raumkampf.md`](docs/konz
 [`docs/regeln-schiffe.md`](docs/regeln-schiffe.md#raumkampf). Jede Stufe ist eine eigene Änderung
 im Modell.
 
-- [ ] **Stufe 3: Raketen und Sand** (SR 39–42, SE 12–13; MD, SS3): Standardrakete 5G6 als eigene
-  Einheit mit Brennschluss, Abfangen auf 2.500 km, Kontakt, Detonation 1W Treffer, Anti-Missile,
-  ECM 7+, Nachladen (Gunner feuert in der Runde nicht), Munition in der Werft kaufen; Sandwolke als
-  treibende Einheit, −3 je Raumband. Dazu Raketen und Sand für die Small Craft und das Log der
-  laufenden Runde.
+- [ ] **Stufe 3, Rest**: Racks und Sandcaster für Small Craft (mit dem Umrüsten der Small Craft);
+  Raketen als Ziel im normalen Laserfeuer (Mayday erlaubt es); Treffer auf den Laderaum, die den
+  Munitionsvorrat treffen. Nach dem Ausprobieren prüfen, wie oft Kontakt (unter 100 km, doppelte
+  Treffer) vorkommt; die Rakete lenkt sich auf den Endpunkt ihres Ziels.
 - [ ] **Stufe 4b: Small Craft im Kampf und Entern**: Aussetzen während des Kampfs, Brennstufen nach
   Mayday, Rotten (ein Schub für mehrere), alle eigenen Einheiten kämpfen, Gunner der Small Craft,
   fremde Small Craft (das \* der Starship Encounter Table); Entern unter 100 km und 0,1 km/s mit

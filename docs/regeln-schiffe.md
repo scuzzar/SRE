@@ -58,13 +58,13 @@ dabei.
 | [Schiffsaufbau](#schiffsaufbau) | SR 31–33 | ◐ (Bewaffnung: Turrets und Waffen in der Werft, 2026-11-21g; eigene Entwürfe ○) |
 | [Optionale Komponenten](#optionale-komponenten) | SR 32–33 | ◐ (Stromlinienform mit Schöpfen am Gasriesen, 2026-11-21f; Ship's Vehicles als Beiboote, 2026-11-21b; Schöpfen in Gewässern und Ship's Locker ○) |
 | [Crew](#crew) | SR 33 | ◐ (Posten im Unterreiter Crew des Schiffes: Pilot, Gunner je Turret, Navigator, Engineer, Steward, Medic; Zuweisung durch Ziehen oder Blatt, zwei Posten mit je einem Punkt Abzug, Grundwert als Hinweis; 2026-11-22d. Heuer, Pflicht ab Tonnage und Crewbedarf bleiben offen) |
-| [Computer und Software](#computer-und-software) | SR 38–39 | ◐ (CPU, Speicher und Archiv im Unterreiter Computer des Schiffes; Umstecken durch Ziehen oder Blatt, Werfen jederzeit; Kauf in der Werft des Reiters; Pflichtprogramme Maneuver und Target in der CPU; Wirkung in Stufe 2b für Target, Maneuver, Predict, Gunner Interact, Auto-Evade und Return Fire; 2026-11-22d. Schreiben eigener Programme und Fehlermeldungen dazu bleiben offen) |
+| [Computer und Software](#computer-und-software) | SR 38–39 | ◐ (CPU, Speicher und Archiv im Unterreiter Computer des Schiffes; Umstecken durch Ziehen oder Blatt, Werfen jederzeit; Kauf in der Werft des Reiters; Pflichtprogramme Maneuver und Target in der CPU; Wirkung in Stufe 2b für Target, Maneuver, Predict, Gunner Interact, Auto-Evade und Return Fire; 2026-11-22d; Launch, Anti-Missile und ECM seit 2026-11-30. Schreiben eigener Programme und Fehlermeldungen dazu bleiben offen) |
 | [Standardentwürfe](#standardentwürfe) | SR 35–37 | ✔ (die neun Entwürfe in der Werft, `src/data/ships.json`, 2026-11-16; Baupläne zu Cr100 ○) |
 | [Kleine Schiffe (Small Craft)](#kleine-schiffe-small-craft) | SR 33–35 | ◐ (die acht Entwürfe als Beiboote der Standardentwürfe, aussetzen, andocken, landen und Reise im System, 2026-11-21b;andocken am Knopf „Andocken“ der Knopfreihe mit Hausregel (2026-11-23c: genug Schub, um den Ort des Mutterschiffs in der nächsten Bewegung zu erreichen, und Platz – Liegeplatz des Entwurfs oder freier Laderaum; aus 100 km dockt es sofort an, weiter weg fliegt es mit der nächsten Bewegung heim), 2026-11-23; einzeln zu kaufen als Beiboot im Laderaum oder eigenständig, 2026-11-21c; ab Werft mit Beam Lasern, feuern im Raumkampf, Trefferzonen der Small Craft, 2026-11-22; Fittings, Module, Raketen, Sand, Computer und Charter offen) |
 | [Schiffsbegegnungen im System](#schiffsbegegnungen-im-system) | SR 42 | ◐ (bei Abreise und Ankunft mit eigenem Schiff und von Hand, mit Dialog; ohne Small Craft; 2026-11-21h, 2026-11-22b) |
 | [Handel und Gewerbe](#handel-und-gewerbe) | SR 52 | ◐ ✱ (Handel, Schritt 1, 2026-11-27; Stand in [`regeln-handel.md`](regeln-handel.md)) |
-| [Raumkampf](#raumkampf) | SR 39–42 | ◐ ✱ (Laserfeuer, Rückfeuer, Trefferzonen, Schaden, ein fremdes Schiff mit Absicht, 2026-11-21h; Schiffspositionen und Programme mit Ausweichen, Antriebsschaden über den Buchstaben, Schadenskontrolle, 2026-11-22d; Flucht per Sprung, 2026-11-22b. Raketen, Sand, Ortung, Entern, Dekompression ○) |
-| [Vektorbewegung (Mayday, Supplement 3)](#vektorbewegung-mayday-supplement-3) | MD, SS3 4–11 | ◐ ✱ (Bewegung mit echter Schwerkraft als Systemflug, 2026-11-18c; Waffen, Raketen, Sand offen) |
+| [Raumkampf](#raumkampf) | SR 39–42 | ◐ ✱ (Laserfeuer, Rückfeuer, Trefferzonen, Schaden, ein fremdes Schiff mit Absicht, 2026-11-21h; Schiffspositionen und Programme mit Ausweichen, Antriebsschaden über den Buchstaben, Schadenskontrolle, 2026-11-22d; Flucht per Sprung, 2026-11-22b; Raketen und Sand mit Magazin, Nachladen, Anti-Missile, ECM 7+ und Munition aus der Werft, 2026-11-30. Ortung, Entern, Dekompression ○) |
+| [Vektorbewegung (Mayday, Supplement 3)](#vektorbewegung-mayday-supplement-3) | MD, SS3 4–11 | ◐ ✱ (Bewegung mit echter Schwerkraft als Systemflug, 2026-11-18c; Standardrakete 5G6 als gelenkte Einheit, Abfangen auf 2.500 km, Sand als treibende Wolke, 2026-11-30; Raketen aus Bauteilen offen) |
 
 ---
 
@@ -367,7 +367,8 @@ durch Treffer auf ein Feld mit „–“, arbeitet der Antrieb nicht mehr (SR 41
 - **Munition** (SR 33, *Weaponry*): eine Rakete wiegt etwa **50 kg** und kostet **Cr5.000**
   (eine Homing-Rakete, die ihr Ziel ständig sucht; umbaubar zur Bombe oder Sonde); eine
   Ersatzladung Sand wiegt etwa **50 kg** und kostet **Cr400** (Partikel wie bei Ablat). Stand in
-  der App: ○ (kommt mit Stufe 3 des Raumkampfs, Änderung 2026-11-30).
+  der App: ✔ seit 2026-11-30 (Kauf in der Werft, zuerst in die Magazine, der Rest in den Vorrat, ✱ 20
+  Stück je Tonne Laderaum).
 - **Armaments**: ein Hardpoint je 100 t Schiff; jeder Hardpoint trägt ein Turret und braucht 1 t
   für die Feuerleitung.
 - **Stand in der App** (2026-11-21g, `model/armament.ts`): Turrets und Waffen ✔ mit den Preisen
@@ -803,7 +804,11 @@ in `modell/raum.md`): Laserfeuer ✔ (8+, Pulse −1, Entfernung über 25 und 50
 Rückfeuer ✔ gleichzeitig nach der Bewegung, ✱ ohne Programme und ohne Schiffspositionen; Trefferzonen
 und kritische Treffer ✔; Schaden ✱ ohne Antriebsbuchstaben (je Treffer −1 G bzw. −1 Sprung,
 kritisch 0); Hull ohne Folgen; Turret-Treffer legt ein zufälliges Turret still; Crew: das Schiff
-handelt nicht mehr; Explode: zerstört. Raketen, Sand, Ortung, Entern ○. Seit 2026-11-22d wirken
+handelt nicht mehr; Explode: zerstört. Ortung, Entern ○. Raketen und Sand ✔ seit 2026-11-30 (`model/ordnance.ts`,
+Regeln unter *Raumkampf, Stufe 3* in `modell/raum.md`): Start je Hardpoint und Raumrunde, Raketen,
+Sand oder beides; Magazin 3, Nachladen eines Launchers je Raumrunde aus dem Vorrat; Abfangen,
+Anti-Missile, ECM 7+, Sand gegen Raketen 12+ und Detonation am Ende der Feuerphase; −3 je Raumband
+Sand gegen Laser. Seit 2026-11-22d wirken
 Schiffspositionen und Programme (Target, Predict, Gunner Interact, Maneuver/Evade, Auto-Evade,
 Return Fire; `modell/schiffe.md`). Antriebsschaden ✔ seit 2026-11-27 über den Buchstaben: jeder
 Treffer senkt Maneuver, Jump oder Power Plant um eine Stufe, die Leistung kommt aus dem Drive

@@ -285,8 +285,9 @@ wie das Gruppengepäck.
   - *Wo* (Owner): nur, wenn das Schiff in einer Stadt mit Raumhafen A oder B steht (SR 29: nur
     dort gibt es Werften) und die Gruppe bei ihm ist, nicht während eines Systemflugs. Ansehen kann
     man die Bewaffnung überall.
-  - *Später*: Raketen und Sand als Vorrat (Stufe 3 des Raumkampfs), Gunner je bestücktem Turret
-    (mit den Schiffspositionen), Feuern (Stufe 2).
+  - *Magazin und Vorrat* (seit 2026-11-30): siehe [Raumkampf, Stufe 3](raum.md#raumkampf-stufe-3-raketen-und-sand).
+    ⚑ Baut man einen Rack oder Sandcaster aus oder fällt er beim Tausch der Turmart weg, geht seine
+    Munition in den Vorrat.
 - **Offene Fragen für einen späteren Schritt:**
   - Wie die Gruppe mit dem eigenen Schiff zwischen Sternen springt (ergänzt die gekaufte
     Passage, ersetzt sie nicht, siehe Owner-Entscheidung vom 16. November 2026) – das braucht
@@ -361,8 +362,9 @@ zusammengefasst in [`regeln-schiffe.md`](../regeln-schiffe.md)). Entscheidungen 
     (`returned`), auch wenn sie schon gefeuert hat (`SpaceAttack.returnFire`). Das eigene Schiff
     feuert dann von selbst. Ohne Return Fire bleibt es wie in Stufe 2: Wer
     noch nicht gefeuert hat, darf es jetzt tun.
-  - Select, Multi-Target, Launch, Double Fire, Anti-Missile und ECM liegen an Bord, wirken aber
-    noch nicht (Stufe 3 und später). Jump und Navigation prüft der Sprung ⚑ noch nicht.
+  - **Launch**, **Anti-Missile** und **ECM** wirken seit Stufe 3 (2026-11-30, siehe
+    [Raumkampf, Stufe 3](raum.md#raumkampf-stufe-3-raketen-und-sand)). Select, Multi-Target und
+    Double Fire liegen an Bord, wirken aber noch nicht. Jump und Navigation prüft der Sprung ⚑ noch nicht.
   - ⚑ **Fremde Schiffe** haben Maneuver und Target in der CPU, sonst nichts, wie ein neues Schiff
     der Gruppe.
 - **DMs am Schuss**. Jeder Schuss hält fest, woraus sein DM kam (wie `bands` und `computerHits`
@@ -544,8 +546,8 @@ Abweichungen tragen ⚑.
   ohne Bewaffnung (keine Laser erlaubt, Raketen und Sand gibt es noch nicht). Das gilt für Beiboote
   der Standardentwürfe wie für einzeln gekaufte.
 - **Umrüsten** ⚑ gibt es für Small Craft noch nicht (Owner: der Rest existiert noch nicht): Ist das
-  aktive Schiff ein eigenständiges Small Craft, geht die Werft nicht. Raketen und
-  Sandcaster kommen mit Stufe 3.
+  aktive Schiff ein eigenständiges Small Craft, geht die Werft nicht. Racks und
+  Sandcaster für Small Craft kommen mit dem Umrüsten (Raketen und Sand im Kampf gibt es seit 2026-11-30).
 - **Ohne Computer** (SE 13): Ein Small Craft ohne Computer schießt mit **DM −1** und kann nicht
   zwei Waffen zugleich einsetzen: Je Raumrunde feuert nur ein Laser (der erste, der noch arbeitet).
   Der Schuss hält fest, dass der DM daher kam (`SpaceAttack.noComputer`). ⚑ Der DM −1 für einen Piloten, der ohne Gunner schießt

@@ -482,7 +482,7 @@ läuft, zeigt der Bereich Begegnung oben „Raumkampf“ statt „Kampf“.
 (▲/▼ durch die eigenen) und das Ziel (▲/▼ durch die fremden, ein Tipp auf der Karte wählt es) –,
 darunter die **Hardpoints über alle eigenen Schiffe** mit Schiffsnummer, Waffen und nötigem Wurf; ein
 Tipp feuert sofort. Der Zustand des Schiffs (Treffer je Zone) steht in den Karten und im Bereich Schiff,
-die Schiffspositionen im Unterreiter Crew. Das Log der laufenden Runde folgt mit Stufe 3.
+die Schiffspositionen im Unterreiter Crew. Seit Stufe 3 (2026-11-30) stehen darunter Raketen und Sand und die Raketen und Wolken im Flug.
 
 ## 8. Was ins Domänenmodell käme (Skizze)
 
@@ -535,6 +535,7 @@ Jede Stufe ist für sich spielbar und bekommt ihre eigene Änderung im Modell. S
 | 4a | **Small Craft ohne Kampf**: Beiboote als eigene Schiffe, aussetzen, andocken, landen, im System reisen; einzeln kaufen | 2026-11-21b, 2026-11-21c |
 | 4b (Teil) | **Waffen der Small Craft**: Laser ab Werft, eigene Trefferzonen, DM −1 ohne Computer | 2026-11-22 |
 | 5 (Teil) | **Begegnungen**: Wurf auf der Starship Encounter Table bei Abreise und Ankunft, Sichtung, Weiterreise aus dem Systemflug, Flucht per Sprung mit DM +5/+15; Reise Tag für Tag | 2026-11-22b, 2026-11-22c |
+| 3 | **Raketen und Sand**: Standardrakete 5G6 als gelenkte Einheit mit Brennschluss, Abfangen auf 2.500 km, Kontakt, Detonation 1W Treffer, Anti-Missile, ECM 7+, Magazin und Nachladen, Munition in der Werft (SR 33); Sandwolke als treibende Einheit, −3 je Raumband; fremde Schiffe starten Raketen und Sand; Log der laufenden Runde im Blatt | 2026-11-30 (gebaut am 30. November 2026) |
 | 2b | **Crew und Programme**: Schiffspositionen der SC, wirkende Programme (Target, Predict, Gunner Interact, Maneuver/Evade, Auto-Evade, Return Fire), Ausweichen kostet 1 G, Antriebsschaden über den Buchstaben (Drive Potential), Schadenskontrolle 9+ (auch für fremde Schiffe), Software in der Werft, Oberflächen für Crew und Computer; Dekompression bleibt für später | 2026-11-22d (Schadenskontrolle und Antriebsbuchstaben gebaut am 27. November 2026) |
 
 **Was Stufe 2 bewusst vereinfacht hat** (✱ in `regeln-schiffe.md`): keine Programme (jedes Schiff
@@ -548,7 +549,6 @@ das Entern noch nicht gibt.
 
 | Stufe | Inhalt | Ergebnis |
 |---|---|---|
-| **3** | **Raketen und Sand**: Standardrakete 5G6 als eigene Einheit mit Brennschluss, Abfangen auf 2.500 km, Kontakt, Detonation 1W Treffer, Anti-Missile, ECM 7+, Nachladen, Munition in der Werft kaufen; Sandwolke als treibende Einheit, −3 je Raumband | Das volle Waffenprogramm der SR |
 | **4b** | **Small Craft im Kampf und Entern**: Aussetzen während des Kampfs, Brennstufen nach Mayday, Rotten (ein Schub für mehrere), alle eigenen Einheiten kämpfen; Entern unter 100 km und 0,1 km/s mit Übergang in die Kampfsimulation; Absichten *Entern* und *Abfangen* für NSC | Träger, Enterkommandos, Piraten, die wirklich entern |
 | **5** | **Ortung**: Reichweiten 15/60/90 Raumbänder, Schatten der Körper, *Wer schubt, leuchtet* (offen), nicht geortete Einheiten als zuletzt bekannter Ort | Verstecken und Überraschen werden möglich |
 
