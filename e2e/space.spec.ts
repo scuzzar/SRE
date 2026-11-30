@@ -316,6 +316,8 @@ test('Detailseite Schaden: nach dem Kampf Treffer auswählen und in der Werft re
     await page.getByRole('button', { name: 'End Turn' }).click();
     while (await volley.isVisible().catch(() => false)) await volley.click();
   }
+  // „Systemflug beenden“ steht im Teil Flug (2026-11-30); im Raumkampf ist der Teil Kampf offen.
+  await page.getByRole('tablist', { name: 'Systemflug' }).getByRole('tab', { name: 'Flug' }).click();
   await card.getByRole('button', { name: 'Systemflug beenden' }).click();
   await page.getByRole('button', { name: 'Raumkarte schließen' }).first().click();
   // Der Weg über die Werft: im Reiter Mein Schiff steht die Zeile Schaden (2026-11-28). Im Desktop-Modus
