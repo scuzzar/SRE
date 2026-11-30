@@ -204,23 +204,26 @@ tragen ⚑; der Owner nickt sie am Ausschnitt ab.
   (`SpaceUnit.loaded`, je Waffe der Turrets ihres Entwurfs), ⚑ beginnen voll und haben keinen
   Vorrat zum Nachladen.
 - **Vorrat** (`Ship.missiles`, `Ship.sand`): Raketen und Sandladungen an Bord, aus denen
-  nachgeladen wird. ⚑ Der Vorrat kostet keinen Laderaum (SS3: 50 kg je Rakete, also 20 je Tonne;
-  das wäre erst bei großen Vorräten spürbar).
-- **Munition kaufen** in der Werft (Raumhafen A oder B, wie die Bewaffnung): Standardrakete
-  **Cr5.600** (SS3, auch Mayday), Sandladung ⚑ **Cr1.000** (die Quellen nennen keinen Preis), je
-  `ShipWeapon.ammoPrice`. Bar aus der Kasse, Buchung `ship` mit `shipCost` **ammunition**. Gekauftes
+  nachgeladen wird. Eine Rakete wie eine Sandladung wiegt etwa 50 kg (SR 33): ⚑ je angefangene
+  **20** Raketen und Ladungen zusammen belegt der Vorrat **1 t Laderaum** (`Ship./cargo`). Was in
+  den Magazinen steckt, zählt nicht (die Feuerleitung des Turrets ist im Entwurf eingeplant). Ist
+  der Laderaum voll, lässt sich kein Vorrat kaufen.
+- **Munition kaufen** in der Werft (Raumhafen A oder B, wie die Bewaffnung): Rakete
+  **Cr5.000**, Sandladung **Cr400** (SR 33; ⚑ die SR gelten vor SS3 und Mayday, die Cr5.600
+  nennen), je `ShipWeapon.ammoPrice`. Bar aus der Kasse, Buchung `ship` mit `shipCost` **ammunition**. Gekauftes
   füllt ⚑ zuerst die leeren Plätze der Magazine, der Rest geht in den Vorrat. Ein neu eingebauter
   Rack oder Sandcaster ist leer. Ab Werft: ⚑ Der Patrol Cruiser hat seine zwei Racks voll (je 3) und
   keinen Vorrat.
 - **Starten** in der Feuerphase, je Hardpoint einmal je Raumrunde (`launchedTurrets`, getrennt von
   den Lasern in `firedTurrets`, weil die SR Laserfeuer und Ordnance Launch als eigene Phasen
-  führen). ⚑ Ein Start ist entweder **Raketen** (jeder Rack des Turrets mit Munition startet eine
-  Rakete auf das gewählte Ziel) oder **Sand** (jeder Sandcaster mit Munition stößt eine Ladung
-  aus), nie beides (nach Mayday: wer Sand ausstößt, startet keine Rakete). Nötig sind **Launch**
+  führen). Beim Start wählt man **Raketen**, **Sand** oder **beides**
+  (SR 41: „missiles or sand (or both)“; Mayday verbietet beides, die SR gelten vor): Jeder Rack des
+  Turrets mit Munition startet eine Rakete auf das gewählte Ziel, jeder Sandcaster mit Munition
+  stößt eine Ladung aus, je Launcher höchstens eine (SR 41). Nötig sind **Launch**
   und **Target** in der CPU (SR 38–39); ⚑ Small Craft starten ohne Programme (sie haben keinen
   Rechner). Die neue Einheit steht am Ort des Schiffs mit seiner Geschwindigkeit und fliegt ab der
-  nächsten Bewegung (SR 41). Jeder Start ist ein Logeintrag `OrdnanceLaunch` (Raumrunde, Schiff,
-  Turret, Art, Anzahl, Ziel).
+  nächsten Bewegung (SR 41). Jeder Start ist ein Logeintrag `OrdnanceLaunch` je Art (Raumrunde,
+  Schiff, Turret, Art, Anzahl, Ziel); Raketen und Sand zugleich geben zwei Einträge.
 - **Nachladen** in der Feuerphase: Ein Hardpoint füllt einen Rack oder Sandcaster aus dem Vorrat
   wieder auf 3 (SR 41: ein Launcher je Runde); er feuert und startet in dieser Raumrunde nicht mehr
   (er steht dann in `firedTurrets` und `launchedTurrets`). Ohne Vorrat geht es nicht. ⚑ Ohne
@@ -258,7 +261,7 @@ tragen ⚑; der Owner nickt sie am Ausschnitt ab.
      ein Laserschuss (8+, DMs wie gegen ein Schiff, ohne Ausweichen der Rakete). Ein Treffer
      zerstört sie. Ein Logeintrag `SpaceAttack` mit `antiMissile` und ohne Trefferzonen; der
      Hardpoint gilt danach als gefeuert.
-  2. **ECM** (Owner, 18. November 2026: **9+**, nach SS3): Mit dem Programm in der CPU würfelt das
+  2. **ECM** (Owner, 18. November 2026: **9+**, nach SS3; die SR 38 sagen 7+): Mit dem Programm in der CPU würfelt das
      Ziel je abfangende Rakete 2W6; bei 9+ verpufft sie folgenlos.
   3. **Sand**: die Würfe aus *Sand gegen Raketen*.
   4. **Detonation** (SR 41): Jede Rakete, die abgefangen hat und noch da ist, macht **1W Treffer**,

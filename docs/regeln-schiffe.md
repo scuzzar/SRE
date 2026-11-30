@@ -364,6 +364,10 @@ durch Treffer auf ein Feld mit „–“, arbeitet der Antrieb nicht mehr (SR 41
 | Missile Rack | 750.000 |
 | Sandcaster | 250.000 |
 
+- **Munition** (SR 33, *Weaponry*): eine Rakete wiegt etwa **50 kg** und kostet **Cr5.000**
+  (eine Homing-Rakete, die ihr Ziel ständig sucht; umbaubar zur Bombe oder Sonde); eine
+  Ersatzladung Sand wiegt etwa **50 kg** und kostet **Cr400** (Partikel wie bei Ablat). Stand in
+  der App: ○ (kommt mit Stufe 3 des Raumkampfs, Änderung 2026-11-30).
 - **Armaments**: ein Hardpoint je 100 t Schiff; jeder Hardpoint trägt ein Turret und braucht 1 t
   für die Feuerleitung.
 - **Stand in der App** (2026-11-21g, `model/armament.ts`): Turrets und Waffen ✔ mit den Preisen
@@ -756,6 +760,8 @@ umprogrammieren. Nach beiden Spielerzügen die Interphase.
 
 ### Ordnance Launch
 
+- In dieser Phase dürfen **Raketen oder Sand (oder beides)** gestartet werden (SR 41), sofern Launch
+  und Target laufen; Rettungsboote und Fahrzeuge starten ohne Programme.
 - Raketen/Sand werden in dieser Phase **ausgelöst**, bewegen sich aber erst in der folgenden
   Bewegungsphase (mit der Geschwindigkeit des startenden Schiffs; danach wie ein Schiff mit
   Maneuver-Drive-6).
