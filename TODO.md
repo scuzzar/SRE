@@ -123,8 +123,9 @@ im Modell.
   alles Handeln in die Aktionsleiste – Launch bzw. Andocken (auch ein Beiboot draußen heimholen),
   Highport statt des Platzhalters „Anlanden“, Entern, Bewegen/End Turn; im Teil Flug fallen die Chips
   „aussetzen“, „andocken“ und „Am Highport andocken“ weg. Dazu: den doppelten Kopf unter den
-  Unterreitern kürzen, im Teil Schiff die Leiste des Flugs statt „Zum Flug“, die Raumbegegnung im
-  Bereich Begegnung oben als eigene Karte.
+  Unterreitern im Teil *Flug* kürzen (im Teil *Kampf* erledigt am 30. November 2026: Runde im Reiter),
+  im Teil Schiff die Leiste des Flugs statt „Zum Flug“, die Raumbegegnung im Bereich Begegnung oben
+  als eigene Karte.
 - [ ] **Stufe 4b: Small Craft im Kampf und Entern**: Aussetzen während des Kampfs, Brennstufen nach
   Mayday, Rotten (ein Schub für mehrere), alle eigenen Einheiten kämpfen, Gunner der Small Craft,
   fremde Small Craft (das \* der Starship Encounter Table); Entern unter 100 km und 0,1 km/s mit
