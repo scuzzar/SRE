@@ -887,3 +887,22 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Am 30. November 2026 auf Wunsch des Owners, ohne Änderung am Bild: **Umrüsten, Munition und
 > Reparatur überall, mit Banner.** Owner: „Ja.“ (auf die Frage, ob auch diese wie der Kauf gehen
 > sollen). Die Werft-Sperre wird zum Hinweis `yardWarning`. Regeln in [`schiffe.md`](schiffe.md).
+
+> Am 30. November 2026 freigegeben (Kennzeichen **2026-11-30d**; Owner: „Der Sand wirkt scheinbar
+> falschrum? Ich bin im Sand, aber ich habe den Abzug“, dann „Zählt nicht“), ohne Änderung am Bild:
+> **Sand schützt nur, wen er umgibt.** Eine Wolke um den Schützen zieht seinem Laser nichts mehr ab,
+> außer das Ziel steht mit darin (ersetzt „gleich in welcher Richtung“ aus 2026-11-30). Nach SR 40
+> und Book 2 ist Sand ein Verteidigungs-DM des Ziels. Regel in [`raum.md`](raum.md) unter *Sand gegen Laser*.
+
+> Am 30. November 2026 freigegeben (Kennzeichen **2026-11-30e**; Owner: „Freigeben“): **Software
+> fremder Schiffe gewürfelt.** Owner: „Die Feinde sollten nicht alle Software haben. Die +DM-Software
+> sollen nur militärische Schiffe haben oder Piraten und max +2 und zufällig mit etwa 10+ DM +1, 12 DM
+> +2“; „Return Fire und Anti-Missile nur auf Militärschiffen, ECM nur auf 400t-Schiffen. Auch hier
+> würfeln mit 10+ = hat das System“. Die Einheit verweist auf ihre Programme (`SpaceUnit.programs` →
+> `Software`); ein erster Entwurf mit `predictDm` war schon freigegeben und wurde dafür ersetzt.
+> Regeln in [`raum.md`](raum.md) unter *Software fremder Schiffe*; Ausschnitt
+> [`changes/2026-11-30e-software-fremder-schiffe.png`](../changes/2026-11-30e-software-fremder-schiffe.png).
+
+> Am 30. November 2026 auf Wunsch des Owners, ohne Änderung am Bild: **Programme tauschen.** Owner:
+> „Bei der Software sollte ich auch auf eine bestehende Software droppen können zum Tauschen. Aktuell
+> brauche ich da einen Extraplatz.“ Regel in [`schiffe.md`](schiffe.md) unter *Tauschen*.

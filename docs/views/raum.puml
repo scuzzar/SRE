@@ -84,6 +84,7 @@ hide <<browser>> stereotype
   class Turret $schiffe
   class ShipWeapon <<reference>> $schiffe
   class ShipDesign <<reference>> $schiffe
+  class Software <<reference>> $schiffe
 
 ' Handel (Regeln: docs/regeln-handel.md)
 
@@ -357,6 +358,7 @@ SystemFlight "*" --> "1" SpaceUnit : party
 SpaceUnit "1" *-- "*" TrackPoint : track {ordered}
 SpaceUnit --> UnitKind
 SpaceUnit "1" *-- "0..*" Turret : turrets {ordered}
+SpaceUnit "*" --> "0..*" Software : programs
 SpaceUnit "*" --> "0..1" SpaceUnit : target
 LogEntry <|-- OrdnanceLaunch
 OrdnanceLaunch --> UnitKind
