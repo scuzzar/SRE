@@ -71,34 +71,34 @@ describe('Bereich Schiff', () => {
     ]);
   });
 
-  it('verkauft an Raumhafen C nichts, an B nur Small Craft und ohne Ort gar nichts (SR 29, 2026-11-28)', async () => {
+  it('warnt an Raumhafen C, an B für Schiffe und ohne Ort, verkauft aber trotzdem (SR 29; Owner, 30. November 2026)', async () => {
     // Eine Kampagne ohne Schiff, aber mit Geld, die Gruppe auf einer Welt mit dem Raumhafen `port`.
     const at = (port: 'A' | 'B' | 'C' | 'X'): Campaign => atStarport(book(createCampaign([], 'Werft', 'k1'), 'income', 45_000_000, fixedClock()), port);
     const { game } = await started(fixedRandom(), memoryRepository(at('C')));
     game.showScreen('ship');
     const view = game.snapshot().ship!;
     expect(view.yardPlace).toEqual({ name: 'Werftwelt', port: 'C' });
-    expect(view.shipsBlocker).toMatch(/Hier gibt es keine Werft/);
-    expect(view.craftBlocker).toMatch(/Hier gibt es keine Werft/);
-    expect(view.yard.every((d) => !d.affordable)).toBe(true);
+    expect(view.shipsBlocker).toBeUndefined();
+    expect(view.shipsWarning).toMatch(/Hier gibt es keine Werft/);
+    expect(view.craftWarning).toMatch(/Hier gibt es keine Werft/);
     game.buyShipDesign('S', 'cash');
-    expect(game.snapshot().ship!.error).toMatch(/Hier gibt es keine Werft/);
+    expect(game.snapshot().ship!.ship?.designId).toBe('S');
 
     // Raumhafen B: die Standardentwürfe sind gesperrt, die Small Craft nicht.
     const b = await started(fixedRandom(), memoryRepository(at('B')));
     const atB = b.game.snapshot().ship!;
-    expect(atB.shipsBlocker).toMatch(/Raumhafen B baut keine Schiffe mit Jump Drive/);
-    expect(atB.craftBlocker).toBeUndefined();
-    expect(atB.yard.find((d) => d.designId === 'S')?.blocker).toMatch(/Raumhafen B/);
-    expect(atB.yard.find((d) => d.designId === 'fighter')?.blocker).toBeUndefined();
+    expect(atB.shipsWarning).toMatch(/Raumhafen B baut keine Schiffe mit Jump Drive/);
+    expect(atB.craftWarning).toBeUndefined();
+    expect(atB.yard.find((d) => d.designId === 'S')?.warning).toMatch(/Raumhafen B/);
+    expect(atB.yard.find((d) => d.designId === 'S')?.blocker).toBeUndefined();
     b.game.buyShipDesign('fighter', 'cash');
     expect(b.game.snapshot().ship!.ship?.designId).toBe('fighter');
 
     // Ohne Aufenthaltsort verkauft die Werft nichts; ihr Ort ist dann leer.
     const off = await started(fixedRandom(), memoryRepository(createCampaign([], 'Ohne Ort', 'k1')));
     expect(off.game.snapshot().ship!.yardPlace).toBeUndefined();
-    expect(off.game.snapshot().ship!.shipsBlocker).toMatch(/Die Gruppe ist an keinem Ort/);
-    expect(off.game.snapshot().ship!.craftBlocker).toMatch(/Die Gruppe ist an keinem Ort/);
+    expect(off.game.snapshot().ship!.shipsWarning).toMatch(/Die Gruppe ist an keinem Ort/);
+    expect(off.game.snapshot().ship!.craftWarning).toMatch(/Die Gruppe ist an keinem Ort/);
   });
 
   it('bei der Bank entstehen Kreditsumme, Restschuld und Rate', async () => {

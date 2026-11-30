@@ -481,6 +481,14 @@ Kauf in [`modell/schiffe.md`](modell/schiffe.md) unter *Erwerb*.
   getauscht und ausgebaut wird in **Kurzdialogen** nach dem Muster oben: erst eine Radio-Zeile wählen,
   dann rechts die Hauptaktion mit dem Preis darauf („Einbauen · Cr 500.000“); Ausbauen fragt in einem
   eigenen Kurzdialog nach (Hauptaktion rot). Ein Fehltipp kostet nie Geld.
+- **Regelbanner** (2026-11-30, Owner): Geht ein Kauf nach den Regeln eigentlich nicht (keine Werft,
+  im Systemflug, Raumhafen B für ein Schiff mit Jump Drive), wird trotzdem gekauft; oben im Reiter
+  bzw. in der Software-Werft steht dann ein **kleines Banner** „Eigentlich nicht erlaubt: … Kaufen geht
+  trotzdem.“ (13 px, Strich links in `--status-warnung`). Nichts wird gedimmt oder gesperrt. Betrifft
+  der Grund nur einzelne Zeilen, steht er unter der Zeile. Gilt für Schiffe, Small Craft, Software,
+  Umrüsten, Munition und die Reparatur durch die Werft (auf der Detailseite Schaden steht der Knopf
+  „Werft · …“ dann immer, außerhalb einer Werft als Nebenknopf). Den Sperrhinweis gibt es nur noch für
+  echte Sperren (kein Schiff, Verkauf).
 - **Sperrhinweis**: Geht in einem Reiter gerade nichts, steht der Grund einmal oben in voller
   Schriftgröße (Fläche `--panel`, links ein Strich in `--accent`), nicht klein und grau und nicht in
   jeder Zeile. Alles darunter bleibt stehen, ist auf **35 %** gedimmt und gesperrt. Das ergänzt
@@ -493,6 +501,11 @@ Kauf in [`modell/schiffe.md`](modell/schiffe.md) unter *Erwerb*.
   Cr 5.000 je Stück“ und darunter zwei goldene Chips „+1 · Cr 5.000“ und „+3 · Cr 15.000“; ein Tipp
   kauft sofort (Munition ist billig, ein Fehltipp kostet wenig). Geht der Kauf nicht, steht der Grund
   als Zeile darunter.
+- **Small Craft** (2026-11-30): Ist das eigene Schiff ein Small Craft, zeigt der Reiter *Mein Schiff*
+  seine Bewaffnung als eine Hardpoint-Karte „Bewaffnung · 1/3“ mit fester Small Craft Weaponry (kein
+  Chip für die Turmart). Jedes Beiboot an Bord bekommt unter dem Schiff eine eigene Karte „Bewaffnung von
+  Beiboot 1 · Ship's Boat“ samt Munition. Im Kurzdialog stehen Waffen, die das Small Craft nicht tragen
+  darf, ausgegraut mit dem Grund („trägt höchstens 1 Laser“, „nur eine Waffenart“).
 
 ### Raumkampf: Raketen und Sand
 
@@ -506,6 +519,11 @@ Wolke noch hält). Auf der Raumkarte ist eine Rakete eine kleine Raute mit Namen
 zarter gestrichelter Kreis in echter Größe; eigene in Gold, fremde in Rot. Ein Raketentreffer rollt
 auf der Würfelbühne wie ein Laserschuss (ECM, Sand oder der 1W der Treffer) und blitzt im Ziel auf,
 ohne Strahl.
+
+Ganz unten im Kampfblatt steht der **Computer** (2026-11-30), derselbe Baustein wie im Unterreiter
+Computer des Bereichs Schiff (Ablagen CPU, Speicher, Archiv; Umstecken durch Ziehen oder Antippen),
+ohne die Zeile zur Werft. Umstecken ist immer frei, auch aus dem Archiv. Ein angetipptes Programm
+öffnet seine Detailseite an der Stelle des Blatts.
 
 ### Highport
 

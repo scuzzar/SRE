@@ -86,6 +86,10 @@ wie das Gruppengepäck.
     Ship-Vorteil der Abmusterung (Weg 3). Umrüsten und Reparieren bleiben wie bisher an A und B,
     gemessen am Ort des Schiffs. ⚑ Ein Small Craft, das als Beiboot in den Laderaum des aktiven
     Schiffs kommt, verlangt nicht, dass das Schiff am selben Ort liegt (später klären).
+    **Seit dem 30. November 2026 nur ein Hinweis** (Owner: „Auch der Kauf von Software und von
+    Schiffen sollte immer möglich sein, aber mit kleinem Banner im Blatt, falls es eigentlich nicht
+    geht“): Gekauft wird überall; wo es nach SR 29 nicht ginge, nennt ein Banner den Grund
+    (`purchaseWarning`). Die Kasse und der Laderaum eines Beiboots sperren weiter.
 - **Laufende Kosten und Monatsabrechnung** (freigegeben am 17. November 2026, Kennzeichen 2026-11-17b;
   RAW in [`regeln-schiffe.md`](../regeln-schiffe.md) unter *Laufende Kosten* und
   *Hafengebühren und Handelsbräuche*).
@@ -284,7 +288,10 @@ wie das Gruppengepäck.
     zurück, und es wird nichts gebucht.
   - *Wo* (Owner): nur, wenn das Schiff in einer Stadt mit Raumhafen A oder B steht (SR 29: nur
     dort gibt es Werften) und die Gruppe bei ihm ist, nicht während eines Systemflugs. Ansehen kann
-    man die Bewaffnung überall.
+    man die Bewaffnung überall. **Seit dem 30. November 2026 nur ein Hinweis** (Owner): Umrüsten,
+    Munition und die Reparatur durch die Werft gehen überall; wo sie nach SR 29 nicht gingen, nennt ein
+    Banner den Grund (`yardWarning`). Ob ein Engineer selbst in der Werft repariert oder unterwegs
+    flickt, hängt weiter am Ort.
   - *Magazin und Vorrat* (seit 2026-11-30): siehe [Raumkampf, Stufe 3](raum.md#raumkampf-stufe-3-raketen-und-sand).
     ⚑ Baut man einen Rack oder Sandcaster aus oder fällt er beim Tausch der Turmart weg, geht seine
     Munition in den Vorrat.
@@ -341,9 +348,12 @@ zusammengefasst in [`regeln-schiffe.md`](../regeln-schiffe.md)). Entscheidungen 
   Summe der Space aller Programme in der CPU ist höchstens die CPU des Rechners, die im Speicher
   höchstens sein Storage (Model/1: 2 und 4; Model/1bis: 4 und 0). Jedes Programm liegt höchstens
   einmal an Bord.
-  - *Umstecken* (Owner): außerhalb des Raumkampfs frei. Im Raumkampf nur zwischen CPU und Speicher,
-    und nur, solange das eigene Schiff in dieser Raumrunde noch nicht gefeuert hat (die
-    Reprogramming-Phase der SR); ⚑ Archiv ↔ Speicher geht im Raumkampf nicht.
+  - *Umstecken* (Owner, 30. November 2026: „Wir nehmen alle Einschränkungen für den Wechsel raus. Ich
+    halte mich einfach dran.“): immer frei, auch im Raumkampf und auch aus dem Archiv; es zählt nur der
+    Platz in CPU und Speicher. Die Reprogramming-Phase der SR (am Ende des Zugs) hält der Spieler
+    selbst ein. Vorher (2026-11-22d) ging im Raumkampf nur CPU ↔ Speicher vor dem eigenen Schuss.
+  - *Im Kampfblatt* (2026-11-30) steht unten der Rechner wie im Unterreiter Computer, damit man im
+    Raumkampf Programme tauschen kann, etwa Maneuver gegen Launch.
   - Ein Small Craft hat keinen Rechner und keine Programme; es fliegt und feuert ohne sie, mit DM −1
     (2026-11-22).
 - **Pflichtprogramme** (Owner: streng). Ohne **Maneuver** in der CPU gibt der Maneuver Drive keinen
@@ -365,12 +375,13 @@ zusammengefasst in [`regeln-schiffe.md`](../regeln-schiffe.md)). Entscheidungen 
   - **Launch**, **Anti-Missile** und **ECM** wirken seit Stufe 3 (2026-11-30, siehe
     [Raumkampf, Stufe 3](raum.md#raumkampf-stufe-3-raketen-und-sand)). Select, Multi-Target und
     Double Fire liegen an Bord, wirken aber noch nicht. Jump und Navigation prüft der Sprung ⚑ noch nicht.
-  - ⚑ **Fremde Schiffe** haben Maneuver und Target in der CPU, sonst nichts, wie ein neues Schiff
-    der Gruppe.
+  - ⚑ **Fremde Schiffe** haben alle Kampfprogramme außer dem Ausweichen (seit 30. November 2026,
+    siehe [Software fremder Schiffe](raum.md#software-fremder-schiffe)).
 - **DMs am Schuss**. Jeder Schuss hält fest, woraus sein DM kam (wie `bands` und `computerHits`
   seit 2026-11-21i): `predict`, `gunnery`, `evade` und ob es Rückfeuer war. So lässt sich der DM
   auch später noch erklären.
-- **Software kaufen** (Owner). In der Werft an einem Raumhafen A oder B,
+- **Software kaufen** (Owner). Eigentlich in der Werft an einem Raumhafen A oder B (seit dem
+  30. November 2026 überall; außerhalb einer Werft zeigt die Software-Werft ein Banner, `softwareWarning`),
   wie die Bewaffnung: jedes Programm der Software-Liste zum Listenpreis (SE 13), bar aus der
   Kasse (Buchung `ship` mit `shipCost` software). Ein gekauftes Programm kommt in den Speicher,
   wenn dort Platz ist, sonst ins Archiv. Löschen geht überall, ohne Erstattung. ⚑ Das
@@ -427,7 +438,7 @@ nur an einer Werft), zusammengefasst in [`regeln-schiffe.md`](../regeln-schiffe.
   Cr 500.000. Misslingt er, kostet es eine **Gebühr** von Cr 10.000, kritisch Cr 20.000 (Owner).
   Gebucht wird wie die Reparatur (`shipCost` repair, `forShip`, Hinweis mit Zone und Erfolg). Reicht
   die Kasse für das Material nicht, geht der Versuch nicht.
-- **Die Werft repariert, was man auswählt** (Owner). Auf der Detailseite die Treffer anhaken; die
+- **Die Werft repariert, was man auswählt** (Owner; seit 30. November 2026 auch ohne Werft, mit Banner). Auf der Detailseite die Treffer anhaken; die
   Werft repariert genau diese zum bisherigen Preis (Cr 100.000, kritisch Cr 1.000.000), eine
   Buchung für alle. „Alles auswählen“ bleibt als Abkürzung.
 - **Ein Treffer verschwindet** (Werft oder selbst): Die übrigen Treffer behalten ihre Reihenfolge;
@@ -545,9 +556,17 @@ Abweichungen tragen ⚑.
   (er trifft leichter; die SR sagen nicht, welcher), ⚑ im Grundpreis enthalten. Die Launch kommt
   ohne Bewaffnung (keine Laser erlaubt, Raketen und Sand gibt es noch nicht). Das gilt für Beiboote
   der Standardentwürfe wie für einzeln gekaufte.
-- **Umrüsten** ⚑ gibt es für Small Craft noch nicht (Owner: der Rest existiert noch nicht): Ist das
-  aktive Schiff ein eigenständiges Small Craft, geht die Werft nicht. Racks und
-  Sandcaster für Small Craft kommen mit dem Umrüsten (Raketen und Sand im Kampf gibt es seit 2026-11-30).
+- **Umrüsten** (Owner, 30. November 2026: „Mach mal 3 fertig“; vorher gab es für Small Craft keins):
+  Die Werft rüstet das aktive Small Craft um und jedes Beiboot, das an Bord des aktiven Schiffs liegt
+  (je eine eigene Karte unter der Bewaffnung des Schiffs). Ein Small Craft hat eine feste **Small Craft
+  Weaponry** mit drei Plätzen; Turrets lassen sich weder einbauen noch tauschen. Erlaubt sind (SR 34–35):
+  Laser bis zur Zahl des Typs (`ShipDesign.lasers`, die Launch keine), der Rest Missile Racks und
+  Sandcaster; ein **Fighter** trägt nur eine Waffenart (ein Laser oder bis zu drei Racks oder bis zu
+  drei Sandcaster). ⚑ Preise wie für Schiffe (SE 10), gebucht wie bei Schiffen. Die Launch bekommt
+  ihre Weaponry beim ersten Einbau. Munition kauft man je Beiboot, in dessen eigenen Laderaum.
+- **Ohne Computer, Raketen und Sand** (SE 13, 2026-11-30): ⚑ Ohne Computer startet ein Small Craft
+  ohne Programme, aber je Raumrunde nur **eine Waffe**: entweder einen Laser oder einen Launcher
+  (eine Rakete oder eine Ladung), nie Raketen und Sand zugleich.
 - **Ohne Computer** (SE 13): Ein Small Craft ohne Computer schießt mit **DM −1** und kann nicht
   zwei Waffen zugleich einsetzen: Je Raumrunde feuert nur ein Laser (der erste, der noch arbeitet).
   Der Schuss hält fest, dass der DM daher kam (`SpaceAttack.noComputer`). ⚑ Der DM −1 für einen Piloten, der ohne Gunner schießt

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   activeFlight,
+  applyHits,
+  launchCraft,
   ammoTonsOf,
   book,
   buyAmmunition,
@@ -10,6 +12,7 @@ import {
   endFirePhase,
   firePreview,
   fireHardpoint,
+  foeTurrets,
   fromCampaignFile,
   hardpointBlocker,
   launchBlocker,
@@ -92,14 +95,16 @@ describe('Raketen und Sand (Domänenmodell 2026-11-30)', () => {
     expect(activeFlight(c).units.some((u) => u.kind === 'missile' && u.own === true)).toBe(false);
   });
 
-  it('rechnet die Treffer: 1W, Kontakt doppelt, je volle 30 km/s einer mehr; ECM 7+ und Sand 12+ halten auf', () => {
-    expect(strikeHits({ dice: 3, distance: 500, speed: 10 })).toBe(3);
-    expect(strikeHits({ dice: 3, distance: 50, speed: 10 })).toBe(6);
-    expect(strikeHits({ dice: 3, distance: 500, speed: 65 })).toBe(5);
+  it('rechnet die Treffer: 1W, Kontakt doppelt nur in der ersten Runde, je volle 30 km/s einer mehr; ECM 7+ und Sand 12+ halten auf', () => {
+    expect(strikeHits({ dice: 3, distance: 500, speed: 10, round: 2, launchedRound: 1 })).toBe(3);
+    expect(strikeHits({ dice: 3, distance: 50, speed: 10, round: 2, launchedRound: 1 })).toBe(6);
+    // Später abgefangen: kein Kontakt mehr (2026-11-30c).
+    expect(strikeHits({ dice: 3, distance: 50, speed: 10, round: 4, launchedRound: 1 })).toBe(3);
+    expect(strikeHits({ dice: 3, distance: 500, speed: 65, round: 2, launchedRound: 1 })).toBe(5);
     expect(strikeStopped({ ecm: [3, 4] })).toBe(true);
     expect(strikeStopped({ ecm: [3, 3] })).toBe(false);
     expect(strikeStopped({ sand: [[5, 6], [6, 6]] })).toBe(true);
-    expect(strikeHits({ ecm: [4, 4], dice: 6, distance: 0, speed: 100 })).toBe(0);
+    expect(strikeHits({ ecm: [4, 4], dice: 6, distance: 0, speed: 100, round: 2 })).toBe(0);
   });
 
   it('zieht −3 je Raumband Sand im Weg vom Laserschuss ab', () => {
@@ -166,6 +171,65 @@ describe('Raketen und Sand (Domänenmodell 2026-11-30)', () => {
     const shot = fireHardpoint(withMissiles, 0, 2, 0, always(6), clock).campaign;
     expect(shot.log.at(-1)).toMatchObject({ kind: 'spaceAttack', target: 'Rakete 1 · Free Trader', hits: [] });
     expect(activeFlight(shot).units.map((u) => u.name ?? u.ship)).toEqual([own.ship, 'Free Trader', 'Rakete 1 · Kestrel']);
+  });
+
+    it('setzt ohne Computer eine Waffe je Raumrunde ein (SE 13): Small Craft mit Laser und Rack', () => {
+    const base = armed();
+    const boatId = base.ships.find((s) => s.mother !== undefined)!.id;
+    const c0 = { ...base, ships: base.ships.map((s) => (s.id === boatId ? { ...s, turrets: [{ type: 'weaponry', weapons: ['beam-laser', 'missile-rack'], loaded: [0, 3] }] } : s)) };
+    const flying = placeFoe(launchCraft(startFlight(c0, c0.location!.world, clock), boatId), 'A', 'attack', clock);
+    const c = runRound(flying, clock, always(3)).campaign;
+    const boat = activeFlight(c).units.findIndex((u) => u.ship === boatId);
+    const foe = activeFlight(c).units.findIndex((u) => u.design === 'A');
+    expect(launchBlocker(c, boat, 0, 'both', foe)).toMatch(/nicht beides/);
+    const launched = launchOrdnance(c, boat, 0, 'missile', foe, clock);
+    expect(launched.ships.find((s) => s.id === boatId)!.turrets[0]!.loaded).toEqual([0, 2]);
+    expect(hardpointBlocker(launched, boat, foe, 0)).toMatch(/keinen Computer/);
+  });
+
+  it('trifft mit einem Hold-Treffer den Munitionsvorrat nach seinem Anteil am Laderaum', () => {
+    const base = inFire();
+    const c = { ...base, ships: base.ships.map((s, i) => (i === 0 ? { ...s, missiles: 30, sand: 5 } : s)) };
+    // Nur der Vorrat belegt Laderaum (2 t): Der Treffer muss ihn treffen; 10 t sind 200 Stück, also alles.
+    const hit = applyHits(c, 0, ['hold'], always(1));
+    expect(hit.ships[0]).toMatchObject({ missiles: 0, sand: 0 });
+  });
+
+    it('bewaffnet fremde Schiffe beim Auftauchen (2026-11-30b): Kriegsschiffe immer, andere je Hardpoint 4+', () => {
+    const fill = { type: 'triple', weapons: ['beam-laser', 'missile-rack', 'sandcaster'], loaded: [0, 3, 3] };
+    expect(foeTurrets('C', undefined, false)).toEqual(Array(8).fill(fill));
+    expect(foeTurrets('A', always(4), false)).toEqual([fill, fill]);
+    expect(foeTurrets('A', always(3), false)).toEqual([]);
+    expect(foeTurrets('A', undefined, true)).toEqual([fill, fill]);
+    // Was der Entwurf an Waffen hat, bleibt; der Patrol Cruiser füllt nur seine zwei freien Hardpoints.
+    expect(foeTurrets('T', undefined, false).slice(0, 2)).toEqual(Array(2).fill({ type: 'triple', weapons: ['beam-laser', 'beam-laser', 'missile-rack'], loaded: [0, 0, 3] }));
+  });
+
+  it('gibt fremden Schiffen alle Kampfprogramme außer dem Ausweichen: Predict +3, Anti-Missile, ECM', () => {
+    const c = inFire(armed(), 'C');
+    const preview = firePreview(c, 1, 0)!;
+    expect(preview.predict).toBe(3);
+    // Eine eigene Rakete hat den Kreuzer abgefangen: seine Laser schießen sie ab (Würfe 6: Treffer).
+    const flight = activeFlight(c);
+    const foe = flight.units[1]!;
+    const mine: SpaceUnit = { kind: 'missile', name: 'Rakete 1 · Kestrel', own: true, target: 'Mercenary Cruiser', burn: 20, launchedRound: 1, interceptKm: 300, interceptSpeed: 5, position: { x: foe.position.x + 1000, y: foe.position.y }, velocity: foe.velocity, crashed: false, track: foe.track };
+    const shot = resolveOrdnance({ ...c, flight: { ...flight, units: [...flight.units, mine] } }, always(6), clock);
+    expect(shot.log.find((e) => e.kind === 'spaceAttack' && e.antiMissile === true)).toMatchObject({ attacker: 'Mercenary Cruiser', predict: 3 });
+    // Ohne freie Laser (alle schon gefeuert) bleibt ECM: 7+ lässt sie verpuffen.
+    const busy = { ...flight, units: [...flight.units.map((u, i) => (i === 1 ? { ...u, firedTurrets: [0, 1, 2, 3, 4, 5, 6, 7] } : u)), mine] };
+    const jammed = resolveOrdnance({ ...c, flight: busy }, always(4), clock);
+    expect(jammed.log.at(-1)).toMatchObject({ kind: 'missileStrike', ecm: [4, 4], hits: [] });
+  });
+
+  it('zählt Kontakt nur in der Bewegung direkt nach dem Start (2026-11-30c)', () => {
+    const c = inFire(armed(['launch']));
+    const flight = activeFlight(c);
+    const foe = flight.units[1]!;
+    const late: SpaceUnit = { kind: 'missile', name: 'Rakete 1 · Kestrel', own: true, target: 'Free Trader', burn: 10, launchedRound: 1, interceptKm: 20, interceptSpeed: 5, position: foe.position, velocity: foe.velocity, crashed: false, track: foe.track };
+    const later = { ...c, flight: { ...flight, round: 3, units: [...flight.units, late] } };
+    const strike = resolveOrdnance(later, always(3), clock).log.find((e) => e.kind === 'missileStrike');
+    expect(strike).toMatchObject({ launchedRound: 1, round: 3, dice: 3 });
+    expect(strike!.kind === 'missileStrike' && strike!.hits.length).toBe(3);
   });
 
     it('lässt eine Sandwolke nach 6 Raumrunden verwehen', () => {

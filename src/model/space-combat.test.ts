@@ -69,10 +69,13 @@ describe('Raumkampf: ein fremdes Schiff (2026-11-21h)', () => {
     const c = flying();
     const { column, dm } = encounterColumn(c);
     expect(column).toBe('A');
-    // Begegnung 3 + (3 − DM) = 6, Reaktion 1 + 1, Abstand 2 + 3 Raumbänder, Richtung 1 × 60°.
-    const rolled = rollShipEncounter(c, fixedRandom(3, 3 - dm, 1, 1, 2, 3, 1), clock);
+    // Begegnung 3 + (3 − DM) = 6, Reaktion 1 + 1, Abstand 2 + 3 Raumbänder, Richtung 1 × 60°,
+    // der leere Turret des Scouts 4+: gefüllt (2026-11-30b).
+    const rolled = rollShipEncounter(c, fixedRandom(3, 3 - dm, 1, 1, 2, 3, 1, 4), clock);
     expect(rolled.code).toBe('S');
-    expect(rolled.campaign.flight!.units[1]).toMatchObject({ design: 'S', intent: 'attack' });
+    expect(rolled.campaign.flight!.units[1]).toMatchObject({ design: 'S', intent: 'attack', turrets: [{ type: 'triple', weapons: ['beam-laser', 'missile-rack', 'sandcaster'], loaded: [0, 3, 3] }] });
+    // Ohne Waffe (1W 3) flieht er, auch wenn die Reaktion angreifen hieße.
+    expect(rollShipEncounter(c, fixedRandom(3, 3 - dm, 1, 1, 2, 3, 1, 3), clock).campaign.flight!.units[1]).toMatchObject({ design: 'S', intent: 'flee', turrets: [{ type: 'double', weapons: [] }] });
     expect(rolled.campaign.log.at(-1)).toMatchObject({ kind: 'spaceBattle', encounter: [3, 3 - dm], reaction: [1, 1] });
     // 2 + 2 ist in Spalte A keine Begegnung.
     const none = rollShipEncounter(flying(), fixedRandom(1, 1), clock);
@@ -98,7 +101,8 @@ describe('Raumkampf: ein fremdes Schiff (2026-11-21h)', () => {
     const shot = fireAt(c, 0, 1, always(2), clock);
     c = shot.campaign;
     const attackers = c.log.filter((e) => e.kind === 'spaceAttack').map((e) => (e.kind === 'spaceAttack' ? e.attacker : ''));
-    expect(attackers).toEqual([c.ships[0]!.name, 'Patrol Cruiser', 'Patrol Cruiser', 'Patrol Cruiser', 'Patrol Cruiser']);
+    // Sechs Laser: zwei Triple Turrets ab Werft und zwei gefüllte Hardpoints (2026-11-30b).
+    expect(attackers).toEqual([c.ships[0]!.name, ...Array(6).fill('Patrol Cruiser')]);
     expect((c.flight!.units[1]!.firedTurrets ?? []).length).toBeGreaterThan(0);
     expect(fireBlocker(c, 0, 1)).toMatch(/schon gefeuert/);
     expect(() => fireAt(c, 0, 1, always(2), clock)).toThrow(/schon gefeuert/);
@@ -129,9 +133,9 @@ describe('Raumkampf: ein fremdes Schiff (2026-11-21h)', () => {
     c = endFirePhase(runRound(c, clock, always(4)).campaign, clock, always(4)).campaign;
     const shots = c.log.filter((e) => e.kind === 'spaceAttack');
     expect(shots.every((s) => s.kind === 'spaceAttack' && s.attacker === 'Patrol Cruiser')).toBe(true);
-    expect(shots).toHaveLength(4);
+    expect(shots).toHaveLength(6);
     const ship = c.ships.find((s) => !s.retired)!;
-    expect(ship.damage!.hits).toEqual(['hold', 'hold', 'hold', 'hold']);
+    expect(ship.damage!.hits).toEqual(Array(6).fill('hold'));
     // Das eigene Schiff feuert nicht von selbst zurück; es kann es jetzt auslösen.
     expect(fireBlocker(c, 0, 1)).toBeUndefined();
   });
@@ -161,7 +165,8 @@ describe('Raumkampf: ein fremdes Schiff (2026-11-21h)', () => {
     expect(fixed.ships[0]!.damage).toBeUndefined();
     expect(fundsOf(fixed)).toBe(fundsOf(hurt) - 1_100_000);
     expect(fixed.bookings.at(-1)).toMatchObject({ shipCost: 'repair', amount: -1_100_000 });
-    expect(() => repairShip({ ...hurt, flight: c.flight! }, clock)).toThrow(/Systemflug/);
+    // Auch im Systemflug repariert die Werft (Owner, 30. November 2026: Banner statt Sperre).
+    expect(repairShip({ ...hurt, flight: c.flight! }, clock).ships[0]!.damage).toBeUndefined();
   });
 
   it('wird das eigene Schiff zerstört, endet der Systemflug und das Schiff ist ausgeblendet', () => {
@@ -370,3 +375,4 @@ describe('Antriebsbuchstaben und Schadenskontrolle (Stufe 2b, 2026-11-22d)', () 
     expect(end.log.at(-1)).toMatchObject({ kind: 'damageControl' });
   });
 });
+

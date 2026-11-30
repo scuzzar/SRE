@@ -64,7 +64,7 @@ import {
   ECM_TARGET,
   SAND_STOP,
   SPEED_PER_HIT,
-  contactAt,
+  strikeContact,
   strikeHits,
   strikeStopped,
   type SpaceBattleEnd,
@@ -396,7 +396,7 @@ export function missileStrikeItem(entry: MissileStrike): MissileStrikeItem {
   for (const d of entry.sand ?? []) parts.push(`Sand ${d[0]} + ${d[1]} = ${d[0] + d[1]} (${SAND_STOP}+${d[0] + d[1] >= SAND_STOP ? ', unschädlich' : ''})`);
   if (entry.dice !== undefined) {
     const bonus = Math.floor(entry.speed / SPEED_PER_HIT);
-    parts.push(`1W ${entry.dice}${contactAt(entry.distance) ? ' × 2 (Kontakt)' : ''}${bonus > 0 ? ` + ${bonus} (Geschwindigkeit)` : ''} = ${strikeHits(entry)} Treffer`);
+    parts.push(`1W ${entry.dice}${strikeContact(entry) ? ' × 2 (Kontakt)' : ''}${bonus > 0 ? ` + ${bonus} (Geschwindigkeit)` : ''} = ${strikeHits(entry)} Treffer`);
   }
   if (entry.hits.length > 0) parts.push(entry.hits.map((h) => hitZoneNames[h]).join(', '));
   return { kind: 'missileStrike', at: entry.at, round: entry.round, attacker: entry.attacker, target: entry.target, stopped: strikeStopped(entry), hitCount: strikeHits(entry), hits: entry.hits.map((h) => hitZoneNames[h]), dice: entry.dice !== undefined ? [entry.dice] : entry.sand?.length ? [...entry.sand.at(-1)!] : entry.ecm ? [...entry.ecm] : [], detail: parts.join(' · ') };

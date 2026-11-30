@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addShip, armamentBlocker, book, createDemoCampaign, fromCampaignFile, fundsOf, installTurret, installWeapon, removeTurret, removeWeapon, replaceTurret, startFlight, toCampaignFile, type Campaign } from '.';
+import { addShip, armamentBlocker, yardWarning, book, createDemoCampaign, fromCampaignFile, fundsOf, installTurret, installWeapon, removeTurret, removeWeapon, replaceTurret, startFlight, toCampaignFile, type Campaign } from '.';
 import { fixedClock } from './testing';
 
 const clock = fixedClock();
@@ -55,14 +55,15 @@ describe('Bewaffnung in der Werft (2026-11-21g)', () => {
     expect(installTurret(bare, 'triple', clock).ships[0]!.turrets).toEqual([{ type: 'triple', weapons: [] }]);
   });
 
-  it('nur an einem Raumhafen A oder B und nicht im Systemflug', () => {
+  it('eigentlich nur an einem Raumhafen A oder B und nicht im Systemflug – umgerüstet wird trotzdem (Owner, 30. November 2026)', () => {
     const c = demo();
-    expect(armamentBlocker(c)).toBeUndefined();
-    expect(armamentBlocker(startFlight(c, c.location!.world, clock))).toMatch(/Systemflug/);
+    expect(yardWarning(c)).toBeUndefined();
+    expect(yardWarning(startFlight(c, c.location!.world, clock))).toMatch(/Systemflug/);
     const hexes = c.hexes.map((h) => ({ ...h, worlds: h.worlds.map((w) => (w.id === c.location!.world ? { ...w, uwp: { ...w.uwp, starport: 12 } } : w)) }));
     const atC = { ...c, hexes };
-    expect(armamentBlocker(atC)).toMatch(/Raumhafen A oder B/);
-    expect(() => installWeapon(atC, 0, 'beam-laser', clock)).toThrow(/Raumhafen A oder B/);
+    expect(yardWarning(atC)).toMatch(/Raumhafen A oder B/);
+    expect(armamentBlocker(atC)).toBeUndefined();
+    expect(installWeapon(atC, 0, 'beam-laser', clock).ships[0]!.turrets[0]!.weapons).toEqual(['beam-laser']);
   });
 
   it('übersteht die Kampagnendatei; alte Dateien bekommen die Turrets des Entwurfs', () => {

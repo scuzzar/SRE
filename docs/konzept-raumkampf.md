@@ -19,8 +19,8 @@
 > Blatt am Feld, Umziehen und Tauschen durch Ziehen zwischen den Feldern, mit den zwei Posten je
 > Charakter und dem Small Craft. Und
 > [`docs/mock/computer-programme.html`](mock/computer-programme.html) – Programme in CPU, Speicher
-> und Archiv, Umstecken durch Ziehen (im Raumkampf nur zwischen CPU und Speicher und nur vor dem
-> eigenen Schuss), Warnung ohne *Maneuver* und ohne *Target* in der CPU, Kauf in der Werft.
+> und Archiv, Umstecken durch Ziehen (damals im Raumkampf nur zwischen CPU und Speicher und nur vor dem
+> eigenen Schuss; seit 30. November 2026 frei), Warnung ohne *Maneuver* und ohne *Target* in der CPU, Kauf in der Werft.
 > Was davon im Kampf läuft und was fehlt, zeigt das Kampf-Interface selbst; ein eigenes Modell
 > dafür gibt es nicht (Owner, 23. November 2026). Software kosten **MCr, unter 0,2 MCr in Cr**
 > (Owner, 23. November 2026) – also „MCr 2,00“, aber „Cr 100.000“ für *Maneuver*; die Kasse steht
@@ -535,7 +535,7 @@ Jede Stufe ist für sich spielbar und bekommt ihre eigene Änderung im Modell. S
 | 4a | **Small Craft ohne Kampf**: Beiboote als eigene Schiffe, aussetzen, andocken, landen, im System reisen; einzeln kaufen | 2026-11-21b, 2026-11-21c |
 | 4b (Teil) | **Waffen der Small Craft**: Laser ab Werft, eigene Trefferzonen, DM −1 ohne Computer | 2026-11-22 |
 | 5 (Teil) | **Begegnungen**: Wurf auf der Starship Encounter Table bei Abreise und Ankunft, Sichtung, Weiterreise aus dem Systemflug, Flucht per Sprung mit DM +5/+15; Reise Tag für Tag | 2026-11-22b, 2026-11-22c |
-| 3 | **Raketen und Sand**: Standardrakete 5G6 als gelenkte Einheit mit Brennschluss, Abfangen auf 2.500 km, Kontakt, Detonation 1W Treffer, Anti-Missile, ECM 7+, Magazin und Nachladen, Munition in der Werft (SR 33); Sandwolke als treibende Einheit, −3 je Raumband; fremde Schiffe starten Raketen und Sand; Log der laufenden Runde im Blatt | 2026-11-30 (gebaut am 30. November 2026) |
+| 3 | **Raketen und Sand**: Standardrakete 5G6 als gelenkte Einheit mit Brennschluss, Abfangen auf 2.500 km, Kontakt, Detonation 1W Treffer, Anti-Missile, ECM 7+, Magazin und Nachladen, Munition in der Werft (SR 33); Sandwolke als treibende Einheit, −3 je Raumband; fremde Schiffe starten Raketen und Sand; Log der laufenden Runde im Blatt; Laser auf Raketen; Small Craft mit Racks und Sandcastern; Hold-Treffer auf den Vorrat | 2026-11-30 (gebaut am 30. November 2026) |
 | 2b | **Crew und Programme**: Schiffspositionen der SC, wirkende Programme (Target, Predict, Gunner Interact, Maneuver/Evade, Auto-Evade, Return Fire), Ausweichen kostet 1 G, Antriebsschaden über den Buchstaben (Drive Potential), Schadenskontrolle 9+ (auch für fremde Schiffe), Software in der Werft, Oberflächen für Crew und Computer; Dekompression bleibt für später | 2026-11-22d (Schadenskontrolle und Antriebsbuchstaben gebaut am 27. November 2026) |
 
 **Was Stufe 2 bewusst vereinfacht hat** (✱ in `regeln-schiffe.md`): keine Programme (jedes Schiff

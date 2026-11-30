@@ -23,10 +23,10 @@ type Offer = ShipView['shipWeapons'][number];
 
 /** Was als Kurzdialog offen ist – eine Radio-Liste oder ein Bestätigen, nie beides. */
 type Dialog =
-  | { readonly kind: 'weapons'; readonly at: number }
+  | { readonly kind: 'weapons'; readonly at: number; readonly vessel?: string }
   | { readonly kind: 'turretType'; readonly at: number }
   | { readonly kind: 'turret'; readonly at: number }
-  | { readonly kind: 'weaponOut'; readonly at: number; readonly slot: number; readonly name: string }
+  | { readonly kind: 'weaponOut'; readonly at: number; readonly slot: number; readonly name: string; readonly vessel?: string }
   | { readonly kind: 'turretOut'; readonly at: number }
   | { readonly kind: 'sell'; readonly id: string };
 
@@ -62,6 +62,8 @@ export function YardSheet({
   const boat = ship.ship;
   const rows = ship.yard.filter((d) => (tab === 'craft' ? d.smallCraft : !d.smallCraft)).sort((a, b) => a.price - b.price);
   const tabBlocker = tab === 'ships' ? ship.shipsBlocker : tab === 'craft' ? ship.craftBlocker : tab === 'sale' ? ship.saleBlocker : undefined;
+  // Wo eigentlich nicht gekauft wird, sagt ein Banner; gekauft wird trotzdem (Owner, 30. November 2026).
+  const tabWarning = tab === 'ships' ? ship.shipsWarning : tab === 'craft' ? ship.craftWarning : undefined;
   // Was in diesem Reiter gesperrt ist: der Grund des Reiters, im Reiter Mein Schiff der des Umrüstens.
   const blocker = tab === 'ship' ? boat?.armamentBlocker : tabBlocker;
   // Die Kasse wird nur rot, wenn sie selbst zu klein ist – die Werft offen, aber nichts in diesem
@@ -80,7 +82,8 @@ export function YardSheet({
     run();
     setDialog(undefined);
   };
-  const turret = (at: number): Turret | undefined => boat?.turrets[at];
+  const craftOf = (vessel: string | undefined) => (vessel === undefined ? undefined : boat?.yardCraft.find((c) => c.id === vessel));
+  const turret = (at: number, vessel?: string): Turret | undefined => (vessel === undefined ? boat?.turrets[at] : craftOf(vessel)?.turrets[at]);
   const selling = dialog?.kind === 'sell' ? ship.sale.find((r) => r.id === dialog.id) : undefined;
   return (
     <>
@@ -108,6 +111,7 @@ export function YardSheet({
           ))}
         </div>
         {blocker !== undefined && <LockHint text={blocker} />}
+        {blocker === undefined && (tab === 'ship' ? boat?.yardWarning : tabWarning) !== undefined && <RuleHint text={(tab === 'ship' ? boat?.yardWarning : tabWarning)!} />}
         <div className={`yard-tab${blocker === undefined ? '' : ' locked'}`} role="tabpanel" aria-label={TAB_NAMES[tab]}>
           {tab === 'ship' ? (
             boat === undefined ? (
@@ -143,17 +147,18 @@ export function YardSheet({
                     </span>
                   </button>
                 )}
-                {boat.hardpoints === 0 ? (
+                {boat.hardpoints === 0 && boat.craftWeapons === undefined ? (
                   <p className="shop-hint muted">{boat.designName} hat keine Hardpoints.</p>
                 ) : (
                   <>
                     <h2 className="section-title">
-                      Bewaffnung von {boat.name} <span className="muted">· {boat.hardpoints} Hardpoint{boat.hardpoints === 1 ? '' : 's'}</span>
+                      Bewaffnung von {boat.name} <span className="muted">{boat.craftWeapons === undefined ? `· ${boat.hardpoints} Hardpoint${boat.hardpoints === 1 ? '' : 's'}` : '· Small Craft'}</span>
                     </h2>
                     <Hardpoints
                       locked={boat.armamentBlocker !== undefined}
-                      /** Ein Small Craft wird nicht umgerüstet: die Bewaffnung ist nur anzusehen. */
-                      view={boat.craftWeapons !== undefined}
+                      /** Ein Small Craft hat eine feste Small Craft Weaponry: nur Waffen ein- und ausbauen (2026-11-30). */
+                      view={false}
+                      fixed={boat.craftWeapons !== undefined}
                       turrets={boat.turrets}
                       hardpoints={boat.hardpoints}
                       onWeapon={(at) => setDialog({ kind: 'weapons', at })}
@@ -164,27 +169,27 @@ export function YardSheet({
                     <YardHint id="yardArmament" hidden={hiddenHints.includes('yardArmament')} text="Einbauen bucht den Preis aus der Kasse, ohne Kredit. Ausbauen bringt nichts zurück. Preise nach SE 10." />
                   </>
                 )}
-                {boat.ammo !== undefined && (
-                  <>
-                    <h2 className="section-title">Munition</h2>
-                    {boat.ammo.map((a) => (
-                      <div key={a.kind} className="yard-ammo">
-                        <p className="yard-hold muted mono">
-                          {a.name}: {a.ready} schussbereit · {a.stock} im Vorrat · {price(a.price)} je Stück
-                        </p>
-                        <div className="yard-chips">
-                          {([1, 3] as const).map((n, i) => (
-                            <button key={n} type="button" className="yard-chip add" disabled={a.blockers[i] !== undefined} title={a.blockers[i]} onClick={() => game.buyAmmunition(a.kind, n)}>
-                              +{n} · {price(n * a.price)}
-                            </button>
-                          ))}
-                        </div>
-                        {a.blockers[0] !== undefined && boat.armamentBlocker === undefined && <p className="shop-hint muted">{a.blockers[0]}</p>}
-                      </div>
-                    ))}
-                    <p className="shop-hint muted">Gekauftes füllt zuerst die leeren Magazine, der Rest geht in den Vorrat: 20 Stück je Tonne Laderaum. Preise nach SR 33.</p>
-                  </>
-                )}
+                {boat.ammo !== undefined && <AmmoRows rows={boat.ammo} hideWhy={boat.armamentBlocker !== undefined} />}
+                {boat.yardCraft.map((c) => (
+                  <div key={c.id} className="yard-craft">
+                    <h2 className="section-title">
+                      Bewaffnung von {c.name} <span className="muted">· {c.designName}</span>
+                    </h2>
+                    <Hardpoints
+                      locked={boat.armamentBlocker !== undefined}
+                      view={false}
+                      fixed
+                      label={c.name}
+                      turrets={c.turrets}
+                      hardpoints={0}
+                      onWeapon={(at) => setDialog({ kind: 'weapons', at, vessel: c.id })}
+                      onType={() => undefined}
+                      onWeaponOut={(at, slot, name) => setDialog({ kind: 'weaponOut', at, slot, name, vessel: c.id })}
+                      onTurret={() => undefined}
+                    />
+                    {c.ammo !== undefined && <AmmoRows rows={c.ammo} vessel={c.id} hideWhy={boat.armamentBlocker !== undefined} />}
+                  </div>
+                ))}
               </>
             )
           ) : tab === 'sale' ? (
@@ -199,7 +204,7 @@ export function YardSheet({
                   Laderaum von {boat.name}: {ship.freeCargo} t frei
                 </p>
               )}
-              <YardList title={TAB_NAMES[tab]} rows={rows} funds={ship.funds} hideWhy={blocker !== undefined} onBuy={onBuy} />
+              <YardList title={TAB_NAMES[tab]} rows={rows} funds={ship.funds} hideWhy={blocker !== undefined} warnShown={tabWarning !== undefined} onBuy={onBuy} />
               <YardHint
                 id={tab === 'ships' ? 'yardShips' : 'yardCraft'}
                 hidden={hiddenHints.includes(tab === 'ships' ? 'yardShips' : 'yardCraft')}
@@ -214,15 +219,15 @@ export function YardSheet({
         </div>
       </DetailPage>
       {/* Ein Tipp auf den Hintergrund oder Esc bricht ab; die Hauptaktion wirkt und schließt. */}
-      {dialog !== undefined && dialog.kind === 'weapons' && turret(dialog.at) !== undefined && (
+      {dialog !== undefined && dialog.kind === 'weapons' && turret(dialog.at, dialog.vessel) !== undefined && (
         <OfferDialog
           key={`w${dialog.at}`}
-          title={`Waffe in Hardpoint ${dialog.at + 1}`}
-          sub={`${turret(dialog.at)!.typeName} · Platz ${turret(dialog.at)!.weapons.length + 1} von ${turret(dialog.at)!.slots}`}
-          offers={ship.shipWeapons}
+          title={dialog.vessel === undefined ? (boat?.craftWeapons === undefined ? `Waffe in Hardpoint ${dialog.at + 1}` : `Waffe für ${boat.name}`) : `Waffe für ${craftOf(dialog.vessel)!.name}`}
+          sub={`${turret(dialog.at, dialog.vessel)!.typeName} · Platz ${turret(dialog.at, dialog.vessel)!.weapons.length + 1} von ${turret(dialog.at, dialog.vessel)!.slots}`}
+          offers={dialog.vessel === undefined ? ship.shipWeapons : craftOf(dialog.vessel)!.offers}
           accept="Einbauen"
           onCancel={() => setDialog(undefined)}
-          onAccept={(id) => act(() => game.installWeapon(dialog.at, id))}
+          onAccept={(id) => act(() => game.installWeapon(dialog.at, id, dialog.vessel))}
         />
       )}
       {dialog !== undefined && dialog.kind === 'turretType' && turret(dialog.at) !== undefined && (
@@ -258,7 +263,7 @@ export function YardSheet({
           title={`${dialog.name} ausbauen?`}
           text="Dafür gibt es kein Geld zurück."
           onCancel={() => setDialog(undefined)}
-          onAccept={() => act(() => game.removeWeapon(dialog.at, dialog.slot))}
+          onAccept={() => act(() => game.removeWeapon(dialog.at, dialog.slot, dialog.vessel))}
         />
       )}
       {selling !== undefined && (
@@ -283,6 +288,18 @@ export function YardSheet({
         />
       )}
     </>
+  );
+}
+
+/**
+ * Das **Regelbanner** (GUI-Handbuch *Werft*, 2026-11-30): Nach den Regeln ginge das hier eigentlich
+ * nicht – gekauft wird trotzdem, der Spieler hält sich selbst daran. Klein, nichts wird gedimmt.
+ */
+export function RuleHint({ text }: { text: string }) {
+  return (
+    <p className="rule-hint" role="note">
+      <b>Eigentlich nicht erlaubt:</b> {text} Kaufen geht trotzdem.
+    </p>
   );
 }
 
@@ -325,6 +342,8 @@ function Hardpoints({
   hardpoints,
   locked,
   view,
+  fixed = false,
+  label,
   onWeapon,
   onType,
   onWeaponOut,
@@ -336,6 +355,10 @@ function Hardpoints({
   readonly locked: boolean;
   /** Nur anzusehen (Small Craft): keine Chips zum Aus- und Einbauen. */
   readonly view: boolean;
+  /** Small Craft (2026-11-30): eine feste Small Craft Weaponry, nur Waffen ein- und ausbauen. */
+  readonly fixed?: boolean;
+  /** Der Name des Small Craft für die Beschriftung der Knöpfe; ohne heißt es „Hardpoint n“. */
+  readonly label?: string;
   readonly onWeapon: (at: number) => void;
   readonly onType: (at: number) => void;
   readonly onWeaponOut: (at: number, slot: number, name: string) => void;
@@ -347,11 +370,11 @@ function Hardpoints({
       {turrets.map((t, i) => (
         <li key={i} className="yard-hp">
           <div className="yard-hp-head">
-            <b>Hardpoint {i + 1}</b>
+            <b>{fixed ? 'Bewaffnung' : `Hardpoint ${i + 1}`}</b>
             <span className="yard-hp-n">
               {t.weapons.length}/{t.slots}
             </span>
-            {view ? (
+            {view || fixed ? (
               <span className="yard-hp-turret">{t.typeName}</span>
             ) : (
               <button type="button" className="yard-hp-turret" disabled={locked} aria-label={`Turmart von Hardpoint ${i + 1} ändern`} onClick={() => onType(i)}>
@@ -366,14 +389,14 @@ function Hardpoints({
                   {w.name}
                 </span>
               ) : (
-                <button key={k} type="button" className="yard-chip weapon" disabled={locked} aria-label={`${w.name} in Hardpoint ${i + 1} ausbauen`} onClick={() => onWeaponOut(i, k, w.name)}>
+                <button key={k} type="button" className="yard-chip weapon" disabled={locked} aria-label={label === undefined ? `${w.name} in Hardpoint ${i + 1} ausbauen` : `${w.name} aus ${label} ausbauen`} onClick={() => onWeaponOut(i, k, w.name)}>
                   {w.name} <span className="yard-x" aria-hidden="true">✕</span>
                 </button>
               ),
             )}
             {!view &&
               Array.from({ length: t.slots - t.weapons.length }, (_, k) => (
-                <button key={`add${k}`} type="button" className="yard-chip add" disabled={locked} aria-label={`Waffe in Hardpoint ${i + 1} einbauen`} onClick={() => onWeapon(i)}>
+                <button key={`add${k}`} type="button" className="yard-chip add" disabled={locked} aria-label={label === undefined ? `Waffe in Hardpoint ${i + 1} einbauen` : `Waffe in ${label} einbauen`} onClick={() => onWeapon(i)}>
                   + Waffe
                 </button>
               ))}
@@ -381,6 +404,7 @@ function Hardpoints({
         </li>
       ))}
       {!view &&
+        !fixed &&
         Array.from({ length: free }, (_, k) => (
           <li key={`free${k}`} className="yard-hp free">
             <div className="yard-hp-head">
@@ -406,7 +430,7 @@ function Hardpoints({
  * Zeile gesperrt, steht der Grund darunter (`yard-why`) – außer der Sperrhinweis oben nennt ihn schon
  * für den ganzen Reiter (`hideWhy`).
  */
-function YardList({ title, rows, funds, hideWhy, onBuy }: { readonly title: string; readonly rows: readonly ShipYardRow[]; readonly funds: number; readonly hideWhy: boolean; readonly onBuy: (design: ShipYardRow) => void }) {
+function YardList({ title, rows, funds, hideWhy, warnShown, onBuy }: { readonly title: string; readonly rows: readonly ShipYardRow[]; readonly funds: number; readonly hideWhy: boolean; /** Das Banner oben nennt die Warnung schon für alle Zeilen. */ readonly warnShown: boolean; readonly onBuy: (design: ShipYardRow) => void }) {
   return (
     <div className="shop-table" role="table" aria-label={title}>
       {rows.map((d) => {
@@ -422,6 +446,7 @@ function YardList({ title, rows, funds, hideWhy, onBuy }: { readonly title: stri
               <span className="shop-meta mono">{designLine(d)}</span>
               {d.replaces !== undefined && !d.owned && <span className="shop-meta mono">ersetzt {d.replaces} · {signed(d.trade ?? 0)}</span>}
               {why !== undefined && !hideWhy && <span className="yard-why">{why}</span>}
+              {why === undefined && d.warning !== undefined && !warnShown && <span className="yard-why">Eigentlich nicht hier: {d.warning}</span>}
             </span>
             <span role="cell" className="shop-num">
               <button type="button" className="shop-price yard-price" title={d.blocker} disabled={!d.affordable} onClick={() => onBuy(d)}>
@@ -616,9 +641,9 @@ function OfferDialog({
                 type="button"
                 role="radio"
                 aria-checked={o.id === chosen}
-                disabled={!o.affordable}
-                title={o.affordable ? undefined : 'Kasse zu klein'}
-                className={`yard-option${o.id === chosen ? ' on' : ''}${o.affordable ? '' : ' short'}`}
+                disabled={!o.affordable || o.blocker !== undefined}
+                title={o.blocker ?? (o.affordable ? undefined : 'Kasse zu klein')}
+                className={`yard-option${o.id === chosen ? ' on' : ''}${o.affordable && o.blocker === undefined ? '' : ' short'}`}
                 onClick={() => setChosen(o.id)}
               >
                 <span className="yard-option-t">
@@ -642,8 +667,35 @@ function offerNote(o: Offer, holding: number | undefined): string {
     const plaetze = `${o.slots} Platz${o.slots === 1 ? '' : 'e'}`;
     teile.push(holding !== undefined && o.slots < holding ? `${plaetze} · nur ${o.slots} Waffe${o.slots === 1 ? '' : 'n'} bleibt` : plaetze);
   }
-  if (!o.affordable) teile.push('Kasse zu klein');
+  if (o.blocker !== undefined) teile.push(o.blocker);
+  else if (!o.affordable) teile.push('Kasse zu klein');
   return teile.join(' · ');
+}
+
+/** Munition eines Schiffs (2026-11-30): je Art Bestand und Preis, darunter Chips zum Kaufen; der Grund als Zeile, wenn es nicht geht. */
+function AmmoRows({ rows, vessel, hideWhy }: { readonly rows: NonNullable<Boat['ammo']>; readonly vessel?: string; readonly hideWhy: boolean }) {
+  const game = useGame();
+  return (
+    <>
+      <h2 className="section-title">Munition</h2>
+      {rows.map((a) => (
+        <div key={a.kind} className="yard-ammo">
+          <p className="yard-hold muted mono">
+            {a.name}: {a.ready} schussbereit · {a.stock} im Vorrat · {price(a.price)} je Stück
+          </p>
+          <div className="yard-chips">
+            {([1, 3] as const).map((n, i) => (
+              <button key={n} type="button" className="yard-chip add" disabled={a.blockers[i] !== undefined} title={a.blockers[i]} onClick={() => game.buyAmmunition(a.kind, n, vessel)}>
+                +{n} · {price(n * a.price)}
+              </button>
+            ))}
+          </div>
+          {a.blockers[0] !== undefined && !hideWhy && <p className="shop-hint muted">{a.blockers[0]}</p>}
+        </div>
+      ))}
+      <p className="shop-hint muted">Gekauftes füllt zuerst die leeren Magazine, der Rest geht in den Vorrat: 20 Stück je Tonne Laderaum. Preise nach SR 33.</p>
+    </>
+  );
 }
 
 /** Der Kurzdialog vor einem Ausbauen: Es gibt nichts zurück, deshalb fragt die Werft vorher – das ersetzt das frühere „Nochmal tippen“. */

@@ -26,7 +26,7 @@ import { characteristics } from './rules';
 import { bookingKinds, shipCosts, shipIncomes, validateBookings, type Booking } from './shop';
 import { cargoKinds, checkTrade, firstWorldOf, freightSizes, legacyHold, type Cargo, type Market } from './trade';
 import type { Ship } from './ship';
-import { legacyServiceShip, storedTurrets } from './ship';
+import { legacyServiceShip, storedTurrets, withLoaded } from './ship';
 import { checkTrip } from './trip';
 import { battlePhases, checkFlight, type Departure, type SystemFlight } from './flight';
 import { checkVoyage } from './voyage';
@@ -167,7 +167,7 @@ const LogEntrySchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('spaceBattle'), at, day, place, foe: z.string().min(1), design: z.string().min(1), intent: z.enum(intents), encounter: dice.optional(), reaction: dice.optional(), attack: dice.optional(), occasion: z.enum(['departure', 'arrival']).optional(), jumpTo: z.string().min(1).optional(), travelTo: z.string().min(1).optional() }),
   z.object({ kind: z.literal('spaceAttack'), at, day, place, round: z.number().int().min(1), attacker: z.string().min(1), target: z.string().min(1), turret: z.number().int().min(0), weapon: z.string().min(1), dice, dm: z.number().int(), bands: z.number().int().min(1).optional(), computerHits: z.number().int().min(0).optional(), noComputer: z.boolean().optional(), predict: z.number().int().optional(), gunnery: z.number().int().optional(), evade: z.number().int().optional(), returnFire: z.boolean().optional(), sand: z.number().int().min(1).optional(), antiMissile: z.boolean().optional(), hits: z.array(z.enum(hitZones)).max(4) }),
   z.object({ kind: z.literal('ordnanceLaunch'), at, day, place, round: z.number().int().min(1), unit: z.string().min(1), turret: z.number().int().min(0), ordnance: z.enum(['missile', 'sand']), count: z.number().int().min(1).max(3), target: z.string().min(1).optional() }),
-  z.object({ kind: z.literal('missileStrike'), at, day, place, round: z.number().int().min(1), attacker: z.string().min(1), target: z.string().min(1), distance: z.number().min(0), speed: z.number().min(0), ecm: dice.optional(), sand: z.array(dice).optional(), dice: z.number().int().min(1).max(6).optional(), hits: z.array(z.enum(hitZones)) }),
+  z.object({ kind: z.literal('missileStrike'), at, day, place, round: z.number().int().min(1), attacker: z.string().min(1), target: z.string().min(1), distance: z.number().min(0), speed: z.number().min(0), ecm: dice.optional(), sand: z.array(dice).optional(), dice: z.number().int().min(1).max(6).optional(), launchedRound: z.number().int().min(1).optional(), hits: z.array(z.enum(hitZones)) }),
   z.object({ kind: z.literal('shipRepair'), at, day, place, ship: z.string().min(1), by: z.string().min(1), dice, dm: z.number().int(), zone: z.enum(hitZones), yard: z.boolean() }),
   z.object({ kind: z.literal('damageControl'), at, day, place, round: z.number().int().min(1), unit: z.string().min(1), dice, dm: z.number().int(), zone: z.enum(hitZones), by: z.string().min(1).optional() }),
   z.object({ kind: z.literal('spaceBattleEnd'), at, day, place, foe: z.string().min(1), outcome: z.enum(battleOutcomes) }),
@@ -377,6 +377,8 @@ const FlightSchema = z.object({
         interceptKm: z.number().min(0).optional(),
         interceptSpeed: z.number().min(0).optional(),
         launchedTurrets: z.array(z.number().int().min(0)).optional(),
+        /** Die Turrets eines fremden Schiffs (2026-11-30b); `loaded` ist das Magazin von davor (wird verworfen). */
+        turrets: z.array(z.object({ type: z.string().min(1), weapons: z.array(z.string().min(1)).max(3), loaded: z.array(z.number().int().min(0)).max(3).optional() })).optional(),
         loaded: z.array(z.number().int().min(0)).optional(),
         /** Hat in dieser Raumrunde schon zurückgefeuert (2026-11-23). */
         returned: z.boolean().optional(),
@@ -843,7 +845,7 @@ function flightFromFile(flight: z.infer<typeof FlightSchema>): SystemFlight {
       ...(u.interceptKm === undefined ? {} : { interceptKm: u.interceptKm }),
       ...(u.interceptSpeed === undefined ? {} : { interceptSpeed: u.interceptSpeed }),
       ...(u.launchedTurrets === undefined ? {} : { launchedTurrets: [...u.launchedTurrets] }),
-      ...(u.loaded === undefined ? {} : { loaded: [...u.loaded] }),
+      ...(u.turrets === undefined ? {} : { turrets: u.turrets.map((t) => (t.loaded === undefined ? { type: t.type, weapons: [...t.weapons] } : withLoaded({ type: t.type, weapons: [...t.weapons] }, t.loaded))) }),
       ...(u.returned === undefined ? {} : { returned: u.returned }),
       ...(u.docking === undefined ? {} : { docking: u.docking }),
       ...(u.dockAt === undefined ? {} : { dockAt: u.dockAt }),

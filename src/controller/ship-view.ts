@@ -8,7 +8,6 @@ import {
   crewRoleNames,
   crewRoles,
   fitsIn,
-  plugBlocker,
   hasProgram,
   holderOf,
   minimumSkill,
@@ -41,12 +40,15 @@ import {
   flightStartBlocker,
   launchWorld,
   armamentBlocker,
+  yardWarning,
   ammoBlocker,
+  craftWeaponBlocker,
   weaponOfAmmo,
   loadedOf,
   shipyardBlocker,
   placePortOf,
-  purchaseBlocker,
+  purchaseWarning,
+  softwareWarning,
   retireShipBlocker,
   damagedAtYard,
   turretTypeOf,
@@ -112,14 +114,67 @@ export interface RepairView {
   readonly hits: readonly RepairHit[];
   /** Das Schiff steht an einer Werft (A oder B) und die Gruppe ist bei ihm. */
   readonly atYard: boolean;
-  /** Warum die Werft gerade nicht reparieren kann. */
+  /** Warum die Werft gerade nicht reparieren kann (seit 2026-11-30 nie; bleibt für die Oberfläche). */
   readonly yardBlocker: string | undefined;
+  /** Warum die Werft hier eigentlich nicht repariert (SR 29): der Grund fürs Banner (2026-11-30). */
+  readonly yardWarning: string | undefined;
   /** Zielwert des Reparaturversuchs: unterwegs 10, in der Werft 8. */
   readonly target: number;
   readonly people: readonly RepairPerson[];
   /** Material und Gebühr, wenn ein Engineer in der Werft selbst repariert. */
   readonly material: { readonly hit: number; readonly critical: number };
   readonly fee: { readonly hit: number; readonly critical: number };
+}
+
+/** Munition eines Schiffs in der Werft (2026-11-30): je Art schussbereit, im Vorrat, Preis und warum 1 bzw. 3 Stück nicht gehen. */
+export interface AmmoRow {
+  readonly kind: 'missile' | 'sand';
+  readonly name: string;
+  readonly ready: number;
+  readonly stock: number;
+  readonly price: number;
+  readonly blockers: readonly [string | undefined, string | undefined];
+}
+
+/** Ein Beiboot an Bord in der Werft (2026-11-30): seine Bewaffnung, was es tragen darf, und seine Munition. */
+export interface CraftYardRow {
+  readonly id: string;
+  readonly name: string;
+  readonly designName: string;
+  /** Die Small Craft Weaponry; die Launch hat anfangs keine, dann ein leeres Turret mit drei Plätzen. */
+  readonly turrets: readonly TurretRow[];
+  readonly offers: readonly ArmamentOffer[];
+  readonly ammo: readonly AmmoRow[] | undefined;
+}
+
+/** Die Munitionszeilen eines Schiffs; keine, wenn es weder Racks noch Sandcaster noch Vorrat hat. */
+function ammoRows(campaign: Campaign, ship: Ship): readonly AmmoRow[] | undefined {
+  const rows = (['missile', 'sand'] as const).flatMap((kind): AmmoRow[] => {
+    const weapon = weaponOfAmmo(kind);
+    const ready = ship.turrets.reduce((n, t) => n + loadedOf(t).reduce((m, x, k) => m + (t.weapons[k] === weapon ? x : 0), 0), 0);
+    const stock = kind === 'missile' ? (ship.missiles ?? 0) : (ship.sand ?? 0);
+    if (!ship.turrets.some((t) => t.weapons.includes(weapon)) && stock === 0) return [];
+    return [{ kind, name: kind === 'missile' ? 'Raketen' : 'Sandladungen', ready, stock, price: shipWeaponOf(weapon).ammoPrice ?? 0, blockers: [ammoBlocker(campaign, kind, 1, ship.id), ammoBlocker(campaign, kind, 3, ship.id)] }];
+  });
+  return rows.length === 0 ? undefined : rows;
+}
+
+/** Die Turrets eines Schiffs für die Werft; ein Small Craft ohne Bewaffnung zeigt seine leere Small Craft Weaponry. */
+function turretRows(ship: Ship): readonly TurretRow[] {
+  const turrets = isSmallCraft(ship) && ship.turrets.length === 0 ? [{ type: 'weaponry', weapons: [] as string[] }] : ship.turrets;
+  return turrets.map((t) => {
+    const kind = turretTypeOf(t.type);
+    return { typeId: kind.id, typeName: kind.name, slots: kind.slots, weapons: t.weapons.map((w) => ({ id: w, name: shipWeaponOf(w).name })) };
+  });
+}
+
+/** Die Schiffswaffen der Werft für dieses Schiff: mit Preis und, bei Small Craft, warum es eine nicht tragen darf. */
+function weaponOffers(campaign: Campaign, ship: Ship | undefined): readonly ArmamentOffer[] {
+  const funds = fundsOf(campaign);
+  return shipWeapons().map((w) => {
+    const blocker = ship === undefined ? undefined : craftWeaponBlocker(ship, w.id);
+    return { id: w.id, name: w.name, price: w.price, affordable: funds >= w.price, ...(blocker === undefined ? {} : { blocker }) };
+  });
 }
 
 /** Ein Turret auf einem Hardpoint des eigenen Schiffs (2026-11-21g). */
@@ -138,6 +193,8 @@ export interface ArmamentOffer {
   /** Nur Turmarten: Plätze für Waffen. */
   readonly slots?: number;
   readonly affordable: boolean;
+  /** Warum das Schiff diese Waffe nicht tragen darf (Small Craft, SR 34–35, 2026-11-30). */
+  readonly blocker?: string;
 }
 
 /** Die Ablagen des Rechners in der Reihenfolge der Oberfläche, mit ihrem Namen (SR 38). */
@@ -241,6 +298,8 @@ export interface ShipYardRow {
   readonly becomes: string;
   /** Warum der Kauf nicht geht, obwohl die Kasse reicht (zu groß für den Laderaum). */
   readonly blocker: string | undefined;
+  /** Warum der Kauf hier eigentlich nicht erlaubt ist (SR 29); gekauft wird trotzdem (Owner, 30. November 2026). */
+  readonly warning: string | undefined;
   readonly code: string;
   readonly name: string;
   readonly hull: number;
@@ -354,12 +413,16 @@ export interface ShipView {
         /** Die Turrets in der Reihenfolge der Hardpoints; warum gerade nicht umgerüstet werden kann (`undefined`: es geht). */
         readonly turrets: readonly TurretRow[];
         readonly armamentBlocker: string | undefined;
+        /** Umrüsten, Munition, Reparatur eigentlich nur an einer Werft (SR 29): der Grund fürs Banner; gehandelt wird trotzdem (2026-11-30). */
+        readonly yardWarning: string | undefined;
         /**
          * Munition (2026-11-30): je Art schussbereit in den Magazinen, im Vorrat, Preis je Stück und
          * warum sich 1 bzw. 3 Stück gerade nicht kaufen lassen; fehlt, wenn das Schiff weder Racks noch
          * Sandcaster noch Vorrat hat.
          */
-        readonly ammo: readonly { readonly kind: 'missile' | 'sand'; readonly name: string; readonly ready: number; readonly stock: number; readonly price: number; readonly blockers: readonly [string | undefined, string | undefined] }[] | undefined;
+        readonly ammo: readonly AmmoRow[] | undefined;
+        /** Die Beiboote an Bord mit ihrer Bewaffnung (2026-11-30). */
+        readonly yardCraft: readonly CraftYardRow[];
         /** Warum das Schiff gerade nicht ausgeblendet werden kann (`undefined`: es geht). */
         readonly retireBlocker: string | undefined;
         /** Warum die Werft gerade nicht reparieren kann (`undefined`: es geht). */
@@ -385,6 +448,8 @@ export interface ShipView {
   readonly softwareOffer: readonly SoftwareOfferRow[];
   /** Warum sich gerade keine Software kaufen lässt (`undefined`: es geht). */
   readonly softwareBlocker: string | undefined;
+  /** Software kauft man eigentlich nur an einer Werft (SR 29): der Grund fürs Banner; gekauft wird trotzdem (Owner, 30. November 2026). */
+  readonly softwareWarning: string | undefined;
   /** Die Deckpläne des aktiven Entwurfs, in der Reihenfolge Deck A, B, C. */
   readonly deckPlans: readonly { readonly name: string; readonly image: string }[];
   /** Wie viele der drei Deckplan-Plätze des aktiven Entwurfs noch frei sind. */
@@ -397,6 +462,9 @@ export interface ShipView {
   readonly shipsBlocker: string | undefined;
   /** Warum der Reiter Small Craft nichts anbietet – derselbe Grund für seine Zeilen. */
   readonly craftBlocker: string | undefined;
+  /** Warum hier eigentlich nicht gekauft wird (SR 29), wenn es für alle Zeilen des Reiters gilt: das Banner (2026-11-30). */
+  readonly shipsWarning: string | undefined;
+  readonly craftWarning: string | undefined;
   /** Der Reiter Verkauf (2026-11-28c): was sich verkaufen lässt, und der Grund des Sperrhinweises, wenn alles gesperrt ist. */
   readonly sale: readonly SaleRow[];
   readonly saleBlocker: string | undefined;
@@ -439,7 +507,7 @@ function crewRow(campaign: Campaign, ship: Ship): VesselCrewRow {
 }
 
 /** Der Rechner eines Schiffs mit CPU, Speicher und Archiv (SE 10, SE 13). */
-function computerRow(campaign: Campaign, ship: Ship): VesselSoftwareRow {
+function computerRow(ship: Ship): VesselSoftwareRow {
   const computer = computerOf(ship);
   return {
     shipId: ship.id,
@@ -454,7 +522,7 @@ function computerRow(campaign: Campaign, ship: Ship): VesselSoftwareRow {
       const blocked = Object.fromEntries(
         softwareSlots.map((slot) => [
           slot,
-          slot === s.slot ? undefined : plugBlocker(campaign, ship.id, program.id, slot) ?? (fitsIn(ship, program.id, slot) ? undefined : 'zu wenig Platz'),
+          slot === s.slot ? undefined : fitsIn(ship, program.id, slot) ? undefined : 'zu wenig Platz',
         ]),
       ) as Record<SoftwareSlot, string | undefined>;
       return { id: program.id, name: program.name, slot: s.slot, space: program.space, kind: softwareKinds[program.kind], effect: program.effect, price: program.price, works: worksIn2b(program.id), mandatory: s.program === THRUST_PROGRAM || s.program === TARGET_PROGRAM, blocked };
@@ -485,7 +553,9 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
     const mother = ship !== undefined && !isSmallCraft(ship) ? ship : undefined;
     // Ersetzt der Kauf das eigene Schiff, wird es zuerst verkauft; sein Erlös zählt zur Kasse (2026-11-28c).
     const old = replacedBy(campaign, design.id);
-    const blocker = purchaseBlocker(campaign, design.id) ?? craftPurchaseBlocker(campaign, design.id) ?? (old === undefined ? undefined : loadedBlocker(campaign, old.id));
+    const blocker = craftPurchaseBlocker(campaign, design.id) ?? (old === undefined ? undefined : loadedBlocker(campaign, old.id));
+    // Wo gekauft wird, sagt nur noch ein Banner (Owner, 30. November 2026).
+    const warning = purchaseWarning(campaign, design.id);
     const trade = old === undefined ? undefined : shipSaleOf(campaign, old.id).net;
     return {
       designId: design.id,
@@ -494,6 +564,7 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
       trade,
       replaces: old?.name,
       blocker,
+      warning,
       code: design.code,
       name: design.name,
       hull: design.hull,
@@ -508,10 +579,16 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
       owned: ship !== undefined && ship.design === design.id,
     };
   });
+  // Sperrt derselbe Grund alle Zeilen eines Reiters, ist er dessen Sperrhinweis; ebenso das Banner der Warnung.
   const tabBlocker = (small: boolean): string | undefined => {
     const rows = yard.filter((row) => row.smallCraft === small);
-    const reason = rows.length === 0 ? undefined : purchaseBlocker(campaign, rows[0]!.designId);
+    const reason = rows[0]?.blocker;
     return reason === undefined || rows.some((row) => row.blocker !== reason) ? undefined : reason;
+  };
+  const tabWarning = (small: boolean): string | undefined => {
+    const rows = yard.filter((row) => row.smallCraft === small);
+    const reason = rows[0]?.warning;
+    return reason === undefined || rows.some((row) => row.warning !== reason) ? undefined : reason;
   };
   const sale = sellableOf(campaign).map((s): SaleRow => {
     const of = shipSaleOf(campaign, s.id);
@@ -565,24 +642,19 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
             monthlyPayment: monthlyPaymentOf(ship),
             nextPayment: ship.nextPaymentDay === undefined ? undefined : dateLabel(ship.nextPaymentDay),
             crews: vesselsOf(campaign).map((v) => crewRow(campaign, v)),
-            computers: vesselsOf(campaign).map((v) => computerRow(campaign, v)),
-            turrets: ship.turrets.map((t) => {
-              const kind = turretTypeOf(t.type);
-              return { typeId: kind.id, typeName: kind.name, slots: kind.slots, weapons: t.weapons.map((w) => ({ id: w, name: shipWeaponOf(w).name })) };
-            }),
+            computers: vesselsOf(campaign).map((v) => computerRow(v)),
+            turrets: turretRows(ship),
             armamentBlocker: armamentBlocker(campaign),
-            ammo: (() => {
-              const rows = (['missile', 'sand'] as const).flatMap((kind) => {
-                const weapon = weaponOfAmmo(kind);
-                const ready = ship.turrets.reduce((n, t) => n + loadedOf(t).reduce((m, x, k) => m + (t.weapons[k] === weapon ? x : 0), 0), 0);
-                const stock = kind === 'missile' ? (ship.missiles ?? 0) : (ship.sand ?? 0);
-                if (!ship.turrets.some((t) => t.weapons.includes(weapon)) && stock === 0) return [];
-                return [{ kind, name: kind === 'missile' ? 'Raketen' : 'Sandladungen', ready, stock, price: shipWeaponOf(weapon).ammoPrice ?? 0, blockers: [ammoBlocker(campaign, kind, 1), ammoBlocker(campaign, kind, 3)] as const }];
-              });
-              return rows.length === 0 ? undefined : rows;
-            })(),
+            yardWarning: yardWarning(campaign),
+            ammo: ammoRows(campaign, ship),
+            // Beiboote an Bord rüstet die Werft mit um (2026-11-30).
+            yardCraft: isSmallCraft(ship)
+              ? []
+              : craftOf(campaign, ship.id)
+                  .filter((c) => c.aboard === true)
+                  .map((c) => ({ id: c.id, name: c.name, designName: shipDesignOf(c.design).name, turrets: turretRows(c), offers: weaponOffers(campaign, c), ammo: ammoRows(campaign, c) })),
             retireBlocker: retireShipBlocker(campaign),
-            repairBlocker: shipyardBlocker(campaign)?.replace('umgerüstet', 'repariert').replace('Umrüsten', 'Reparieren'),
+            repairBlocker: undefined,
             craftWeapons: isSmallCraft(ship) ? weaponsLine(ship) : undefined,
             damage: damagedAtYard(campaign, ship).flatMap((s) => (s.damage?.hits ?? []).map((h, at) => `${s.id === ship.id ? '' : `${s.name}: `}${hitZoneNames[h]}${s.damage?.patched?.includes(at) ? ' (geflickt)' : ''}`)),
             turretsOut: turretsDown(ship.damage).map((i) => i + 1),
@@ -597,8 +669,9 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
       return { id: p.id, name: p.name, kind: softwareKinds[p.kind], space: p.space, price: p.price, effect: p.effect, blocker: ship === undefined ? 'kein Schiff' : aboard ? 'an Bord' : softwareBlocker(campaign) ?? (p.price > funds ? 'Kasse zu klein' : undefined) };
     }),
     softwareBlocker: ship === undefined ? 'kein Schiff' : softwareBlocker(campaign),
+    softwareWarning: ship === undefined ? undefined : softwareWarning(campaign),
     turretTypes: turretTypes().filter((t) => !t.smallCraft).map((t) => ({ id: t.id, name: t.name, price: t.price, slots: t.slots, affordable: funds >= t.price })),
-    shipWeapons: shipWeapons().map((w) => ({ id: w.id, name: w.name, price: w.price, affordable: funds >= w.price })),
+    shipWeapons: weaponOffers(campaign, ship),
     deckPlans: [...deckPlans].sort((a, b) => a.name.localeCompare(b.name)),
     freeDeckSlots: Math.max(0, deckSlotNames.length - deckPlans.length),
     // Die Entwürfe in der Reihenfolge der SR-Tabelle; bezahlbar heißt: bar oder als Anzahlung, und nur an einer Werft.
@@ -606,6 +679,8 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
     yardPlace: yardPlaceOf(campaign),
     shipsBlocker: tabBlocker(false),
     craftBlocker: tabBlocker(true),
+    shipsWarning: tabWarning(false),
+    craftWarning: tabWarning(true),
     sale,
     saleBlocker,
     freeCargo: ship === undefined ? undefined : freeCargoOf(campaign, ship),
@@ -663,7 +738,9 @@ function repairView(campaign: Campaign, ship: Ship): RepairView {
   return {
     hits,
     atYard: yard,
-    yardBlocker: shipyardBlocker(campaign)?.replace('umgerüstet', 'repariert').replace('Umrüsten', 'Reparieren'),
+    // Die Werft repariert überall; wo keine ist, steht der Grund als Banner (Owner, 30. November 2026).
+    yardBlocker: undefined,
+    yardWarning: shipyardBlocker(campaign)?.replace('umgerüstet', 'repariert').replace('Umrüsten', 'Reparieren'),
     target,
     people: candidatesFor(campaign).map((c) => {
       const engineering = engineeringOf(c);

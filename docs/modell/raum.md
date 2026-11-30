@@ -239,7 +239,10 @@ tragen ⚑; der Owner nickt sie am Ausschnitt ab.
 - **Abfangen** (SS3): Kommt die Rakete ihrem Ziel während der Bewegung auf **2.500 km** nahe, hat
   sie es abgefangen; die Bewegung hält die nächste Annäherung (`interceptKm`) und die
   Relativgeschwindigkeit dort (`interceptSpeed`, km/s) fest, weil die Detonation erst am Ende der
-  Feuerphase kommt und dazwischen gespeichert wird. `/contact`: ⚑ nächste Annäherung unter 100 km.
+  Feuerphase kommt und dazwischen gespeichert wird. `/contact`: ⚑ nächste Annäherung unter 100 km, und nur in der Bewegung direkt nach dem Start
+  (Owner, 30. November 2026, Kennzeichen 2026-11-30c, nach Supplement 3: genau trifft, wer sofort
+  abfängt); der Raketentreffer hält dafür die Raumrunde des Starts fest (`MissileStrike.launchedRound`).
+  Später abgefangen gibt es 1W Treffer plus Geschwindigkeit, nie doppelt.
   ⚑ Eine Rakete fängt nur ihr Ziel ab, keine andere Einheit.
 - **Sandwolke**: ⚑ eine Kugel (in der Ebene ein Kreis) mit **5.000 km** Halbmesser um ihren Ort,
   also ein Raumband Durchmesser; sie treibt ohne Schub mit der Geschwindigkeit des Schiffs beim
@@ -271,8 +274,8 @@ tragen ⚑; der Owner nickt sie am Ausschnitt ab.
   Entfernung (km), Geschwindigkeit (km/s), den Würfen für ECM und Sand, dem 1W und den Trefferzonen;
   `/stopped`: ECM oder Sand hat sie aufgehalten; `/hitCount` folgt aus Würfel, Kontakt und
   Geschwindigkeit. Eine von Anti-Missile zerstörte Rakete bekommt keinen `MissileStrike`.
-- **NSC-Schiffe** ⚑: Fremde Schiffe haben zu Maneuver und Target auch **Launch**, wenn sie Racks
-  oder Sandcaster tragen. Ein angreifendes fremdes Schiff startet am Ende der Feuerphase Raketen auf
+- **NSC-Schiffe** ⚑: Fremde Schiffe haben alle Kampfprogramme außer dem Ausweichen (siehe
+  *Software fremder Schiffe* unten). Ein angreifendes fremdes Schiff startet am Ende der Feuerphase Raketen auf
   das eigene Schiff, solange es Munition hat und das eigene Schiff höchstens **30 Raumbänder**
   entfernt ist (so weit kommt eine 5G6 noch mit Treibstoff); es stößt stattdessen Sand aus, wenn
   eine Rakete der Gruppe es in der nächsten Bewegung abfangen könnte. Der Planer meidet die Nähe
@@ -285,13 +288,17 @@ tragen ⚑; der Owner nickt sie am Ausschnitt ab.
   gewöhnlicher Laserschuss (8+, DMs wie gegen ein Schiff, ohne Ausweichen), braucht Target, und ein
   Treffer zerstört die Rakete (`SpaceAttack` ohne Trefferzonen). Eigene Raketen und Sandwolken sind
   kein Ziel; eine Rakete feuert nicht zurück.
-- **Noch nicht in Stufe 3**: Raketen aus Bauteilen, Minen, Treffer auf den Laderaum, die Vorrat zerstören. Bewaffnung der Small Craft
-  mit Racks und Sandcastern hängt am Umrüsten der Small Craft (siehe
-  [Waffen der Small Craft](schiffe.md)).
+- **Hold-Treffer und Munitionsvorrat** (⚑ Owner, 30. November 2026): Ein Hold-Treffer auf ein eigenes
+  Schiff trifft den Munitionsvorrat nach dem Anteil seiner Tonnen am belegten Laderaum (`/cargo`);
+  dann sind 10 t Vorrat fort, also bis zu 200 Raketen und Ladungen, zuerst die Raketen. Sonst gehen
+  wie bisher 10 t Fracht verloren. Was in den Magazinen steckt, trifft nur ein Turret-Treffer.
+- **Small Craft** tragen seit 2026-11-30 auch Racks und Sandcaster (siehe *Umrüsten* in
+  [`schiffe.md`](schiffe.md)); ohne Computer setzen sie je Raumrunde nur eine Waffe ein.
+- **Noch nicht in Stufe 3**: Raketen aus Bauteilen, Minen (beide nach dem Stufenplan *danach*).
 
 ## Bewaffnung fremder Schiffe
 
-(wartet auf Freigabe, Kennzeichen 2026-11-30b,
+(freigegeben am 30. November 2026, Kennzeichen 2026-11-30b,
 [Ausschnitt](../changes/2026-11-30b-bewaffnung-fremder-schiffe.png)). Owner, 30. November 2026: Der
 Mercenary Cruiser kommt nach SR 37 mit acht leeren Triple Turrets und tat im Raumkampf nichts.
 „Kriegsschiffe und Piraten füllen ihre leeren Plätze, aber auch andere Schiffe haben eine Chance pro
@@ -311,3 +318,20 @@ Hardpoint, dass etwas drin ist.“
     stehen nicht im Log, nur das Ergebnis an der Einheit.
 - **Ohne Waffe** (⚑): Hat ein fremdes Schiff danach weder Laser noch Racks, greift es nicht an,
   sondern flieht, auch wenn die Begegnung oder die Wahl von Hand „greift an“ sagt.
+
+## Software fremder Schiffe
+
+(Owner, 30. November 2026: „Alles, was hilft“, aber „Kein Ausweichen“; ohne Änderung am Bild).
+Ein fremdes Schiff hat keinen Rechner im Modell; es läuft, als lägen diese Programme in seiner CPU,
+gleich welcher Rechner im Entwurf steht:
+
+- **Maneuver** und **Target** (Pflicht), **Launch** (Raketen und Sand).
+- **Predict-5**: DM +3 auf jeden eigenen Laserschuss, auch auf Raketen.
+- **Return Fire**: Wird es beschossen, feuert es einmal je Raumrunde zurück, auch wenn es schon
+  gefeuert hat.
+- **Anti-Missile**: Seine freien Laser schießen am Ende der Feuerphase auf Raketen der Gruppe, die es
+  abgefangen haben und in seinem Raumband stehen.
+- **ECM**: Gegen jede Rakete der Gruppe, die es abgefangen hat, 7+.
+- **Kein Ausweichen** (Owner): Maneuver/Evade-6 (−5) machte es unverwundbar; so behält es seine
+  vollen G.
+- Gunner Interact hilft ohne Gunner nicht; ein fremdes Schiff hat keine Schiffspositionen.

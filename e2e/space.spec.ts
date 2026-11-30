@@ -172,7 +172,8 @@ test('Werft und Raumkampf: der Beam Laser der Demo-Yacht, ein fremdes Schiff von
   await expect(card).toContainText('Raumrunde 1');
   // Jeder Hardpoint feuert einmal je Raumrunde.
   await expect(chip).toBeDisabled();
-  await expect(chip).toHaveAttribute('title', /schon gefeuert/);
+  // Das fremde Schiff ist seit 2026-11-30 bewaffnet und feuert zurück; legt es den Hardpoint still, sagt der Titel das.
+  await expect(chip).toHaveAttribute('title', /schon gefeuert|ausgefallen/);
   // „End Turn“: die fremden Schiffe feuern, dann rückt die Raumrunde weiter.
   await page.getByRole('button', { name: 'End Turn' }).click();
   while (await volley.isVisible().catch(() => false)) await volley.click();
@@ -226,7 +227,8 @@ test('Werft: die Kasse sagt, wenn sie nicht reicht, und der Kurzdialog baut eine
   // Eingebaut: der Dialog ist zu, der Hardpoint ist voll, die Kasse hat sich geändert.
   await expect(fill).toHaveCount(0);
   await expect(yard.getByRole('button', { name: 'Pulse Laser in Hardpoint 1 ausbauen' })).toBeVisible();
-  await expect(yard.locator('.yard-hp-n')).toHaveText('2/2');
+  // Die erste Karte ist das Schiff; darunter steht seit 2026-11-30 die Bewaffnung des Beiboots.
+  await expect(yard.locator('.yard-hp-n').first()).toHaveText('2/2');
   // 1.005.000 weniger die 500.000 für den Pulse Laser; ab Cr 200.000 zeigt die Kachel MCr.
   await expect(funds).toContainText(/MCr 0,5\d/);
 });
@@ -369,6 +371,15 @@ test('Raketen und Sand (2026-11-30): Rack einbauen, Munition kaufen, im Raumkamp
   await yard.getByRole('button', { name: '+3 · Cr 15.000' }).click();
   await yard.getByRole('button', { name: '+3 · Cr 15.000' }).click();
   await expect(yard).toContainText('Raketen: 3 schussbereit · 3 im Vorrat');
+  // Das Beiboot an Bord wird mit umgerüstet (2026-11-30): ein Ship's Boat trägt einen Laser, dazu Racks oder Sandcaster.
+  await expect(yard).toContainText("Bewaffnung von Beiboot 1 · Ship's Boat");
+  await yard.getByRole('button', { name: 'Waffe in Beiboot 1 einbauen' }).first().click();
+  const craftDialog = page.getByRole('dialog', { name: 'Waffe für Beiboot 1' });
+  await expect(craftDialog.getByRole('radio', { name: /Pulse Laser/ })).toBeDisabled();
+  await expect(craftDialog.getByRole('radio', { name: /Pulse Laser/ })).toContainText('höchstens 1 Laser');
+  await craftDialog.getByRole('radio', { name: /Sandcaster/ }).click();
+  await craftDialog.getByRole('button', { name: /Einbauen/ }).click();
+  await expect(yard.getByRole('button', { name: 'Sandcaster aus Beiboot 1 ausbauen' })).toBeVisible();
   await page.getByRole('button', { name: 'Werft schließen' }).click();
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
   const card = page.getByRole('region', { name: 'Systemflug' });

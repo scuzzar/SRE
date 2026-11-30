@@ -856,7 +856,34 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > „Raketen angreifen mit Laser kannst du aber auch gleich mit bauen.“ Eine fremde Rakete kann Ziel der
 > Hardpoints sein; ein Treffer zerstört sie. Regel in [`raum.md`](raum.md) unter *Raumkampf, Stufe 3*.
 
-> Wartet auf Freigabe (Kennzeichen **2026-11-30b**): **Bewaffnung fremder Schiffe.** Ein fremdes
+> Am 30. November 2026 auf Wunsch des Owners, ohne Änderung am Bild: **Stufe 3 fertig.** Owner: „Mach
+> mal 3 fertig.“ Die Werft rüstet Small Craft um (Laser, Racks, Sandcaster nach SR 34–35), ohne
+> Computer eine Waffe je Raumrunde, und ein Hold-Treffer kann den Munitionsvorrat treffen. Regeln in
+> [`schiffe.md`](schiffe.md) unter *Umrüsten* und [`raum.md`](raum.md) unter *Raumkampf, Stufe 3*.
+
+> Am 30. November 2026 auf Wunsch des Owners, ohne Änderung am Bild: **Umstecken frei, Computer im
+> Kampfblatt.** Owner: „Wir nehmen alle Einschränkungen für den Wechsel raus. Ich halte mich einfach
+> dran.“ Programme lassen sich immer umstecken, auch im Raumkampf und aus dem Archiv (ersetzt die
+> Sperre aus 2026-11-22d); unten im Kampfblatt steht der Rechner. Regel in [`schiffe.md`](schiffe.md).
+
+> Am 30. November 2026 freigegeben (Kennzeichen **2026-11-30b**; Owner: „Freigeben, so“): **Bewaffnung fremder Schiffe.** Ein fremdes
 > Schiff hält seine Turrets an der Einheit (`SpaceUnit.turrets`), gewürfelt beim Auftauchen;
 > `SpaceUnit.loaded` entfällt. Regeln in [`raum.md`](raum.md) unter *Bewaffnung fremder Schiffe*;
 > Ausschnitt [`changes/2026-11-30b-bewaffnung-fremder-schiffe.png`](../changes/2026-11-30b-bewaffnung-fremder-schiffe.png).
+
+> Am 30. November 2026 freigegeben (Kennzeichen **2026-11-30c**; Owner: „Kontakt nur bei Treffer in
+> Runde 1“, „Freigeben“): **Kontakt nur in der ersten Runde.** Der Raketentreffer hält die Raumrunde
+> des Starts fest (`MissileStrike.launchedRound`); `/contact` gilt nur, wenn die Rakete in der
+> Bewegung direkt nach dem Start abfängt (nach Supplement 3). Dazu auf Wunsch des Owners ohne
+> Änderung am Bild: **Software fremder Schiffe** („Alles, was hilft“, ohne Ausweichen). Regeln in
+> [`raum.md`](raum.md); Ausschnitt
+> [`changes/2026-11-30c-kontakt-erste-runde.png`](../changes/2026-11-30c-kontakt-erste-runde.png).
+
+> Am 30. November 2026 auf Wunsch des Owners, ohne Änderung am Bild: **Kauf überall, mit Banner.**
+> Owner: „Auch der Kauf von Software und von Schiffen sollte immer möglich sein, aber mit kleinem
+> Banner im Blatt, falls es eigentlich nicht geht.“ Die Sperre *Wo gekauft wird* (2026-11-28) und die
+> Werft-Sperre beim Software-Kauf werden zu Hinweisen. Regeln in [`schiffe.md`](schiffe.md).
+
+> Am 30. November 2026 auf Wunsch des Owners, ohne Änderung am Bild: **Umrüsten, Munition und
+> Reparatur überall, mit Banner.** Owner: „Ja.“ (auf die Frage, ob auch diese wie der Kauf gehen
+> sollen). Die Werft-Sperre wird zum Hinweis `yardWarning`. Regeln in [`schiffe.md`](schiffe.md).

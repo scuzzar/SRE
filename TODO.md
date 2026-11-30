@@ -119,10 +119,6 @@ Die offenen Stufen aus dem Stufenplan in [`docs/konzept-raumkampf.md`](docs/konz
 [`docs/regeln-schiffe.md`](docs/regeln-schiffe.md#raumkampf). Jede Stufe ist eine eigene Änderung
 im Modell.
 
-- [ ] **Stufe 3, Rest**: Racks und Sandcaster für Small Craft (mit dem Umrüsten der Small Craft);
-  Treffer auf den Laderaum, die den
-  Munitionsvorrat treffen. Nach dem Ausprobieren prüfen, wie oft Kontakt (unter 100 km, doppelte
-  Treffer) vorkommt; die Rakete lenkt sich auf den Endpunkt ihres Ziels.
 - [ ] **Stufe 4b: Small Craft im Kampf und Entern**: Aussetzen während des Kampfs, Brennstufen nach
   Mayday, Rotten (ein Schub für mehrere), alle eigenen Einheiten kämpfen, Gunner der Small Craft,
   fremde Small Craft (das \* der Starship Encounter Table); Entern unter 100 km und 0,1 km/s mit

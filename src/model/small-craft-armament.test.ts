@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   addShip,
   armamentBlocker,
+  buyAmmunition,
+  installTurret,
+  installWeapon,
+  removeWeapon,
   book,
   buyShip,
   checkTurrets,
@@ -99,9 +103,33 @@ describe('Bewaffnung der Small Craft (2026-11-22)', () => {
     expect(boatOf(computer).damage!.hits).toEqual(['drive']);
   });
 
-  it('umrüsten gibt es für Small Craft nicht; repariert wird mit dem Mutterschiff', () => {
-    const own = addShip({ ...demo(), ships: [] }, 'fighter', undefined).campaign;
-    expect(armamentBlocker(own)).toMatch(/Small Craft/);
+  it('rüstet Small Craft um (2026-11-30): Laser bis zur Zahl des Typs, sonst Racks und Sandcaster, keine Turrets', () => {
+    const c = demo();
+    const boat = boatOf(c).id;
+    expect(armamentBlocker(c, boat)).toBeUndefined();
+    // Das Ship's Boat trägt einen Laser (ab Werft drin); dazu zwei Racks oder Sandcaster, kein zweiter Laser.
+    const one = installWeapon(c, 0, 'missile-rack', clock, boat);
+    expect(boatOf(one).turrets[0]!.weapons).toEqual(['beam-laser', 'missile-rack']);
+    expect(() => installWeapon(one, 0, 'pulse-laser', clock, boat)).toThrow(/höchstens 1 Laser/);
+    const two = installWeapon(one, 0, 'sandcaster', clock, boat);
+    expect(() => installWeapon(two, 0, 'sandcaster', clock, boat)).toThrow(/keinen freien Platz/);
+    expect(removeWeapon(two, 0, 2, boat).ships.find((s) => s.id === boat)!.turrets[0]!.weapons).toEqual(['beam-laser', 'missile-rack']);
+    // Munition für das Beiboot, in dessen eigenen Laderaum.
+    const ammo = buyAmmunition(one, 'missile', 3, clock, boat);
+    expect(boatOf(ammo).turrets[0]!.loaded).toEqual([0, 3]);
+    // Ein eigenständiger Fighter: nur eine Waffenart; die Launch bekommt ihre Bewaffnung beim ersten Einbau.
+    const fighter = addShip({ ...demo(), ships: [] }, 'fighter', undefined).campaign;
+    expect(armamentBlocker(fighter)).toBeUndefined();
+    const bare = { ...fighter, ships: fighter.ships.map((s) => ({ ...s, turrets: [{ type: 'weaponry', weapons: [] }] })) };
+    const racked = installWeapon(bare, 0, 'missile-rack', clock);
+    expect(() => installWeapon(racked, 0, 'beam-laser', clock)).toThrow(/eine Waffenart/);
+    expect(() => installTurret(racked, 'single', clock)).toThrow(/Small Craft/);
+    const launch = addShip({ ...demo(), ships: [] }, 'launch', undefined).campaign;
+    expect(() => installWeapon(launch, 0, 'beam-laser', clock)).toThrow(/keine Laser/);
+    expect(installWeapon(launch, 0, 'sandcaster', clock).ships.find((s) => !s.retired)!.turrets).toEqual([{ type: 'weaponry', weapons: ['sandcaster'] }]);
+  });
+
+  it('repariert wird mit dem Mutterschiff', () => {
     const c = demo();
     const hurt: Campaign = { ...c, ships: c.ships.map((s) => (s.mother !== undefined ? { ...s, damage: { hits: ['drive' as const], turretsOut: [] } } : s)) };
     expect(repairCostOf(hurt, shipOf(hurt)!)).toBe(100_000);

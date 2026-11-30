@@ -237,7 +237,6 @@ hide <<browser>> stereotype
     intent: Intent [0..1]
     firedTurrets: number [0..*]
     launchedTurrets: number [0..*]
-    $gone("2026-11-30b", "loaded: number [*]")
     own: boolean
     launchedRound: number [0..1]
     burn: number [0..1]
@@ -272,6 +271,7 @@ hide <<browser>> stereotype
     ecm: number[2] [0..1]
     sand: number[2] [0..*]
     dice: number [0..1]
+    launchedRound: number [0..1]
     /contact: boolean
     /stopped: boolean
     /hitCount: number
@@ -356,7 +356,7 @@ EncounterCheck "*" --> "0..1" World : travelTo
 SystemFlight "*" --> "1" SpaceUnit : party
 SpaceUnit "1" *-- "*" TrackPoint : track {ordered}
 SpaceUnit --> UnitKind
-SpaceUnit "1" *-$newArrow("2026-11-30b")- "0..*" Turret : turrets {ordered}
+SpaceUnit "1" *-- "0..*" Turret : turrets {ordered}
 SpaceUnit "*" --> "0..1" SpaceUnit : target
 LogEntry <|-- OrdnanceLaunch
 OrdnanceLaunch --> UnitKind
@@ -401,5 +401,4 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
-class SpaceUnit #line:d0021b;line.bold
 @enduml

@@ -115,15 +115,16 @@ test('Werft: Raumhafen B verkauft nur Small Craft, ein Raumhafen C gar nichts (2
   await page.getByRole('button', { name: /^Werft( öffnen)?$/ }).click();
   // Der Kopf nennt den Ort mit seinem Hafen (der Name der Stadt, in der die Gruppe steht).
   await expect(yard.locator('.sheet-aside')).toContainText('· Raumhafen B');
-  // Schiffe: der Sperrhinweis oben, die Preise gedimmt und gesperrt, der Grund steht nicht in jeder Zeile.
+  // Schiffe: seit dem 30. November 2026 nur ein Banner oben; gekauft wird trotzdem, nichts ist gedimmt.
   await yard.getByRole('tablist', { name: 'Werft' }).getByRole('tab', { name: 'Schiffe', exact: true }).click();
-  await expect(yard.locator('.lock-hint')).toContainText('Raumhafen B baut keine Schiffe mit Jump Drive.');
-  await expect(yard.locator('.yard-tab.locked')).toBeVisible();
-  await expect(priceButton(yard, /Scout\/Courier/)).toBeDisabled();
-  await expect(yard.locator('.yard-why')).toHaveCount(0);
-  // Small Craft: derselbe Ort, aber offen – hier wird gekauft.
+  await expect(yard.locator('.rule-hint')).toContainText('Raumhafen B baut keine Schiffe mit Jump Drive.');
+  await expect(yard.locator('.yard-tab.locked')).toHaveCount(0);
+  await expect(priceButton(yard, /Scout\/Courier/)).toBeEnabled();
+  // Der Grund steht einmal im Banner, nicht unter jeder Zeile (dort stehen nur Gründe wie „Kasse zu klein“).
+  await expect(yard.locator('.yard-why').filter({ hasText: 'Raumhafen B' })).toHaveCount(0);
+  // Small Craft: an Raumhafen B auch nach den Regeln erlaubt – kein Banner.
   await yard.getByRole('tablist', { name: 'Werft' }).getByRole('tab', { name: 'Small Craft', exact: true }).click();
-  await expect(yard.locator('.lock-hint')).toHaveCount(0);
+  await expect(yard.locator('.rule-hint')).toHaveCount(0);
   await expect(yard).toContainText(/Laderaum von Kestrel: \d+ t frei/);
   const fighter = priceButton(yard, /Fighter/);
   await expect(fighter).toBeEnabled();
@@ -131,7 +132,7 @@ test('Werft: Raumhafen B verkauft nur Small Craft, ein Raumhafen C gar nichts (2
   await expect(page.getByRole('region', { name: 'Fighter kaufen' })).toBeVisible();
 });
 
-test('Werft: ohne Werft hier steht der Sperrhinweis, und Kaufen ist gesperrt (2026-11-28)', async ({ page }) => {
+test('Werft: ohne Werft hier steht ein Banner, gekauft wird trotzdem (2026-11-28; Owner, 30. November 2026)', async ({ page }) => {
   schwererLauf(240_000);
   // Fest gewürfelt, aber ein anderer Lauf: hier sucht die Helferin nach dem ersten Hafen C.
   await wuerfelgleich(page, 20261129);
@@ -146,11 +147,11 @@ test('Werft: ohne Werft hier steht der Sperrhinweis, und Kaufen ist gesperrt (20
   await expect(yard.locator('.sheet-aside')).toContainText('· Raumhafen C');
   for (const tab of ['Schiffe', 'Small Craft'] as const) {
     await yard.getByRole('tablist', { name: 'Werft' }).getByRole('tab', { name: tab, exact: true }).click();
-    await expect(yard.locator('.lock-hint')).toContainText('Hier gibt es keine Werft.');
-    await expect(yard.locator('.lock-hint')).toContainText('Umrüsten, Reparieren und Kaufen nur an Raumhafen A');
-    await expect(yard.locator('.yard-tab.locked')).toBeVisible();
-    // Gedimmt heißt gesperrt: kein Preis im Reiter ist antippbar.
-    await expect(yard.locator('.shop-price:enabled')).toHaveCount(0);
+    await expect(yard.locator('.rule-hint')).toContainText('Hier gibt es keine Werft.');
+    await expect(yard.locator('.rule-hint')).toContainText('Kaufen geht trotzdem.');
+    await expect(yard.locator('.yard-tab.locked')).toHaveCount(0);
+    // Gekauft wird trotzdem: die Preise sind antippbar.
+    await expect(yard.locator('.shop-price:enabled').first()).toBeVisible();
   }
 });
 

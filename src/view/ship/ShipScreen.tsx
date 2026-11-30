@@ -8,6 +8,7 @@ import { DropIcon, ExpandIcon, PencilIcon, ShipIcon, TrashIcon } from '../icons'
 import { DetailPage } from '../DetailPage';
 import { CrewPersonSheet, CrewPostSheet, CrewTab } from './CrewTab';
 import { ComputerTab, ProgramSheet, SoftwareYard } from './ComputerTab';
+import { RuleHint } from './YardSheet';
 import { deckImage } from './deck-image';
 import { CabinsList, HoldTab } from './HoldTab';
 import { YardSheet, type YardTab } from './YardSheet';
@@ -439,10 +440,11 @@ function DamageSheet({ boat, funds, error, onClose }: { boat: Boat; funds: numbe
           >
             {attemptLabel}
           </button>
-          {repair.atYard && (
+          {/* Die Werft repariert auch ohne Werft hier; das Banner sagt, dass es eigentlich nicht geht (2026-11-30). */}
+          {(
             <button
               type="button"
-              className="action gold"
+              className={repair.atYard ? 'action gold' : 'action soft'}
               disabled={chosen.length === 0 || yardCost > funds || repair.yardBlocker !== undefined}
               title={chosen.length === 0 ? 'Treffer auswählen' : yardCost > funds ? 'Zu wenig in der Kasse' : repair.yardBlocker}
               onClick={() => {
@@ -457,6 +459,7 @@ function DamageSheet({ boat, funds, error, onClose }: { boat: Boat; funds: numbe
         </>
       }
     >
+      {repair.yardWarning !== undefined && <RuleHint text={repair.yardWarning} />}
       {error && (
         <p className="error" role="alert">
           {error}

@@ -6,6 +6,7 @@ import { mcr, price } from '../format';
 import { DetailPage } from '../DetailPage';
 import { useDrag } from '../drag';
 import { TrashIcon } from '../icons';
+import { RuleHint } from './YardSheet';
 /** Die Ablagen des Rechners, in der Reihenfolge der Oberfläche (SR 38). */
 const SLOTS: readonly { readonly slot: SoftwareSlot; readonly label: string }[] = [
   { slot: 'cpu', label: 'CPU · läuft' },
@@ -21,7 +22,7 @@ const inSlot = (boat: VesselSoftwareRow, slot: SoftwareSlot): readonly ProgramRo
  * Die Detailseiten dazu öffnet der Bereich Schiff, an der Stelle des Bereichs wie die
  * übrigen; `onOpenProgram` nennt das Schiff, `onOpenYard` führt in die Software-Werft.
  */
-export function ComputerTab({ ship, onOpenProgram, onOpenYard }: { readonly ship: ShipView; readonly onOpenProgram: (shipId: string, program: string) => void; readonly onOpenYard: () => void }) {
+export function ComputerTab({ ship, onOpenProgram, onOpenYard }: { readonly ship: ShipView; readonly onOpenProgram: (shipId: string, program: string) => void; /** Ohne: keine Zeile zur Werft (im Raumkampf, 2026-11-30). */ readonly onOpenYard?: () => void }) {
   const game = useGame();
   const boats = ship.ship?.computers ?? [];
   const [vessel, setVessel] = useState(0);
@@ -75,17 +76,21 @@ export function ComputerTab({ ship, onOpenProgram, onOpenYard }: { readonly ship
               </div>
             </div>
           ))}
+          {onOpenYard !== undefined && (
           <button type="button" className="yard-line" onClick={onOpenYard}>
             <b>Werft</b>
             <span className="muted">Software kaufen</span>
             <span className="spacer" />
             <span className="mono">{mcr(ship.funds)}</span>
           </button>
+          )}
         </>
       )}
       {drag.dragging !== undefined && (
         <div className={`drag-ghost${drag.dragging.refused ? ' refused' : ''}`} style={{ '--ghost-x': `${drag.dragging.x}px`, '--ghost-y': `${drag.dragging.y}px` } as CSSProperties}>
           {gezogene}
+          {/* Warum es hier nicht hineinpasst, steht am Finger (2026-11-30), etwa „zu wenig Platz“. */}
+          {drag.dragging.refused && drag.dragging.over !== undefined && <small> · {boat.programs.find((p) => p.id === drag.dragging?.payload)?.blocked[drag.dragging.over.slice(5) as SoftwareSlot]}</small>}
         </div>
       )}
     </div>
@@ -162,6 +167,7 @@ export function SoftwareYard({ ship, onClose }: { readonly ship: ShipView; reado
   const names: Record<string, string> = { offensive: 'Offensiv', defensive: 'Defensiv', routine: 'Routine' };
   return (
     <DetailPage className="two-col" title="Werft · Software" aside={mcr(ship.funds)} onClose={onClose}>
+      {ship.softwareWarning !== undefined && <RuleHint text={ship.softwareWarning} />}
       {ship.error !== undefined && (
         <p className="error" role="alert">
           {ship.error}

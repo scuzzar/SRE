@@ -249,6 +249,8 @@ export interface MissileStrike extends LogEntryBase {
   readonly ecm?: Dice;
   readonly sand?: readonly Dice[];
   readonly dice?: number;
+  /** Die Raumrunde des Starts (2026-11-30c): Kontakt gibt es nur in der Bewegung direkt danach. */
+  readonly launchedRound?: number;
   readonly hits: readonly HitZone[];
 }
 
