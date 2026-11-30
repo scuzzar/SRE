@@ -285,9 +285,13 @@ tragen ⚑; der Owner nickt sie am Ausschnitt ab.
   gewöhnlicher Laserschuss (8+, DMs wie gegen ein Schiff, ohne Ausweichen), braucht Target, und ein
   Treffer zerstört die Rakete (`SpaceAttack` ohne Trefferzonen). Eigene Raketen und Sandwolken sind
   kein Ziel; eine Rakete feuert nicht zurück.
-- **Noch nicht in Stufe 3**: Raketen aus Bauteilen, Minen, Treffer auf den Laderaum, die Vorrat zerstören. Bewaffnung der Small Craft
-  mit Racks und Sandcastern hängt am Umrüsten der Small Craft (siehe
-  [Waffen der Small Craft](schiffe.md)).
+- **Hold-Treffer und Munitionsvorrat** (⚑ Owner, 30. November 2026): Ein Hold-Treffer auf ein eigenes
+  Schiff trifft den Munitionsvorrat nach dem Anteil seiner Tonnen am belegten Laderaum (`/cargo`);
+  dann sind 10 t Vorrat fort, also bis zu 200 Raketen und Ladungen, zuerst die Raketen. Sonst gehen
+  wie bisher 10 t Fracht verloren. Was in den Magazinen steckt, trifft nur ein Turret-Treffer.
+- **Small Craft** tragen seit 2026-11-30 auch Racks und Sandcaster (siehe *Umrüsten* in
+  [`schiffe.md`](schiffe.md)); ohne Computer setzen sie je Raumrunde nur eine Waffe ein.
+- **Noch nicht in Stufe 3**: Raketen aus Bauteilen, Minen (beide nach dem Stufenplan *danach*).
 
 ## Bewaffnung fremder Schiffe
 

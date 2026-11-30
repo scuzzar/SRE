@@ -2389,13 +2389,13 @@ export class GameController {
   }
 
   /** Bestückt einen freien Platz eines Turrets mit einer Schiffswaffe. */
-  installWeapon(index: number, weapon: string): void {
-    this.inShip(() => installWeapon(this.campaign, index, weapon, this.deps.clock));
+  installWeapon(index: number, weapon: string, shipId?: string): void {
+    this.inShip(() => installWeapon(this.campaign, index, weapon, this.deps.clock, shipId));
   }
 
   /** Baut eine Waffe aus, ohne Erlös. */
-  removeWeapon(index: number, slot: number): void {
-    this.inShip(() => removeWeapon(this.campaign, index, slot));
+  removeWeapon(index: number, slot: number, shipId?: string): void {
+    this.inShip(() => removeWeapon(this.campaign, index, slot, shipId));
   }
 
   /** Baut ein Turret samt Waffen aus, ohne Erlös. */
@@ -2419,8 +2419,8 @@ export class GameController {
   }
 
   /** Kauft Munition in der Werft, bar aus der Kasse (2026-11-30). */
-  buyAmmunition(kind: AmmoKind, count: number): void {
-    this.inShip(() => buyAmmunition(this.campaign, kind, count, this.deps.clock));
+  buyAmmunition(kind: AmmoKind, count: number, shipId?: string): void {
+    this.inShip(() => buyAmmunition(this.campaign, kind, count, this.deps.clock, shipId));
   }
 
   /** Kauft ein Softwareprogramm in der Werft, bar aus der Kasse. */

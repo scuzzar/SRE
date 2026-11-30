@@ -60,7 +60,7 @@ dabei.
 | [Crew](#crew) | SR 33 | ◐ (Posten im Unterreiter Crew des Schiffes: Pilot, Gunner je Turret, Navigator, Engineer, Steward, Medic; Zuweisung durch Ziehen oder Blatt, zwei Posten mit je einem Punkt Abzug, Grundwert als Hinweis; 2026-11-22d. Heuer, Pflicht ab Tonnage und Crewbedarf bleiben offen) |
 | [Computer und Software](#computer-und-software) | SR 38–39 | ◐ (CPU, Speicher und Archiv im Unterreiter Computer des Schiffes; Umstecken durch Ziehen oder Blatt, Werfen jederzeit; Kauf in der Werft des Reiters; Pflichtprogramme Maneuver und Target in der CPU; Wirkung in Stufe 2b für Target, Maneuver, Predict, Gunner Interact, Auto-Evade und Return Fire; 2026-11-22d; Launch, Anti-Missile und ECM seit 2026-11-30. Schreiben eigener Programme und Fehlermeldungen dazu bleiben offen) |
 | [Standardentwürfe](#standardentwürfe) | SR 35–37 | ✔ (die neun Entwürfe in der Werft, `src/data/ships.json`, 2026-11-16; Baupläne zu Cr100 ○) |
-| [Kleine Schiffe (Small Craft)](#kleine-schiffe-small-craft) | SR 33–35 | ◐ (die acht Entwürfe als Beiboote der Standardentwürfe, aussetzen, andocken, landen und Reise im System, 2026-11-21b;andocken am Knopf „Andocken“ der Knopfreihe mit Hausregel (2026-11-23c: genug Schub, um den Ort des Mutterschiffs in der nächsten Bewegung zu erreichen, und Platz – Liegeplatz des Entwurfs oder freier Laderaum; aus 100 km dockt es sofort an, weiter weg fliegt es mit der nächsten Bewegung heim), 2026-11-23; einzeln zu kaufen als Beiboot im Laderaum oder eigenständig, 2026-11-21c; ab Werft mit Beam Lasern, feuern im Raumkampf, Trefferzonen der Small Craft, 2026-11-22; Fittings, Module, Raketen, Sand, Computer und Charter offen) |
+| [Kleine Schiffe (Small Craft)](#kleine-schiffe-small-craft) | SR 33–35 | ◐ (die acht Entwürfe als Beiboote der Standardentwürfe, aussetzen, andocken, landen und Reise im System, 2026-11-21b;andocken am Knopf „Andocken“ der Knopfreihe mit Hausregel (2026-11-23c: genug Schub, um den Ort des Mutterschiffs in der nächsten Bewegung zu erreichen, und Platz – Liegeplatz des Entwurfs oder freier Laderaum; aus 100 km dockt es sofort an, weiter weg fliegt es mit der nächsten Bewegung heim), 2026-11-23; einzeln zu kaufen als Beiboot im Laderaum oder eigenständig, 2026-11-21c; ab Werft mit Beam Lasern, feuern im Raumkampf, Trefferzonen der Small Craft, 2026-11-22; Umrüsten mit Lasern, Racks und Sandcastern samt Munition, 2026-11-30; Fittings, Module, Computer und Charter offen) |
 | [Schiffsbegegnungen im System](#schiffsbegegnungen-im-system) | SR 42 | ◐ (bei Abreise und Ankunft mit eigenem Schiff und von Hand, mit Dialog; ohne Small Craft; 2026-11-21h, 2026-11-22b) |
 | [Handel und Gewerbe](#handel-und-gewerbe) | SR 52 | ◐ ✱ (Handel, Schritt 1, 2026-11-27; Stand in [`regeln-handel.md`](regeln-handel.md)) |
 | [Raumkampf](#raumkampf) | SR 39–42 | ◐ ✱ (Laserfeuer, Rückfeuer, Trefferzonen, Schaden, ein fremdes Schiff mit Absicht, 2026-11-21h; Schiffspositionen und Programme mit Ausweichen, Antriebsschaden über den Buchstaben, Schadenskontrolle, 2026-11-22d; Flucht per Sprung, 2026-11-22b; Raketen und Sand mit Magazin, Nachladen, Anti-Missile, ECM 7+ und Munition aus der Werft, 2026-11-30. Ortung, Entern, Dekompression ○) |
@@ -620,7 +620,9 @@ Passagier oder Co-Pilot sein.
   Fighter höchstens Modell/1; SR 34–35 sagen es wie oben.)
 - **Stand in der App** (2026-11-22): Die Standardentwürfe kommen mit so vielen Beam Lasern, wie sie
   tragen dürfen (Launch ohne); sie feuern im Raumkampf mit DM −1 ohne Computer, nur ein Laser je
-  Raumrunde, und werden auf der Spalte *Small Craft* getroffen. Umrüsten, Raketen, Sand, Computer und
+  Raumrunde, und werden auf der Spalte *Small Craft* getroffen. Seit 2026-11-30 rüstet die Werft sie
+  um (Laser bis zur Zahl des Typs, der Rest Racks und Sandcaster, der Fighter eine Waffenart); ohne
+  Computer eine Waffe je Raumrunde (✱ auch für Starts). Computer und
   Gunner ○.
 
 ---

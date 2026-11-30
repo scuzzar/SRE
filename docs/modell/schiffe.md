@@ -545,9 +545,17 @@ Abweichungen tragen ⚑.
   (er trifft leichter; die SR sagen nicht, welcher), ⚑ im Grundpreis enthalten. Die Launch kommt
   ohne Bewaffnung (keine Laser erlaubt, Raketen und Sand gibt es noch nicht). Das gilt für Beiboote
   der Standardentwürfe wie für einzeln gekaufte.
-- **Umrüsten** ⚑ gibt es für Small Craft noch nicht (Owner: der Rest existiert noch nicht): Ist das
-  aktive Schiff ein eigenständiges Small Craft, geht die Werft nicht. Racks und
-  Sandcaster für Small Craft kommen mit dem Umrüsten (Raketen und Sand im Kampf gibt es seit 2026-11-30).
+- **Umrüsten** (Owner, 30. November 2026: „Mach mal 3 fertig“; vorher gab es für Small Craft keins):
+  Die Werft rüstet das aktive Small Craft um und jedes Beiboot, das an Bord des aktiven Schiffs liegt
+  (je eine eigene Karte unter der Bewaffnung des Schiffs). Ein Small Craft hat eine feste **Small Craft
+  Weaponry** mit drei Plätzen; Turrets lassen sich weder einbauen noch tauschen. Erlaubt sind (SR 34–35):
+  Laser bis zur Zahl des Typs (`ShipDesign.lasers`, die Launch keine), der Rest Missile Racks und
+  Sandcaster; ein **Fighter** trägt nur eine Waffenart (ein Laser oder bis zu drei Racks oder bis zu
+  drei Sandcaster). ⚑ Preise wie für Schiffe (SE 10), gebucht wie bei Schiffen. Die Launch bekommt
+  ihre Weaponry beim ersten Einbau. Munition kauft man je Beiboot, in dessen eigenen Laderaum.
+- **Ohne Computer, Raketen und Sand** (SE 13, 2026-11-30): ⚑ Ohne Computer startet ein Small Craft
+  ohne Programme, aber je Raumrunde nur **eine Waffe**: entweder einen Laser oder einen Launcher
+  (eine Rakete oder eine Ladung), nie Raketen und Sand zugleich.
 - **Ohne Computer** (SE 13): Ein Small Craft ohne Computer schießt mit **DM −1** und kann nicht
   zwei Waffen zugleich einsetzen: Je Raumrunde feuert nur ein Laser (der erste, der noch arbeitet).
   Der Schuss hält fest, dass der DM daher kam (`SpaceAttack.noComputer`). ⚑ Der DM −1 für einen Piloten, der ohne Gunner schießt

@@ -856,6 +856,11 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > „Raketen angreifen mit Laser kannst du aber auch gleich mit bauen.“ Eine fremde Rakete kann Ziel der
 > Hardpoints sein; ein Treffer zerstört sie. Regel in [`raum.md`](raum.md) unter *Raumkampf, Stufe 3*.
 
+> Am 30. November 2026 auf Wunsch des Owners, ohne Änderung am Bild: **Stufe 3 fertig.** Owner: „Mach
+> mal 3 fertig.“ Die Werft rüstet Small Craft um (Laser, Racks, Sandcaster nach SR 34–35), ohne
+> Computer eine Waffe je Raumrunde, und ein Hold-Treffer kann den Munitionsvorrat treffen. Regeln in
+> [`schiffe.md`](schiffe.md) unter *Umrüsten* und [`raum.md`](raum.md) unter *Raumkampf, Stufe 3*.
+
 > Wartet auf Freigabe (Kennzeichen **2026-11-30b**): **Bewaffnung fremder Schiffe.** Ein fremdes
 > Schiff hält seine Turrets an der Einheit (`SpaceUnit.turrets`), gewürfelt beim Auftauchen;
 > `SpaceUnit.loaded` entfällt. Regeln in [`raum.md`](raum.md) unter *Bewaffnung fremder Schiffe*;

@@ -5,7 +5,7 @@ import { DRIVE_LETTERS, drivePotentialOf, ref, shipDesignOf, softwareOf } from '
 import { roll2d6, sum, type Dice } from './rules';
 import { hexById, hexIdOfWorld, worldById } from './sector';
 import { starportLetter } from './surface-map';
-import { craftOf, shipById, shipOf, type Ship, type Turret } from './ship';
+import { AMMO_PER_TON, ammoTonsOf, cargoOf, craftOf, shipById, shipOf, type Ship, type Turret } from './ship';
 import { evadeDmOf, evades, hasTarget, hasThrust, predictDm, returnsFire, slotOfProgram, TARGET_PROGRAM, usesGunner, type SoftwareSlot } from './software';
 import { gunnerPost, holderOf, postSkill, postsOf } from './crew';
 import type { DamageControl, SpaceAttack, SpaceBattle, SpaceBattleEnd } from './log';
@@ -470,6 +470,8 @@ export function hardpointBlocker(campaign: Campaign, index: number, target: numb
   if (target === undefined) return undefined;
   const base = shotBaseBlocker(campaign, index, target);
   if (base !== undefined) return base;
+  // Ohne Computer eine Waffe je Raumrunde (SE 13, 2026-11-30): nach einem Start kein Laser mehr.
+  if (withoutComputer(designOfUnit(campaign, unit)) && (unit.launchedTurrets ?? []).includes(turret)) return `${name} hat keinen Computer: eine Waffe je Raumrunde (SE 13).`;
   if ((unit.firedTurrets ?? []).includes(turret)) return `${name} hat Hardpoint ${turret + 1} in dieser Raumrunde schon gefeuert.`;
   if (shotsOf(campaign, flight, sceneOf(campaign.hexes, flight.world), index, target, flightTime(campaign, flight), turret).length === 0) return `${name}: Hardpoint ${turret + 1} hat keinen freien Laser.`;
   return undefined;
@@ -753,6 +755,7 @@ export function applyHits(campaign: Campaign, index: number, zones: readonly Hit
   let damage: ShipDamage = damageOfUnit(campaign, unit) ?? { hits: [], turretsOut: [] };
   let fuelLost = 0;
   let cargoLost = 0;
+  let ammoLost = 0;
   for (const zone of zones) {
     let hit = zone;
     // Weapons eines Small Craft: seine Bewaffnung ist zerstört (SR 41); ohne zählt er wie Cabin.
@@ -766,7 +769,14 @@ export function applyHits(campaign: Campaign, index: number, zones: readonly Hit
       else damage = { ...damage, turretsOut: [...damage.turretsOut, working[(d6(random) - 1) % working.length]!] };
     }
     if (hit === 'fuel') fuelLost += 10;
-    if (hit === 'hold') cargoLost += 10;
+    if (hit === 'hold') {
+      // ⚑ Trifft der Hold-Treffer den Munitionsvorrat (2026-11-30)? Nach dem Anteil seiner Tonnen am
+      // belegten Laderaum; dann sind 10 t Vorrat fort (bis zu 200 Stück), sonst 10 t Fracht.
+      const own = unit.ship === undefined ? undefined : shipById(campaign, unit.ship);
+      const total = own === undefined ? 0 : cargoOf(own);
+      if (own !== undefined && ammoTonsOf(own) > 0 && random.int(1, Math.max(1, total)) <= ammoTonsOf(own)) ammoLost += 10 * AMMO_PER_TON;
+      else cargoLost += 10;
+    }
     damage = { ...damage, hits: [...damage.hits, hit] };
   }
   if (unit.ship !== undefined) {
@@ -776,7 +786,11 @@ export function applyHits(campaign: Campaign, index: number, zones: readonly Hit
       ships: campaign.ships.map((s) => {
         if (s.id !== id) return s;
         const fuel = Math.max(0, s.fuel - fuelLost);
-        return { ...s, damage, fuel, unrefined: Math.min(s.unrefined, fuel), ...loseCargo(s, cargoLost) };
+        // Vom Vorrat gehen zuerst die Raketen, dann der Sand (⚑ 2026-11-30).
+        const missiles = Math.max(0, (s.missiles ?? 0) - ammoLost);
+        const sand = Math.max(0, (s.sand ?? 0) - Math.max(0, ammoLost - (s.missiles ?? 0)));
+        const stock = ammoLost === 0 ? {} : { missiles, sand };
+        return { ...s, damage, fuel, unrefined: Math.min(s.unrefined, fuel), ...loseCargo(s, cargoLost), ...stock };
       }),
     };
   }

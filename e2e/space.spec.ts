@@ -369,6 +369,15 @@ test('Raketen und Sand (2026-11-30): Rack einbauen, Munition kaufen, im Raumkamp
   await yard.getByRole('button', { name: '+3 · Cr 15.000' }).click();
   await yard.getByRole('button', { name: '+3 · Cr 15.000' }).click();
   await expect(yard).toContainText('Raketen: 3 schussbereit · 3 im Vorrat');
+  // Das Beiboot an Bord wird mit umgerüstet (2026-11-30): ein Ship's Boat trägt einen Laser, dazu Racks oder Sandcaster.
+  await expect(yard).toContainText("Bewaffnung von Beiboot 1 · Ship's Boat");
+  await yard.getByRole('button', { name: 'Waffe in Beiboot 1 einbauen' }).first().click();
+  const craftDialog = page.getByRole('dialog', { name: 'Waffe für Beiboot 1' });
+  await expect(craftDialog.getByRole('radio', { name: /Pulse Laser/ })).toBeDisabled();
+  await expect(craftDialog.getByRole('radio', { name: /Pulse Laser/ })).toContainText('höchstens 1 Laser');
+  await craftDialog.getByRole('radio', { name: /Sandcaster/ }).click();
+  await craftDialog.getByRole('button', { name: /Einbauen/ }).click();
+  await expect(yard.getByRole('button', { name: 'Sandcaster aus Beiboot 1 ausbauen' })).toBeVisible();
   await page.getByRole('button', { name: 'Werft schließen' }).click();
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
   const card = page.getByRole('region', { name: 'Systemflug' });

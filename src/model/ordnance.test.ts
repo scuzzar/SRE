@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   activeFlight,
+  applyHits,
+  launchCraft,
   ammoTonsOf,
   book,
   buyAmmunition,
@@ -166,6 +168,28 @@ describe('Raketen und Sand (Domänenmodell 2026-11-30)', () => {
     const shot = fireHardpoint(withMissiles, 0, 2, 0, always(6), clock).campaign;
     expect(shot.log.at(-1)).toMatchObject({ kind: 'spaceAttack', target: 'Rakete 1 · Free Trader', hits: [] });
     expect(activeFlight(shot).units.map((u) => u.name ?? u.ship)).toEqual([own.ship, 'Free Trader', 'Rakete 1 · Kestrel']);
+  });
+
+    it('setzt ohne Computer eine Waffe je Raumrunde ein (SE 13): Small Craft mit Laser und Rack', () => {
+    const base = armed();
+    const boatId = base.ships.find((s) => s.mother !== undefined)!.id;
+    const c0 = { ...base, ships: base.ships.map((s) => (s.id === boatId ? { ...s, turrets: [{ type: 'weaponry', weapons: ['beam-laser', 'missile-rack'], loaded: [0, 3] }] } : s)) };
+    const flying = placeFoe(launchCraft(startFlight(c0, c0.location!.world, clock), boatId), 'A', 'attack', clock);
+    const c = runRound(flying, clock, always(3)).campaign;
+    const boat = activeFlight(c).units.findIndex((u) => u.ship === boatId);
+    const foe = activeFlight(c).units.findIndex((u) => u.design === 'A');
+    expect(launchBlocker(c, boat, 0, 'both', foe)).toMatch(/nicht beides/);
+    const launched = launchOrdnance(c, boat, 0, 'missile', foe, clock);
+    expect(launched.ships.find((s) => s.id === boatId)!.turrets[0]!.loaded).toEqual([0, 2]);
+    expect(hardpointBlocker(launched, boat, foe, 0)).toMatch(/keinen Computer/);
+  });
+
+  it('trifft mit einem Hold-Treffer den Munitionsvorrat nach seinem Anteil am Laderaum', () => {
+    const base = inFire();
+    const c = { ...base, ships: base.ships.map((s, i) => (i === 0 ? { ...s, missiles: 30, sand: 5 } : s)) };
+    // Nur der Vorrat belegt Laderaum (2 t): Der Treffer muss ihn treffen; 10 t sind 200 Stück, also alles.
+    const hit = applyHits(c, 0, ['hold'], always(1));
+    expect(hit.ships[0]).toMatchObject({ missiles: 0, sand: 0 });
   });
 
     it('lässt eine Sandwolke nach 6 Raumrunden verwehen', () => {

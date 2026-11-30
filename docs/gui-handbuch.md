@@ -493,6 +493,11 @@ Kauf in [`modell/schiffe.md`](modell/schiffe.md) unter *Erwerb*.
   Cr 5.000 je Stück“ und darunter zwei goldene Chips „+1 · Cr 5.000“ und „+3 · Cr 15.000“; ein Tipp
   kauft sofort (Munition ist billig, ein Fehltipp kostet wenig). Geht der Kauf nicht, steht der Grund
   als Zeile darunter.
+- **Small Craft** (2026-11-30): Ist das eigene Schiff ein Small Craft, zeigt der Reiter *Mein Schiff*
+  seine Bewaffnung als eine Hardpoint-Karte „Bewaffnung · 1/3“ mit fester Small Craft Weaponry (kein
+  Chip für die Turmart). Jedes Beiboot an Bord bekommt unter dem Schiff eine eigene Karte „Bewaffnung von
+  Beiboot 1 · Ship's Boat“ samt Munition. Im Kurzdialog stehen Waffen, die das Small Craft nicht tragen
+  darf, ausgegraut mit dem Grund („trägt höchstens 1 Laser“, „nur eine Waffenart“).
 
 ### Raumkampf: Raketen und Sand
 

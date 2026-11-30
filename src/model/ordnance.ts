@@ -179,6 +179,10 @@ export function launchBlocker(campaign: Campaign, index: number, turret: number,
   const ship = shipOfUnit(campaign, unit);
   if (ship !== undefined && !canLaunch(ship)) return 'Ohne Launch und Target in der CPU startet nichts (SR 38).';
   if ((unit.launchedTurrets ?? []).includes(turret)) return `Hardpoint ${turret + 1} hat in dieser Raumrunde schon gestartet oder nachgeladen.`;
+  // Ohne Computer eine Waffe je Raumrunde (SE 13, 2026-11-30): nach dem Laser kein Start, nie beides zugleich.
+  const single = withoutComputer(designOfUnit(campaign, unit));
+  if (single && (unit.firedTurrets ?? []).includes(turret)) return `${name} hat keinen Computer: eine Waffe je Raumrunde (SE 13).`;
+  if (single && choice === 'both') return `${name} hat keinen Computer: Raketen oder Sand, nicht beides (SE 13).`;
   const loaded = magazinesOf(campaign, unit)[turret] ?? [];
   const missiles = readySlots(t, loaded, MISSILE_RACK).length;
   const sand = readySlots(t, loaded, SANDCASTER).length;
@@ -216,11 +220,12 @@ export function launchOrdnance(campaign: Campaign, index: number, turret: number
   const t = turretsOfUnit(campaign, unit)[turret]!;
   const loaded = [...(magazinesOf(campaign, unit)[turret] ?? [])];
   const own = ownSide(unit);
+  const single = withoutComputer(designOfUnit(campaign, unit));
   const fresh: SpaceUnit[] = [];
   const log: (OrdnanceLaunch)[] = [];
   const base = { position: unit.position, velocity: unit.velocity, crashed: false, track: unit.track.map(() => ({ position: unit.position, velocity: unit.velocity })), launchedRound: flight.round, ...(own ? { own: true } : {}) };
   if (choice !== 'sand') {
-    const slots = readySlots(t, loaded, MISSILE_RACK);
+    const slots = readySlots(t, loaded, MISSILE_RACK).slice(0, single ? 1 : undefined);
     const other = flight.units[target!]!;
     let n = launchedSoFar(campaign, name, 'missile');
     for (const slot of slots) {
@@ -230,7 +235,7 @@ export function launchOrdnance(campaign: Campaign, index: number, turret: number
     log.push({ kind: 'ordnanceLaunch', at: clock.now(), day: campaign.day, round: flight.round, unit: name, turret, ordnance: 'missile', count: slots.length, target: nameOfUnit(campaign, other) });
   }
   if (choice !== 'missile') {
-    const slots = readySlots(t, loaded, SANDCASTER);
+    const slots = readySlots(t, loaded, SANDCASTER).slice(0, single ? 1 : undefined);
     let n = launchedSoFar(campaign, name, 'sand');
     for (const slot of slots) {
       loaded[slot] = loaded[slot]! - 1;
@@ -240,7 +245,8 @@ export function launchOrdnance(campaign: Campaign, index: number, turret: number
   }
   const after = setMagazine(campaign, index, turret, loaded);
   const now = activeFlight(after);
-  const units = now.units.map((u, i) => (i === index ? { ...u, launchedTurrets: [...new Set([...(u.launchedTurrets ?? []), turret])] } : u));
+  // Ohne Computer ist mit dem Start auch der Laser für diese Raumrunde verbraucht (SE 13).
+  const units = now.units.map((u, i) => (i === index ? { ...u, launchedTurrets: [...new Set([...(u.launchedTurrets ?? []), turret])], ...(single ? { firedTurrets: [...new Set([...(u.firedTurrets ?? []), turret])] } : {}) } : u));
   return { ...after, flight: { ...now, units: [...units, ...fresh] }, log: [...after.log, ...log] };
 }
 
