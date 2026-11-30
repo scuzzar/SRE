@@ -3,6 +3,8 @@ import {
   onboard,
   book,
   buySoftware,
+  softwareWarning,
+  startFlight,
   slotCapacity,
   computerOf,
   createDemoCampaign,
@@ -108,6 +110,10 @@ describe('Programme in CPU, Speicher und Archiv (2026-11-22d)', () => {
     expect(softwareBlocker(ohneRechner)).toMatch(/keinen Rechner/);
     expect(() => buySoftware(ohneRechner, 'target', clock)).toThrow(/keinen Rechner/);
     expect(() => stow(boot(demo()), 'target')).toThrow(/keinen Rechner/);
+    // Ohne Werft (im Systemflug) nur eine Warnung; gekauft wird trotzdem (Owner, 30. November 2026).
+    const flug = startFlight(discardSoftware(demo(), 'anti-hijack'), demo().location!.world, clock);
+    expect(softwareWarning(flug)).toMatch(/Systemflug/);
+    expect(yacht(buySoftware(flug, 'select-1', clock)).software.some((p) => p.program === 'select-1')).toBe(true);
   });
 
   it('werfen geht überall und ohne Erstattung', () => {

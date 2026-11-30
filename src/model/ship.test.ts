@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
+import { purchaseWarning,
   activeShip,
   addShip,
   book,
@@ -87,21 +87,21 @@ describe('Werft', () => {
   });
 
   // Die neue Kaufregel (SR 29, *Wo gekauft wird*, 2026-11-28): der Raumhafen des Aufenthaltsorts entscheidet.
-  it('an Raumhafen A gibt es alles, an B nur Small Craft', () => {
+  it('an Raumhafen A gibt es alles, an B nach den Regeln nur Small Craft – gekauft wird trotzdem (Owner, 30. November 2026)', () => {
     expect(activeShip(buyShip(withFunds(40_000_000), 'S', 'cash', clock)).design).toBe('S');
-    expect(activeShip(buyShip(withFunds(30_000_000), 'fighter', 'cash', clock)).design).toBe('fighter');
+    expect(purchaseWarning(withFunds(40_000_000), 'S')).toBeUndefined();
     const b = atStarport(withFunds(40_000_000), 'B');
-    expect(activeShip(buyShip(b, 'fighter', 'cash', clock)).design).toBe('fighter');
-    expect(() => buyShip(b, 'S', 'cash', clock)).toThrow(/Raumhafen B baut keine Schiffe mit Jump Drive/);
-    expect(() => buyShip(b, 'S', 'bank', clock)).toThrow(/Raumhafen B baut keine Schiffe mit Jump Drive/);
+    expect(purchaseWarning(b, 'fighter')).toBeUndefined();
+    expect(purchaseWarning(b, 'S')).toMatch(/Raumhafen B baut keine Schiffe mit Jump Drive/);
+    expect(activeShip(buyShip(b, 'S', 'cash', clock)).design).toBe('S');
   });
 
-  it('an Raumhafen C und ohne Ort verkauft die Werft nichts', () => {
-    expect(() => buyShip(atStarport(withFunds(40_000_000), 'C'), 'S', 'cash', clock)).toThrow(/Hier gibt es keine Werft/);
-    expect(() => buyShip(atStarport(withFunds(40_000_000), 'C'), 'fighter', 'cash', clock)).toThrow(/Hier gibt es keine Werft/);
+  it('an Raumhafen C und ohne Ort warnt die Werft nur', () => {
+    expect(purchaseWarning(atStarport(withFunds(40_000_000), 'C'), 'S')).toMatch(/Hier gibt es keine Werft/);
+    expect(activeShip(buyShip(atStarport(withFunds(40_000_000), 'C'), 'fighter', 'cash', clock)).design).toBe('fighter');
     const nowhere = without(withFunds(40_000_000), 'location');
-    expect(() => buyShip(nowhere, 'S', 'cash', clock)).toThrow(/Die Gruppe ist an keinem Ort/);
-    expect(() => buyShip(nowhere, 'fighter', 'bank', clock)).toThrow(/Die Gruppe ist an keinem Ort/);
+    expect(purchaseWarning(nowhere, 'S')).toMatch(/Die Gruppe ist an keinem Ort/);
+    expect(activeShip(buyShip(nowhere, 'S', 'bank', clock)).design).toBe('S');
   });
 
   it('die Abmusterung legt ihr Schiff auch ohne Werft an', () => {

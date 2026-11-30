@@ -9,7 +9,7 @@ import type { Place } from './place';
 import type { ShipDamage } from './space-combat';
 import type { CrewPost } from './crew';
 import { packageOf, type SoftwareSlot } from './software';
-import { placePortOf, purchaseBlocker, SHIPYARD_PORTS } from './armament';
+import { placePortOf, SHIPYARD_PORTS } from './armament';
 import type { Cargo, Fare } from './trade';
 
 /** Ein Turret auf einem Hardpoint (Domänenmodell: `Turret`, 2026-11-21g): Turmart und Waffen, höchstens so viele wie Plätze. */
@@ -365,14 +365,13 @@ export function downPaymentOf(design: string, method: 'cash' | 'bank'): number {
 
 /**
  * Kauf in der Werft: bar der volle Preis, bei der Bank 20 % Anzahlung und die doppelte Preissumme
- * als Kreditsumme (SR 29, zusammen 220 %). Gekauft wird nur an einer Werft, gemessen am Aufenthaltsort
- * der Gruppe (SR 29, *Wo gekauft wird*, 2026-11-28); danach prüft `craftPurchaseBlocker` den Laderaum.
+ * als Kreditsumme (SR 29, zusammen 220 %). Gekauft wird überall; außerhalb einer Werft zeigt das Blatt
+ * den Grund (`purchaseWarning`, Owner 30. November 2026). `craftPurchaseBlocker` prüft den Laderaum.
  * Ersetzt der Kauf das aktive Schiff, wird es zuerst verkauft (ein Dienstschiff zurückgegeben,
  * 2026-11-28c); Erlös und Ablöse gehen vor der Anzahlung durch die Kasse, die danach reichen muss.
  */
 export function buyShip(campaign: Campaign, design: string, method: 'cash' | 'bank', clock: Clock): Campaign {
-  const purchase = purchaseBlocker(campaign, design);
-  if (purchase !== undefined) throw new DomainError(purchase);
+  // Wo gekauft wird, ist seit dem 30. November 2026 nur ein Hinweis (`purchaseWarning`, Owner).
   const craft = craftPurchaseBlocker(campaign, design);
   if (craft !== undefined) throw new DomainError(craft);
   const plan = shipDesignOf(design);

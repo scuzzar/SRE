@@ -878,3 +878,8 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Änderung am Bild: **Software fremder Schiffe** („Alles, was hilft“, ohne Ausweichen). Regeln in
 > [`raum.md`](raum.md); Ausschnitt
 > [`changes/2026-11-30c-kontakt-erste-runde.png`](../changes/2026-11-30c-kontakt-erste-runde.png).
+
+> Am 30. November 2026 auf Wunsch des Owners, ohne Änderung am Bild: **Kauf überall, mit Banner.**
+> Owner: „Auch der Kauf von Software und von Schiffen sollte immer möglich sein, aber mit kleinem
+> Banner im Blatt, falls es eigentlich nicht geht.“ Die Sperre *Wo gekauft wird* (2026-11-28) und die
+> Werft-Sperre beim Software-Kauf werden zu Hinweisen. Regeln in [`schiffe.md`](schiffe.md).

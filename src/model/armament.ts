@@ -47,12 +47,13 @@ export function shipyardBlocker(campaign: Campaign): string | undefined {
 }
 
 /**
- * Warum ein Entwurf hier nicht zu kaufen ist (SR 29, *Wo gekauft wird*, 2026-11-28): gekauft wird am
- * Aufenthaltsort der Gruppe, und nur an einer Werft – an Raumhafen A jeder Standardentwurf und jedes
- * Small Craft, an B nichts mit Jump Drive (also nur Small Craft), sonst nirgends. Bar und Bank sind
- * gleich; die Abmusterung (`addShip`) ist nicht daran gebunden. `undefined`: der Kauf ist hier erlaubt.
+ * Warum ein Entwurf hier eigentlich nicht zu kaufen ist (SR 29, *Wo gekauft wird*, 2026-11-28): gekauft
+ * wird am Aufenthaltsort der Gruppe, und nur an einer Werft – an Raumhafen A jeder Standardentwurf und
+ * jedes Small Craft, an B nichts mit Jump Drive (also nur Small Craft), sonst nirgends. Seit dem
+ * 30. November 2026 (Owner) nur noch ein Hinweis: Der Kauf geht trotzdem, das Blatt zeigt den Grund als
+ * Banner. `undefined`: der Kauf ist hier nach den Regeln erlaubt.
  */
-export function purchaseBlocker(campaign: Campaign, design: string): string | undefined {
+export function purchaseWarning(campaign: Campaign, design: string): string | undefined {
   if (campaign.location === undefined) return 'Die Gruppe ist an keinem Ort. Erst einen Ort setzen; gekauft wird an Raumhafen A oder B.';
   const port = placePortOf(campaign, campaign.location);
   if (port === undefined || !SHIPYARD_PORTS.includes(port)) return 'Hier gibt es keine Werft. Umrüsten, Reparieren und Kaufen nur an Raumhafen A (Schiffe und Small Craft) oder B (nur Small Craft).';
@@ -121,14 +122,19 @@ function pay(campaign: Campaign, ship: Ship, price: number, text: string, clock:
   return bookShip(campaign, -price, ship.id, cost, clock, text);
 }
 
-/**
- * Warum sich jetzt keine Software kaufen lässt: die Werft ist zu, oder das Schiff hat keinen
- * Rechner (2026-11-22d). Geworfen wird überall (Owner).
- */
+/** Warum sich keine Software kaufen lässt: Das Schiff hat keinen Rechner (2026-11-22d). Geworfen wird überall (Owner). */
 export function softwareBlocker(campaign: Campaign): string | undefined {
   const ship = activeShip(campaign);
   const rechner = computerOf(ship);
   if (rechner === undefined) return `${ship.name} hat keinen Rechner; ein Small Craft hat keine Programme.`;
+  return undefined;
+}
+
+/**
+ * Warum Software hier eigentlich nicht zu kaufen ist: Die Werft ist zu (SR 29). Seit dem 30. November
+ * 2026 (Owner) nur ein Hinweis als Banner; gekauft wird trotzdem.
+ */
+export function softwareWarning(campaign: Campaign): string | undefined {
   return shipyardBlocker(campaign);
 }
 

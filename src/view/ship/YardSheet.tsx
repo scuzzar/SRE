@@ -62,6 +62,8 @@ export function YardSheet({
   const boat = ship.ship;
   const rows = ship.yard.filter((d) => (tab === 'craft' ? d.smallCraft : !d.smallCraft)).sort((a, b) => a.price - b.price);
   const tabBlocker = tab === 'ships' ? ship.shipsBlocker : tab === 'craft' ? ship.craftBlocker : tab === 'sale' ? ship.saleBlocker : undefined;
+  // Wo eigentlich nicht gekauft wird, sagt ein Banner; gekauft wird trotzdem (Owner, 30. November 2026).
+  const tabWarning = tab === 'ships' ? ship.shipsWarning : tab === 'craft' ? ship.craftWarning : undefined;
   // Was in diesem Reiter gesperrt ist: der Grund des Reiters, im Reiter Mein Schiff der des Umrüstens.
   const blocker = tab === 'ship' ? boat?.armamentBlocker : tabBlocker;
   // Die Kasse wird nur rot, wenn sie selbst zu klein ist – die Werft offen, aber nichts in diesem
@@ -109,6 +111,7 @@ export function YardSheet({
           ))}
         </div>
         {blocker !== undefined && <LockHint text={blocker} />}
+        {blocker === undefined && tabWarning !== undefined && <RuleHint text={tabWarning} />}
         <div className={`yard-tab${blocker === undefined ? '' : ' locked'}`} role="tabpanel" aria-label={TAB_NAMES[tab]}>
           {tab === 'ship' ? (
             boat === undefined ? (
@@ -201,7 +204,7 @@ export function YardSheet({
                   Laderaum von {boat.name}: {ship.freeCargo} t frei
                 </p>
               )}
-              <YardList title={TAB_NAMES[tab]} rows={rows} funds={ship.funds} hideWhy={blocker !== undefined} onBuy={onBuy} />
+              <YardList title={TAB_NAMES[tab]} rows={rows} funds={ship.funds} hideWhy={blocker !== undefined} warnShown={tabWarning !== undefined} onBuy={onBuy} />
               <YardHint
                 id={tab === 'ships' ? 'yardShips' : 'yardCraft'}
                 hidden={hiddenHints.includes(tab === 'ships' ? 'yardShips' : 'yardCraft')}
@@ -285,6 +288,18 @@ export function YardSheet({
         />
       )}
     </>
+  );
+}
+
+/**
+ * Das **Regelbanner** (GUI-Handbuch *Werft*, 2026-11-30): Nach den Regeln ginge das hier eigentlich
+ * nicht – gekauft wird trotzdem, der Spieler hält sich selbst daran. Klein, nichts wird gedimmt.
+ */
+export function RuleHint({ text }: { text: string }) {
+  return (
+    <p className="rule-hint" role="note">
+      <b>Eigentlich nicht erlaubt:</b> {text} Kaufen geht trotzdem.
+    </p>
   );
 }
 
@@ -415,7 +430,7 @@ function Hardpoints({
  * Zeile gesperrt, steht der Grund darunter (`yard-why`) – außer der Sperrhinweis oben nennt ihn schon
  * für den ganzen Reiter (`hideWhy`).
  */
-function YardList({ title, rows, funds, hideWhy, onBuy }: { readonly title: string; readonly rows: readonly ShipYardRow[]; readonly funds: number; readonly hideWhy: boolean; readonly onBuy: (design: ShipYardRow) => void }) {
+function YardList({ title, rows, funds, hideWhy, warnShown, onBuy }: { readonly title: string; readonly rows: readonly ShipYardRow[]; readonly funds: number; readonly hideWhy: boolean; /** Das Banner oben nennt die Warnung schon für alle Zeilen. */ readonly warnShown: boolean; readonly onBuy: (design: ShipYardRow) => void }) {
   return (
     <div className="shop-table" role="table" aria-label={title}>
       {rows.map((d) => {
@@ -431,6 +446,7 @@ function YardList({ title, rows, funds, hideWhy, onBuy }: { readonly title: stri
               <span className="shop-meta mono">{designLine(d)}</span>
               {d.replaces !== undefined && !d.owned && <span className="shop-meta mono">ersetzt {d.replaces} · {signed(d.trade ?? 0)}</span>}
               {why !== undefined && !hideWhy && <span className="yard-why">{why}</span>}
+              {why === undefined && d.warning !== undefined && !warnShown && <span className="yard-why">Eigentlich nicht hier: {d.warning}</span>}
             </span>
             <span role="cell" className="shop-num">
               <button type="button" className="shop-price yard-price" title={d.blocker} disabled={!d.affordable} onClick={() => onBuy(d)}>

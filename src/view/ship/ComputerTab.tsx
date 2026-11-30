@@ -6,6 +6,7 @@ import { mcr, price } from '../format';
 import { DetailPage } from '../DetailPage';
 import { useDrag } from '../drag';
 import { TrashIcon } from '../icons';
+import { RuleHint } from './YardSheet';
 /** Die Ablagen des Rechners, in der Reihenfolge der Oberfläche (SR 38). */
 const SLOTS: readonly { readonly slot: SoftwareSlot; readonly label: string }[] = [
   { slot: 'cpu', label: 'CPU · läuft' },
@@ -164,6 +165,7 @@ export function SoftwareYard({ ship, onClose }: { readonly ship: ShipView; reado
   const names: Record<string, string> = { offensive: 'Offensiv', defensive: 'Defensiv', routine: 'Routine' };
   return (
     <DetailPage className="two-col" title="Werft · Software" aside={mcr(ship.funds)} onClose={onClose}>
+      {ship.softwareWarning !== undefined && <RuleHint text={ship.softwareWarning} />}
       {ship.error !== undefined && (
         <p className="error" role="alert">
           {ship.error}

@@ -9956,6 +9956,22 @@ button:disabled {
    Unterreiter. Ein Reiter, in dem nichts geht, nennt seinen Grund im Sperrhinweis und dimmt alles
    Darunter; gehandelt wird in Hardpoint-Karten mit Chips und in Kurzdialogen. */
 
+/* Das Regelbanner (2026-11-30): klein und nicht sperrend; der Strich links in der Warnfarbe sagt „eigentlich nicht“. */
+.rule-hint {
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--status-warnung);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.rule-hint b {
+  font-weight: 600;
+}
+
 /* Der Sperrhinweis: volle Breite, neutrale Fläche, der erste Satz fett; der rote Strich links sagt „zu“. */
 .lock-hint {
   margin: 6px 0 0;

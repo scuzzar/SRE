@@ -46,7 +46,8 @@ import {
   loadedOf,
   shipyardBlocker,
   placePortOf,
-  purchaseBlocker,
+  purchaseWarning,
+  softwareWarning,
   retireShipBlocker,
   damagedAtYard,
   turretTypeOf,
@@ -294,6 +295,8 @@ export interface ShipYardRow {
   readonly becomes: string;
   /** Warum der Kauf nicht geht, obwohl die Kasse reicht (zu groß für den Laderaum). */
   readonly blocker: string | undefined;
+  /** Warum der Kauf hier eigentlich nicht erlaubt ist (SR 29); gekauft wird trotzdem (Owner, 30. November 2026). */
+  readonly warning: string | undefined;
   readonly code: string;
   readonly name: string;
   readonly hull: number;
@@ -440,6 +443,8 @@ export interface ShipView {
   readonly softwareOffer: readonly SoftwareOfferRow[];
   /** Warum sich gerade keine Software kaufen lässt (`undefined`: es geht). */
   readonly softwareBlocker: string | undefined;
+  /** Software kauft man eigentlich nur an einer Werft (SR 29): der Grund fürs Banner; gekauft wird trotzdem (Owner, 30. November 2026). */
+  readonly softwareWarning: string | undefined;
   /** Die Deckpläne des aktiven Entwurfs, in der Reihenfolge Deck A, B, C. */
   readonly deckPlans: readonly { readonly name: string; readonly image: string }[];
   /** Wie viele der drei Deckplan-Plätze des aktiven Entwurfs noch frei sind. */
@@ -452,6 +457,9 @@ export interface ShipView {
   readonly shipsBlocker: string | undefined;
   /** Warum der Reiter Small Craft nichts anbietet – derselbe Grund für seine Zeilen. */
   readonly craftBlocker: string | undefined;
+  /** Warum hier eigentlich nicht gekauft wird (SR 29), wenn es für alle Zeilen des Reiters gilt: das Banner (2026-11-30). */
+  readonly shipsWarning: string | undefined;
+  readonly craftWarning: string | undefined;
   /** Der Reiter Verkauf (2026-11-28c): was sich verkaufen lässt, und der Grund des Sperrhinweises, wenn alles gesperrt ist. */
   readonly sale: readonly SaleRow[];
   readonly saleBlocker: string | undefined;
@@ -540,7 +548,9 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
     const mother = ship !== undefined && !isSmallCraft(ship) ? ship : undefined;
     // Ersetzt der Kauf das eigene Schiff, wird es zuerst verkauft; sein Erlös zählt zur Kasse (2026-11-28c).
     const old = replacedBy(campaign, design.id);
-    const blocker = purchaseBlocker(campaign, design.id) ?? craftPurchaseBlocker(campaign, design.id) ?? (old === undefined ? undefined : loadedBlocker(campaign, old.id));
+    const blocker = craftPurchaseBlocker(campaign, design.id) ?? (old === undefined ? undefined : loadedBlocker(campaign, old.id));
+    // Wo gekauft wird, sagt nur noch ein Banner (Owner, 30. November 2026).
+    const warning = purchaseWarning(campaign, design.id);
     const trade = old === undefined ? undefined : shipSaleOf(campaign, old.id).net;
     return {
       designId: design.id,
@@ -549,6 +559,7 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
       trade,
       replaces: old?.name,
       blocker,
+      warning,
       code: design.code,
       name: design.name,
       hull: design.hull,
@@ -563,10 +574,16 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
       owned: ship !== undefined && ship.design === design.id,
     };
   });
+  // Sperrt derselbe Grund alle Zeilen eines Reiters, ist er dessen Sperrhinweis; ebenso das Banner der Warnung.
   const tabBlocker = (small: boolean): string | undefined => {
     const rows = yard.filter((row) => row.smallCraft === small);
-    const reason = rows.length === 0 ? undefined : purchaseBlocker(campaign, rows[0]!.designId);
+    const reason = rows[0]?.blocker;
     return reason === undefined || rows.some((row) => row.blocker !== reason) ? undefined : reason;
+  };
+  const tabWarning = (small: boolean): string | undefined => {
+    const rows = yard.filter((row) => row.smallCraft === small);
+    const reason = rows[0]?.warning;
+    return reason === undefined || rows.some((row) => row.warning !== reason) ? undefined : reason;
   };
   const sale = sellableOf(campaign).map((s): SaleRow => {
     const of = shipSaleOf(campaign, s.id);
@@ -646,6 +663,7 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
       return { id: p.id, name: p.name, kind: softwareKinds[p.kind], space: p.space, price: p.price, effect: p.effect, blocker: ship === undefined ? 'kein Schiff' : aboard ? 'an Bord' : softwareBlocker(campaign) ?? (p.price > funds ? 'Kasse zu klein' : undefined) };
     }),
     softwareBlocker: ship === undefined ? 'kein Schiff' : softwareBlocker(campaign),
+    softwareWarning: ship === undefined ? undefined : softwareWarning(campaign),
     turretTypes: turretTypes().filter((t) => !t.smallCraft).map((t) => ({ id: t.id, name: t.name, price: t.price, slots: t.slots, affordable: funds >= t.price })),
     shipWeapons: weaponOffers(campaign, ship),
     deckPlans: [...deckPlans].sort((a, b) => a.name.localeCompare(b.name)),
@@ -655,6 +673,8 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
     yardPlace: yardPlaceOf(campaign),
     shipsBlocker: tabBlocker(false),
     craftBlocker: tabBlocker(true),
+    shipsWarning: tabWarning(false),
+    craftWarning: tabWarning(true),
     sale,
     saleBlocker,
     freeCargo: ship === undefined ? undefined : freeCargoOf(campaign, ship),

@@ -86,6 +86,10 @@ wie das Gruppengepäck.
     Ship-Vorteil der Abmusterung (Weg 3). Umrüsten und Reparieren bleiben wie bisher an A und B,
     gemessen am Ort des Schiffs. ⚑ Ein Small Craft, das als Beiboot in den Laderaum des aktiven
     Schiffs kommt, verlangt nicht, dass das Schiff am selben Ort liegt (später klären).
+    **Seit dem 30. November 2026 nur ein Hinweis** (Owner: „Auch der Kauf von Software und von
+    Schiffen sollte immer möglich sein, aber mit kleinem Banner im Blatt, falls es eigentlich nicht
+    geht“): Gekauft wird überall; wo es nach SR 29 nicht ginge, nennt ein Banner den Grund
+    (`purchaseWarning`). Die Kasse und der Laderaum eines Beiboots sperren weiter.
 - **Laufende Kosten und Monatsabrechnung** (freigegeben am 17. November 2026, Kennzeichen 2026-11-17b;
   RAW in [`regeln-schiffe.md`](../regeln-schiffe.md) unter *Laufende Kosten* und
   *Hafengebühren und Handelsbräuche*).
@@ -373,7 +377,8 @@ zusammengefasst in [`regeln-schiffe.md`](../regeln-schiffe.md)). Entscheidungen 
 - **DMs am Schuss**. Jeder Schuss hält fest, woraus sein DM kam (wie `bands` und `computerHits`
   seit 2026-11-21i): `predict`, `gunnery`, `evade` und ob es Rückfeuer war. So lässt sich der DM
   auch später noch erklären.
-- **Software kaufen** (Owner). In der Werft an einem Raumhafen A oder B,
+- **Software kaufen** (Owner). Eigentlich in der Werft an einem Raumhafen A oder B (seit dem
+  30. November 2026 überall; außerhalb einer Werft zeigt die Software-Werft ein Banner, `softwareWarning`),
   wie die Bewaffnung: jedes Programm der Software-Liste zum Listenpreis (SE 13), bar aus der
   Kasse (Buchung `ship` mit `shipCost` software). Ein gekauftes Programm kommt in den Speicher,
   wenn dort Platz ist, sonst ins Archiv. Löschen geht überall, ohne Erstattung. ⚑ Das

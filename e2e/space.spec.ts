@@ -172,7 +172,8 @@ test('Werft und Raumkampf: der Beam Laser der Demo-Yacht, ein fremdes Schiff von
   await expect(card).toContainText('Raumrunde 1');
   // Jeder Hardpoint feuert einmal je Raumrunde.
   await expect(chip).toBeDisabled();
-  await expect(chip).toHaveAttribute('title', /schon gefeuert/);
+  // Das fremde Schiff ist seit 2026-11-30 bewaffnet und feuert zurück; legt es den Hardpoint still, sagt der Titel das.
+  await expect(chip).toHaveAttribute('title', /schon gefeuert|ausgefallen/);
   // „End Turn“: die fremden Schiffe feuern, dann rückt die Raumrunde weiter.
   await page.getByRole('button', { name: 'End Turn' }).click();
   while (await volley.isVisible().catch(() => false)) await volley.click();
