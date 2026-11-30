@@ -12,9 +12,16 @@ function thrustText(g: number, snap: string | undefined): string {
   return `${num(g, 1)} G${snap ? ` · ${snap}` : ''}`;
 }
 
-/** Das Blatt der Raumkarte (Ziehblatt bzw. Seitenspalte): Raumrunde, Schiff, Schub, Warnungen. */
-export function SpaceCard({ space }: { space: SpaceView }) {
+/** Die Teile des Systemflugs im Bereich Schiff (GUI-Handbuch *Systemflug*, 2026-11-30). */
+export type FlightPart = 'flight' | 'battle';
+
+/**
+ * Das Blatt der Raumkarte (Ziehblatt bzw. Seitenspalte): im Teil *Flug* Raumrunde, Warnungen, Schiff,
+ * Schub, Beiboote, Weiterreise; im Teil *Kampf* der Raumkampf (2026-11-30).
+ */
+export function SpaceCard({ space, part = 'flight' }: { space: SpaceView; part?: FlightPart }) {
   const game = useGame();
+  const hidden = useSnapshot().hiddenHints;
   const flight = space.flight;
   const unit = flight?.units[flight.party];
   return (
@@ -38,9 +45,9 @@ export function SpaceCard({ space }: { space: SpaceView }) {
       {!flight && space.elsewhere && <p className="combat-hint">Ein Systemflug läuft an einer anderen Welt ({space.elsewhere}).</p>}
       {!flight && !space.elsewhere && space.startBlocker && <p className="combat-hint">{space.startBlocker}</p>}
       {!flight && !space.startBlocker && <p className="combat-hint">Das Schiff startet auf einer Kreisbahn mit doppeltem Radius um {space.world.name}.</p>}
-      {unit && (
+      {unit && part === 'battle' && flight && <SpaceBattlePanel space={space} />}
+      {unit && part === 'flight' && (
         <>
-          {flight && <SpaceBattlePanel space={space} />}
           {unit.preview.impact !== undefined && !unit.crashed && (
             <p className="combat-hint space-warn" role="alert">
               {unit.preview.impact === 0 ? 'Aufschlag in dieser Runde!' : `Ohne Schub Aufschlag in ${unit.preview.impact} Raumrunde${unit.preview.impact === 1 ? '' : 'n'}!`}
@@ -141,11 +148,18 @@ export function SpaceCard({ space }: { space: SpaceView }) {
               </p>
             </div>
           )}
-          <EncounterChoice space={space} />
-          <p className="globe-sheet-sub">Vom weißen Punkt „ohne Schub“ aus ziehen oder in seinen Kreis tippen: Wohin der Finger zeigt, dort steht das Schiff nach der Runde; der Kreis ist der höchste Schub (5.000 km je G). Jede Raumrunde beginnt ohne Schub. Mit höchstens {num(space.landingKms)} km/s aufsetzen heißt landen; führt die Bahn auf die Oberfläche und reicht der Schub, bremst die Landeautomatik im letzten Stück selbst.</p>
           <button type="button" className="ghost compact" onClick={() => game.endFlight()}>
             Systemflug beenden
           </button>
+          {/* Die Erklärung der Zieleingabe als Hinweis mit ✕ (GUI-Handbuch *Systemflug*, 2026-11-30). */}
+          {!hidden.includes('spaceAim') && (
+            <div className="shop-hint-box">
+              <p className="muted shop-hint">Vom weißen Punkt „ohne Schub“ aus ziehen oder in seinen Kreis tippen: Wohin der Finger zeigt, dort steht das Schiff nach der Runde; der Kreis ist der höchste Schub (5.000 km je G). Jede Raumrunde beginnt ohne Schub. Mit höchstens {num(space.landingKms)} km/s aufsetzen heißt landen; führt die Bahn auf die Oberfläche und reicht der Schub, bremst die Landeautomatik im letzten Stück selbst.</p>
+              <button type="button" className="icon-button" aria-label="Hinweis ausblenden" onClick={() => game.hideHint('spaceAim')}>
+                <CloseIcon />
+              </button>
+            </div>
+          )}
         </>
       )}
     </section>
@@ -389,7 +403,8 @@ function Pager({ up, down, label }: { up: (() => void) | undefined; down: (() =>
 }
 
 /** Ohne fremdes Schiff: eine Schiffsbegegnung würfeln oder eins von Hand auftauchen lassen. */
-function EncounterChoice({ space }: { space: SpaceView }) {
+/** Fremde Schiffe würfeln oder von Hand wählen (seit 2026-11-30 im Bereich Begegnung, Abschnitt *Raumbegegnung*). */
+export function EncounterChoice({ space }: { space: SpaceView }) {
   const game = useGame();
   const [choosing, setChoosing] = useState(false);
   const [design, setDesign] = useState('A');
@@ -397,7 +412,7 @@ function EncounterChoice({ space }: { space: SpaceView }) {
   if (space.encounterBlocker !== undefined) return null;
   return (
     <div className="space-battle">
-      <h4 className="section-title">Fremde Schiffe</h4>
+      <h4 className="section-title">Raumbegegnung</h4>
       <div className="space-encounter">
         <button type="button" className="ghost compact" onClick={() => game.rollShipEncounter()}>
           Schiffsbegegnung würfeln

@@ -49,6 +49,14 @@ export function ShipScreen({ view }: { view: Snapshot }) {
   const ship = view.ship;
   const [tab, setTab] = useState<Tab>('deck');
   const [sheet, setSheet] = useState<Sheet | undefined>(undefined);
+  // Im Systemflug: Flug, Kampf oder Schiff (GUI-Handbuch *Systemflug*, 2026-11-30); ein Raumkampf springt auf Kampf.
+  const battle = view.space?.battle === true;
+  const [part, setPart] = useState<FlightTab>(battle ? 'battle' : 'flight');
+  const [seenBattle, setSeenBattle] = useState(battle);
+  if (battle !== seenBattle) {
+    setSeenBattle(battle);
+    setPart(battle ? 'battle' : 'flight');
+  }
   const close = () => setSheet(undefined);
   if (ship === undefined) return null;
   const boat = ship.ship;
@@ -120,11 +128,14 @@ export function ShipScreen({ view }: { view: Snapshot }) {
       <SoftwareYard ship={ship} onClose={close} />
     ) : undefined;
   if (field !== undefined) return <div className="screen">{field}</div>;
-  // Auf der Raumkarte steht hier die Bedienung des Systemflugs (Owner, 21. November 2026).
-  if (view.space) {
+  // Auf der Raumkarte steht hier die Bedienung des Systemflugs (Owner, 21. November 2026), seit 2026-11-30
+  // in den Teilen Flug, Kampf und Schiff; im Teil Schiff der Bereich wie sonst.
+  const tabs = view.space?.flight ? <FlightTabs part={part} battle={battle} onPart={setPart} /> : undefined;
+  if (view.space && (part !== 'ship' || !view.space.flight)) {
     return (
       <div className="screen">
-        <SpaceCard space={view.space} />
+        {tabs}
+        <SpaceCard space={view.space} part={part === 'battle' && battle ? 'battle' : 'flight'} />
         <div className="dock">
           <SpaceDock space={view.space} />
         </div>
@@ -133,6 +144,7 @@ export function ShipScreen({ view }: { view: Snapshot }) {
   }
   return (
     <div className="screen">
+      {tabs}
       <div className="shop-top">
         <div className="shop-head">
           <div className="head-ship">
@@ -837,5 +849,22 @@ function DeckSheet({ name, image, onClose }: { name: string; image: string; onCl
     >
       <img className="deck-large" src={image} alt={name} />
     </DetailPage>
+  );
+}
+
+/** Die Teile des Systemflugs im Bereich Schiff (2026-11-30). */
+type FlightTab = 'flight' | 'battle' | 'ship';
+
+/** Der Unterreiter des Systemflugs: Flug, Kampf (nur im Raumkampf) und Schiff (GUI-Handbuch *Systemflug*). */
+function FlightTabs({ part, battle, onPart }: { readonly part: FlightTab; readonly battle: boolean; readonly onPart: (part: FlightTab) => void }) {
+  const parts: readonly { readonly id: FlightTab; readonly name: string }[] = [{ id: 'flight', name: 'Flug' }, ...(battle ? [{ id: 'battle' as const, name: 'Kampf' }] : []), { id: 'ship', name: 'Schiff' }];
+  return (
+    <div className="sub-tabs" role="tablist" aria-label="Systemflug">
+      {parts.map((p) => (
+        <button key={p.id} type="button" role="tab" aria-selected={part === p.id} onClick={() => onPart(p.id)}>
+          {p.name}
+        </button>
+      ))}
+    </div>
   );
 }

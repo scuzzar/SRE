@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expandTray, schwererLauf, openHomeGlobe, openPeople, openTab, wuerfelgleich } from './layout';
+import { expandTray, foeByHand, schwererLauf, openHomeGlobe, openPeople, openTab, wuerfelgleich } from './layout';
 
 // Jeder Test lädt die App selbst (2026-11-26): Der letzte von ihnen würfelt fest und muss die
 // Zahlenfolge setzen, bevor die App zum ersten Mal lädt.
@@ -152,10 +152,7 @@ test('Werft und Raumkampf: der Beam Laser der Demo-Yacht, ein fremdes Schiff von
   await expect(yard).toHaveCount(0);
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
   const card = page.getByRole('region', { name: 'Systemflug' });
-  await card.getByRole('button', { name: 'Von Hand …' }).click();
-  await card.getByRole('combobox', { name: 'Entwurf des fremden Schiffs' }).selectOption('A');
-  await card.getByRole('combobox', { name: 'Absicht' }).selectOption('ignore');
-  await card.getByRole('button', { name: 'Auftauchen lassen' }).click();
+  await foeByHand(page, 'A', 'ignore');
   await expect(card).toContainText('F1 Free Trader');
   // 2026-11-23: Erst die Schubphase mit „Bewegen“, dann die Feuerphase mit den Hardpoints.
   const chip = page.getByRole('group', { name: 'Hardpoints' }).getByRole('button', { name: /Beam Laser/ });
@@ -279,10 +276,7 @@ test('Schadenskontrolle: der Engineer flickt im Raumkampf einen Treffer, einmal 
   if (!(await start.isVisible())) await openTab(page, 'Schiff');
   await start.click();
   const card = page.getByRole('region', { name: 'Systemflug' });
-  await card.getByRole('button', { name: 'Von Hand …' }).click();
-  await card.getByRole('combobox', { name: 'Entwurf des fremden Schiffs' }).selectOption('J');
-  await card.getByRole('combobox', { name: 'Absicht' }).selectOption('attack');
-  await card.getByRole('button', { name: 'Auftauchen lassen' }).click();
+  await foeByHand(page, 'J', 'attack');
   const volley = page.locator('.space-volley');
   const repair = page.getByRole('group', { name: /^Schadenskontrolle / });
   // Raumrunden, bis das fremde Schiff die Yacht getroffen hat.
@@ -313,10 +307,7 @@ test('Detailseite Schaden: nach dem Kampf Treffer auswählen und in der Werft re
   await openTab(page, 'Schiff');
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
   const card = page.getByRole('region', { name: 'Systemflug' });
-  await card.getByRole('button', { name: 'Von Hand …' }).click();
-  await card.getByRole('combobox', { name: 'Entwurf des fremden Schiffs' }).selectOption('J');
-  await card.getByRole('combobox', { name: 'Absicht' }).selectOption('attack');
-  await card.getByRole('button', { name: 'Auftauchen lassen' }).click();
+  await foeByHand(page, 'J', 'attack');
   const volley = page.locator('.space-volley');
   // Raumrunden, bis das fremde Schiff die Yacht getroffen hat.
   for (let round = 0; round < 12 && !(await card.getByText(/^Treffer: /).isVisible()); round++) {
@@ -383,10 +374,7 @@ test('Raketen und Sand (2026-11-30): Rack einbauen, Munition kaufen, im Raumkamp
   await page.getByRole('button', { name: 'Werft schließen' }).click();
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
   const card = page.getByRole('region', { name: 'Systemflug' });
-  await card.getByRole('button', { name: 'Von Hand …' }).click();
-  await card.getByRole('combobox', { name: 'Entwurf des fremden Schiffs' }).selectOption('A');
-  await card.getByRole('combobox', { name: 'Absicht' }).selectOption('ignore');
-  await card.getByRole('button', { name: 'Auftauchen lassen' }).click();
+  await foeByHand(page, 'A', 'ignore');
   await page.getByRole('button', { name: 'Bewegen' }).click();
   await expect(card).toContainText('· Feuer');
   const start = page.getByRole('group', { name: /^Start Hardpoint 1/ });

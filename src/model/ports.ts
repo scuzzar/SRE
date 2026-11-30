@@ -17,9 +17,10 @@ export type TrayStop = (typeof TRAY_STOPS)[number];
 
 /**
  * Die Hinweise, die ein Gerät behalten kann, nachdem sie weggeklickt wurden (GUI-Handbuch *Meldung und
- * Hinweis*): der Satz über den Waffen im Shop und die drei Erklärsätze in der Werft (2026-11-28).
+ * Hinweis*): der Satz über den Waffen im Shop, die drei Erklärsätze in der Werft (2026-11-28) und die
+ * Erklärung der Zieleingabe im Systemflug (2026-11-30).
  */
-export const HINT_IDS = ['shop', 'yardArmament', 'yardShips', 'yardCraft', 'yardSale'] as const;
+export const HINT_IDS = ['shop', 'yardArmament', 'yardShips', 'yardCraft', 'yardSale', 'spaceAim'] as const;
 export type HintId = (typeof HINT_IDS)[number];
 
 /** Die Zufallsquelle. Physische Würfel (später) sind eine zweite Umsetzung. */

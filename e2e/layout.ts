@@ -95,6 +95,20 @@ export async function openTab(page: Page, name: string) {
   await page.getByRole('navigation', { name: 'Bereiche' }).getByRole('button', { name, exact: true }).click();
 }
 
+/**
+ * Lässt im laufenden Systemflug ein fremdes Schiff von Hand auftauchen (2026-11-30): im Bereich Begegnung,
+ * Abschnitt Raumbegegnung, dann zurück in den Bereich Schiff (dort springt der Systemflug auf Kampf).
+ */
+export async function foeByHand(page: Page, design: string, intent: 'attack' | 'flee' | 'ignore') {
+  await openTab(page, 'Begegnung');
+  const area = page.getByRole('region', { name: 'Begegnung' });
+  await area.getByRole('button', { name: 'Von Hand …' }).click();
+  await area.getByRole('combobox', { name: 'Entwurf des fremden Schiffs' }).selectOption(design);
+  await area.getByRole('combobox', { name: 'Absicht' }).selectOption(intent);
+  await area.getByRole('button', { name: 'Auftauchen lassen' }).click();
+  await openTab(page, 'Schiff');
+}
+
 /** In einem Bereich mit Unterreiter oben (Begegnung, Charaktere) einen Teil wählen; der Bereich öffnet sich dafür, wenn nötig. */
 export async function openPart(page: Page, area: 'Begegnung' | 'Charaktere', part: string) {
   const tab = page.getByRole('tablist', { name: area }).getByRole('tab', { name: part, exact: true });

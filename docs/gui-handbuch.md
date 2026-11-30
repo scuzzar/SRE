@@ -507,6 +507,24 @@ Kauf in [`modell/schiffe.md`](modell/schiffe.md) unter *Erwerb*.
   Beiboot 1 · Ship's Boat“ samt Munition. Im Kurzdialog stehen Waffen, die das Small Craft nicht tragen
   darf, ausgegraut mit dem Grund („trägt höchstens 1 Laser“, „nur eine Waffenart“).
 
+### Systemflug: Flug, Kampf, Schiff
+
+(Owner, 30. November 2026) Läuft ein Systemflug, zeigt der Bereich Schiff oben einen **Unterreiter** mit
+**Flug**, **Kampf** (nur im Raumkampf) und **Schiff**; unten bleibt die Aktionsleiste des Systemflugs
+(Launch, Anlanden, Entern, Bewegen bzw. End Turn) in allen drei Teilen.
+
+- **Flug**: Kopf mit Raumrunde und Dauer, die Warnungen (Aufschlag, Landung, Schöpfen), das Schiff mit
+  seinen Kennzahlen, „Kein Schub“, Beiboote aussetzen und andocken, Highport, die Weiterreise und
+  „Systemflug beenden“. Die Erklärung zur Zieleingabe steht als **Hinweis mit ✕** am Ende.
+- **Kampf**: Schiffskarten, Hardpoints, Raketen und Sand, Schadenskontrolle, DMs und der Computer.
+  Taucht ein fremdes Schiff auf, springt der Unterreiter auf *Kampf*; endet der Raumkampf, zurück auf
+  *Flug*.
+- **Schiff**: der Bereich Schiff wie sonst (Deckplan, Crew, Computer, Beiboote mit seinen Ansichten), damit
+  man im Flug und im Kampf nicht erst die Raumkarte verlassen muss.
+- **Schiffsbegegnungen** (würfeln auf der Starship Encounter Table, „Von Hand …“) stehen nicht mehr im
+  Systemflug, sondern im **Bereich Begegnung**, Teil *Begegnung*, als Abschnitt *Raumbegegnung*, solange
+  ein Systemflug auf der offenen Raumkarte läuft.
+
 ### Raumkampf: Raketen und Sand
 
 (2026-11-30) Im Kampfblatt steht unter den Hardpoints der Abschnitt **Raketen und Sand · alle meine
