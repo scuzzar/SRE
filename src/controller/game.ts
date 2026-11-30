@@ -2959,6 +2959,26 @@ export class GameController {
     this.update({ selected: same ? undefined : { column, row }, world: undefined, worldError: undefined });
   }
 
+  /**
+   * „Welt erschaffen“ lange gedrückt (Owner, 30. November 2026): die Weltkarte des Feldes öffnen und,
+   * ist die Welt noch in Erschaffung, alle Würfe bis zum Namen durchlaufen lassen.
+   */
+  createWorld(column: number, row: number): void {
+    this.chooseHex(column, row);
+    const open = this.state.world;
+    if (open?.column === column && open.row === row && open.id === undefined) this.runWorld();
+  }
+
+  /**
+   * Ein Namensvorschlag für eine neue Welt (Owner, 30. November 2026: „Dann sollte immer schon ein Name
+   * vorgeschlagen werden“): ein Nachname von der Namenskarte der Tafel NSC. Ändert nichts am Stand.
+   */
+  suggestWorldName(): string {
+    const { last, first } = drawNames(this.deps.random);
+    const pool = last.length > 0 ? last : first;
+    return pool.length === 0 ? '' : pool[this.deps.random.int(0, pool.length - 1)]!.text;
+  }
+
   /** Hebt die Wahl eines Feldes auf. */
   clearHex(): void {
     this.update({ selected: undefined, worldError: undefined });

@@ -1911,6 +1911,19 @@ describe('Durchlaufen lassen', () => {
     expect(game.snapshot().world).toMatchObject({ step: 'name', uwp: 'C788545-7' });
     expect(game.snapshot().world?.lines).toHaveLength(11);
   });
+
+  it('„Welt erschaffen“ lange gedrückt würfelt die Welt nach dem Vorkommen bis zum Namen durch; ein Name ist vorgeschlagen (2026-11-30)', async () => {
+    const { game } = await started(fixedRandom(5, 4, 4, 4, 4, 3, 3, 4, 5, 4, 4, 3, 3, 4, 4, 3, 4, 3, 3, 4, 4, 4, 3, 4, 3, 4, 3, 2, 1, 1, 2, 2, 3, 3, 3, 4, 3, 3));
+    game.chooseHex(3, 4);
+    game.rollOccurrence();
+    game.createWorld(3, 4);
+    expect(game.snapshot()).toMatchObject({ selected: undefined, world: { id: '0304', step: 'name', uwp: 'C788545-7', action: { kind: 'name' } } });
+    // Der Vorschlag ist ein Name von der Namenskarte und ändert nichts am Stand.
+    const before = game.snapshot().world;
+    const name = game.suggestWorldName();
+    expect(name.length).toBeGreaterThan(0);
+    expect(game.snapshot().world).toEqual(before);
+  });
 });
 
 describe('Tiere im Kampf', () => {

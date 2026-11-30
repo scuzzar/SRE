@@ -46,6 +46,8 @@ test('Sektor: Hex-Karte, Weltenerschaffung Wurf für Wurf, Welt öffnen', async 
     await expect(dialog.getByRole('region', { name: 'Würfe' })).toHaveCount(0);
     // Das Weltsymbol steht auf der Karte, nicht im Blatt.
     await expect(dialog.getByRole('img', { name: /^Weltsymbol von / })).toHaveCount(0);
+    // Ein Name ist schon vorgeschlagen (2026-11-30); hier wird er ersetzt.
+    await expect(page.getByLabel('Name der Welt')).not.toHaveValue('');
     await page.getByLabel('Name der Welt').fill('Regina');
     await page.getByRole('button', { name: 'Übernehmen' }).click();
     const done = page.getByRole('region', { name: `Regina · ${id}` });
@@ -110,6 +112,33 @@ test('Sektor: Die Karte lässt sich vergrößern und wieder verkleinern, ohne Bi
   await out.click();
   await out.click();
   await expect(out).toBeDisabled();
+});
+
+test('Sektor: nach dem Vorkommen „Welt erschaffen“ lange drücken würfelt die Welt bis zum Namen; ein Name steht schon da (2026-11-30)', async ({ page }) => {
+  schwererLauf(60_000);
+  await page.goto('/');
+  await openSector(page);
+  const map = page.getByRole('group', { name: 'Karte des Subsektors' });
+  for (const id of ['0101', '0202', '0303', '0404', '0505', '0606', '0707', '0408', '0109', '0210']) {
+    await map.getByRole('button', { name: `${id}, nicht erzeugt` }).dispatchEvent('click');
+    const dock = page.locator('.sector-dock');
+    await dock.getByRole('button', { name: /Vorkommen würfeln/ }).click();
+    if (await dock.getByText('Kein System in diesem Feld').isVisible()) continue;
+    const create = dock.getByRole('button', { name: 'Welt erschaffen' });
+    await create.scrollIntoViewIfNeeded();
+    const box = (await create.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(1100);
+    await page.mouse.up();
+    // Die ganze Welt ist durchgewürfelt; im Namensfeld steht schon ein Vorschlag.
+    const name = page.getByLabel('Name der Welt');
+    await expect(name).toBeVisible();
+    await expect(page.getByRole('region', { name: `Weltenerschaffung ${id}` }).getByRole('article', { name: 'Welt' })).toContainText(/[A-EX][0-9A-Z]{6}-[0-9A-Z]/);
+    await expect(name).not.toHaveValue('');
+    return;
+  }
+  throw new Error('Kein Feld mit Welt gefunden.');
 });
 
 test('Sektor: Lange drücken auf „Vorkommen würfeln“ würfelt die Welt bis zum Namen; die fertige Welt bekommt eine Notiz', async ({ page }) => {

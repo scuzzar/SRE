@@ -699,10 +699,31 @@ export function RollStage({ line, animate, onSettled, skips }: { line: WorldLine
   );
 }
 
+/**
+ * Der Name der neuen Welt: Beim Erscheinen steht schon ein Vorschlag im Feld (Owner, 30. November 2026:
+ * „Dann sollte immer schon ein Name vorgeschlagen werden“), ein Nachname von der Namenskarte; ändern,
+ * eine Karte ziehen oder gleich übernehmen.
+ */
+function NameForm({ disabled }: { disabled: boolean }) {
+  const game = useGame();
+  const [name, setName] = useState(() => game.suggestWorldName());
+  return (
+    <Form className="inline-form generation-name" onSend={() => game.nameWorld(name)}>
+      <label className="field">
+        <span>Name der Welt</span>
+        <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" readOnly={disabled} />
+      </label>
+      <NameFromCard onPick={setName} disabled={disabled} />
+      <button type="submit" className="primary" aria-disabled={disabled || undefined}>
+        Übernehmen
+      </button>
+    </Form>
+  );
+}
+
 /** Ein Tippen während des Wurfs überspringt die Animation; lange drücken lässt die Welt bis zum Namen durchlaufen. */
 function Actions({ action, disabled, onRun }: { action: WorldAction; disabled: boolean; onRun: () => void }) {
   const game = useGame();
-  const [name, setName] = useState('');
   switch (action.kind) {
     case 'roll':
       return (
@@ -727,23 +748,7 @@ function Actions({ action, disabled, onRun }: { action: WorldAction; disabled: b
         </button>
       );
     case 'name':
-      return (
-        <Form
-          className="inline-form generation-name"
-          onSend={() => {
-            game.nameWorld(name);
-          }}
-        >
-          <label className="field">
-            <span>Name der Welt</span>
-            <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" readOnly={disabled} />
-          </label>
-          <NameFromCard onPick={setName} disabled={disabled} />
-          <button type="submit" className="primary" aria-disabled={disabled || undefined}>
-            Übernehmen
-          </button>
-        </Form>
-      );
+      return <NameForm disabled={disabled} />;
     case 'done':
       return (
         <button type="button" className="primary" aria-disabled={disabled || undefined} onClick={() => game.closeWorld()}>

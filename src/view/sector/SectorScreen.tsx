@@ -219,9 +219,10 @@ function SectorDock({
       )}
       {!rolling && selected.state === 'empty' && <p className="generation-prompt">Kein System in diesem Feld</p>}
       {!rolling && (selected.state === 'pending' || selected.state === 'world') && (
-        <button type="button" className="primary" onClick={() => game.chooseHex(selected.column, selected.row)}>
+        // Lange drücken lässt die Welt gleich bis zum Namen durchlaufen (Owner, 30. November 2026).
+        <HoldButton className="primary" hint="Lange drücken: die ganze Welt durchwürfeln" onPress={() => game.chooseHex(selected.column, selected.row)} onHold={() => game.createWorld(selected.column, selected.row)}>
           Welt erschaffen
-        </button>
+        </HoldButton>
       )}
       {selected.error && (
         <p className="error" role="alert">
