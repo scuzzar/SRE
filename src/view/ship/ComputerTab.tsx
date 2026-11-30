@@ -89,6 +89,8 @@ export function ComputerTab({ ship, onOpenProgram, onOpenYard }: { readonly ship
       {drag.dragging !== undefined && (
         <div className={`drag-ghost${drag.dragging.refused ? ' refused' : ''}`} style={{ '--ghost-x': `${drag.dragging.x}px`, '--ghost-y': `${drag.dragging.y}px` } as CSSProperties}>
           {gezogene}
+          {/* Warum es hier nicht hineinpasst, steht am Finger (2026-11-30), etwa „zu wenig Platz“. */}
+          {drag.dragging.refused && drag.dragging.over !== undefined && <small> · {boat.programs.find((p) => p.id === drag.dragging?.payload)?.blocked[drag.dragging.over.slice(5) as SoftwareSlot]}</small>}
         </div>
       )}
     </div>

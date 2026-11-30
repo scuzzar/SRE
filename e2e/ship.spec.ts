@@ -120,7 +120,8 @@ test('Werft: Raumhafen B verkauft nur Small Craft, ein Raumhafen C gar nichts (2
   await expect(yard.locator('.rule-hint')).toContainText('Raumhafen B baut keine Schiffe mit Jump Drive.');
   await expect(yard.locator('.yard-tab.locked')).toHaveCount(0);
   await expect(priceButton(yard, /Scout\/Courier/)).toBeEnabled();
-  await expect(yard.locator('.yard-why')).toHaveCount(0);
+  // Der Grund steht einmal im Banner, nicht unter jeder Zeile (dort stehen nur Gründe wie „Kasse zu klein“).
+  await expect(yard.locator('.yard-why').filter({ hasText: 'Raumhafen B' })).toHaveCount(0);
   // Small Craft: an Raumhafen B auch nach den Regeln erlaubt – kein Banner.
   await yard.getByRole('tablist', { name: 'Werft' }).getByRole('tab', { name: 'Small Craft', exact: true }).click();
   await expect(yard.locator('.rule-hint')).toHaveCount(0);
