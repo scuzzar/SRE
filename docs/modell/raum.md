@@ -261,7 +261,7 @@ tragen ⚑; der Owner nickt sie am Ausschnitt ab.
      ein Laserschuss (8+, DMs wie gegen ein Schiff, ohne Ausweichen der Rakete). Ein Treffer
      zerstört sie. Ein Logeintrag `SpaceAttack` mit `antiMissile` und ohne Trefferzonen; der
      Hardpoint gilt danach als gefeuert.
-  2. **ECM** (Owner, 18. November 2026: **9+**, nach SS3; die SR 38 sagen 7+): Mit dem Programm in der CPU würfelt das
+  2. **ECM** (Owner, 30. November 2026: **7+** wie in den SR 38; vorher 9+ nach SS3): Mit dem Programm in der CPU würfelt das
      Ziel je abfangende Rakete 2W6; bei 9+ verpufft sie folgenlos.
   3. **Sand**: die Würfe aus *Sand gegen Raketen*.
   4. **Detonation** (SR 41): Jede Rakete, die abgefangen hat und noch da ist, macht **1W Treffer**,

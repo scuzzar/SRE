@@ -121,7 +121,7 @@ im Modell.
 
 - [ ] **Stufe 3: Raketen und Sand** (SR 39–42, SE 12–13; MD, SS3): Standardrakete 5G6 als eigene
   Einheit mit Brennschluss, Abfangen auf 2.500 km, Kontakt, Detonation 1W Treffer, Anti-Missile,
-  ECM 9+, Nachladen (Gunner feuert in der Runde nicht), Munition in der Werft kaufen; Sandwolke als
+  ECM 7+, Nachladen (Gunner feuert in der Runde nicht), Munition in der Werft kaufen; Sandwolke als
   treibende Einheit, −3 je Raumband. Dazu Raketen und Sand für die Small Craft und das Log der
   laufenden Runde.
 - [ ] **Stufe 4b: Small Craft im Kampf und Entern**: Aussetzen während des Kampfs, Brennstufen nach

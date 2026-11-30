@@ -9,7 +9,7 @@
 > **Entschieden** am 18. November 2026 (Owner): 2D, gleichzeitige Bewegung, ein Schubvektor je
 > Raumrunde nur durch Tippen oder Ziehen im Schubkreis (stufenlos, mit Einrasten, ohne Auswählen,
 > jede Runde zurück auf 0 G), Raumkarte über einen Knopf „Raum“, Dichte K = 1, Weltsymbol der App
-> ohne angedeutete Umlaufbahnen, Ausweichen kostet 1 G, Standardrakete 5G6, ECM 9+, Small Craft nach
+> ohne angedeutete Umlaufbahnen, Ausweichen kostet 1 G, Standardrakete 5G6, ECM 9+ (am 30. November 2026 auf 7+ nach den SR geändert), Small Craft nach
 > Mayday, **Raumkampf vor dem Handel**. Siehe *Entscheidungen* am Ende.
 >
 > Zum Ausprobieren des Bewegungsmodells gibt es einen Prototyp ohne die App:
@@ -355,8 +355,8 @@ Spielstand.
     gibt es doppelt so viele Treffer. ⚑ Kontakt heißt bei uns: nächste Annäherung unter 100 km.
   - **Geschwindigkeit**: Je volle 30 km/s Relativgeschwindigkeit beim Kontakt ein Treffer mehr
     (Supplement 3: je 300 mm Vektor).
-  - **ECM** lässt sie folgenlos verpuffen, bei **9+** nach Supplement 3 (Owner, 18. November 2026) (die SR sagen
-    7+).
+  - **ECM** lässt sie folgenlos verpuffen, bei **7+** wie in den SR 38 (Owner, 30. November 2026;
+    am 18. November 2026 zuerst 9+ nach Supplement 3).
   - **Später** (eigene Stufe): Raketen aus Bauteilen wie in Supplement 3, mit Antrieb (Dauerbrand,
     begrenzt, frei), Lenkung (Funk, Infrarot, Masse, Neutrino), Zünder (Kontakt, Annäherung,
     intelligent, auf Befehl) und Gefechtskopf, zu kaufen im Shop. Auch Minen (ohne Antrieb, treiben
@@ -548,7 +548,7 @@ das Entern noch nicht gibt.
 
 | Stufe | Inhalt | Ergebnis |
 |---|---|---|
-| **3** | **Raketen und Sand**: Standardrakete 5G6 als eigene Einheit mit Brennschluss, Abfangen auf 2.500 km, Kontakt, Detonation 1W Treffer, Anti-Missile, ECM 9+, Nachladen, Munition in der Werft kaufen; Sandwolke als treibende Einheit, −3 je Raumband | Das volle Waffenprogramm der SR |
+| **3** | **Raketen und Sand**: Standardrakete 5G6 als eigene Einheit mit Brennschluss, Abfangen auf 2.500 km, Kontakt, Detonation 1W Treffer, Anti-Missile, ECM 7+, Nachladen, Munition in der Werft kaufen; Sandwolke als treibende Einheit, −3 je Raumband | Das volle Waffenprogramm der SR |
 | **4b** | **Small Craft im Kampf und Entern**: Aussetzen während des Kampfs, Brennstufen nach Mayday, Rotten (ein Schub für mehrere), alle eigenen Einheiten kämpfen; Entern unter 100 km und 0,1 km/s mit Übergang in die Kampfsimulation; Absichten *Entern* und *Abfangen* für NSC | Träger, Enterkommandos, Piraten, die wirklich entern |
 | **5** | **Ortung**: Reichweiten 15/60/90 Raumbänder, Schatten der Körper, *Wer schubt, leuchtet* (offen), nicht geortete Einheiten als zuletzt bekannter Ort | Verstecken und Überraschen werden möglich |
 
@@ -611,7 +611,7 @@ Vom Owner getroffen, am 18. November 2026, wo nicht anders angegeben.
 | Himmelskörper | Weltsymbol der App in echter Größe, ohne angedeutete Umlaufbahnen |
 | Ausweichen | Maneuver/Evade kostet 1 G (Mayday) |
 | Standardrakete | 5G6 (Supplement 3), frei steuerbar |
-| ECM | 9+ (Supplement 3) |
+| ECM | 7+ wie in den SR (30. November 2026; zuerst 9+ nach Supplement 3) |
 | Small Craft | G und Treibstoff ganz nach Mayday |
 | Reihenfolge | Raumkampf vor dem Handel |
 | Offene Stufen (23. November 2026) | 2b Crew und Programme (gebaut am 23. November 2026, die Wirkung der Programme im Laserkampf folgt als Nächstes) → 3 Raketen und Sand → 4b Small Craft im Kampf und Entern → 5 Ortung |
