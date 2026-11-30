@@ -157,7 +157,8 @@ test('Rechner mit dem Finger: halten, ziehen, die Liste rollt mit, das Ziehblatt
   const top = (await tray.boundingBox())!.y;
   const body = (await page.locator('.tray-body').boundingBox())!;
   await touch('touchStart', b.x + b.width / 2, b.y + b.height / 2);
-  await page.waitForTimeout(350);
+  // Erst ziehen, wenn das Halten gegriffen hat (der Geist erscheint); unter Last kommt der Timer später.
+  await expect(page.locator('.drag-ghost')).toHaveCount(1);
   for (let i = 1; i <= 8; i++) await touch('touchMove', b.x + b.width / 2, b.y + b.height / 2 + ((body.y + body.height - 8 - b.y - b.height / 2) * i) / 8);
   await expect(page.locator('.drag-ghost')).toHaveCount(1);
   const archive = computer(page).locator('.zone.archive');
