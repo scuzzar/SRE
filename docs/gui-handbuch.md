@@ -507,21 +507,56 @@ Kauf in [`modell/schiffe.md`](modell/schiffe.md) unter *Erwerb*.
   Beiboot 1 · Ship's Boat“ samt Munition. Im Kurzdialog stehen Waffen, die das Small Craft nicht tragen
   darf, ausgegraut mit dem Grund („trägt höchstens 1 Laser“, „nur eine Waffenart“).
 
+### Systemflug: Flug, Kampf, Schiff
+
+(Owner, 30. November 2026) Läuft ein Systemflug, zeigt der Bereich Schiff oben einen **Unterreiter** mit
+**Flug**, **Kampf** (nur im Raumkampf) und **Schiff**; unten bleibt die Aktionsleiste des Systemflugs
+(Launch, Anlanden, Entern, Bewegen bzw. End Turn) in allen drei Teilen.
+
+- **Flug**: Kopf mit Raumrunde und Dauer, die Warnungen (Aufschlag, Landung, Schöpfen), das Schiff mit
+  seinen Kennzahlen, „Kein Schub“, Beiboote aussetzen und andocken, Highport, die Weiterreise und
+  „Systemflug beenden“. Die Erklärung zur Zieleingabe steht als **Hinweis mit ✕** am Ende.
+- **Kampf**: Schiffskarten, Waffen, Schadenskontrolle und der Computer.
+  Taucht ein fremdes Schiff auf, springt der Unterreiter auf *Kampf*; endet der Raumkampf, zurück auf
+  *Flug*. Der Teil muss auf **halber Höhe** zum Feuern reichen: **kein Kopf** (Owner, 30. November
+  2026) – Raumrunde und Phase stehen im Reiter („Kampf · R1 Schub“ bzw. „· R1 Feuer“), Ort und Dauer im
+  Teil *Flug*, ✕ oben links auf der Karte; **eingeklappt** zeigt das Blatt Reiter und Schiffskarten.
+  Die Schiffskarten sind schlank – Name, eine
+  Zeile Kennzahlen (eigenes Schiff: Tempo und G; Ziel: Absicht, Laser, Raumbänder, „verdeckt“ nur wenn),
+  Treffer nur, wenn es welche gibt, und erst auf der Stufe **voll** des Ziehblatts (im Desktop-Modus
+  immer). Mein Schiff blau, das Ziel rot umrandet; der Entwurf steht im Tooltip.
+  - **Ziel** wählt man nur an der Zielkarte: ▲/▼ blättert durch alle Ziele, erst die fremden Schiffe,
+    dann die fremden Raketen, dazwischen „2/4“. Sonst gibt es keine Knöpfe zur Zielwahl.
+  - **Waffen** (Owner, 30. November 2026): eine Reihe **verbundener Knopfgruppen** wie ein
+    Segmentschalter, eine Gruppe je Hardpoint, vorn in einem Kästchen die **Ziffer des Schiffs**, das
+    feuert (wie „M1“ auf der Karte); keine Einteilung nach Schiffen und kein Wort „Hardpoint“ im Blatt.
+    In der Gruppe die Waffen: der Laser mit dem nötigen Wurf („Beam Laser 8+“, ✓ wenn gefeuert),
+    **Rakete** und **Sand** mit der Zahl schussbereit. Tippen feuert bzw. startet sofort; ist ein Rack
+    oder Sandcaster leer, zeigt er ⟳ und Tippen lädt nach; **lange drücken** lädt immer nach (es gibt
+    keinen eigenen Knopf dafür). Ist eine Gruppe ganz gesperrt, wird ihr Rahmen gestrichelt.
+  - Darunter je Grund **eine Zeile**, was ein ganzes Schiff aufhält (etwa „Ohne Launch und Target in der
+    CPU startet nichts“, „Beiboot 1 hat keinen Computer“); was nur eine Gruppe betrifft (gefeuert, leer,
+    ausgefallen) und die DMs stehen im Tooltip des Knopfs. Dann der Vorrat und eine Zeile mit dem, was
+    fliegt („⚠ 3 Raketen im Anflug auf Kestrel · 1 eigene Rakete unterwegs · Sand hält noch 2 Runden“).
+- **Schiff**: der Bereich Schiff wie sonst (Deckplan, Crew, Computer, Beiboote mit seinen Ansichten), damit
+  man im Flug und im Kampf nicht erst die Raumkarte verlassen muss.
+- **Schiffsbegegnungen** (würfeln auf der Starship Encounter Table, „Von Hand …“) stehen nicht mehr im
+  Systemflug, sondern im **Bereich Begegnung**, Teil *Begegnung*, als Abschnitt *Raumbegegnung*, solange
+  ein Systemflug auf der offenen Raumkarte läuft.
+
 ### Raumkampf: Raketen und Sand
 
-(2026-11-30) Im Kampfblatt steht unter den Hardpoints der Abschnitt **Raketen und Sand · alle meine
-Schiffe**, nach dem Muster der Schadenskontrolle: je Hardpoint mit Racks oder Sandcastern eine Zeile
-„1 · Hardpoint 1: Missile Rack 2/3 · Sandcaster 3/3“ und darunter Chips **Rakete starten** (mit der
-Zahl schussbereit), **Sand ausstoßen** und **Nachladen**. Ein Tipp wirkt sofort, Raketen gehen auf das
-gewählte Ziel. Was nicht geht, sagt eine Zeile unter den Chips (nicht nur der Titel). Darunter der
-Vorrat und eine Zeile mit den Raketen und Wolken im Flug (Ziel, G-Runden, abgefangen; Runden, die eine
-Wolke noch hält). Auf der Raumkarte ist eine Rakete eine kleine Raute mit Namen, eine Sandwolke ein
+(2026-11-30, umgebaut am selben Tag) Racks und Sandcaster stehen im Kampfblatt nicht mehr in einem
+eigenen Abschnitt, sondern als **Rakete** und **Sand** in der Knopfgruppe ihres Hardpoints unter
+*Waffen* (siehe *Systemflug*). Raketen gehen auf das Ziel der Zielkarte. Auf der Raumkarte ist eine
+Rakete eine kleine Raute mit Namen, eine Sandwolke ein
 zarter gestrichelter Kreis in echter Größe; eigene in Gold, fremde in Rot. Ein Raketentreffer rollt
 auf der Würfelbühne wie ein Laserschuss (ECM, Sand oder der 1W der Treffer) und blitzt im Ziel auf,
 ohne Strahl.
 
 Ganz unten im Kampfblatt steht der **Computer** (2026-11-30), derselbe Baustein wie im Unterreiter
-Computer des Bereichs Schiff (Ablagen CPU, Speicher, Archiv; Umstecken durch Ziehen oder Antippen),
+Computer des Bereichs Schiff (Ablagen CPU, Speicher, Archiv; Umstecken durch Ziehen oder Antippen; auf ein Programm einer anderen
+Ablage gezogen, tauschen beide, der Geist zeigt „⇄ Name“, 2026-11-30),
 ohne die Zeile zur Werft. Umstecken ist immer frei, auch aus dem Archiv. Ein angetipptes Programm
 öffnet seine Detailseite an der Stelle des Blatts.
 
@@ -566,9 +601,9 @@ läuft. Regel für die Nummer: [`ARCHITECTURE.md`](../ARCHITECTURE.md), *Version
 | Geste | Bedeutung |
 |---|---|
 | **Tippen** | Das Übliche: wählen, auslösen, öffnen |
-| **Lange drücken** | Die zweite Absicht (`HoldButton`, 0,9 s): Der Knopf füllt sich von links, erst wenn er voll ist, löst es aus. Beispiele: 2W6 im Log gleich würfeln statt die Probe zu öffnen (das Tippen öffnet sie hier, statt den langen Druck zu erklären); trotzdem würfeln, obwohl der Test schon gemacht ist; die Erschaffung durchlaufen lassen; ohne Begegnung weiter; NSC hier platzieren; eine ganze Garbe löschen; aussetzen statt ausweichen; die Begegnung beenden. Ein kurzes Tippen sagt, dass es einen langen Druck gibt |
+| **Lange drücken** | Die zweite Absicht (`HoldButton`, 0,9 s): Der Knopf füllt sich von links, erst wenn er voll ist, löst es aus. Beispiele: 2W6 im Log gleich würfeln statt die Probe zu öffnen (das Tippen öffnet sie hier, statt den langen Druck zu erklären); trotzdem würfeln, obwohl der Test schon gemacht ist; die Erschaffung durchlaufen lassen; ohne Begegnung weiter; NSC hier platzieren; eine ganze Garbe löschen; aussetzen statt ausweichen; die Begegnung beenden; Rakete oder Sand im Raumkampf nachladen. Ein kurzes Tippen sagt, dass es einen langen Druck gibt |
 | **Wischen** | In der Charakterleiste zum nächsten Charakter; das Ziehblatt eine Stufe weiter |
-| **Ziehen** | Das Ziehblatt; Gegenstände im Gepäck und Personen auf Posten (kurz halten, dann ziehen; gleich wischen scrollt) |
+| **Ziehen** | Das Ziehblatt; Gegenstände im Gepäck, Personen auf Posten und Programme im Computer (mit dem Finger kurz halten – 250 ms, es vibriert –, dann ziehen; gleich wischen scrollt; solange gezogen wird, scrollt nichts und das Ziehblatt bleibt stehen; mit der Maus gleich ziehen) |
 | **Zwei Finger / Mausrad** | Zoomen auf der Karte |
 
 **Tastatur** (Desktop): K Karte, W 2W6 würfeln, N Notiz, T ein Tag,

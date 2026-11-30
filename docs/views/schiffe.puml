@@ -300,6 +300,7 @@ ShipRepair --> HitZone
 ShipRepair "*" --> "1" Ship : ship
 ShipRepair "*" --> "1" Character : by
 SpaceUnit "1" *-- "0..*" Turret : turrets {ordered}
+SpaceUnit "*" --> "0..*" Software : programs
 Skimming "*" --> "1" Ship : ship
 Gain "*" --> "0..1" ShipDesign : ship
 DeckPlan "*" --> "1" ShipDesign : design

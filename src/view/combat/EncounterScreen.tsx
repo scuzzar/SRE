@@ -6,6 +6,7 @@ import { TripBar } from '../sector/TripPanels';
 import { distancesText, EncounterIntro } from './FightScreen';
 import { SubTabs, encounterParts } from '../SubTabs';
 import { HoldButton } from '../HoldButton';
+import { EncounterChoice } from '../space/SpacePanel';
 
 /** Was im Bereich Begegnung eingestellt ist, aber nur in der Ansicht lebt: die Haken und wie viele Tage. */
 export interface EncounterOptions {
@@ -35,6 +36,8 @@ export function EncounterScreen({ view, options, onOptions }: { view: Snapshot; 
       <section className="scroll encounter-scroll" aria-label="Begegnung">
         {view.time && <TimeBar time={view.time} days={options.days} onDays={(days) => onOptions({ ...options, days })} trip={view.trip !== undefined} />}
         {view.trip && <TripBar trip={view.trip} note={view.tripNote} />}
+        {/* Raumbegegnung (2026-11-30): Schiffe würfeln oder von Hand, solange auf der offenen Raumkarte ein Systemflug läuft. */}
+        {view.space?.flight && <EncounterChoice space={view.space} />}
         {!combat && <p className="log-empty">Ohne lebenden Charakter gibt es keine Begegnung.</p>}
         {combat?.sim && <RunningEncounter sim={combat.sim} />}
         {combat && (

@@ -129,6 +129,9 @@ export interface SpaceLauncherView {
   readonly missileBlocker: string | undefined;
   readonly sandBlocker: string | undefined;
   readonly reloadBlocker: string | undefined;
+  /** Nachladen nur der Racks bzw. nur der Sandcaster (der lange Druck auf die Waffe, 2026-11-30b). */
+  readonly reloadMissileBlocker: string | undefined;
+  readonly reloadSandBlocker: string | undefined;
 }
 
 /** Eine Rakete oder Sandwolke auf der Karte (2026-11-30). */
@@ -595,6 +598,8 @@ export function spaceView(campaign: Campaign, space: OpenSpace): SpaceView | und
                       missileBlocker: launchBlocker(campaign, index, turret, 'missile', target),
                       sandBlocker: launchBlocker(campaign, index, turret, 'sand'),
                       reloadBlocker: reloadBlocker(campaign, index, turret),
+                      reloadMissileBlocker: reloadBlocker(campaign, index, turret, 'missile'),
+                      reloadSandBlocker: reloadBlocker(campaign, index, turret, 'sand'),
                     },
                   ];
                 }),

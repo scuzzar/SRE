@@ -6,7 +6,7 @@ import { roll2d6, sum, type Dice } from './rules';
 import { hexById, hexIdOfWorld, worldById } from './sector';
 import { starportLetter } from './surface-map';
 import { AMMO_PER_TON, ammoTonsOf, cargoOf, craftOf, shipById, shipOf, withFullMagazines, type Ship, type Turret } from './ship';
-import { evadeDmOf, evades, hasTarget, hasThrust, predictDm, returnsFire, TARGET_PROGRAM, usesGunner } from './software';
+import { ANTI_MISSILE_PROGRAM, ECM_PROGRAM, evadeDmOf, evades, hasTarget, hasThrust, predictDm, predictDmOf, RETURN_FIRE_PROGRAM, returnsFire, TARGET_PROGRAM, usesGunner } from './software';
 import { gunnerPost, holderOf, postSkill, postsOf } from './crew';
 import type { DamageControl, SpaceAttack, SpaceBattle, SpaceBattleEnd } from './log';
 import {
@@ -407,15 +407,49 @@ export function placeFoe(
   const name = plan.name === ownName ? `${plan.name} (fremd)` : plan.name;
   // Die Bewaffnung wird beim Auftauchen gewürfelt (2026-11-30b); wer danach keine Waffe hat, flieht.
   const turrets = foeTurrets(plan.id, arming.random, arming.pirate === true);
+  // Die Programme werden beim Auftauchen gewürfelt (2026-11-30e), nach der Bewaffnung.
+  const programs = foePrograms(plan.id, arming.random, arming.pirate === true);
   const armed = turrets.some((t) => t.weapons.some((w) => w.endsWith('laser') || w === 'missile-rack'));
   const acts: Intent = intent === 'attack' && !armed ? 'flee' : intent;
-  const foe: SpaceUnit = { design: plan.id, name, intent: acts, turrets, position, velocity: own.velocity, crashed: false, track: own.track.map(() => ({ position, velocity: own.velocity })) };
+  const foe: SpaceUnit = { design: plan.id, name, intent: acts, turrets, ...(programs.length > 0 ? { programs } : {}), position, velocity: own.velocity, crashed: false, track: own.track.map(() => ({ position, velocity: own.velocity })) };
   const entry: SpaceBattle = { kind: 'spaceBattle', at: clock.now(), day: campaign.day, foe: name, design: plan.id, intent: acts, ...extra };
   return { ...campaign, flight: { ...flight, units: withVessel(flight.units, foe) }, log: [...campaign.log, entry] };
 }
 
-/** Predict-5 der fremden Schiffe: DM +3 (Owner, 30. November 2026). */
-export const FOE_PREDICT = 3;
+/** ECM haben nur fremde Schiffe ab dieser Größe (Owner, 30. November 2026: „ECM nur auf 400t-Schiffen“). */
+const ECM_HULL = 400;
+
+/**
+ * Würfelt die Programme eines fremden Schiffs beim Auftauchen (Domänenmodell 2026-11-30e), je System
+ * 2W6: Predict nur Kriegsschiffe und Piraten (10–11 Predict-1, 12 Predict-2), Return Fire und
+ * Anti-Missile nur Kriegsschiffe (10+), ECM nur ab 400 t (10+). Gewürfelt wird nur, wo es eine Chance
+ * gibt; ohne `random` (von Hand ohne Würfel) hat es keins.
+ */
+export function foePrograms(design: string, random: Random | undefined, pirate: boolean): string[] {
+  if (random === undefined) return [];
+  const plan = shipDesignOf(design);
+  const warship = WARSHIPS.includes(plan.id);
+  const programs: string[] = [];
+  if (warship || pirate) {
+    const throw2 = sum(roll2d6(random));
+    if (throw2 >= 12) programs.push('predict-2');
+    else if (throw2 >= 10) programs.push('predict-1');
+  }
+  if (warship && sum(roll2d6(random)) >= 10) programs.push(RETURN_FIRE_PROGRAM);
+  if (warship && sum(roll2d6(random)) >= 10) programs.push(ANTI_MISSILE_PROGRAM);
+  if (plan.hull >= ECM_HULL && sum(roll2d6(random)) >= 10) programs.push(ECM_PROGRAM);
+  return programs;
+}
+
+/** Hat das fremde Schiff dieses Programm gewürfelt (2026-11-30e)? */
+export function foeRuns(unit: SpaceUnit, program: string): boolean {
+  return (unit.programs ?? []).includes(program);
+}
+
+/** Der Predict-DM eines fremden Schiffs (2026-11-30e): aus seinen gewürfelten Programmen, sonst 0. */
+export function foePredictDm(unit: SpaceUnit): number {
+  return predictDmOf(unit.programs ?? []);
+}
 
 /** Kriegsschiffe füllen jeden leeren Hardpoint (⚑ 2026-11-30b): Mercenary Cruiser, Patrol Cruiser, Corsair. */
 const WARSHIPS: readonly string[] = ['C', 'T', 'P'];
@@ -650,8 +684,8 @@ function shotsOf(campaign: Campaign, flight: SystemFlight, scene: Scene, from: n
   // Die Programme in der CPU des Schützen (2026-11-23): Predict und, mit Gunner Interact, die
   // Fertigkeit des Gunners dieses Hardpoints; die des Ziels: sein Ausweich-DM.
   const shooter = shipOfUnit(campaign, a);
-  // Fremde Schiffe laufen mit Predict-5 (Owner, 30. November 2026: „Alles, was hilft“).
-  const predict = shooter === undefined ? FOE_PREDICT : predictDm(shooter);
+  // Fremde Schiffe mit ihrem gewürfelten Predict (2026-11-30e), sonst keins.
+  const predict = shooter === undefined ? foePredictDm(a) : predictDm(shooter);
   const target = shipOfUnit(campaign, b);
   const evade = target === undefined ? 0 : evadeDmOf(target, pilotSkillOf(campaign, b));
   const sand = sandBandsBetween(flight, a.position, b.position);
@@ -724,8 +758,8 @@ export function firePreview(campaign: Campaign, from: number, to: number, turret
   const computerHits = count(damage, 'computer');
   const noComputer = withoutComputer(designOfUnit(campaign, a));
   const shooter = shipOfUnit(campaign, a);
-  // Fremde Schiffe laufen mit Predict-5 (Owner, 30. November 2026: „Alles, was hilft“).
-  const predict = shooter === undefined ? FOE_PREDICT : predictDm(shooter);
+  // Fremde Schiffe mit ihrem gewürfelten Predict (2026-11-30e), sonst keins.
+  const predict = shooter === undefined ? foePredictDm(a) : predictDm(shooter);
   const targetShip = shipOfUnit(campaign, b);
   const evade = targetShip === undefined ? 0 : evadeDmOf(targetShip, pilotSkillOf(campaign, b));
   // Gunner Interact: die Fertigkeit des Gunners des Hardpoints, der feuert (ohne Gunner 0).
@@ -925,8 +959,8 @@ function returnFireOf(campaign: Campaign, from: number, to: number, random: Rand
   if (unit === undefined || !isVessel(unit)) return campaign;
   const ship = shipOfUnit(campaign, unit);
   if (ship === undefined) {
-    // Fremde Schiffe haben Return Fire (2026-11-30): einmal je Raumrunde, auch wenn sie schon gefeuert haben.
-    if (unit.returned === true || shotBaseBlocker(campaign, to, from) !== undefined || lasersOfUnit(campaign, unit).length === 0) return campaign;
+    // Fremde Schiffe mit gewürfeltem Return Fire (2026-11-30e): einmal je Raumrunde, auch wenn sie schon gefeuert haben.
+    if (!foeRuns(unit, RETURN_FIRE_PROGRAM) || unit.returned === true || shotBaseBlocker(campaign, to, from) !== undefined || lasersOfUnit(campaign, unit).length === 0) return campaign;
     return volley(campaign, to, from, random, clock, { all: true, returnFire: true });
   }
   if (!returnsFire(ship) || unit.returned === true) return campaign;

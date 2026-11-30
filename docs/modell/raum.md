@@ -249,10 +249,12 @@ tragen ⚑; der Owner nickt sie am Ausschnitt ab.
   Ausstoß, nur die Schwerkraft lenkt sie, und **verweht nach 6 Raumrunden** (`launchedRound`). Wer
   keinen Schub gibt, bleibt in seiner Wolke; wer schubt, fliegt heraus (Mayday ergibt sich von
   selbst). Mehrere Wolken zählen jede für sich.
-- **Sand gegen Laser** (SE 12): **−3 je Raumband Sand**, durch das ein Laserschuss geht, gleich in
-  welcher Richtung; ⚑ eine Wolke, die die Sichtlinie schneidet, zählt mindestens als ein Raumband,
-  der Weg durch sie wird aufgerundet. Der Schuss hält fest, wie viele Raumbänder Sand im Weg waren
-  (`SpaceAttack.sand`).
+- **Sand gegen Laser** (SE 12, SR 40): **−3 je Raumband Sand**, durch das ein Laserschuss geht; ⚑ eine
+  Wolke, die die Sichtlinie schneidet, zählt mindestens als ein Raumband, der Weg durch sie wird
+  aufgerundet. **Sand schützt nur, wen er umgibt** (2026-11-30d, nach SR 40 und Book 2 ein Verteidigungs-DM
+  des Ziels): Eine Wolke, in der der Schütze steht, zählt nicht, außer das Ziel steht mit darin; Wolken um
+  das Ziel oder dazwischen zählen. Das gilt auch für Anti-Missile aus der eigenen Wolke. Der Schuss
+  hält fest, wie viele Raumbänder Sand im Weg waren (`SpaceAttack.sand`).
 - **Sand gegen Raketen** (SS3): Je angefangene 2.500 km, die eine Rakete in der Bewegung durch eine
   fremde Sandwolke fliegt (`sandCrossed`, von der Bewegung gezählt), würfelt sie vor der
   Detonation 2W6; bei **12+** ist sie unschädlich und verschwindet.
@@ -321,17 +323,28 @@ Hardpoint, dass etwas drin ist.“
 
 ## Software fremder Schiffe
 
-(Owner, 30. November 2026: „Alles, was hilft“, aber „Kein Ausweichen“; ohne Änderung am Bild).
-Ein fremdes Schiff hat keinen Rechner im Modell; es läuft, als lägen diese Programme in seiner CPU,
-gleich welcher Rechner im Entwurf steht:
+(Owner, 30. November 2026: zuerst „Alles, was hilft“, aber „Kein Ausweichen“; dann
+2026-11-30e: „Die Feinde sollten nicht alle Software haben“, „Die +DM-Software
+sollen nur militärische Schiffe haben oder Piraten und max +2 und zufällig mit etwa 10+ DM +1, 12 DM
++2“, „Return Fire und Anti-Missile nur auf Militärschiffen, ECM nur auf 400t-Schiffen. Auch hier
+würfeln mit 10+ = hat das System“; freigegeben am selben Tag.) Ein fremdes Schiff hat keinen Rechner im Modell.
 
-- **Maneuver** und **Target** (Pflicht), **Launch** (Raketen und Sand).
-- **Predict-5**: DM +3 auf jeden eigenen Laserschuss, auch auf Raketen.
-- **Return Fire**: Wird es beschossen, feuert es einmal je Raumrunde zurück, auch wenn es schon
-  gefeuert hat.
-- **Anti-Missile**: Seine freien Laser schießen am Ende der Feuerphase auf Raketen der Gruppe, die es
-  abgefangen haben und in seinem Raumband stehen.
-- **ECM**: Gegen jede Rakete der Gruppe, die es abgefangen hat, 7+.
+- **Immer**: **Maneuver** und **Target** (Pflicht), **Launch** (Raketen und Sand), gleich welcher
+  Rechner im Entwurf steht.
+- **Gewürfelt beim Auftauchen** (2026-11-30e), gespeichert an der Einheit als ihre Programme
+  (`SpaceUnit.programs`, Verweise auf `Software`); die Würfe stehen nicht im Log. Je System 2W6:
+  - **Predict** nur **Kriegsschiffe** (Mercenary Cruiser, Patrol Cruiser, Corsair, wie unter
+    *Bewaffnung fremder Schiffe*) und **Piraten** (P der Starship Encounter Table): **10–11**
+    *Predict-1* (DM +1), **12** *Predict-2* (DM +2), sonst keins. Der DM gilt für jeden ihrer
+    Laserschüsse, auch auf Raketen.
+  - **Return Fire** nur Kriegsschiffe, bei **10+**: Wird es beschossen, feuert es einmal je
+    Raumrunde zurück, auch wenn es schon gefeuert hat.
+  - **Anti-Missile** nur Kriegsschiffe, bei **10+**: Seine freien Laser schießen am Ende der
+    Feuerphase auf Raketen der Gruppe, die es abgefangen haben und in seinem Raumband stehen.
+  - **ECM** nur Schiffe **ab 400 t** (⚑ „400t-Schiffe“ als „ab 400 t“ gelesen), bei **10+**: gegen
+    jede Rakete der Gruppe, die es abgefangen hat, 7+.
+- Alle anderen fremden Schiffe haben nur die Programme unter *Immer*. Einheiten aus Ständen von vorher
+  haben keine gewürfelten Programme.
 - **Kein Ausweichen** (Owner): Maneuver/Evade-6 (−5) machte es unverwundbar; so behält es seine
   vollen G.
 - Gunner Interact hilft ohne Gunner nicht; ein fremdes Schiff hat keine Schiffspositionen.

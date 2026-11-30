@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import type { TrayStop } from '../model';
 import { FLING_WINDOW, settleAt, step, type Heights } from './tray-stops';
 import { useGame } from './game-context';
+import { dragActive } from './drag';
 
 /** So viel Grundkarte bleibt oben stehen, wenn das Blatt ganz hochgezogen ist (Leiste des Globus). */
 const TOP_ROOM = 64;
@@ -77,6 +78,10 @@ export function Tray({ head, body, foot, bar, stop, raise, expand }: { head: Rea
         let scrolled = 0;
         for (let p = peekEl.parentElement; p && p !== content; p = p.parentElement) scrolled += p.scrollTop;
         peek = Math.max(0, Math.round(peekEl.getBoundingClientRect().bottom - content.getBoundingClientRect().top + scrolled));
+        // Steht die Aktionsleiste eines Bereichs im Inhalt unter dem Kopf (Systemflug), braucht sie eingeklappt
+        // ihren eigenen Platz, sonst legt sie sich über den Kopf (2026-11-30).
+        const dock = content.querySelector<HTMLElement>('.screen > .dock');
+        if (dock !== null && dock.getBoundingClientRect().top >= peekEl.getBoundingClientRect().top) peek += dock.offsetHeight;
       }
       const next = {
         room: parent.clientHeight,
@@ -244,6 +249,11 @@ export function Tray({ head, body, foot, bar, stop, raise, expand }: { head: Rea
       const t = touch && [...e.changedTouches].find((c) => c.identifier === touch!.id);
       if (!touch || !t || touch.decided === 'content') return;
       if (!touch.decided) {
+        // Ist etwas gegriffen (Gepäck, Programm, Posten), gehört der Finger dem Ziehen, nicht dem Blatt (2026-11-30).
+        if (dragActive.current) {
+          touch.decided = 'content';
+          return;
+        }
         const dx = t.clientX - touch.x;
         const dy = t.clientY - touch.y;
         if (Math.hypot(dx, dy) < DRAG_FROM) return;
@@ -288,6 +298,7 @@ export function Tray({ head, body, foot, bar, stop, raise, expand }: { head: Rea
       ref={tray}
       className="tray"
       aria-label="Ziehblatt"
+      data-stop={stop}
       onClickCapture={(e) => {
         if (!swallowClick.current) return;
         e.preventDefault();

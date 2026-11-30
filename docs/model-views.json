@@ -877,6 +877,16 @@
         "LogEntry",
         "SpaceUnit"
       ]
+    },
+    {
+      "id": "2026-11-30e",
+      "file": "2026-11-30e-software-fremder-schiffe",
+      "title": "Software fremder Schiffe: gewürfelte Programme an der Einheit (programs) – Predict-1/-2 nur Kriegsschiffe und Piraten, Return Fire und Anti-Missile nur Kriegsschiffe, ECM ab 400 t",
+      "approved": true,
+      "show": [
+        "SpaceUnit",
+        "Software"
+      ]
     }
   ]
 }

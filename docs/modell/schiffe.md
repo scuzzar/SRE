@@ -352,6 +352,11 @@ zusammengefasst in [`regeln-schiffe.md`](../regeln-schiffe.md)). Entscheidungen 
     halte mich einfach dran.“): immer frei, auch im Raumkampf und auch aus dem Archiv; es zählt nur der
     Platz in CPU und Speicher. Die Reprogramming-Phase der SR (am Ende des Zugs) hält der Spieler
     selbst ein. Vorher (2026-11-22d) ging im Raumkampf nur CPU ↔ Speicher vor dem eigenen Schuss.
+  - *Tauschen* (Owner, 30. November 2026: „Bei der Software sollte ich auch auf eine bestehende
+    Software droppen können zum Tauschen. Aktuell brauche ich da einen Extraplatz“): Zwei Programme
+    aus verschiedenen Ablagen tauschen ihre Ablagen in einem Zug, ohne freien Platz dazwischen. Nach
+    dem Tausch muss in beiden Ablagen Platz sein (Jump-2 mit 2 Plätzen tauscht nicht gegen ein
+    Programm mit 1 Platz in einer vollen CPU).
   - *Im Kampfblatt* (2026-11-30) steht unten der Rechner wie im Unterreiter Computer, damit man im
     Raumkampf Programme tauschen kann, etwa Maneuver gegen Launch.
   - Ein Small Craft hat keinen Rechner und keine Programme; es fliegt und feuert ohne sie, mit DM −1

@@ -3,6 +3,7 @@ import type { EquipSlotView, StashView } from '../../controller';
 import { useGame } from '../game-context';
 import { haptic } from '../haptics';
 import { CloseIcon } from '../icons';
+import { dragActive, PICK_MS } from '../drag';
 
 type Slot = EquipSlotView['slot'];
 
@@ -14,7 +15,6 @@ type Dragged = ({ readonly key: string } | { readonly from: string; readonly fro
 /** So weit bewegt sich die Maus, bevor sie zieht; so lange hält der Finger, bevor er zieht (sonst scrollt er). */
 const MOUSE_SLOP = 4;
 const TOUCH_SLOP = 8;
-const HOLD_MS = 250;
 
 function kg(value: number): string {
   return value.toLocaleString('de-DE', { maximumFractionDigits: 2 });
@@ -78,11 +78,12 @@ export function StashDrag({ children }: { children: ReactNode }) {
       let target: string | undefined;
       const begin = (x: number, y: number) => {
         active = true;
+        dragActive.current = true;
         if (touch) haptic('pick');
         setDragged(what);
         setGhost({ x, y });
       };
-      const timer = touch ? window.setTimeout(() => begin(start.x, start.y), HOLD_MS) : undefined;
+      const timer = touch ? window.setTimeout(() => begin(start.x, start.y), PICK_MS) : undefined;
       const move = (e: PointerEvent) => {
         if (!active) {
           const far = Math.hypot(e.clientX - start.x, e.clientY - start.y) > (touch ? TOUCH_SLOP : MOUSE_SLOP);
@@ -118,6 +119,7 @@ export function StashDrag({ children }: { children: ReactNode }) {
         window.removeEventListener('pointercancel', stop);
         window.removeEventListener('touchmove', noScroll);
         cleanup.current = () => undefined;
+        dragActive.current = false;
         setDragged(undefined);
         setOver(undefined);
         setGhost(undefined);

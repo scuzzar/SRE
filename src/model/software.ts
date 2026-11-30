@@ -127,6 +127,11 @@ const EVADE_PILOT: Record<string, number> = { 'maneuver-evade-1': 0.25, 'maneuve
  * Der DM, den die laufenden *Predict*-Programme auf jeden eigenen Laserschuss geben
  * (Domänenmodell 2026-11-22d): läuft mehr als eines, zählt ⚑ das stärkste.
  */
+/** Der DM des stärksten Predict in einer Liste von Programmen, etwa den gewürfelten eines fremden Schiffs (2026-11-30e). */
+export function predictDmOf(programs: readonly string[]): number {
+  return Math.max(0, ...programs.map((p) => PREDICT_DM[p] ?? 0));
+}
+
 export function predictDm(ship: Ship): number {
   return Math.max(0, ...Object.entries(PREDICT_DM).filter(([id]) => runs(ship, id)).map(([, dm]) => dm));
 }
@@ -179,6 +184,37 @@ export function plugIn(ship: Ship, program: string, slot: SoftwareSlot): Ship {
   if (slotOfProgram(ship, program) === undefined) throw new DomainError(`${softwareOf(program).name} ist nicht an Bord.`);
   if (!fitsIn(ship, program, slot)) throw new DomainError(`${softwareOf(program).name}: zu wenig Platz in ${softwareSlotNames[slot]}.`);
   return { ...ship, software: ship.software.map((s) => (s.program === program ? { ...s, slot } : s)) };
+}
+
+/** Beide Programme mit vertauschter Ablage, ohne Prüfung. */
+function swapped(ship: Ship, a: string, b: string): Ship {
+  const sa = slotOfProgram(ship, a);
+  const sb = slotOfProgram(ship, b);
+  return { ...ship, software: ship.software.map((s) => (s.program === a && sb !== undefined ? { ...s, slot: sb } : s.program === b && sa !== undefined ? { ...s, slot: sa } : s)) };
+}
+
+/**
+ * Warum zwei Programme ihre Ablagen nicht tauschen können (Owner, 30. November 2026: „auf eine
+ * bestehende Software droppen zum Tauschen“); `undefined`: es geht. Nach dem Tausch muss in beiden
+ * Ablagen Platz sein; liegen beide in derselben Ablage, gibt es nichts zu tauschen.
+ */
+export function swapBlocker(ship: Ship, a: string, b: string): string | undefined {
+  if (computerOf(ship) === undefined) return `${ship.name} hat keinen Rechner.`;
+  const sa = slotOfProgram(ship, a);
+  const sb = slotOfProgram(ship, b);
+  if (sa === undefined) return `${softwareOf(a).name} ist nicht an Bord.`;
+  if (sb === undefined) return `${softwareOf(b).name} ist nicht an Bord.`;
+  if (sa === sb) return 'Beide liegen schon in derselben Ablage.';
+  const next = swapped(ship, a, b);
+  const full = [sa, sb].find((slot) => slotUsed(next, slot) > slotCapacity(next, slot));
+  return full === undefined ? undefined : `Zu wenig Platz in ${softwareSlotNames[full]}.`;
+}
+
+/** Tauscht die Ablagen zweier Programme (2026-11-30): Ziehen auf ein Programm statt auf einen freien Platz. */
+export function swapPrograms(ship: Ship, a: string, b: string): Ship {
+  const blocker = swapBlocker(ship, a, b);
+  if (blocker) throw new DomainError(blocker);
+  return swapped(ship, a, b);
 }
 
 /** Legt ein Programm an Bord (Kauf, Bestand): in den Speicher, wenn dort Platz ist, sonst ins Archiv. */

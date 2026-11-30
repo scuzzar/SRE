@@ -9,7 +9,7 @@ import { bookShip, fundsOf } from './shop';
 import { starportLetter } from './surface-map';
 import { shipDepartureBlocker } from './landing';
 import { withPostsOf } from './crew';
-import { computerOf, discard, hasProgram, plugIn, stow, type SoftwareSlot } from './software';
+import { computerOf, discard, hasProgram, plugIn, stow, swapPrograms, type SoftwareSlot } from './software';
 import { softwareOf } from './reference';
 import type { ShipCost } from './shop';
 
@@ -178,6 +178,12 @@ export function plugSoftware(campaign: Campaign, program: string, slot: Software
   const ship = activeShip(campaign);
   // Umstecken ist immer frei, auch im Raumkampf (Owner, 30. November 2026: „Ich halte mich einfach dran.“).
   return withSoftware(campaign, ship, plugIn(ship, program, slot));
+}
+
+/** Tauscht die Ablagen zweier Programme des aktiven Schiffs (Owner, 30. November 2026), frei wie das Umstecken. */
+export function swapSoftware(campaign: Campaign, a: string, b: string): Campaign {
+  const ship = activeShip(campaign);
+  return withSoftware(campaign, ship, swapPrograms(ship, a, b));
 }
 
 function withSoftware(campaign: Campaign, ship: Ship, next: Ship): Campaign {

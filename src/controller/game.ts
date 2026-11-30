@@ -95,6 +95,7 @@ import {
   discardSoftware,
   movePost,
   plugSoftware,
+  swapSoftware,
   seat,
   installTurret,
   replaceTurret,
@@ -2418,6 +2419,11 @@ export class GameController {
     this.inShip(() => plugSoftware(this.campaign, program, slot));
   }
 
+  /** Tauscht die Ablagen zweier Programme des aktiven Schiffs: eins auf das andere gezogen (2026-11-30). */
+  swapPrograms(a: string, b: string): void {
+    this.inShip(() => swapSoftware(this.campaign, a, b));
+  }
+
   /** Kauft Munition in der Werft, bar aus der Kasse (2026-11-30). */
   buyAmmunition(kind: AmmoKind, count: number, shipId?: string): void {
     this.inShip(() => buyAmmunition(this.campaign, kind, count, this.deps.clock, shipId));
@@ -3254,10 +3260,10 @@ export class GameController {
   }
 
   /** Der Hardpoint `turret` des eigenen Schiffs `ship` lädt einen Rack oder Sandcaster aus dem Vorrat nach (2026-11-30). */
-  reloadHardpoint(ship: number, turret: number): void {
+  reloadHardpoint(ship: number, turret: number, kind?: 'missile' | 'sand'): void {
     const space = this.openSpaceState();
     try {
-      this.change(reloadHardpoint(this.campaign, ship, turret), { space: without(space, 'run') });
+      this.change(reloadHardpoint(this.campaign, ship, turret, kind), { space: without(space, 'run') });
     } catch (error) {
       if (!(error instanceof DomainError)) throw error;
       this.update({ notice: error.message });

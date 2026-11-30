@@ -3,7 +3,7 @@ import { DomainError } from './errors';
 import type { Clock, Random } from './ports';
 import { roll2d6, sum, type Dice } from './rules';
 import { loadedOf, magazineOf, shipById, withLoaded, type Ship, type Turret } from './ship';
-import { antiMissile, canLaunch, jams, predictDm, usesGunner } from './software';
+import { ANTI_MISSILE_PROGRAM, antiMissile, canLaunch, ECM_PROGRAM, jams, predictDm, usesGunner } from './software';
 import type { MissileStrike, OrdnanceLaunch, SpaceAttack } from './log';
 import {
   activeFlight,
@@ -34,7 +34,8 @@ import {
   damageOfUnit,
   designOfUnit,
   dmPartsOf,
-  FOE_PREDICT,
+  foePredictDm,
+  foeRuns,
   gunnerSkillOf,
   HIT_TARGET,
   lasersOfUnit,
@@ -132,11 +133,15 @@ function chordIn(a: Vec, b: Vec, c: Vec, r: number): number {
 }
 
 /**
- * Raumbänder Sand zwischen `a` und `b` (SE 12, 2026-11-30): je Wolke, die die Sichtlinie schneidet,
- * der Weg durch sie in Raumbändern, aufgerundet, mindestens 1 (⚑); gleich, wem der Sand gehört.
+ * Raumbänder Sand zwischen dem Schützen `a` und dem Ziel `b` (SE 12, 2026-11-30): je Wolke, die die
+ * Sichtlinie schneidet, der Weg durch sie in Raumbändern, aufgerundet, mindestens 1 (⚑); gleich, wem
+ * der Sand gehört, aber nicht die Wolke um den Schützen (2026-11-30d).
  */
 export function sandBandsBetween(flight: SystemFlight, a: Vec, b: Vec): number {
-  return flight.units.filter((u) => u.kind === 'sand' && !u.crashed).reduce((n, cloud) => {
+  // Sand schützt nur, wen er umgibt (2026-11-30d, SR 40: ein Verteidigungs-DM des Ziels): eine Wolke
+  // um den Schützen `a` zählt nicht, außer das Ziel `b` steht mit darin.
+  const inside = (p: Vec, c: Vec) => lengthOf(sub(p, c)) < SAND_RADIUS_KM;
+  return flight.units.filter((u) => u.kind === 'sand' && !u.crashed && (!inside(a, u.position) || inside(b, u.position))).reduce((n, cloud) => {
     const km = chordIn(a, b, cloud.position, SAND_RADIUS_KM);
     return km > 0 ? n + Math.max(1, Math.ceil(km / BAND_KM - 1e-9)) : n;
   }, 0);
@@ -241,22 +246,28 @@ export function launchOrdnance(campaign: Campaign, index: number, turret: number
   return { ...after, flight: { ...now, units: [...units, ...fresh] }, log: [...after.log, ...log] };
 }
 
-/** Welchen Platz des Hardpoints Nachladen füllt: einen Rack oder Sandcaster, der nicht voll ist und für den Vorrat da ist, zuerst einen leeren. */
-function reloadSlot(ship: Ship, turret: number): number | undefined {
+/** Welche Waffe Nachladen füllt: mit `kind` nur Racks (`missile`) bzw. Sandcaster (`sand`), sonst beide (2026-11-30b). */
+function reloads(weapon: string, kind: 'missile' | 'sand' | undefined): boolean {
+  return magazineOf(weapon) > 0 && (kind === undefined || weapon === (kind === 'missile' ? MISSILE_RACK : SANDCASTER));
+}
+
+/** Welchen Platz des Hardpoints Nachladen füllt: einen Rack oder Sandcaster (mit `kind` nur diese Art), der nicht voll ist und für den Vorrat da ist, zuerst einen leeren. */
+function reloadSlot(ship: Ship, turret: number, kind?: 'missile' | 'sand'): number | undefined {
   const t = ship.turrets[turret];
   if (t === undefined) return undefined;
   const loaded = loadedOf(t);
   const stock = (w: string) => (w === MISSILE_RACK ? (ship.missiles ?? 0) : w === SANDCASTER ? (ship.sand ?? 0) : 0);
-  const open = t.weapons.flatMap((w, i) => (magazineOf(w) > 0 && loaded[i]! < magazineOf(w) && stock(w) > 0 ? [i] : []));
+  const open = t.weapons.flatMap((w, i) => (reloads(w, kind) && loaded[i]! < magazineOf(w) && stock(w) > 0 ? [i] : []));
   return [...open].sort((a, b) => loaded[a]! - loaded[b]! || a - b)[0];
 }
 
 /**
  * Warum der Hardpoint `turret` des eigenen Schiffs der Einheit `index` jetzt nicht nachlädt (2026-11-30):
  * im Systemflug, im Raumkampf nur in der Feuerphase, solange der Hardpoint in dieser Raumrunde weder
- * gefeuert noch gestartet hat, mit Vorrat für einen Rack oder Sandcaster, der nicht voll ist.
+ * gefeuert noch gestartet hat, mit Vorrat für einen Rack oder Sandcaster, der nicht voll ist. Mit `kind`
+ * nur Racks (`missile`) oder nur Sandcaster (`sand`): der lange Druck auf diese Waffe (2026-11-30b).
  */
-export function reloadBlocker(campaign: Campaign, index: number, turret: number): string | undefined {
+export function reloadBlocker(campaign: Campaign, index: number, turret: number, kind?: 'missile' | 'sand'): string | undefined {
   const flight = activeFlight(campaign);
   const unit = flight.units[index];
   if (unit === undefined || !isVessel(unit)) return 'Diese Einheit gibt es nicht.';
@@ -265,23 +276,28 @@ export function reloadBlocker(campaign: Campaign, index: number, turret: number)
   if (battleRunning(campaign) && phaseOf(flight) !== 'fire') return 'Erst die Bewegung abwarten.';
   const t = ship.turrets[turret];
   if (t === undefined) return 'Diesen Hardpoint gibt es nicht.';
-  if (!t.weapons.some((w) => magazineOf(w) > 0)) return `Hardpoint ${turret + 1} hat keinen Rack und keinen Sandcaster.`;
+  if (!t.weapons.some((w) => reloads(w, kind))) return kind === 'missile' ? `Hardpoint ${turret + 1} hat keinen Missile Rack.` : kind === 'sand' ? `Hardpoint ${turret + 1} hat keinen Sandcaster.` : `Hardpoint ${turret + 1} hat keinen Rack und keinen Sandcaster.`;
   if ((unit.firedTurrets ?? []).includes(turret) || (unit.launchedTurrets ?? []).includes(turret)) return `Hardpoint ${turret + 1} war in dieser Raumrunde schon dran.`;
-  if (reloadSlot(ship, turret) === undefined) return loadedOf(t).every((n, i) => n >= magazineOf(t.weapons[i]!)) ? `Hardpoint ${turret + 1} ist voll.` : 'Kein Vorrat für diesen Hardpoint.';
+  if (reloadSlot(ship, turret, kind) === undefined) {
+    const full = loadedOf(t).every((n, i) => !reloads(t.weapons[i]!, kind) || n >= magazineOf(t.weapons[i]!));
+    if (!full) return kind === 'missile' ? 'Keine Raketen mehr im Vorrat.' : kind === 'sand' ? 'Keine Sandladungen mehr im Vorrat.' : 'Kein Vorrat für diesen Hardpoint.';
+    return kind === 'missile' ? 'Die Racks sind voll.' : kind === 'sand' ? 'Die Sandcaster sind voll.' : `Hardpoint ${turret + 1} ist voll.`;
+  }
   return undefined;
 }
 
 /**
  * Lädt einen Rack oder Sandcaster des Hardpoints aus dem Vorrat auf 3 (SR 41, 2026-11-30); der Hardpoint
- * feuert und startet in dieser Raumrunde nicht mehr. Ohne Logeintrag (⚑).
+ * feuert und startet in dieser Raumrunde nicht mehr. Mit `kind` nur einen Rack bzw. Sandcaster. Ohne
+ * Logeintrag (⚑).
  */
-export function reloadHardpoint(campaign: Campaign, index: number, turret: number): Campaign {
-  const blocker = reloadBlocker(campaign, index, turret);
+export function reloadHardpoint(campaign: Campaign, index: number, turret: number, kind?: 'missile' | 'sand'): Campaign {
+  const blocker = reloadBlocker(campaign, index, turret, kind);
   if (blocker) throw new DomainError(blocker);
   const flight = activeFlight(campaign);
   const unit = flight.units[index]!;
   const ship = shipById(campaign, unit.ship!);
-  const slot = reloadSlot(ship, turret)!;
+  const slot = reloadSlot(ship, turret, kind)!;
   const t = ship.turrets[turret]!;
   const weapon = t.weapons[slot]!;
   const loaded = [...loadedOf(t)];
@@ -413,10 +429,10 @@ function antiMissileFire(campaign: Campaign, random: Random, clock: Clock): Camp
   const flight = activeFlight(campaign);
   for (const [vi, vessel] of flight.units.entries()) {
     if (!isVessel(vessel) || vessel.crashed) continue;
-    // Eigene Schiffe mit dem Programm, fremde immer (Owner, 30. November 2026: „Alles, was hilft“).
+    // Eigene und fremde Schiffe nur mit dem Programm (fremde: gewürfelt, 2026-11-30e).
     const ship = shipOfUnit(after, vessel);
     const damage = damageOfUnit(after, vessel);
-    if ((ship !== undefined && !antiMissile(ship)) || !canFire(damage) || (ship === undefined && vessel.intent === undefined)) continue;
+    if ((ship !== undefined && !antiMissile(ship)) || (ship === undefined && !foeRuns(vessel, ANTI_MISSILE_PROGRAM)) || !canFire(damage) || (ship === undefined && vessel.intent === undefined)) continue;
     const now = activeFlight(after);
     const key = unitKey(vessel);
     const own = ownSide(vessel);
@@ -436,7 +452,7 @@ function antiMissileFire(campaign: Campaign, random: Random, clock: Clock): Camp
         used.add(laser.turret);
         const bands = bandOf(lengthOf(sub(missile.position, vessel.position)));
         const sand = sandBandsBetween(now, vessel.position, missile.position);
-        const predict = ship === undefined ? FOE_PREDICT : predictDm(ship);
+        const predict = ship === undefined ? foePredictDm(vessel) : predictDm(ship);
         const gunnery = ship !== undefined && usesGunner(ship) ? gunnerSkillOf(after, ship, laser.turret) : 0;
         const dm = dmPartsOf(laser.weapon, bands, computerHits, noComputer, { predict, gunnery, sand }).reduce((n, p) => n + p.dm, 0);
         const dice = roll2d6(random);
@@ -474,8 +490,8 @@ export function resolveOrdnance(campaign: Campaign, random: Random, clock: Clock
     }
     const target = flight.units[at]!;
     const ship = shipOfUnit(after, target);
-    // ECM: eigene Schiffe mit dem Programm, fremde immer (2026-11-30).
-    const ecm: Dice | undefined = (ship === undefined ? target.intent !== undefined : jams(ship)) ? roll2d6(random) : undefined;
+    // ECM: eigene Schiffe mit dem Programm, fremde mit gewürfeltem ECM (2026-11-30e).
+    const ecm: Dice | undefined = (ship === undefined ? target.intent !== undefined && foeRuns(target, ECM_PROGRAM) : jams(ship)) ? roll2d6(random) : undefined;
     const sand: Dice[] = [];
     if (ecm === undefined || sum(ecm) < ECM_TARGET) {
       for (let k = 0; k < (missile.sandCrossed ?? 0); k++) {
