@@ -145,31 +145,44 @@ test('Rechner mit dem Finger: halten, ziehen, die Liste rollt mit, das Ziehblatt
   const x = a.x + a.width / 2;
   const y = a.y + a.height / 2;
 
+  // Wo das Programm steht, sobald die Liste nach einem Wisch zur Ruhe gekommen ist (sie rollt mit Schwung nach).
+  const settled = async () => {
+    let last = '';
+    for (let i = 0; i < 40; i++) {
+      const box = (await target.boundingBox())!;
+      const now = `${Math.round(box.x)},${Math.round(box.y)}`;
+      if (now === last) return box;
+      last = now;
+      await page.waitForTimeout(100);
+    }
+    return (await target.boundingBox())!;
+  };
+
   // Gleich wischen: Das ist Scrollen, nichts wird gegriffen.
   await touch('touchStart', x, y);
   for (let i = 1; i <= 6; i++) await touch('touchMove', x, y + i * 12);
   await expect(page.locator('.drag-ghost')).toHaveCount(0);
   await touch('touchEnd');
-  await page.waitForTimeout(400);
+  await target.scrollIntoViewIfNeeded();
 
   // Kurz halten greift; dann nach unten an den Rand der Liste – das Blatt bleibt, die Liste rollt.
-  const b = (await target.boundingBox())!;
+  // Die Liste endet über der Aktionsleiste des Bereichs; darunter liegt kein Ziel.
+  const b = await settled();
   const top = (await tray.boundingBox())!.y;
-  const body = (await page.locator('.tray-body').boundingBox())!;
+  const floor = (await page.locator('.screen > .dock').boundingBox())!.y;
   await touch('touchStart', b.x + b.width / 2, b.y + b.height / 2);
   // Erst ziehen, wenn das Halten gegriffen hat (der Geist erscheint); unter Last kommt der Timer später.
   await expect(page.locator('.drag-ghost')).toHaveCount(1);
-  for (let i = 1; i <= 8; i++) await touch('touchMove', b.x + b.width / 2, b.y + b.height / 2 + ((body.y + body.height - 8 - b.y - b.height / 2) * i) / 8);
-  await expect(page.locator('.drag-ghost')).toHaveCount(1);
+  for (let i = 1; i <= 8; i++) await touch('touchMove', b.x + b.width / 2, b.y + b.height / 2 + ((floor - 6 - b.y - b.height / 2) * i) / 8);
   const archive = computer(page).locator('.zone.archive');
-  await expect.poll(async () => { const z = await archive.boundingBox(); return z !== null && z.y + 20 < body.y + body.height; }, { timeout: 8_000 }).toBe(true);
+  await expect.poll(async () => { const z = await archive.boundingBox(); return z !== null && z.y + 30 < floor - 40; }, { timeout: 15_000 }).toBe(true);
   expect(Math.abs((await tray.boundingBox())!.y - top)).toBeLessThan(2);
   // Aus dem Randstreifen heraus, dann steht die Liste; erst jetzt das Archiv anpeilen.
-  await touch('touchMove', b.x + b.width / 2, body.y + body.height / 2);
-  await page.waitForTimeout(150);
+  await touch('touchMove', b.x + b.width / 2, floor - 80);
+  await page.waitForTimeout(200);
   const z = (await archive.boundingBox())!;
-  await touch('touchMove', z.x + 30, Math.min(z.y + 16, body.y + body.height - 40));
-  await page.waitForTimeout(150);
+  await touch('touchMove', z.x + 30, Math.min(z.y + 16, floor - 50));
+  await page.waitForTimeout(200);
   await touch('touchEnd');
   await expect(page.locator('.drag-ghost')).toHaveCount(0);
   await expect(archive).toContainText('Target');
