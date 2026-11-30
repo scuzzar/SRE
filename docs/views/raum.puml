@@ -208,9 +208,9 @@ hide <<browser>> stereotype
     predict: number
     gunnery: number
     evade: number
-    $new("2026-11-30", "sand: number")
+    sand: number
     returnFire: boolean
-    $new("2026-11-30", "antiMissile: boolean")
+    antiMissile: boolean
     /hit: boolean
     hits: HitZone [*]
   }
@@ -227,7 +227,7 @@ hide <<browser>> stereotype
     departed
   }
   class SpaceUnit $raum {
-    $new("2026-11-30", "kind: UnitKind")
+    kind: UnitKind
     position: Vec
     velocity: Vec
     thrust: Vec [0..1]
@@ -235,26 +235,26 @@ hide <<browser>> stereotype
     name: string [0..1]
     intent: Intent [0..1]
     firedTurrets: number [0..*]
-    $new("2026-11-30", "launchedTurrets: number [0..*]")
-    $new("2026-11-30", "loaded: number [*]")
-    $new("2026-11-30", "own: boolean")
-    $new("2026-11-30", "launchedRound: number [0..1]")
-    $new("2026-11-30", "burn: number [0..1]")
-    $new("2026-11-30", "sandCrossed: number")
-    $new("2026-11-30", "interceptKm: number [0..1]")
-    $new("2026-11-30", "interceptSpeed: number [0..1]")
-    $new("2026-11-30", "/contact: boolean")
+    launchedTurrets: number [0..*]
+    loaded: number [*]
+    own: boolean
+    launchedRound: number [0..1]
+    burn: number [0..1]
+    sandCrossed: number
+    interceptKm: number [0..1]
+    interceptSpeed: number [0..1]
+    /contact: boolean
     returned: boolean
     docking: boolean
     /maxG: number
     /evading: boolean
   }
-  enum UnitKind <<value>> $raum $newClass("2026-11-30") {
+  enum UnitKind <<value>> $raum {
     vessel
     missile
     sand
   }
-  class OrdnanceLaunch $raum $newClass("2026-11-30") {
+  class OrdnanceLaunch $raum {
     round: number
     unit: string
     turret: number
@@ -262,7 +262,7 @@ hide <<browser>> stereotype
     count: number
     target: string [0..1]
   }
-  class MissileStrike $raum $newClass("2026-11-30") {
+  class MissileStrike $raum {
     round: number
     attacker: string
     target: string
@@ -354,12 +354,12 @@ EncounterCheck "*" --> "0..1" Hex : jumpTo
 EncounterCheck "*" --> "0..1" World : travelTo
 SystemFlight "*" --> "1" SpaceUnit : party
 SpaceUnit "1" *-- "*" TrackPoint : track {ordered}
-SpaceUnit -$newArrow("2026-11-30")-> UnitKind
-SpaceUnit "*" -$newArrow("2026-11-30")-> "0..1" SpaceUnit : target
-LogEntry <|-$newArrow("2026-11-30")- OrdnanceLaunch
-OrdnanceLaunch -$newArrow("2026-11-30")-> UnitKind
-LogEntry <|-$newArrow("2026-11-30")- MissileStrike
-MissileStrike -$newArrow("2026-11-30")-> HitZone
+SpaceUnit --> UnitKind
+SpaceUnit "*" --> "0..1" SpaceUnit : target
+LogEntry <|-- OrdnanceLaunch
+OrdnanceLaunch --> UnitKind
+LogEntry <|-- MissileStrike
+MissileStrike --> HitZone
 LogEntry <|-- Skimming
 Skimming "*" --> "1" World : at
 Skimming "*" --> "1" Ship : ship
@@ -399,8 +399,4 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
-class Ship #line:d0021b;line.bold
-class ShipWeapon #line:d0021b;line.bold
-class SpaceAttack #line:d0021b;line.bold
-class SpaceUnit #line:d0021b;line.bold
 @enduml

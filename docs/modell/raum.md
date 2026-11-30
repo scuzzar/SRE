@@ -188,7 +188,7 @@ der Owner entscheidet sie mit dem Ausprobieren.
 
 ## Raumkampf, Stufe 3: Raketen und Sand
 
-(wartet auf Freigabe, Kennzeichen 2026-11-30,
+(freigegeben am 30. November 2026, Kennzeichen 2026-11-30,
 [Ausschnitt](../changes/2026-11-30-raketen-und-sand.png)). Nach dem
 [Konzept](../konzept-raumkampf.md) (Abschnitt 4, *Waffen*), SR 40–41, SE 12–13 und Supplement 3
 (SS3 4–11), zusammengefasst in [`regeln-schiffe.md`](../regeln-schiffe.md#raumkampf). Hausregeln

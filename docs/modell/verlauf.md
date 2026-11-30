@@ -839,7 +839,7 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Mitten in einem Flug ist der Ort der Fahrt das Feld unter dem Fluggerät auf dem Großkreis, nicht
 > mehr der Start. Regeln in [`logistik.md`](logistik.md) unter *Fahrt*.
 
-> Wartet auf Freigabe (Kennzeichen **2026-11-30**): **Raumkampf, Stufe 3: Raketen und Sand.**
+> Am 30. November 2026 freigegeben (Kennzeichen **2026-11-30**; Owner: „Freigegeben, bau es ein“; ECM 7+ wie in den SR, Munition nach SR 33): **Raumkampf, Stufe 3: Raketen und Sand.**
 > Raketen und Sandwolken werden Einheiten (`SpaceUnit.kind` mit `UnitKind`, `target`, `own`,
 > `launchedRound`, `burn`, `sandCrossed`, `interceptKm`, `interceptSpeed`, `/contact`); Hardpoints
 > starten einmal je Raumrunde (`launchedTurrets`). Magazine an den Turrets (`Turret.loaded`, bei
