@@ -148,6 +148,9 @@ export interface SpaceOrdnanceView {
   readonly intercept: number | undefined;
   /** Sand: wie viele Raumrunden die Wolke noch hält. */
   readonly rounds: number;
+  /** Vom eigenen Schiff aus: Raumbänder und freie Sicht (für das Ziel der Laser). */
+  readonly bands: number;
+  readonly sight: boolean;
 }
 
 /** Die Schadenskontrolle eines eigenen Schiffs im Blatt (2026-11-22d). */
@@ -389,7 +392,8 @@ function bodiesOf(hex: Hex, scene: Scene, worldId: string, t: number, run: OpenS
 export function targetIndex(campaign: Campaign, space: OpenSpace): number | undefined {
   const flight = campaign.flight;
   if (flight === undefined) return undefined;
-  const chosen = flight.units.findIndex((u, i) => i === space.target && u.ship === undefined && isVessel(u) && !u.crashed);
+  // Auch eine fremde Rakete kann Ziel der Laser sein (Owner, 30. November 2026).
+  const chosen = flight.units.findIndex((u, i) => i === space.target && u.ship === undefined && (isVessel(u) || (u.kind === 'missile' && u.own !== true)) && !u.crashed);
   if (chosen >= 0) return space.target;
   const fighting = flight.units.findIndex((u) => u.ship === undefined && isVessel(u) && u.intent !== undefined && !u.crashed);
   return fighting >= 0 ? fighting : undefined;
@@ -496,6 +500,8 @@ export function spaceView(campaign: Campaign, space: OpenSpace): SpaceView | und
             burn: unit.burn ?? 0,
             intercept: unit.interceptKm,
             rounds: Math.max(0, SAND_ROUNDS - (flight.round - (unit.launchedRound ?? flight.round))),
+            bands: bandOf(lengthOf(sub(unit.position, flight.units[partyIndexOf(flight)]!.position))),
+            sight: lineOfSight(scene, flight.units[partyIndexOf(flight)]!.position, unit.position, t),
           },
         ];
       }),

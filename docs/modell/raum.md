@@ -280,7 +280,34 @@ tragen ⚑; der Owner nickt sie am Ausschnitt ab.
 - **Log der laufenden Runde**: Starts, Schüsse und Raketentreffer der laufenden Raumrunde stehen
   im Blatt (Konzept, Abschnitt 7); im Modell sind das die Logeinträge mit derselben Raumrunde, kein
   eigener Stand.
-- **Noch nicht in Stufe 3**: Raketen aus Bauteilen, Minen, Raketen als Ziel im normalen Laserfeuer
-  (Mayday erlaubt es), Treffer auf den Laderaum, die Vorrat zerstören. Bewaffnung der Small Craft
+- **Laser auf Raketen** (Owner, 30. November 2026, nach Mayday): Eine fremde Rakete kann in der
+  Feuerphase Ziel der Hardpoints sein (antippen auf der Karte oder im Blatt). Der Schuss ist ein
+  gewöhnlicher Laserschuss (8+, DMs wie gegen ein Schiff, ohne Ausweichen), braucht Target, und ein
+  Treffer zerstört die Rakete (`SpaceAttack` ohne Trefferzonen). Eigene Raketen und Sandwolken sind
+  kein Ziel; eine Rakete feuert nicht zurück.
+- **Noch nicht in Stufe 3**: Raketen aus Bauteilen, Minen, Treffer auf den Laderaum, die Vorrat zerstören. Bewaffnung der Small Craft
   mit Racks und Sandcastern hängt am Umrüsten der Small Craft (siehe
   [Waffen der Small Craft](schiffe.md)).
+
+## Bewaffnung fremder Schiffe
+
+(wartet auf Freigabe, Kennzeichen 2026-11-30b,
+[Ausschnitt](../changes/2026-11-30b-bewaffnung-fremder-schiffe.png)). Owner, 30. November 2026: Der
+Mercenary Cruiser kommt nach SR 37 mit acht leeren Triple Turrets und tat im Raumkampf nichts.
+„Kriegsschiffe und Piraten füllen ihre leeren Plätze, aber auch andere Schiffe haben eine Chance pro
+Hardpoint, dass etwas drin ist.“
+
+- **Gespeichert an der Einheit** (`SpaceUnit.turrets`): Ein fremdes Schiff hält seine Turrets selbst,
+  in der Reihenfolge seiner Hardpoints, mit Magazin (`Turret.loaded`, voll beim Auftauchen). Das
+  Magazin an der Einheit (`SpaceUnit.loaded`) entfällt. Einheiten aus Ständen von vorher bekommen beim
+  Laden die Turrets ihres Entwurfs.
+- **Gewürfelt beim Auftauchen** (⚑): Jeder Hardpoint des Entwurfs, der leer ist (ein Turret ohne
+  Waffe oder gar kein Turret), wird gefüllt mit einem **Triple Turret mit Beam Laser, Missile Rack und
+  Sandcaster**:
+  - **Kriegsschiffe** (Mercenary Cruiser, Patrol Cruiser, Corsair) und **Piraten** (P in der
+    Starship Encounter Table) füllen jeden leeren Hardpoint.
+  - **Alle anderen** würfeln je leeren Hardpoint 1W: bei **4+** ist er gefüllt, sonst bleibt er leer.
+  - Turrets mit Waffen aus dem Entwurf bleiben, wie sie sind (z. B. der Patrol Cruiser). Die Würfe
+    stehen nicht im Log, nur das Ergebnis an der Einheit.
+- **Ohne Waffe** (⚑): Hat ein fremdes Schiff danach weder Laser noch Racks, greift es nicht an,
+  sondern flieht, auch wenn die Begegnung oder die Wahl von Hand „greift an“ sagt.

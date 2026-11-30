@@ -442,6 +442,14 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
           ctx.fillStyle = tone;
           ctx.fill();
           ctx.restore();
+          // Das gewählte Ziel der Laser (2026-11-30): ein roter Ring wie beim fremden Schiff.
+          if (flight?.target === o.index) {
+            ctx.beginPath();
+            ctx.arc(sx(at.x), sy(at.y), 11, 0, Math.PI * 2);
+            ctx.strokeStyle = FOE;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          }
           if (!playing) {
             ctx.fillStyle = tone;
             ctx.font = '10px system-ui, sans-serif';
@@ -555,7 +563,7 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
   };
 
   /** Das fremde Schiff unter dem Finger (2026-11-23): ein Tipp darauf wählt es als Ziel der Hardpoints. */
-  const foeAt = (x: number, y: number): SpaceUnitView | undefined => {
+  const foeAt = (x: number, y: number): number | undefined => {
     const el = canvas.current;
     const cam = camera.current;
     const flight = latest.current.flight;
@@ -568,7 +576,15 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
       const d = Math.hypot(x - (w / 2 + (unit.position.x - cam.cx) * cam.scale), y - (h / 2 - (unit.position.y - cam.cy) * cam.scale));
       if (d <= 22 && (!best || d < best.d)) best = { unit, d };
     }
-    return best?.unit;
+    if (best) return best.unit.index;
+    // Eine fremde Rakete unter dem Finger wird ebenso Ziel der Laser (2026-11-30).
+    let missile: { index: number; d: number } | undefined;
+    for (const o of flight.ordnance) {
+      if (o.kind !== 'missile' || o.own) continue;
+      const d = Math.hypot(x - (w / 2 + (o.position.x - cam.cx) * cam.scale), y - (h / 2 - (o.position.y - cam.cy) * cam.scale));
+      if (d <= 18 && (!missile || d < missile.d)) missile = { index: o.index, d };
+    }
+    return missile?.index;
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
@@ -580,8 +596,8 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
     if (pointers.current.size === 1) {
       const foe = foeAt(p.x, p.y);
       const unit = unitAt(p.x, p.y);
-      if (foe) {
-        game.spaceTarget(foe.index);
+      if (foe !== undefined) {
+        game.spaceTarget(foe);
         drag.current = { kind: 'pan', x: p.x, y: p.y, cx: cam.cx, cy: cam.cy };
       } else if (unit && latest.current.flight?.phase !== 'fire') {
         drag.current = { kind: 'thrust', unit: unit.index };

@@ -120,7 +120,7 @@ Die offenen Stufen aus dem Stufenplan in [`docs/konzept-raumkampf.md`](docs/konz
 im Modell.
 
 - [ ] **Stufe 3, Rest**: Racks und Sandcaster für Small Craft (mit dem Umrüsten der Small Craft);
-  Raketen als Ziel im normalen Laserfeuer (Mayday erlaubt es); Treffer auf den Laderaum, die den
+  Treffer auf den Laderaum, die den
   Munitionsvorrat treffen. Nach dem Ausprobieren prüfen, wie oft Kontakt (unter 100 km, doppelte
   Treffer) vorkommt; die Rakete lenkt sich auf den Endpunkt ihres Ziels.
 - [ ] **Stufe 4b: Small Craft im Kampf und Entern**: Aussetzen während des Kampfs, Brennstufen nach

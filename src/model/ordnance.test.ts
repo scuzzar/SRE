@@ -9,7 +9,9 @@ import {
   createDemoCampaign,
   endFirePhase,
   firePreview,
+  fireHardpoint,
   fromCampaignFile,
+  hardpointBlocker,
   launchBlocker,
   launchOrdnance,
   placeFoe,
@@ -153,7 +155,20 @@ describe('Raketen und Sand (Domänenmodell 2026-11-30)', () => {
     expect(after.log.some((e) => e.kind === 'missileStrike')).toBe(false);
   });
 
-  it('lässt eine Sandwolke nach 6 Raumrunden verwehen', () => {
+  it('beschießt eine fremde Rakete mit Laser (Owner, 30. November 2026): ein Treffer zerstört sie, eigene nicht', () => {
+    const c = inFire();
+    const flight = activeFlight(c);
+    const own = flight.units[0]!;
+    const missile: SpaceUnit = { kind: 'missile', name: 'Rakete 1 · Free Trader', target: own.ship!, burn: 20, launchedRound: 1, position: { x: own.position.x + 20_000, y: own.position.y }, velocity: own.velocity, crashed: false, track: own.track };
+    const mine: SpaceUnit = { ...missile, name: 'Rakete 1 · Kestrel', own: true, target: 'Free Trader' };
+    const withMissiles = { ...c, flight: { ...flight, units: [...flight.units, missile, mine] } };
+    expect(hardpointBlocker(withMissiles, 0, 3, 0)).toMatch(/eigene Rakete/);
+    const shot = fireHardpoint(withMissiles, 0, 2, 0, always(6), clock).campaign;
+    expect(shot.log.at(-1)).toMatchObject({ kind: 'spaceAttack', target: 'Rakete 1 · Free Trader', hits: [] });
+    expect(activeFlight(shot).units.map((u) => u.name ?? u.ship)).toEqual([own.ship, 'Free Trader', 'Rakete 1 · Kestrel']);
+  });
+
+    it('lässt eine Sandwolke nach 6 Raumrunden verwehen', () => {
     const c = launchOrdnance(inFire(), 0, 0, 'sand', undefined, clock);
     const flight = activeFlight(c);
     expect(clearOrdnance({ ...c, flight: { ...flight, round: 6 } }).flight!.units.some((u) => u.kind === 'sand')).toBe(true);

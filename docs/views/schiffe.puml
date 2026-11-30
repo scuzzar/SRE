@@ -299,6 +299,7 @@ LogEntry <|-- ShipRepair
 ShipRepair --> HitZone
 ShipRepair "*" --> "1" Ship : ship
 ShipRepair "*" --> "1" Character : by
+SpaceUnit "1" *-$newArrow("2026-11-30b")- "0..*" Turret : turrets {ordered}
 Skimming "*" --> "1" Ship : ship
 Gain "*" --> "0..1" ShipDesign : ship
 DeckPlan "*" --> "1" ShipDesign : design
@@ -337,4 +338,5 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
+class SpaceUnit #line:d0021b;line.bold
 @enduml

@@ -851,3 +851,12 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Gebaut am 30. November 2026 (`model/ordnance.ts`). Im Code heißt die Art eines Starts
 > `OrdnanceLaunch.ordnance`, weil `kind` die Art des Logeintrags ist, und das Ziel einer Rakete ist
 > der Schlüssel der Ziel-Einheit (Id ihres Schiffs, bei fremden ihr Name), wie `party` die Id des Schiffs.
+
+> Am 30. November 2026 auf Wunsch des Owners, ohne Änderung am Bild: **Laser auf Raketen.** Owner:
+> „Raketen angreifen mit Laser kannst du aber auch gleich mit bauen.“ Eine fremde Rakete kann Ziel der
+> Hardpoints sein; ein Treffer zerstört sie. Regel in [`raum.md`](raum.md) unter *Raumkampf, Stufe 3*.
+
+> Wartet auf Freigabe (Kennzeichen **2026-11-30b**): **Bewaffnung fremder Schiffe.** Ein fremdes
+> Schiff hält seine Turrets an der Einheit (`SpaceUnit.turrets`), gewürfelt beim Auftauchen;
+> `SpaceUnit.loaded` entfällt. Regeln in [`raum.md`](raum.md) unter *Bewaffnung fremder Schiffe*;
+> Ausschnitt [`changes/2026-11-30b-bewaffnung-fremder-schiffe.png`](../changes/2026-11-30b-bewaffnung-fremder-schiffe.png).

@@ -178,13 +178,15 @@ function SpaceBattlePanel({ space }: { space: SpaceView }) {
   }, [foes.length]);
   if (foes.length === 0) return null;
   const own = mine[Math.min(shown, mine.length - 1)]!;
-  const target = targetOf(space);
+  // Eine fremde Rakete als Ziel der Laser (Owner, 30. November 2026): dann zeigt die Zielkarte sie.
+  const aimMissile = flight.ordnance.find((o) => o.index === flight.target && o.kind === 'missile' && !o.own);
+  const target = aimMissile === undefined ? targetOf(space) : undefined;
   const page = (list: number, at: number, set: (n: number) => void) => (list < 2 ? undefined : () => set((at + list - 1) % list));
   const next = (list: number, at: number, set: (n: number) => void) => (list < 2 ? undefined : () => set((at + 1) % list));
   const up = page(mine.length, Math.min(shown, mine.length - 1), setShown);
   const down = next(mine.length, Math.min(shown, mine.length - 1), setShown);
-  const foeUp = target === undefined ? undefined : () => game.spaceTarget(foes[(foes.findIndex((f) => f.index === target.index) + foes.length - 1) % foes.length]!.index);
-  const foeDown = target === undefined ? undefined : () => game.spaceTarget(foes[(foes.findIndex((f) => f.index === target.index) + 1) % foes.length]!.index);
+  const foeUp = target === undefined ? (aimMissile ? () => game.spaceTarget(foes[0]!.index) : undefined) : () => game.spaceTarget(foes[(foes.findIndex((f) => f.index === target.index) + foes.length - 1) % foes.length]!.index);
+  const foeDown = target === undefined ? (aimMissile ? () => game.spaceTarget(foes[0]!.index) : undefined) : () => game.spaceTarget(foes[(foes.findIndex((f) => f.index === target.index) + 1) % foes.length]!.index);
   return (
     <div className="space-battle" aria-label="Raumkampf" ref={box}>
       <div className="rk-cards">
@@ -201,7 +203,20 @@ function SpaceBattlePanel({ space }: { space: SpaceView }) {
           {own.damage.length > 0 ? <p className="space-foe-damage">Treffer: {own.damage.join(', ')}</p> : <p className="space-foe-damage muted">keine Treffer</p>}
           <Pager up={up} down={down} label="eigenes Schiff" />
         </div>
-        {target ? (
+        {aimMissile ? (
+          <div className="space-foe rk-card">
+            <p className="kicker">Ziel</p>
+            <div className="space-foe-head">
+              <b>{aimMissile.name}</b>
+              <span className="space-intent intent-greift">Rakete</span>
+            </div>
+            <p className="space-foe-stats mono">
+              → {aimMissile.target ?? '?'} · {num(aimMissile.burn, 1)} G-Runden · {aimMissile.bands} RB · {aimMissile.sight ? 'freie Sicht' : 'verdeckt'}
+            </p>
+            <p className="space-foe-damage muted">Ein Lasertreffer zerstört sie.</p>
+            <Pager up={foeUp} down={foeDown} label="fremdes Schiff" />
+          </div>
+        ) : target ? (
           <div className={`space-foe rk-card${target.wreck ? ' wreck' : ''}`}>
             <p className="kicker">Ziel</p>
             <div className="space-foe-head">
@@ -280,6 +295,18 @@ function SpaceBattlePanel({ space }: { space: SpaceView }) {
         </div>
       )}
 
+      {flight.ordnance.some((o) => o.kind === 'missile' && !o.own) && (
+        <div className="chips rk-hardpoints" role="group" aria-label="Fremde Raketen als Ziel">
+          {flight.ordnance
+            .filter((o) => o.kind === 'missile' && !o.own)
+            .map((o) => (
+              <button key={o.index} type="button" aria-pressed={flight.target === o.index} title={`${o.name} als Ziel der Laser`} onClick={() => game.spaceTarget(o.index)}>
+                <span>Ziel: {o.name.split(' · ')[0]}</span>
+                <span className="rk-hp-need mono">{o.bands} RB</span>
+              </button>
+            ))}
+        </div>
+      )}
       {flight.ordnance.length > 0 && (
         <p className="combat-hint rk-ordnance-list">
           {flight.ordnance

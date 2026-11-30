@@ -856,6 +856,17 @@
         "ShipCost",
         "LogEntry"
       ]
+    },
+    {
+      "id": "2026-11-30b",
+      "file": "2026-11-30b-bewaffnung-fremder-schiffe",
+      "title": "Bewaffnung fremder Schiffe: Ein fremdes Schiff hält seine Turrets an der Einheit (gewürfelt beim Auftauchen, mit Magazin); SpaceUnit.loaded entfällt",
+      "approved": false,
+      "show": [
+        "Turret",
+        "ShipWeapon",
+        "TurretType"
+      ]
     }
   ]
 }

@@ -426,6 +426,9 @@ function shotBaseBlocker(campaign: Campaign, index: number, target: number): str
   const name = nameOfUnit(campaign, unit);
   if (unit.crashed) return `${name} ist aufgeschlagen.`;
   if (other.crashed) return `${nameOfUnit(campaign, other)} ist aufgeschlagen.`;
+  // Laser auf Raketen (2026-11-30): nur auf fremde; auf Sand schießt man nicht.
+  if (other.kind === 'sand') return 'Auf eine Sandwolke schießt man nicht.';
+  if (other.kind === 'missile' && (other.own === true) === (unit.ship !== undefined)) return 'Das ist eine eigene Rakete.';
   const bands = bandOf(lengthOf({ x: unit.position.x - other.position.x, y: unit.position.y - other.position.y }));
   if (bands > TRACKING_BANDS) return `${nameOfUnit(campaign, other)} ist ${bands} Raumbänder entfernt, zu weit (höchstens ${TRACKING_BANDS}).`;
   const scene = sceneOf(campaign.hexes, flight.world);
@@ -801,14 +804,20 @@ function loseCargo(ship: Ship, tons: number): Pick<Ship, 'hold'> | Record<string
 }
 
 /** Würfelt Schüsse und hängt sie ans Log; gibt die Treffer je Ziel zurück. `returnFire`: der Schuss ist ein Rückfeuer (2026-11-23). */
-function fire(campaign: Campaign, shots: readonly Shot[], random: Random, clock: Clock, returnFire = false): { campaign: Campaign; hits: Map<number, HitZone[]> } {
+function fire(campaign: Campaign, shots: readonly Shot[], random: Random, clock: Clock, returnFire = false): { campaign: Campaign; hits: Map<number, HitZone[]>; downed: Set<number> } {
   const flight = activeFlight(campaign);
   const hits = new Map<number, HitZone[]>();
+  const downed = new Set<number>();
   const log = [...campaign.log];
   for (const shot of shots) {
+    // Eine Rakete, die schon zerstört ist, wird nicht weiter beschossen.
+    if (downed.has(shot.to)) continue;
     const dice = roll2d6(random);
     const hit = sum(dice) + shot.dm >= HIT_TARGET;
-    const zones = hit ? rollHits(shot.weapon, designOfUnit(campaign, flight.units[shot.to]!), random) : [];
+    // Laser auf eine Rakete (Mayday, Owner 30. November 2026): ein Treffer zerstört sie, ohne Trefferzonen.
+    const missile = !isVessel(flight.units[shot.to]!);
+    if (missile && hit) downed.add(shot.to);
+    const zones = hit && !missile ? rollHits(shot.weapon, designOfUnit(campaign, flight.units[shot.to]!), random) : [];
     hits.set(shot.to, [...(hits.get(shot.to) ?? []), ...zones]);
     const entry: SpaceAttack = {
       kind: 'spaceAttack',
@@ -833,7 +842,7 @@ function fire(campaign: Campaign, shots: readonly Shot[], random: Random, clock:
     };
     log.push(entry);
   }
-  return { campaign: { ...campaign, log }, hits };
+  return { campaign: { ...campaign, log }, hits, downed };
 }
 
 /**
@@ -848,14 +857,17 @@ function volley(campaign: Campaign, from: number, to: number, random: Random, cl
   const shots = shotsOf(campaign, flight, scene, from, to, flightTime(campaign, flight), opts.turret, skip);
   const fired = fire(campaign, shots, random, clock, opts.returnFire === true);
   let after = fired.campaign;
-  for (const [target, zones] of fired.hits) after = applyHits(after, target, zones, random);
+  for (const [target, zones] of fired.hits) if (zones.length > 0) after = applyHits(after, target, zones, random);
   const now = activeFlight(after);
   const used = [...new Set(shots.map((s) => s.turret))];
   return {
     ...after,
     flight: {
       ...now,
-      units: now.units.map((u, i) => (i === from ? { ...u, firedTurrets: [...new Set([...(u.firedTurrets ?? []), ...used])], ...(opts.returnFire === true ? { returned: true } : {}) } : u)),
+      units: now.units
+        .map((u, i) => (i === from ? { ...u, firedTurrets: [...new Set([...(u.firedTurrets ?? []), ...used])], ...(opts.returnFire === true ? { returned: true } : {}) } : u))
+        // Zerstörte Raketen sind fort; sie stehen hinter den Schiffen, die Stellen der Schiffe bleiben.
+        .filter((_, i) => !fired.downed.has(i)),
     },
   };
 }
@@ -868,7 +880,8 @@ function volley(campaign: Campaign, from: number, to: number, random: Random, cl
  */
 function returnFireOf(campaign: Campaign, from: number, to: number, random: Random, clock: Clock): Campaign {
   const unit = activeFlight(campaign).units[to];
-  if (unit === undefined) return campaign;
+  // Eine Rakete feuert nicht zurück (2026-11-30).
+  if (unit === undefined || !isVessel(unit)) return campaign;
   const ship = shipOfUnit(campaign, unit);
   if (ship === undefined) {
     if (fireBlocker(campaign, to, from) === undefined) return volley(campaign, to, from, random, clock);
