@@ -488,6 +488,24 @@ Kauf in [`modell/schiffe.md`](modell/schiffe.md) unter *Erwerb*.
 - **Gesperrte Preise** in der Werft grau, **nicht durchgestrichen**; der Grund steht als Zeile unter
   dem Entwurf („Anzahlung MCr 5,89 · Kasse zu klein“).
 - Erklärtexte (Kauf über die Bank, Ausbauen ohne Erlös) als **Hinweis mit ✕** am Ende des Reiters.
+- **Munition** (2026-11-30): Hat das Schiff Racks, Sandcaster oder Vorrat, steht unter den
+  Hardpoint-Karten der Abschnitt *Munition*: je Art eine Zeile „Raketen: 3 schussbereit · 2 im Vorrat ·
+  Cr 5.000 je Stück“ und darunter zwei goldene Chips „+1 · Cr 5.000“ und „+3 · Cr 15.000“; ein Tipp
+  kauft sofort (Munition ist billig, ein Fehltipp kostet wenig). Geht der Kauf nicht, steht der Grund
+  als Zeile darunter.
+
+### Raumkampf: Raketen und Sand
+
+(2026-11-30) Im Kampfblatt steht unter den Hardpoints der Abschnitt **Raketen und Sand · alle meine
+Schiffe**, nach dem Muster der Schadenskontrolle: je Hardpoint mit Racks oder Sandcastern eine Zeile
+„1 · Hardpoint 1: Missile Rack 2/3 · Sandcaster 3/3“ und darunter Chips **Rakete starten** (mit der
+Zahl schussbereit), **Sand ausstoßen** und **Nachladen**. Ein Tipp wirkt sofort, Raketen gehen auf das
+gewählte Ziel. Was nicht geht, sagt eine Zeile unter den Chips (nicht nur der Titel). Darunter der
+Vorrat und eine Zeile mit den Raketen und Wolken im Flug (Ziel, G-Runden, abgefangen; Runden, die eine
+Wolke noch hält). Auf der Raumkarte ist eine Rakete eine kleine Raute mit Namen, eine Sandwolke ein
+zarter gestrichelter Kreis in echter Größe; eigene in Gold, fremde in Rot. Ein Raketentreffer rollt
+auf der Würfelbühne wie ein Laserschuss (ECM, Sand oder der 1W der Treffer) und blitzt im Ziel auf,
+ohne Strahl.
 
 ### Highport
 

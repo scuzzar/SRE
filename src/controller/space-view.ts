@@ -66,6 +66,15 @@ import {
   departureBlocker,
   departureOf,
   flightJumpDm,
+  isVessel,
+  launchBlocker,
+  reloadBlocker,
+  magazinesOf,
+  readyOf,
+  targetOf as missileTargetOf,
+  turretsOfUnit,
+  SAND_RADIUS_KM,
+  SAND_ROUNDS,
 } from '../model';
 import { worldName } from './generation-view';
 import { systemLook, type WorldLook } from './world-view';
@@ -107,6 +116,43 @@ export interface SpaceHardpointView {
 }
 
 /** Eine Einheit auf der Raumkarte, wie die View sie zeichnet. */
+/** Ein Hardpoint mit Racks oder Sandcastern im Blatt (2026-11-30): Magazin und warum Start oder Nachladen nicht gehen. */
+export interface SpaceLauncherView {
+  readonly turret: number;
+  /** Z. B. „Missile Rack 2/3 · Sandcaster 3/3“. */
+  readonly label: string;
+  readonly missiles: number;
+  readonly sand: number;
+  readonly hasRack: boolean;
+  readonly hasCaster: boolean;
+  /** `undefined`: es geht. */
+  readonly missileBlocker: string | undefined;
+  readonly sandBlocker: string | undefined;
+  readonly reloadBlocker: string | undefined;
+}
+
+/** Eine Rakete oder Sandwolke auf der Karte (2026-11-30). */
+export interface SpaceOrdnanceView {
+  /** Die Stelle in den Einheiten des Systemflugs (für die Bilder der Wiedergabe). */
+  readonly index: number;
+  readonly kind: 'missile' | 'sand';
+  readonly name: string;
+  readonly own: boolean;
+  readonly position: Vec;
+  readonly velocity: Vec;
+  /** Sand: Halbmesser der Wolke in km. */
+  readonly radius: number;
+  /** Rakete: Ziel, übrige G-Runden, abgefangen (nächste Annäherung in km). */
+  readonly target: string | undefined;
+  readonly burn: number;
+  readonly intercept: number | undefined;
+  /** Sand: wie viele Raumrunden die Wolke noch hält. */
+  readonly rounds: number;
+  /** Vom eigenen Schiff aus: Raumbänder und freie Sicht (für das Ziel der Laser). */
+  readonly bands: number;
+  readonly sight: boolean;
+}
+
 /** Die Schadenskontrolle eines eigenen Schiffs im Blatt (2026-11-22d). */
 export interface SpaceRepairView {
   readonly engineer: string | undefined;
@@ -162,6 +208,11 @@ export interface SpaceUnitView {
   readonly mark: string;
   /** Die Hardpoints des Schiffs mit Waffen und Stand (2026-11-23); ein fremdes Schiff hat keine im Blatt. */
   readonly hardpoints: readonly SpaceHardpointView[];
+  /** Hardpoints mit Racks oder Sandcastern (2026-11-30); ein fremdes Schiff hat keine im Blatt. */
+  readonly launchers: readonly SpaceLauncherView[];
+  /** Munition: schussbereit und im Vorrat (2026-11-30). */
+  readonly ready: { readonly missiles: number; readonly sand: number };
+  readonly stock: { readonly missiles: number; readonly sand: number };
   /** Bei einem fremden Schiff: warum das eigene Schiff jetzt nicht auf es feuern kann (`undefined`: es kann). */
   readonly fireBlocker: string | undefined;
   /** Bei einem fremden Schiff: was die Laser des eigenen Schiffs jetzt bräuchten, je Waffe mit DMs und Zielwert auf 2W6 (2026-11-21i). */
@@ -248,6 +299,8 @@ export interface SpaceView {
          * geht, ob die Einheit schon näher als 100 km ist und ob der Andockflug schon läuft; ohne Highport keins.
          */
         readonly highport: { readonly id: string; readonly name: string; readonly blocker: string | undefined; readonly now: boolean; readonly armed: boolean } | undefined;
+        /** Raketen und Sandwolken (2026-11-30). */
+        readonly ordnance: readonly SpaceOrdnanceView[];
         /** Die Orte der Einheiten während der letzten Raumrunde, von der Welt aus gesehen. */
         readonly run: { readonly round: number; readonly frames: readonly (readonly Vec[])[] } | undefined;
       }
@@ -339,9 +392,10 @@ function bodiesOf(hex: Hex, scene: Scene, worldId: string, t: number, run: OpenS
 export function targetIndex(campaign: Campaign, space: OpenSpace): number | undefined {
   const flight = campaign.flight;
   if (flight === undefined) return undefined;
-  const chosen = flight.units.findIndex((u, i) => i === space.target && u.ship === undefined && !u.crashed);
+  // Auch eine fremde Rakete kann Ziel der Laser sein (Owner, 30. November 2026).
+  const chosen = flight.units.findIndex((u, i) => i === space.target && u.ship === undefined && (isVessel(u) || (u.kind === 'missile' && u.own !== true)) && !u.crashed);
   if (chosen >= 0) return space.target;
-  const fighting = flight.units.findIndex((u) => u.ship === undefined && u.intent !== undefined && !u.crashed);
+  const fighting = flight.units.findIndex((u) => u.ship === undefined && isVessel(u) && u.intent !== undefined && !u.crashed);
   return fighting >= 0 ? fighting : undefined;
 }
 
@@ -430,7 +484,29 @@ export function spaceView(campaign: Campaign, space: OpenSpace): SpaceView | und
       })(),
       elapsed: duration(elapsedOf(flight)),
       run: run && { round: run.round, frames: run.frames.map((frame, k) => frame.map((p) => sub(p, originAt(scene, space.world, run.t + k * run.every * STEP_SECONDS).position))) },
-      units: flight.units.map((unit, index): SpaceUnitView => {
+      ordnance: flight.units.flatMap((unit, index): SpaceOrdnanceView[] => {
+        if (unit.kind === undefined) return [];
+        const at = unit.kind === 'missile' ? missileTargetOf(flight, unit) : undefined;
+        return [
+          {
+            index,
+            kind: unit.kind,
+            name: unit.name ?? '',
+            own: unit.own === true,
+            position: sub(unit.position, origin.position),
+            velocity: sub(unit.velocity, origin.velocity),
+            radius: SAND_RADIUS_KM,
+            target: at === undefined ? undefined : nameOfUnit(campaign, flight.units[at]!),
+            burn: unit.burn ?? 0,
+            intercept: unit.interceptKm,
+            rounds: Math.max(0, SAND_ROUNDS - (flight.round - (unit.launchedRound ?? flight.round))),
+            bands: bandOf(lengthOf(sub(unit.position, flight.units[partyIndexOf(flight)]!.position))),
+            sight: lineOfSight(scene, flight.units[partyIndexOf(flight)]!.position, unit.position, t),
+          },
+        ];
+      }),
+      // Schiffe stehen vor Raketen und Sand (2026-11-30): die Stelle hier ist die in `units`.
+      units: flight.units.filter(isVessel).map((unit, index): SpaceUnitView => {
         const design = shipDesignOf(designOfUnit(campaign, unit));
         const ship = unit.ship === undefined ? undefined : campaign.ships.find((s) => s.id === unit.ship)!;
         const damage = damageOfUnit(campaign, unit);
@@ -500,6 +576,30 @@ export function spaceView(campaign: Campaign, space: OpenSpace): SpaceView | und
                     blocker: target === undefined ? 'Kein Ziel' : hardpointBlocker(campaign, index, target, h.turret),
                   };
                 }),
+          launchers:
+            unit.ship === undefined
+              ? []
+              : turretsOfUnit(campaign, unit).flatMap((t, turret): SpaceLauncherView[] => {
+                  const mags = magazinesOf(campaign, unit)[turret] ?? [];
+                  const parts = t.weapons.flatMap((w, k) => (w === 'missile-rack' || w === 'sandcaster' ? [`${shipWeaponOf(w).name} ${mags[k] ?? 0}/3`] : []));
+                  if (parts.length === 0) return [];
+                  const count = (w: string) => t.weapons.reduce((n, x, k) => n + (x === w ? (mags[k] ?? 0) : 0), 0);
+                  return [
+                    {
+                      turret,
+                      label: parts.join(' · '),
+                      missiles: count('missile-rack'),
+                      sand: count('sandcaster'),
+                      hasRack: t.weapons.includes('missile-rack'),
+                      hasCaster: t.weapons.includes('sandcaster'),
+                      missileBlocker: launchBlocker(campaign, index, turret, 'missile', target),
+                      sandBlocker: launchBlocker(campaign, index, turret, 'sand'),
+                      reloadBlocker: reloadBlocker(campaign, index, turret),
+                    },
+                  ];
+                }),
+          ready: readyOf(campaign, unit),
+          stock: { missiles: ship?.missiles ?? 0, sand: ship?.sand ?? 0 },
           fireBlocker: unit.ship === undefined ? fireBlocker(campaign, partyIndexOf(flight), index) : undefined,
           fire: unit.ship === undefined ? [] : target === undefined || index === target ? [] : fireLines(campaign, index, target),
           bands: bandOf(km),

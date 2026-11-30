@@ -4,7 +4,7 @@ import type { Clock } from './ports';
 import type { Place } from './place';
 import { shipDesignOf, shipWeaponOf, turretTypeOf } from './reference';
 import { worldById } from './sector';
-import { activeShip, isSmallCraft, type Ship, type Turret } from './ship';
+import { activeShip, ammoTonsOf, freeCargoOf, isSmallCraft, loadedOf, magazineOf, withLoaded, type Ship, type Turret } from './ship';
 import { bookShip, fundsOf } from './shop';
 import { starportLetter } from './surface-map';
 import { shipDepartureBlocker } from './landing';
@@ -148,7 +148,10 @@ export function replaceTurret(campaign: Campaign, index: number, type: string, c
   const kind = turretTypeOf(type);
   if (kind.id === turret.type) throw new DomainError(`Turret ${index + 1} ist schon ein ${kind.name}.`);
   const paid = pay(campaign, ship, kind.price, `${kind.name} statt ${turretTypeOf(turret.type).name} auf Hardpoint ${index + 1}`, clock);
-  return withTurrets(paid, ship, ship.turrets.map((t, i) => (i === index ? { type: kind.id, weapons: t.weapons.slice(0, kind.slots) } : t)));
+  // Was aus einer Waffe fällt, die keinen Platz mehr hat, geht mit ihrer Munition in den Vorrat (⚑ 2026-11-30).
+  const moved = { ...turret, type: kind.id, weapons: turret.weapons.slice(0, kind.slots) };
+  const next = withLoaded(moved, loadedOf(turret).slice(0, kind.slots));
+  return withStock(withTurrets(paid, ship, ship.turrets.map((t, i) => (i === index ? next : t))), ship.id, turret.weapons.slice(kind.slots), loadedOf(turret).slice(kind.slots));
 }
 
 /** Bestückt einen freien Platz des Turrets `index` mit der Schiffswaffe `weapon`. */
@@ -159,7 +162,8 @@ export function installWeapon(campaign: Campaign, index: number, weapon: string,
   const arm = shipWeaponOf(weapon);
   if (turret.weapons.length >= kind.slots) throw new DomainError(`Turret ${index + 1} (${kind.name}) hat keinen freien Platz.`);
   const paid = pay(campaign, ship, arm.price, `${arm.name} in Turret ${index + 1}`, clock);
-  return withTurrets(paid, ship, ship.turrets.map((t, i) => (i === index ? { ...t, weapons: [...t.weapons, arm.id] } : t)));
+  // Ein neuer Rack oder Sandcaster ist leer (2026-11-30).
+  return withTurrets(paid, ship, ship.turrets.map((t, i) => (i === index ? withLoaded({ ...t, weapons: [...t.weapons, arm.id] }, [...loadedOf(t), 0]) : t)));
 }
 
 /** Baut die Waffe an Platz `slot` des Turrets `index` aus; Geld gibt es dafür nicht zurück (Owner). */
@@ -167,14 +171,87 @@ export function removeWeapon(campaign: Campaign, index: number, slot: number): C
   const ship = ready(campaign);
   const turret = turretAt(ship, index);
   if (turret.weapons[slot] === undefined) throw new DomainError('Dort ist keine Waffe.');
-  return withTurrets(campaign, ship, ship.turrets.map((t, i) => (i === index ? { ...t, weapons: t.weapons.filter((_, k) => k !== slot) } : t)));
+  const loaded = loadedOf(turret);
+  const next = withLoaded({ ...turret, weapons: turret.weapons.filter((_, k) => k !== slot) }, loaded.filter((_, k) => k !== slot));
+  return withStock(withTurrets(campaign, ship, ship.turrets.map((t, i) => (i === index ? next : t))), ship.id, [turret.weapons[slot]], [loaded[slot] ?? 0]);
 }
 
 /** Baut das Turret `index` samt seinen Waffen aus; die übrigen rücken auf (Owner: ohne Erlös). */
 export function removeTurret(campaign: Campaign, index: number): Campaign {
   const ship = ready(campaign);
-  turretAt(ship, index);
-  return withTurrets(campaign, ship, ship.turrets.filter((_, i) => i !== index), (at) => (at < index ? at : at + 1));
+  const turret = turretAt(ship, index);
+  return withStock(withTurrets(campaign, ship, ship.turrets.filter((_, i) => i !== index), (at) => (at < index ? at : at + 1)), ship.id, turret.weapons, loadedOf(turret));
+}
+
+/** Die Munition ausgebauter Waffen geht in den Vorrat des Schiffs (⚑ 2026-11-30): Raketen aus Racks, Ladungen aus Sandcastern. */
+function withStock(campaign: Campaign, shipId: string, weapons: readonly string[], loaded: readonly number[]): Campaign {
+  const missiles = weapons.reduce((n, w, i) => n + (w === MISSILE_RACK ? (loaded[i] ?? 0) : 0), 0);
+  const sand = weapons.reduce((n, w, i) => n + (w === SANDCASTER ? (loaded[i] ?? 0) : 0), 0);
+  if (missiles + sand === 0) return campaign;
+  return { ...campaign, ships: campaign.ships.map((s) => (s.id === shipId ? { ...s, missiles: (s.missiles ?? 0) + missiles, sand: (s.sand ?? 0) + sand } : s)) };
+}
+
+/** Die Waffen mit Munition (2026-11-30). */
+export const MISSILE_RACK = 'missile-rack';
+export const SANDCASTER = 'sandcaster';
+
+/** Was die Werft an Munition verkauft (2026-11-30): Raketen oder Sandladungen. */
+export type AmmoKind = 'missile' | 'sand';
+
+/** Die Waffe, die diese Munition verschießt. */
+export const weaponOfAmmo = (kind: AmmoKind): string => (kind === 'missile' ? MISSILE_RACK : SANDCASTER);
+
+/**
+ * Warum sich jetzt keine Munition kaufen lässt (2026-11-30): die Werft ist zu (wie beim Umrüsten, auch
+ * für Small Craft nicht), oder der Laderaum reicht nicht für den Vorrat.
+ */
+export function ammoBlocker(campaign: Campaign, kind: AmmoKind, count: number): string | undefined {
+  const blocker = shipyardBlocker(campaign);
+  if (blocker) return blocker;
+  if (!Number.isInteger(count) || count < 1) return 'Wenigstens eine Rakete oder Ladung.';
+  const ship = activeShip(campaign);
+  const fill = fillMagazines(ship, kind, count);
+  const after = { ...ship, missiles: (ship.missiles ?? 0) + (kind === 'missile' ? fill.rest : 0), sand: (ship.sand ?? 0) + (kind === 'sand' ? fill.rest : 0) };
+  const extra = ammoTonsOf(after) - ammoTonsOf(ship);
+  const free = freeCargoOf(campaign, ship);
+  if (extra > free) return `Der Vorrat braucht ${extra} t mehr Laderaum (20 Stück je Tonne); frei sind ${free.toLocaleString('de-DE')} t.`;
+  const price = count * (shipWeaponOf(weaponOfAmmo(kind)).ammoPrice ?? 0);
+  if (price > fundsOf(campaign)) return `Das kostet Cr ${price.toLocaleString('de-DE')}, in der Kasse ist Cr ${fundsOf(campaign).toLocaleString('de-DE')}.`;
+  return undefined;
+}
+
+/** Füllt die leeren Plätze der Magazine dieser Munition auf; was nicht hineinpasst, ist `rest`. */
+function fillMagazines(ship: Ship, kind: AmmoKind, count: number): { readonly turrets: readonly Turret[]; readonly rest: number } {
+  let left = count;
+  const weapon = weaponOfAmmo(kind);
+  const turrets = ship.turrets.map((t) => {
+    const loaded = loadedOf(t).map((n, i) => {
+      if (t.weapons[i] !== weapon || left === 0) return n;
+      const add = Math.min(left, magazineOf(weapon) - n);
+      left -= add;
+      return n + add;
+    });
+    return withLoaded(t, loaded);
+  });
+  return { turrets, rest: left };
+}
+
+/**
+ * Kauft Munition in der Werft (2026-11-30): Raketen zu Cr5.000, Sandladungen zu Cr400 (SR 33), bar
+ * (Buchung `ship` mit `shipCost` ammunition). Gekauftes füllt zuerst die leeren Plätze der Magazine,
+ * der Rest geht in den Vorrat, der je angefangene 20 Stück 1 t Laderaum belegt (⚑).
+ */
+export function buyAmmunition(campaign: Campaign, kind: AmmoKind, count: number, clock: Clock): Campaign {
+  const blocker = ammoBlocker(campaign, kind, count);
+  if (blocker) throw new DomainError(blocker);
+  const ship = activeShip(campaign);
+  const price = count * (shipWeaponOf(weaponOfAmmo(kind)).ammoPrice ?? 0);
+  const paid = pay(campaign, ship, price, `${count} ${kind === 'missile' ? (count === 1 ? 'Rakete' : 'Raketen') : count === 1 ? 'Sandladung' : 'Sandladungen'} · Munition`, clock, 'ammunition');
+  const fill = fillMagazines(ship, kind, count);
+  return {
+    ...paid,
+    ships: paid.ships.map((s) => (s.id === ship.id ? { ...s, turrets: fill.turrets, ...(kind === 'missile' ? { missiles: (s.missiles ?? 0) + fill.rest } : { sand: (s.sand ?? 0) + fill.rest }) } : s)),
+  };
 }
 
 function turretAt(ship: Ship, index: number): Turret {
@@ -196,6 +273,8 @@ export function checkTurrets(ship: Ship): void {
     if (kind.smallCraft !== small) throw new DomainError(`${ship.name}: Ein ${kind.name} passt nicht auf ${small ? 'ein Small Craft' : 'ein Schiff'}.`);
     if (turret.weapons.length > kind.slots) throw new DomainError(`${ship.name}: Ein ${kind.name} hat mehr Waffen als Plätze.`);
     for (const w of turret.weapons) shipWeaponOf(w);
+    // Das Magazin (2026-11-30): je Waffe höchstens so viel, wie sie schussbereit hält (Laser nichts).
+    if (turret.loaded !== undefined && (turret.loaded.length !== turret.weapons.length || turret.loaded.some((n, i) => n > magazineOf(turret.weapons[i]!)))) throw new DomainError(`${ship.name}: Ein Magazin hält mehr, als die Waffe fasst.`);
   }
   if (small && ship.turrets.flatMap((t) => t.weapons).filter((w) => w.endsWith('laser')).length > (plan.lasers ?? 0)) throw new DomainError(`${ship.name} hat mehr Laser, als ein ${plan.name} tragen darf.`);
 }

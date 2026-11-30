@@ -91,6 +91,8 @@ hide <<browser>> stereotype
   class SpaceBattle $raum
   class SpaceAttack $raum
   class SpaceBattleEnd $raum
+  class OrdnanceLaunch $raum
+  class MissileStrike $raum
   class DamageControl $raum
   class ShipRepair $schiffe
 
@@ -175,6 +177,8 @@ LogEntry <|-- SpaceAttack
 LogEntry <|-- SpaceBattleEnd
 LogEntry <|-- DamageControl
 LogEntry <|-- ShipRepair
+LogEntry <|-- OrdnanceLaunch
+LogEntry <|-- MissileStrike
 LogEntry <|-- Skimming
 
 ' Zeit und Reisen

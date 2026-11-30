@@ -1,6 +1,6 @@
 import { Fragment, memo, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { DamageItem, JourneyItem, LogItem, NoteItem, TimeItem, TripDayItem } from '../../controller';
-import { answerText, attackTitle, encounterEndText, encounterOutcomeText, checkDetail, clockTime, damageDetail, isYesAnswer, recoveryLine, recoveryText, mapText, partLabel, patronDetail, patronName, rumorDetail, rumorName, eventDetail, saveDetail, butcheringDetail, pickText, quoted, resultLine, scatterText, taskDetail, taskTitle, tripDayDetail, credits, monthEndDetail, spaceAttackDetail, damageControlTitle, damageControlDetail, shipRepairTitle, shipRepairDetail } from '../format';
+import { answerText, attackTitle, encounterEndText, encounterOutcomeText, checkDetail, clockTime, damageDetail, isYesAnswer, recoveryLine, recoveryText, mapText, partLabel, patronDetail, patronName, rumorDetail, rumorName, eventDetail, saveDetail, butcheringDetail, pickText, quoted, resultLine, scatterText, taskDetail, taskTitle, tripDayDetail, credits, monthEndDetail, spaceAttackDetail, damageControlTitle, damageControlDetail, missileStrikeTitle, shipRepairTitle, shipRepairDetail } from '../format';
 import { useGame } from '../game-context';
 import { haptic } from '../haptics';
 import { FlagIcon, LightbulbIcon, PencilIcon, TrashIcon } from '../icons';
@@ -568,6 +568,8 @@ function kicker(item: LogItem, volley = false): string {
       return 'Handel';
     case 'spaceBattle':
     case 'spaceAttack':
+    case 'ordnanceLaunch':
+    case 'missileStrike':
     case 'damageControl':
     case 'spaceBattleEnd':
       return 'Raumkampf';
@@ -586,7 +588,7 @@ function kicker(item: LogItem, volley = false): string {
 
 /** Zeit und Reisen haben den Stand geändert; sie lassen sich nicht löschen, ebenso Beginn und Ende einer Begegnung und die Ankunft (2026-11-29). */
 function deletable(item: LogItem | undefined): boolean {
-  return item !== undefined && item.kind !== 'time' && item.kind !== 'journey' && item.kind !== 'monthEnd' && item.kind !== 'skimming' && item.kind !== 'trade' && item.kind !== 'spaceBattle' && item.kind !== 'spaceAttack' && item.kind !== 'damageControl' && item.kind !== 'shipRepair' && item.kind !== 'spaceBattleEnd' && item.kind !== 'encounterStart' && item.kind !== 'encounterEnd' && item.kind !== 'arrival';
+  return item !== undefined && item.kind !== 'time' && item.kind !== 'journey' && item.kind !== 'monthEnd' && item.kind !== 'skimming' && item.kind !== 'trade' && item.kind !== 'spaceBattle' && item.kind !== 'spaceAttack' && item.kind !== 'ordnanceLaunch' && item.kind !== 'missileStrike' && item.kind !== 'damageControl' && item.kind !== 'shipRepair' && item.kind !== 'spaceBattleEnd' && item.kind !== 'encounterStart' && item.kind !== 'encounterEnd' && item.kind !== 'arrival';
 }
 
 /**
@@ -870,6 +872,15 @@ function EntryBody({ item }: { item: LogItem }) {
         <>
           <span className={`verdict small${item.success ? '' : ' negative'}`}>{shipRepairTitle(item)}</span>
           <span className="entry-detail">{shipRepairDetail(item)}</span>
+        </>
+      );
+    case 'ordnanceLaunch':
+      return <span className="verdict small">{item.head}</span>;
+    case 'missileStrike':
+      return (
+        <>
+          <span className={`verdict small${item.hitCount > 0 ? '' : ' negative'}`}>{missileStrikeTitle(item)}</span>
+          <span className="entry-detail">{item.detail}</span>
         </>
       );
     case 'damageControl':

@@ -9,7 +9,7 @@
 > **Entschieden** am 18. November 2026 (Owner): 2D, gleichzeitige Bewegung, ein Schubvektor je
 > Raumrunde nur durch Tippen oder Ziehen im Schubkreis (stufenlos, mit Einrasten, ohne Auswählen,
 > jede Runde zurück auf 0 G), Raumkarte über einen Knopf „Raum“, Dichte K = 1, Weltsymbol der App
-> ohne angedeutete Umlaufbahnen, Ausweichen kostet 1 G, Standardrakete 5G6, ECM 9+, Small Craft nach
+> ohne angedeutete Umlaufbahnen, Ausweichen kostet 1 G, Standardrakete 5G6, ECM 9+ (am 30. November 2026 auf 7+ nach den SR geändert), Small Craft nach
 > Mayday, **Raumkampf vor dem Handel**. Siehe *Entscheidungen* am Ende.
 >
 > Zum Ausprobieren des Bewegungsmodells gibt es einen Prototyp ohne die App:
@@ -355,8 +355,8 @@ Spielstand.
     gibt es doppelt so viele Treffer. ⚑ Kontakt heißt bei uns: nächste Annäherung unter 100 km.
   - **Geschwindigkeit**: Je volle 30 km/s Relativgeschwindigkeit beim Kontakt ein Treffer mehr
     (Supplement 3: je 300 mm Vektor).
-  - **ECM** lässt sie folgenlos verpuffen, bei **9+** nach Supplement 3 (Owner, 18. November 2026) (die SR sagen
-    7+).
+  - **ECM** lässt sie folgenlos verpuffen, bei **7+** wie in den SR 38 (Owner, 30. November 2026;
+    am 18. November 2026 zuerst 9+ nach Supplement 3).
   - **Später** (eigene Stufe): Raketen aus Bauteilen wie in Supplement 3, mit Antrieb (Dauerbrand,
     begrenzt, frei), Lenkung (Funk, Infrarot, Masse, Neutrino), Zünder (Kontakt, Annäherung,
     intelligent, auf Befehl) und Gefechtskopf, zu kaufen im Shop. Auch Minen (ohne Antrieb, treiben
@@ -482,7 +482,7 @@ läuft, zeigt der Bereich Begegnung oben „Raumkampf“ statt „Kampf“.
 (▲/▼ durch die eigenen) und das Ziel (▲/▼ durch die fremden, ein Tipp auf der Karte wählt es) –,
 darunter die **Hardpoints über alle eigenen Schiffe** mit Schiffsnummer, Waffen und nötigem Wurf; ein
 Tipp feuert sofort. Der Zustand des Schiffs (Treffer je Zone) steht in den Karten und im Bereich Schiff,
-die Schiffspositionen im Unterreiter Crew. Das Log der laufenden Runde folgt mit Stufe 3.
+die Schiffspositionen im Unterreiter Crew. Seit Stufe 3 (2026-11-30) stehen darunter Raketen und Sand und die Raketen und Wolken im Flug.
 
 ## 8. Was ins Domänenmodell käme (Skizze)
 
@@ -535,6 +535,7 @@ Jede Stufe ist für sich spielbar und bekommt ihre eigene Änderung im Modell. S
 | 4a | **Small Craft ohne Kampf**: Beiboote als eigene Schiffe, aussetzen, andocken, landen, im System reisen; einzeln kaufen | 2026-11-21b, 2026-11-21c |
 | 4b (Teil) | **Waffen der Small Craft**: Laser ab Werft, eigene Trefferzonen, DM −1 ohne Computer | 2026-11-22 |
 | 5 (Teil) | **Begegnungen**: Wurf auf der Starship Encounter Table bei Abreise und Ankunft, Sichtung, Weiterreise aus dem Systemflug, Flucht per Sprung mit DM +5/+15; Reise Tag für Tag | 2026-11-22b, 2026-11-22c |
+| 3 | **Raketen und Sand**: Standardrakete 5G6 als gelenkte Einheit mit Brennschluss, Abfangen auf 2.500 km, Kontakt, Detonation 1W Treffer, Anti-Missile, ECM 7+, Magazin und Nachladen, Munition in der Werft (SR 33); Sandwolke als treibende Einheit, −3 je Raumband; fremde Schiffe starten Raketen und Sand; Log der laufenden Runde im Blatt | 2026-11-30 (gebaut am 30. November 2026) |
 | 2b | **Crew und Programme**: Schiffspositionen der SC, wirkende Programme (Target, Predict, Gunner Interact, Maneuver/Evade, Auto-Evade, Return Fire), Ausweichen kostet 1 G, Antriebsschaden über den Buchstaben (Drive Potential), Schadenskontrolle 9+ (auch für fremde Schiffe), Software in der Werft, Oberflächen für Crew und Computer; Dekompression bleibt für später | 2026-11-22d (Schadenskontrolle und Antriebsbuchstaben gebaut am 27. November 2026) |
 
 **Was Stufe 2 bewusst vereinfacht hat** (✱ in `regeln-schiffe.md`): keine Programme (jedes Schiff
@@ -548,7 +549,6 @@ das Entern noch nicht gibt.
 
 | Stufe | Inhalt | Ergebnis |
 |---|---|---|
-| **3** | **Raketen und Sand**: Standardrakete 5G6 als eigene Einheit mit Brennschluss, Abfangen auf 2.500 km, Kontakt, Detonation 1W Treffer, Anti-Missile, ECM 9+, Nachladen, Munition in der Werft kaufen; Sandwolke als treibende Einheit, −3 je Raumband | Das volle Waffenprogramm der SR |
 | **4b** | **Small Craft im Kampf und Entern**: Aussetzen während des Kampfs, Brennstufen nach Mayday, Rotten (ein Schub für mehrere), alle eigenen Einheiten kämpfen; Entern unter 100 km und 0,1 km/s mit Übergang in die Kampfsimulation; Absichten *Entern* und *Abfangen* für NSC | Träger, Enterkommandos, Piraten, die wirklich entern |
 | **5** | **Ortung**: Reichweiten 15/60/90 Raumbänder, Schatten der Körper, *Wer schubt, leuchtet* (offen), nicht geortete Einheiten als zuletzt bekannter Ort | Verstecken und Überraschen werden möglich |
 
@@ -611,7 +611,7 @@ Vom Owner getroffen, am 18. November 2026, wo nicht anders angegeben.
 | Himmelskörper | Weltsymbol der App in echter Größe, ohne angedeutete Umlaufbahnen |
 | Ausweichen | Maneuver/Evade kostet 1 G (Mayday) |
 | Standardrakete | 5G6 (Supplement 3), frei steuerbar |
-| ECM | 9+ (Supplement 3) |
+| ECM | 7+ wie in den SR (30. November 2026; zuerst 9+ nach Supplement 3) |
 | Small Craft | G und Treibstoff ganz nach Mayday |
 | Reihenfolge | Raumkampf vor dem Handel |
 | Offene Stufen (23. November 2026) | 2b Crew und Programme (gebaut am 23. November 2026, die Wirkung der Programme im Laserkampf folgt als Nächstes) → 3 Raketen und Sand → 4b Small Craft im Kampf und Entern → 5 Ortung |

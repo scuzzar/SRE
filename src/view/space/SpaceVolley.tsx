@@ -31,7 +31,8 @@ export function SpaceVolley({ volley, onShot, onDone }: { volley: Volley; onShot
   useEffect(() => {
     if (landedShot === undefined) return;
     const s = shots[landedShot]!;
-    if (s.kind !== 'spaceAttack') return;
+    if (s.kind === 'damageControl') return;
+    if (s.kind === 'missileStrike') return onShot?.({ id: `${volley.key}-${landedShot}`, attacker: s.attacker, target: s.target, hit: s.hitCount > 0, hits: s.hits, missile: true });
     onShot?.({ id: `${volley.key}-${landedShot}`, attacker: s.attacker, target: s.target, hit: s.hit, hits: s.hits });
   }, [landedShot, onShot, shots, volley.key]);
   useEffect(() => {
@@ -39,7 +40,7 @@ export function SpaceVolley({ volley, onShot, onDone }: { volley: Volley; onShot
     const timer = setTimeout(next, ms);
     if (step !== 'wait' && step !== 'end' && step.landed) {
       const s = shots[step.shot]!;
-      haptic((s.kind === 'spaceAttack' ? s.hit : s.success) ? 'land' : 'pick');
+      haptic((s.kind === 'spaceAttack' ? s.hit : s.kind === 'missileStrike' ? s.hitCount > 0 : s.success) ? 'land' : 'pick');
     }
     return () => clearTimeout(timer);
   });
@@ -78,6 +79,25 @@ export function SpaceVolley({ volley, onShot, onDone }: { volley: Volley; onShot
           <span>
             {shot.dice[0]} + {shot.dice[1]} = {shot.total - shot.dm} · braucht {shot.need}+
           </span>
+        </div>
+      </div>
+    );
+  }
+  // Raketentreffer (2026-11-30): Abwehr und 1W Treffer.
+  if (shot.kind === 'missileStrike') {
+    return (
+      <div className="dice-roll space-volley" aria-live="polite" onClick={onTap}>
+        <span className="dice-roll-kicker">
+          {shot.attacker.toUpperCase()} → {shot.target.toUpperCase()}
+        </span>
+        <span className="space-volley-weapon">
+          Rakete · Wurf {step.shot + 1}/{shots.length}
+        </span>
+        {shot.dice.length > 0 && <DiceView key={step.shot} dice={shot.dice} seed={volley.key * 31 + step.shot} landed={step.landed} />}
+        <div className={step.landed || shot.dice.length === 0 ? 'dice-sum shown' : 'dice-sum'}>
+          <strong className={shot.hitCount > 0 ? 'space-hit' : 'space-miss'}>{shot.stopped ? 'aufgehalten' : `${shot.hitCount} Treffer`}</strong>
+          <span>{shot.detail}</span>
+          {shot.hits.length > 0 && <span className="space-volley-zones">{shot.hits.join(' · ')}</span>}
         </div>
       </div>
     );

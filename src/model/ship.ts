@@ -2,7 +2,7 @@ import type { Campaign, CharacterId } from './campaign';
 import type { CareerRoll, ShipChoice } from './career';
 import { DomainError } from './errors';
 import type { Clock, Random } from './ports';
-import { gainOf, shipDesignOf, type Gain } from './reference';
+import { gainOf, shipDesignOf, shipWeaponOf, type Gain } from './reference';
 import { bookShip, bookShipIncome, fundsOf } from './shop';
 import { DAYS_PER_YEAR, MONTH_DAYS, nextMonthStart } from './time';
 import type { Place } from './place';
@@ -16,6 +16,12 @@ import type { Cargo, Fare } from './trade';
 export interface Turret {
   readonly type: string;
   readonly weapons: readonly string[];
+  /**
+   * Das Magazin (2026-11-30): je Waffe in derselben Reihenfolge wie `weapons` die Raketen bzw.
+   * Ladungen, die ein Missile Rack oder Sandcaster schussbereit hält (höchstens 3, SR 41); bei Lasern 0.
+   * Fehlt es, ist jedes Magazin leer.
+   */
+  readonly loaded?: readonly number[];
 }
 
 /**
@@ -61,6 +67,9 @@ export interface Ship {
   readonly crew?: readonly CrewPost[];
   /** Die Turrets in der Reihenfolge der Hardpoints (2026-11-21g). */
   readonly turrets: readonly Turret[];
+  /** Der Munitionsvorrat an Bord (2026-11-30): Raketen und Sandladungen zum Nachladen; fehlt heißt 0. */
+  readonly missiles?: number;
+  readonly sand?: number;
   /** Schaden aus dem Raumkampf, bis zur Reparatur (2026-11-21h); fehlt ohne Schaden. */
   readonly damage?: ShipDamage;
   /** Wo es steht (2026-11-21): Welt, Feld oder Stadt; fehlt, solange es bei der Gruppe ist (alte Stände, gerade gekauft) oder an Bord. */
@@ -202,7 +211,7 @@ export const MAIL_TONS = 5;
 
 /** `/cargo`: die Tonnen aller nicht ausgeblendeten Ladungen, dazu 5 t bei einem Postvertrag (2026-11-27). */
 export function cargoOf(ship: Ship): number {
-  return (ship.hold ?? []).filter((c) => !c.retired).reduce((sum, c) => sum + c.tons, 0) + (ship.mailContract ? MAIL_TONS : 0);
+  return (ship.hold ?? []).filter((c) => !c.retired).reduce((sum, c) => sum + c.tons, 0) + (ship.mailContract ? MAIL_TONS : 0) + ammoTonsOf(ship);
 }
 
 /** Der freie Laderaum: Laderaum des Entwurfs minus Ladungen minus die Rümpfe der Beiboote im Laderaum. */
@@ -242,7 +251,44 @@ export function craftPurchaseBlocker(campaign: Campaign, design: string): string
  */
 /** Die Turrets ab Werft (2026-11-21g); ein Small Craft kommt mit seiner Bewaffnung, meist Lasern (2026-11-22). */
 export function designTurrets(design: string): Turret[] {
-  return shipDesignOf(design).turrets.map((t) => ({ type: t.type, weapons: [...t.weapons] }));
+  // Ab Werft sind die Magazine voll (⚑ 2026-11-30, der Patrol Cruiser mit seinen Racks).
+  return shipDesignOf(design).turrets.map((t) => withFullMagazines({ type: t.type, weapons: [...t.weapons] }));
+}
+
+/** Das Magazin je Waffe eines Turrets (2026-11-30): gespeichert oder leer. */
+export function loadedOf(turret: Turret): readonly number[] {
+  return turret.weapons.map((_, i) => turret.loaded?.[i] ?? 0);
+}
+
+/** Wie viele Raketen bzw. Ladungen eine Waffe schussbereit hält (SR 41: 3); Laser 0. */
+export function magazineOf(weapon: string): number {
+  return shipWeaponOf(weapon).magazine ?? 0;
+}
+
+/** Ein Turret mit vollen Magazinen. */
+export function withFullMagazines(turret: Turret): Turret {
+  const loaded = turret.weapons.map((w) => magazineOf(w));
+  return loaded.some((n) => n > 0) ? { ...turret, loaded } : { type: turret.type, weapons: turret.weapons };
+}
+
+/** Ein Turret mit diesem Magazin; ohne Munition fällt die Angabe weg. */
+export function withLoaded(turret: Turret, loaded: readonly number[]): Turret {
+  const { loaded: _l, ...rest } = turret;
+  void _l;
+  return loaded.some((n) => n > 0) ? { ...rest, loaded: turret.weapons.map((_, i) => loaded[i] ?? 0) } : rest;
+}
+
+/** Raketen und Ladungen im Vorrat zusammen (2026-11-30). */
+export function ammoStockOf(ship: Ship): number {
+  return (ship.missiles ?? 0) + (ship.sand ?? 0);
+}
+
+/** Wie viele Raketen bzw. Ladungen eine Tonne fasst: 50 kg je Stück (SR 33), ⚑ 20 je Tonne (2026-11-30). */
+export const AMMO_PER_TON = 20;
+
+/** Tonnen Laderaum, die der Munitionsvorrat belegt: je angefangene 20 Stück 1 t (⚑ 2026-11-30). */
+export function ammoTonsOf(ship: Ship): number {
+  return Math.ceil(ammoStockOf(ship) / AMMO_PER_TON);
 }
 
 /**
@@ -250,8 +296,8 @@ export function designTurrets(design: string): Turret[] {
  * Spielstände von davor haben keine; vor 2026-11-22 war kein Small Craft bewaffnet, eines ohne
  * Turrets bekommt die seines Entwurfs – beide bekommen die des Entwurfs.
  */
-export function storedTurrets(design: string, stored: readonly Turret[] | undefined): Turret[] {
-  if (stored !== undefined && !(stored.length === 0 && shipDesignOf(design).kind === 'smallCraft')) return stored.map((t) => ({ type: t.type, weapons: [...t.weapons] }));
+export function storedTurrets(design: string, stored: readonly { readonly type: string; readonly weapons: readonly string[]; readonly loaded?: readonly number[] | undefined }[] | undefined): Turret[] {
+  if (stored !== undefined && !(stored.length === 0 && shipDesignOf(design).kind === 'smallCraft')) return stored.map((t) => (t.loaded === undefined ? { type: t.type, weapons: [...t.weapons] } : withLoaded({ type: t.type, weapons: [...t.weapons] }, t.loaded)));
   return designTurrets(design);
 }
 

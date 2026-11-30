@@ -838,3 +838,25 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > ist.** Owner: „Das G sollte auf der Karte wandern, so dass man weiß, wo man an diesem Tag ist.“
 > Mitten in einem Flug ist der Ort der Fahrt das Feld unter dem Fluggerät auf dem Großkreis, nicht
 > mehr der Start. Regeln in [`logistik.md`](logistik.md) unter *Fahrt*.
+
+> Am 30. November 2026 freigegeben (Kennzeichen **2026-11-30**; Owner: „Freigegeben, bau es ein“; ECM 7+ wie in den SR, Munition nach SR 33): **Raumkampf, Stufe 3: Raketen und Sand.**
+> Raketen und Sandwolken werden Einheiten (`SpaceUnit.kind` mit `UnitKind`, `target`, `own`,
+> `launchedRound`, `burn`, `sandCrossed`, `interceptKm`, `interceptSpeed`, `/contact`); Hardpoints
+> starten einmal je Raumrunde (`launchedTurrets`). Magazine an den Turrets (`Turret.loaded`, bei
+> fremden Schiffen `SpaceUnit.loaded`), Vorrat am Schiff (`Ship.missiles`, `Ship.sand`), Kauf in der
+> Werft (`ShipWeapon.magazine`, `.ammoPrice`, `ShipCost` ammunition). Neue Logeinträge
+> `OrdnanceLaunch` und `MissileStrike`; `SpaceAttack` bekommt `sand` und `antiMissile`. Regeln in
+> [`raum.md`](raum.md) unter *Raumkampf, Stufe 3*; Ausschnitt
+> [`changes/2026-11-30-raketen-und-sand.png`](../changes/2026-11-30-raketen-und-sand.png).
+> Gebaut am 30. November 2026 (`model/ordnance.ts`). Im Code heißt die Art eines Starts
+> `OrdnanceLaunch.ordnance`, weil `kind` die Art des Logeintrags ist, und das Ziel einer Rakete ist
+> der Schlüssel der Ziel-Einheit (Id ihres Schiffs, bei fremden ihr Name), wie `party` die Id des Schiffs.
+
+> Am 30. November 2026 auf Wunsch des Owners, ohne Änderung am Bild: **Laser auf Raketen.** Owner:
+> „Raketen angreifen mit Laser kannst du aber auch gleich mit bauen.“ Eine fremde Rakete kann Ziel der
+> Hardpoints sein; ein Treffer zerstört sie. Regel in [`raum.md`](raum.md) unter *Raumkampf, Stufe 3*.
+
+> Wartet auf Freigabe (Kennzeichen **2026-11-30b**): **Bewaffnung fremder Schiffe.** Ein fremdes
+> Schiff hält seine Turrets an der Einheit (`SpaceUnit.turrets`), gewürfelt beim Auftauchen;
+> `SpaceUnit.loaded` entfällt. Regeln in [`raum.md`](raum.md) unter *Bewaffnung fremder Schiffe*;
+> Ausschnitt [`changes/2026-11-30b-bewaffnung-fremder-schiffe.png`](../changes/2026-11-30b-bewaffnung-fremder-schiffe.png).

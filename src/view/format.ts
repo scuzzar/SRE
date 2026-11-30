@@ -1,4 +1,4 @@
-import type { AttackItem, CardItem, CardView, CheckItem, DamageItem, DmPart, EncounterEndItem, ButcheringItem, EventItem, JourneyItem, LogItem, MonthEndItem, TripDayItem, PatronItem, RecoveryItem, RumorItem, SaveItem, TaskItem, SpaceAttackItem, DamageControlItem, ShipRepairItem } from '../controller';
+import type { AttackItem, CardItem, CardView, CheckItem, DamageItem, DmPart, EncounterEndItem, ButcheringItem, EventItem, JourneyItem, LogItem, MonthEndItem, TripDayItem, PatronItem, RecoveryItem, RumorItem, SaveItem, TaskItem, SpaceAttackItem, DamageControlItem, MissileStrikeItem, ShipRepairItem } from '../controller';
 import type { Answer, ArmorClass, AttackKind, BookingKind, ShipCost, ShipIncome, MissionState, NpcRole, RecoveryKind, WoundState, Characteristic, ItemKind, MapDirection, MapIcon, PathKind, Range, Scatter } from '../model';
 
 // Reine Darstellung: Schreibweisen, die keine Regel sind.
@@ -94,6 +94,7 @@ export const shipCostText: Record<ShipCost, string> = {
   lifeSupport: 'Schiff · Lebenserhaltung',
   armament: 'Schiff · Bewaffnung',
   software: 'Schiff · Software',
+  ammunition: 'Schiff · Munition',
   repair: 'Schiff · Reparatur',
   goods: 'Schiff · Wareneinkauf',
   handling: 'Schiff · Teilkaufgebühr',
@@ -412,6 +413,10 @@ export function resultLine(item: LogItem): { head: string; rest: string } {
       return { head: `${item.attacker} → ${item.target}: ${item.hit ? 'Treffer' : 'daneben'}`, rest: spaceAttackDetail(item) };
     case 'damageControl':
       return { head: `Schadenskontrolle · ${damageControlTitle(item)}`, rest: damageControlDetail(item) };
+    case 'ordnanceLaunch':
+      return { head: item.head, rest: `Runde ${item.round}` };
+    case 'missileStrike':
+      return { head: missileStrikeTitle(item), rest: item.detail };
     case 'shipRepair':
       return { head: `Reparatur · ${shipRepairTitle(item)}`, rest: shipRepairDetail(item) };
     case 'spaceBattleEnd':
@@ -443,6 +448,11 @@ export function encounterEndText(item: EncounterEndItem): string {
 export function spaceAttackDetail(item: SpaceAttackItem): string {
   const parts = item.parts.map((p) => ` ${p.dm > 0 ? '+' : '−'} ${Math.abs(p.dm)} (${p.label})`).join('');
   return `Runde ${item.round} · ${item.weapon} (Turret ${item.turret + 1}): ${item.dice[0]} + ${item.dice[1]}${parts} = ${item.total}, 8+ nötig${item.hits.length > 0 ? ` · ${item.hits.join(', ')}` : ''}`;
+}
+
+/** Die Kopfzeile eines Raketentreffers (2026-11-30): „Rakete 1 · Yacht → Pirat: 4 Treffer“. */
+export function missileStrikeTitle(item: MissileStrikeItem): string {
+  return `${item.attacker} → ${item.target}: ${item.stopped ? 'aufgehalten' : item.hitCount === 0 ? 'ohne Treffer' : `${item.hitCount} ${item.hitCount === 1 ? 'Treffer' : 'Treffer'}`}`;
 }
 
 /** Die Kopfzeile einer Schadenskontrolle: „Free Trader: Maneuver geflickt“ (2026-11-22d). */

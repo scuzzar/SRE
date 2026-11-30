@@ -21,6 +21,10 @@ export const TARGET_PROGRAM = 'target';
 export const AUTO_EVADE_PROGRAM = 'auto-evade';
 export const RETURN_FIRE_PROGRAM = 'return-fire';
 export const GUNNER_PROGRAM = 'gunner-interact';
+/** Raketen und Sand (2026-11-30): Launch zum Starten, Anti-Missile und ECM zur Abwehr. */
+export const LAUNCH_PROGRAM = 'launch';
+export const ANTI_MISSILE_PROGRAM = 'anti-missile';
+export const ECM_PROGRAM = 'ecm';
 
 /**
  * Die Programme, die in Stufe 2b schon wirken (Owner, 22. November 2026): Predict, Gunner
@@ -28,7 +32,7 @@ export const GUNNER_PROGRAM = 'gunner-interact';
  * Multi-Target, Launch, Double Fire, Anti-Missile und ECM folgen mit Stufe 3 und später, Jump
  * und Navigation prüft der Sprung noch nicht.
  */
-export const EFFECTS_2B = ['predict-1', 'predict-2', 'predict-3', 'predict-4', 'predict-5', 'gunner-interact', 'maneuver-evade-1', 'maneuver-evade-2', 'maneuver-evade-3', 'maneuver-evade-4', 'maneuver-evade-5', 'maneuver-evade-6', 'auto-evade', 'return-fire', THRUST_PROGRAM, TARGET_PROGRAM] as const;
+export const EFFECTS_2B = ['predict-1', 'predict-2', 'predict-3', 'predict-4', 'predict-5', 'gunner-interact', 'maneuver-evade-1', 'maneuver-evade-2', 'maneuver-evade-3', 'maneuver-evade-4', 'maneuver-evade-5', 'maneuver-evade-6', 'auto-evade', 'return-fire', THRUST_PROGRAM, TARGET_PROGRAM, LAUNCH_PROGRAM, ANTI_MISSILE_PROGRAM, ECM_PROGRAM] as const;
 
 /** Passt eine gespeicherte Verteilung zu den Ablagen des Rechners? Prüft beim Lesen (23. November 2026). */
 export function slotsFit(computer: ComputerModel | undefined, programs: readonly ShipSoftware[]): boolean {
@@ -88,6 +92,21 @@ export function hasThrust(ship: Ship): boolean {
 /** Dürfen die Turrets feuern? Ohne *Target* in der CPU nicht; ein Schiff ohne Turret braucht es nicht. */
 export function hasTarget(ship: Ship): boolean {
   return computerOf(ship) === undefined || ship.turrets.length === 0 || runs(ship, TARGET_PROGRAM);
+}
+
+/** Darf das Schiff Raketen und Sand starten? Launch und Target in der CPU (SR 38–39); ein Small Craft ohne Rechner ⚑ ohne Programme (2026-11-30). */
+export function canLaunch(ship: Ship): boolean {
+  return computerOf(ship) === undefined || (runs(ship, LAUNCH_PROGRAM) && runs(ship, TARGET_PROGRAM));
+}
+
+/** Läuft Anti-Missile (SR 40, 2026-11-30)? */
+export function antiMissile(ship: Ship): boolean {
+  return computerOf(ship) !== undefined && runs(ship, ANTI_MISSILE_PROGRAM);
+}
+
+/** Läuft ECM (SR 38, 2026-11-30)? */
+export function jams(ship: Ship): boolean {
+  return computerOf(ship) !== undefined && runs(ship, ECM_PROGRAM);
 }
 
 /** Was von den Pflichtprogrammen in der CPU fehlt; leer, wenn das Schiff fliegen und feuern darf. */

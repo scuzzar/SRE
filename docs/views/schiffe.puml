@@ -102,6 +102,8 @@ hide <<browser>> stereotype
     inOrbit: boolean
     inHold: boolean
     mailContract: boolean
+    missiles: number
+    sand: number
   }
   enum ShipCost <<value>> $schiffe {
     price
@@ -112,6 +114,7 @@ hide <<browser>> stereotype
     armament
     repair
     software
+    ammunition
     goods
     handling
     broker
@@ -145,6 +148,7 @@ hide <<browser>> stereotype
     rating: number
   }
   class Turret $schiffe {
+    loaded: number [*]
   }
   class DesignTurret <<reference>> $schiffe {
   }
@@ -157,6 +161,8 @@ hide <<browser>> stereotype
   class ShipWeapon <<reference>> $schiffe {
     name: string
     price: number
+    magazine: number [0..1]
+    ammoPrice: number [0..1]
   }
   class ShipDesign <<reference>> $schiffe {
     code: string
@@ -293,6 +299,7 @@ LogEntry <|-- ShipRepair
 ShipRepair --> HitZone
 ShipRepair "*" --> "1" Ship : ship
 ShipRepair "*" --> "1" Character : by
+SpaceUnit "1" *-$newArrow("2026-11-30b")- "0..*" Turret : turrets {ordered}
 Skimming "*" --> "1" Ship : ship
 Gain "*" --> "0..1" ShipDesign : ship
 DeckPlan "*" --> "1" ShipDesign : design
@@ -331,4 +338,5 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
+class SpaceUnit #line:d0021b;line.bold
 @enduml

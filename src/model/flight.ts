@@ -11,6 +11,7 @@ import { chooseLanding, needsLanding, shipArrives, shipDepartureBlocker } from '
 import type { Random } from './ports';
 import { battleRunning, breakOffBattle, checkDamage, foesControlDamage, foesFire, foesWillFire, planFoe, settleBattle, unitMaxG, type Intent, type ShipDamage } from './space-combat';
 import { worldPlace } from './place';
+import { clearOrdnance, moveOrdnance, patchUnit, resolveOrdnance, foesLaunch } from './ordnance';
 
 // Systemflug (Domänenmodell 2026-11-18c, Stufe 1 des Raumkampfs; Konzept: docs/konzept-raumkampf.md).
 // Gerechnet wird in km und Sekunden, in der Ebene, die Welt in der Mitte.
@@ -27,8 +28,34 @@ export interface TrackPoint {
   readonly velocity: Vec;
 }
 
-/** Was sich auf der Raumkarte frei bewegt: eigene Schiffe und Small Craft, und fremde Schiffe (Domänenmodell: `SpaceUnit`). */
+/** Art einer Einheit (Domänenmodell 2026-11-30, `UnitKind`): Schiff oder Small Craft, Rakete, Sandwolke. */
+export type UnitKind = 'vessel' | 'missile' | 'sand';
+export const unitKinds = ['vessel', 'missile', 'sand'] as const;
+
+/** Was sich auf der Raumkarte frei bewegt: eigene Schiffe und Small Craft, fremde Schiffe, Raketen und Sandwolken (Domänenmodell: `SpaceUnit`). */
 export interface SpaceUnit {
+  /** Rakete oder Sandwolke (2026-11-30); fehlt bei Schiffen und Small Craft (`vessel`). */
+  readonly kind?: Exclude<UnitKind, 'vessel'>;
+  /**
+   * Das Ziel einer Rakete (Domänenmodell: Pfeil `target`, 2026-11-30): der Schlüssel der Ziel-Einheit
+   * (`unitKey`: Id ihres Schiffs, bei fremden ihr Name).
+   */
+  readonly target?: string;
+  /** Rakete oder Sandwolke der Gruppe (2026-11-30); gespeichert nur, wenn wahr. */
+  readonly own?: boolean;
+  /** Die Raumrunde des Starts (2026-11-30). */
+  readonly launchedRound?: number;
+  /** Die übrigen G-Runden einer Rakete (2026-11-30); 0 ist Brennschluss. */
+  readonly burn?: number;
+  /** Angefangene 2.500 km, die die Rakete in der letzten Bewegung durch fremden Sand flog (2026-11-30). */
+  readonly sandCrossed?: number;
+  /** Abgefangen (2026-11-30): nächste Annäherung ans Ziel in km und Relativgeschwindigkeit dort in km/s. */
+  readonly interceptKm?: number;
+  readonly interceptSpeed?: number;
+  /** Die Hardpoints, die in dieser Raumrunde schon Raketen oder Sand gestartet oder nachgeladen haben (2026-11-30). */
+  readonly launchedTurrets?: readonly number[];
+  /** Das Magazin eines fremden Schiffs (2026-11-30): je Waffe der Turrets seines Entwurfs, der Reihe nach. */
+  readonly loaded?: readonly number[];
   /** Das Schiff oder Small Craft der Kampagne; fehlt bei einem fremden Schiff (2026-11-21h). */
   readonly ship?: string;
   /** Fremdes Schiff: Standardentwurf, Name, Absicht (fehlt beim Wrack) und Schaden (2026-11-21h). */
@@ -237,6 +264,25 @@ export function jumpLimitsOf(hex: World): readonly number[] {
 /** `/maxG`: die G des Maneuver Drive des Schiffs, nach dem Schaden (2026-11-21h). */
 export function maxGOf(campaign: Campaign, unit: SpaceUnit): number {
   return unitMaxG(campaign, unit);
+}
+
+/** Ein Schiff oder Small Craft, keine Rakete und keine Sandwolke (2026-11-30). */
+export function isVessel(unit: SpaceUnit): boolean {
+  return unit.kind === undefined;
+}
+
+/** Der Schlüssel einer Einheit, auf den eine Rakete zielt (2026-11-30): die Id ihres Schiffs, sonst ihr Name. */
+export function unitKey(unit: SpaceUnit): string {
+  return unit.ship ?? unit.name ?? '';
+}
+
+/**
+ * Fügt ein Schiff zu den Einheiten hinzu (2026-11-30): vor die erste Rakete oder Sandwolke, damit
+ * Schiffe immer vorn stehen; das Blatt zählt die Einheiten nach ihrer Stelle.
+ */
+export function withVessel(units: readonly SpaceUnit[], unit: SpaceUnit): readonly SpaceUnit[] {
+  const at = units.findIndex((u) => !isVessel(u));
+  return at < 0 ? [...units, unit] : [...units.slice(0, at), unit, ...units.slice(at)];
 }
 
 /** Die Stelle der Einheit der Gruppe in `units` (2026-11-21b); von ihr aus wird im Raumkampf gefeuert, auf sie zielen fremde Schiffe. */
@@ -625,12 +671,18 @@ export function runRound(campaign: Campaign, clock: Clock, random?: Random, ever
     const maxG = maxGOf(campaign, unit);
     runs = runs.map((r, k) => (k === home.index ? propagate(scene, unit, thrustToward(scene, unit, target, t, maxG), ROUND_STEPS, ROUND_STEPS, t, maxG, unit.ship === flight.party, streamlinedOf(campaign, unit)) : r));
   }
+  // Raketen lenken sich auf den Ort, an dem ihr Ziel nach dieser Bewegung steht; Sand treibt (2026-11-30).
+  const ordnance = moveOrdnance(campaign, scene, t, runs);
+  runs = [...ordnance.runs];
   const units = flight.units.map((u, i): SpaceUnit => {
     const end = runs[i]!.at(-1)!;
-    // Die Bewegung leert den Schub; in der neuen Feuerphase darf jede Einheit wieder feuern (2026-11-21i).
+    // Die Bewegung leert den Schub; in der neuen Feuerphase darf jede Einheit wieder feuern (2026-11-21i)
+    // und jeder Hardpoint wieder starten (2026-11-30).
     const rest = without(u, 'thrust');
     const crashed = end.crashed || (u.ship === undefined && end.landedOn !== undefined);
-    return { ...rest, firedTurrets: [], returned: false, position: end.position, velocity: end.velocity, crashed, track: [...u.track, { position: u.position, velocity: u.velocity }] };
+    const moved = { ...rest, position: end.position, velocity: end.velocity, crashed, track: [...u.track, { position: u.position, velocity: u.velocity }] };
+    if (!isVessel(u)) return patchUnit(moved, ordnance.patches.get(i));
+    return { ...without(moved, 'launchedTurrets'), firedTurrets: [], returned: false };
   });
   // Im Raumkampf (2026-11-23) bleibt die Raumrunde stehen: erst die Schubphase, dann das Feuer,
   // und „End Turn“ rückt sie weiter. Ohne Raumkampf ist die Runde mit der Bewegung zu Ende.
@@ -665,6 +717,12 @@ export function runRound(campaign: Campaign, clock: Clock, random?: Random, ever
     if (random === undefined) throw new DomainError('Für das Feuer braucht es Würfel.');
     result = foesFire(result, random, clock);
   }
+  // Ohne Raumkampf (etwa gegen ein Wrack) zünden abfangende Raketen gleich nach der Bewegung (2026-11-30).
+  if (!battle && activeFlight(result).units.some((u) => u.kind === 'missile' && u.interceptKm !== undefined)) {
+    if (random === undefined) throw new DomainError('Für die Raketen braucht es Würfel.');
+    result = resolveOrdnance(result, random, clock);
+  }
+  if (!battle) result = clearOrdnance(result);
   const settled = settleBattle(result, clock);
   if (settled.lost) return { campaign: settled.campaign, frames, lost: true, ...note };
   return { campaign: settled.campaign, frames, ...(runs.some((r) => r.at(-1)!.skims) ? { skimmed: true } : {}), ...note };
@@ -681,12 +739,15 @@ export function endFirePhase(campaign: Campaign, clock: Clock, random: Random): 
   if (phaseOf(activeFlight(campaign)) !== 'fire') throw new DomainError('Erst die Bewegung dieser Raumrunde, dann „End Turn“.');
   let result = campaign;
   if (foesWillFire(result)) result = foesFire(result, random, clock);
+  // Raketen (2026-11-30): Anti-Missile, ECM, Sand und Detonation; danach starten die fremden Schiffe.
+  result = resolveOrdnance(result, random, clock);
+  if (activeFlight(result).units[partyIndexOf(activeFlight(result))] !== undefined) result = foesLaunch(result, clock);
   // Schiffsbetrieb (Phase 6, 2026-11-22d): Die fremden Schiffe versuchen die Schadenskontrolle.
   result = foesControlDamage(result, random, clock);
   const settled = settleBattle(result, clock);
   if (settled.lost) return { campaign: settled.campaign, frames: [], lost: true };
   const now = activeFlight(settled.campaign);
-  return { campaign: { ...settled.campaign, flight: { ...now, round: now.round + 1, phase: 'thrust' } }, frames: [] };
+  return { campaign: clearOrdnance({ ...settled.campaign, flight: { ...now, round: now.round + 1, phase: 'thrust' } }), frames: [] };
 }
 
 /** Die Orte aller Einheiten alle `every` Schritte, für die Wiedergabe. */
@@ -950,7 +1011,7 @@ export function launchCraft(campaign: Campaign, id: string): Campaign {
   if (!launchableCraft(campaign).some((c) => c.id === id)) throw new DomainError('Dieses Beiboot lässt sich jetzt nicht aussetzen.');
   const mother = flight.units.find((u) => u.ship === flight.party)!;
   const unit: SpaceUnit = { ship: id, position: mother.position, velocity: mother.velocity, crashed: false, track: mother.track };
-  return { ...changeShip(campaign, id, (s) => without(s, 'aboard')), flight: { ...flight, party: id, units: [...flight.units, unit] } };
+  return { ...changeShip(campaign, id, (s) => without(s, 'aboard')), flight: { ...flight, party: id, units: withVessel(flight.units, unit) } };
 }
 
 /** Die Small Craft im Flug, die jetzt andocken können. */
@@ -1032,7 +1093,16 @@ export function checkFlight(campaign: Campaign, flight: SystemFlight): void {
   if (!flight.units.some((u) => u.ship === flight.party)) throw new DomainError('Die Gruppe sitzt in keiner Einheit des Systemflugs.');
   const own = flight.units.flatMap((u) => (u.ship === undefined ? [] : [u.ship]));
   if (new Set(own).size !== own.length) throw new DomainError('Ein Schiff fliegt doppelt im Systemflug.');
+  const firstOrdnance = flight.units.findIndex((u) => !isVessel(u));
+  if (firstOrdnance >= 0 && flight.units.slice(firstOrdnance).some(isVessel)) throw new DomainError('Raketen und Sandwolken stehen hinter den Schiffen.');
   for (const unit of flight.units) {
+    // Raketen und Sandwolken (2026-11-30): ohne Schiff und Entwurf, mit der Raumrunde des Starts.
+    if (!isVessel(unit)) {
+      if (unit.ship !== undefined || unit.design !== undefined || unit.name === undefined || unit.launchedRound === undefined) throw new DomainError('Eine Rakete oder Sandwolke hat einen Namen und eine Raumrunde des Starts, aber kein Schiff.');
+      if (unit.kind === 'missile' && (unit.target === undefined || unit.burn === undefined)) throw new DomainError('Eine Rakete hat ein Ziel und G-Runden.');
+      if (unit.track.length !== flight.round - 1 + (phaseOf(flight) === 'fire' ? 1 : 0)) throw new DomainError('Die Spur einer Einheit passt nicht zur Raumrunde.');
+      continue;
+    }
     // Eigene Einheiten haben ein Schiff, fremde einen Entwurf (2026-11-21h).
     if ((unit.ship === undefined) === (unit.design === undefined)) throw new DomainError('Eine Einheit ist entweder ein eigenes Schiff oder ein fremdes mit Entwurf.');
     if (unit.design !== undefined) shipDesignOf(unit.design);

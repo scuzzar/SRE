@@ -106,6 +106,8 @@ export interface ShotEffect {
   readonly target: string;
   readonly hit: boolean;
   readonly hits: readonly string[];
+  /** Ein Raketentreffer (2026-11-30): kein Strahl, nur der Blitz im Ziel. */
+  readonly missile?: boolean;
 }
 
 /** Wie lange ein Schuss auf der Karte zu sehen ist, in ms: Strahl, Blitz, aufsteigender Text. */
@@ -400,19 +402,77 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
         seen.current.set(unit.name, at);
       }
 
+      // Raketen und Sandwolken (2026-11-30): eine Wolke als zarter Kreis in echter Größe, eine Rakete
+      // als kleine Raute mit ihrer Spur in dieser Runde; eigene in der Farbe der Gruppe, fremde rot.
+      for (const o of flight?.ordnance ?? []) {
+        let at: Point = o.position;
+        if (playing && flight?.run) {
+          const frames = flight.run.frames;
+          const k = progress * (frames.length - 1);
+          const i = Math.min(frames.length - 1, Math.floor(k));
+          const j = Math.min(frames.length - 1, i + 1);
+          const a = frames[i]?.[o.index];
+          const b = frames[j]?.[o.index];
+          if (a && b) {
+            at = { x: a.x + (b.x - a.x) * (k - i), y: a.y + (b.y - a.y) * (k - i) };
+            path([...frames.slice(0, i + 1).map((f) => f[o.index]!), at], o.own ? mitDeckkraft(FARBTAFEL.weltGlobus, 0.45) : mitDeckkraft(FARBTAFEL.statusFeind, 0.45), 1);
+          }
+        }
+        const tone = o.own ? OWN : FOE;
+        if (o.kind === 'sand') {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(sx(at.x), sy(at.y), Math.max(5, o.radius * cam.scale), 0, 2 * Math.PI);
+          ctx.fillStyle = mitDeckkraft(o.own ? FARBTAFEL.weltGlobus : FARBTAFEL.statusFeind, 0.12);
+          ctx.fill();
+          ctx.setLineDash([2, 4]);
+          ctx.strokeStyle = mitDeckkraft(o.own ? FARBTAFEL.weltGlobus : FARBTAFEL.statusFeind, 0.5);
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          ctx.save();
+          ctx.translate(sx(at.x), sy(at.y));
+          ctx.beginPath();
+          ctx.moveTo(0, -4.5);
+          ctx.lineTo(4.5, 0);
+          ctx.lineTo(0, 4.5);
+          ctx.lineTo(-4.5, 0);
+          ctx.closePath();
+          ctx.fillStyle = tone;
+          ctx.fill();
+          ctx.restore();
+          // Das gewählte Ziel der Laser (2026-11-30): ein roter Ring wie beim fremden Schiff.
+          if (flight?.target === o.index) {
+            ctx.beginPath();
+            ctx.arc(sx(at.x), sy(at.y), 11, 0, Math.PI * 2);
+            ctx.strokeStyle = FOE;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          }
+          if (!playing) {
+            ctx.fillStyle = tone;
+            ctx.font = '10px system-ui, sans-serif';
+            ctx.fillText(o.name.split(' · ')[0]!, sx(at.x) + 7, sy(at.y) - 6);
+            ctx.font = '11px system-ui, sans-serif';
+          }
+        }
+        seen.current.set(o.name, at);
+      }
+
       // Laserschüsse (2026-11-21i): Strahl vom Schützen, ein Treffer endet mit Blitz im Ziel, ein
       // Fehlschuss zischt daneben vorbei; die getroffenen Komponenten steigen als Text auf.
       shots.current = shots.current.filter((s) => now - s.start < SHOT_MS);
       for (const { effect, start } of shots.current) {
-        const from = seen.current.get(effect.attacker);
         const to = seen.current.get(effect.target);
+        const from = effect.missile ? to : seen.current.get(effect.attacker);
         if (!from || !to) continue;
         const k = now - start;
         const ax = sx(from.x);
         const ay = sy(from.y);
         let bx = sx(to.x);
         let by = sy(to.y);
-        if (!effect.hit) {
+        if (!effect.hit && !effect.missile) {
           // Vorbei: seitlich versetzt und ein Stück weiter als das Ziel.
           const dx = bx - ax;
           const dy = by - ay;
@@ -420,7 +480,7 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
           bx += (dx / len) * 60 + (-dy / len) * 22;
           by += (dy / len) * 60 + (dx / len) * 22;
         }
-        if (k < 700) {
+        if (k < 700 && !effect.missile) {
           const grow = Math.min(1, k / 180);
           const fade = k < 350 ? 1 : 1 - (k - 350) / 350;
           ctx.save();
@@ -503,7 +563,7 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
   };
 
   /** Das fremde Schiff unter dem Finger (2026-11-23): ein Tipp darauf wählt es als Ziel der Hardpoints. */
-  const foeAt = (x: number, y: number): SpaceUnitView | undefined => {
+  const foeAt = (x: number, y: number): number | undefined => {
     const el = canvas.current;
     const cam = camera.current;
     const flight = latest.current.flight;
@@ -516,7 +576,15 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
       const d = Math.hypot(x - (w / 2 + (unit.position.x - cam.cx) * cam.scale), y - (h / 2 - (unit.position.y - cam.cy) * cam.scale));
       if (d <= 22 && (!best || d < best.d)) best = { unit, d };
     }
-    return best?.unit;
+    if (best) return best.unit.index;
+    // Eine fremde Rakete unter dem Finger wird ebenso Ziel der Laser (2026-11-30).
+    let missile: { index: number; d: number } | undefined;
+    for (const o of flight.ordnance) {
+      if (o.kind !== 'missile' || o.own) continue;
+      const d = Math.hypot(x - (w / 2 + (o.position.x - cam.cx) * cam.scale), y - (h / 2 - (o.position.y - cam.cy) * cam.scale));
+      if (d <= 18 && (!missile || d < missile.d)) missile = { index: o.index, d };
+    }
+    return missile?.index;
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
@@ -528,8 +596,8 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
     if (pointers.current.size === 1) {
       const foe = foeAt(p.x, p.y);
       const unit = unitAt(p.x, p.y);
-      if (foe) {
-        game.spaceTarget(foe.index);
+      if (foe !== undefined) {
+        game.spaceTarget(foe);
         drag.current = { kind: 'pan', x: p.x, y: p.y, cx: cam.cx, cy: cam.cy };
       } else if (unit && latest.current.flight?.phase !== 'fire') {
         drag.current = { kind: 'thrust', unit: unit.index };

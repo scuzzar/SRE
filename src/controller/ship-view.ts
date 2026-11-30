@@ -41,6 +41,9 @@ import {
   flightStartBlocker,
   launchWorld,
   armamentBlocker,
+  ammoBlocker,
+  weaponOfAmmo,
+  loadedOf,
   shipyardBlocker,
   placePortOf,
   purchaseBlocker,
@@ -351,6 +354,12 @@ export interface ShipView {
         /** Die Turrets in der Reihenfolge der Hardpoints; warum gerade nicht umgerüstet werden kann (`undefined`: es geht). */
         readonly turrets: readonly TurretRow[];
         readonly armamentBlocker: string | undefined;
+        /**
+         * Munition (2026-11-30): je Art schussbereit in den Magazinen, im Vorrat, Preis je Stück und
+         * warum sich 1 bzw. 3 Stück gerade nicht kaufen lassen; fehlt, wenn das Schiff weder Racks noch
+         * Sandcaster noch Vorrat hat.
+         */
+        readonly ammo: readonly { readonly kind: 'missile' | 'sand'; readonly name: string; readonly ready: number; readonly stock: number; readonly price: number; readonly blockers: readonly [string | undefined, string | undefined] }[] | undefined;
         /** Warum das Schiff gerade nicht ausgeblendet werden kann (`undefined`: es geht). */
         readonly retireBlocker: string | undefined;
         /** Warum die Werft gerade nicht reparieren kann (`undefined`: es geht). */
@@ -562,6 +571,16 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
               return { typeId: kind.id, typeName: kind.name, slots: kind.slots, weapons: t.weapons.map((w) => ({ id: w, name: shipWeaponOf(w).name })) };
             }),
             armamentBlocker: armamentBlocker(campaign),
+            ammo: (() => {
+              const rows = (['missile', 'sand'] as const).flatMap((kind) => {
+                const weapon = weaponOfAmmo(kind);
+                const ready = ship.turrets.reduce((n, t) => n + loadedOf(t).reduce((m, x, k) => m + (t.weapons[k] === weapon ? x : 0), 0), 0);
+                const stock = kind === 'missile' ? (ship.missiles ?? 0) : (ship.sand ?? 0);
+                if (!ship.turrets.some((t) => t.weapons.includes(weapon)) && stock === 0) return [];
+                return [{ kind, name: kind === 'missile' ? 'Raketen' : 'Sandladungen', ready, stock, price: shipWeaponOf(weapon).ammoPrice ?? 0, blockers: [ammoBlocker(campaign, kind, 1), ammoBlocker(campaign, kind, 3)] as const }];
+              });
+              return rows.length === 0 ? undefined : rows;
+            })(),
             retireBlocker: retireShipBlocker(campaign),
             repairBlocker: shipyardBlocker(campaign)?.replace('umgerüstet', 'repariert').replace('Umrüsten', 'Reparieren'),
             craftWeapons: isSmallCraft(ship) ? weaponsLine(ship) : undefined,
