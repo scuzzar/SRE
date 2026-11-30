@@ -226,7 +226,8 @@ test('Werft: die Kasse sagt, wenn sie nicht reicht, und der Kurzdialog baut eine
   // Eingebaut: der Dialog ist zu, der Hardpoint ist voll, die Kasse hat sich geändert.
   await expect(fill).toHaveCount(0);
   await expect(yard.getByRole('button', { name: 'Pulse Laser in Hardpoint 1 ausbauen' })).toBeVisible();
-  await expect(yard.locator('.yard-hp-n')).toHaveText('2/2');
+  // Die erste Karte ist das Schiff; darunter steht seit 2026-11-30 die Bewaffnung des Beiboots.
+  await expect(yard.locator('.yard-hp-n').first()).toHaveText('2/2');
   // 1.005.000 weniger die 500.000 für den Pulse Laser; ab Cr 200.000 zeigt die Kachel MCr.
   await expect(funds).toContainText(/MCr 0,5\d/);
 });
