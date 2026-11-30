@@ -90,6 +90,7 @@ describe('Reparatur außerhalb des Kampfs (2026-11-27d)', () => {
     expect(shipOf(fixed)!.damage).toEqual({ hits: ['hull'], turretsOut: [] });
     expect(fundsOf(fixed)).toBe(fundsOf(c) - 1_100_000);
     expect(fixed.bookings.at(-1)).toMatchObject({ shipCost: 'repair', amount: -1_100_000 });
-    expect(() => repairSelected(noYard(c), [{ ship, at: 0 }], clock)).toThrow(/Werft/);
+    // Ohne Werft repariert sie trotzdem (Owner, 30. November 2026); das Blatt zeigt ein Banner.
+    expect(shipOf(repairSelected(noYard(c), [{ ship, at: 0 }], clock))!.damage!.hits).toHaveLength(2);
   });
 });

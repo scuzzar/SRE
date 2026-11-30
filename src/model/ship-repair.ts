@@ -189,8 +189,7 @@ export function repairSelected(campaign: Campaign, refs: readonly HitRef[], cloc
   const ship = shipOf(campaign);
   if (ship === undefined) throw new DomainError('Die Gruppe hat kein Schiff.');
   if (refs.length === 0) throw new DomainError('Kein Treffer ausgewählt.');
-  const blocker = shipyardBlocker(campaign);
-  if (blocker) throw new DomainError(blocker.replace('umgerüstet', 'repariert').replace('Umrüsten', 'Reparieren'));
+  // Ohne Werft repariert sie trotzdem; das Blatt zeigt den Grund als Banner (Owner, 30. November 2026).
   const unique = [...new Map(refs.map((r) => [`${r.ship}-${r.at}`, r])).values()];
   const cost = selectedRepairCost(campaign, unique);
   if (cost > fundsOf(campaign)) throw new DomainError(`Die Reparatur kostet Cr ${cost.toLocaleString('de-DE')}, in der Kasse ist Cr ${fundsOf(campaign).toLocaleString('de-DE')}.`);

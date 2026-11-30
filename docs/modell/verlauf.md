@@ -883,3 +883,7 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Owner: „Auch der Kauf von Software und von Schiffen sollte immer möglich sein, aber mit kleinem
 > Banner im Blatt, falls es eigentlich nicht geht.“ Die Sperre *Wo gekauft wird* (2026-11-28) und die
 > Werft-Sperre beim Software-Kauf werden zu Hinweisen. Regeln in [`schiffe.md`](schiffe.md).
+
+> Am 30. November 2026 auf Wunsch des Owners, ohne Änderung am Bild: **Umrüsten, Munition und
+> Reparatur überall, mit Banner.** Owner: „Ja.“ (auf die Frage, ob auch diese wie der Kauf gehen
+> sollen). Die Werft-Sperre wird zum Hinweis `yardWarning`. Regeln in [`schiffe.md`](schiffe.md).

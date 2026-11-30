@@ -485,8 +485,10 @@ Kauf in [`modell/schiffe.md`](modell/schiffe.md) unter *Erwerb*.
   im Systemflug, Raumhafen B für ein Schiff mit Jump Drive), wird trotzdem gekauft; oben im Reiter
   bzw. in der Software-Werft steht dann ein **kleines Banner** „Eigentlich nicht erlaubt: … Kaufen geht
   trotzdem.“ (13 px, Strich links in `--status-warnung`). Nichts wird gedimmt oder gesperrt. Betrifft
-  der Grund nur einzelne Zeilen, steht er unter der Zeile. Gilt für Schiffe, Small Craft und Software;
-  Umrüsten, Munition und Reparatur sperrt weiter der Sperrhinweis.
+  der Grund nur einzelne Zeilen, steht er unter der Zeile. Gilt für Schiffe, Small Craft, Software,
+  Umrüsten, Munition und die Reparatur durch die Werft (auf der Detailseite Schaden steht der Knopf
+  „Werft · …“ dann immer, außerhalb einer Werft als Nebenknopf). Den Sperrhinweis gibt es nur noch für
+  echte Sperren (kein Schiff, Verkauf).
 - **Sperrhinweis**: Geht in einem Reiter gerade nichts, steht der Grund einmal oben in voller
   Schriftgröße (Fläche `--panel`, links ein Strich in `--accent`), nicht klein und grau und nicht in
   jeder Zeile. Alles darunter bleibt stehen, ist auf **35 %** gedimmt und gesperrt. Das ergänzt

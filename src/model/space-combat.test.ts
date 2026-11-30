@@ -165,7 +165,8 @@ describe('Raumkampf: ein fremdes Schiff (2026-11-21h)', () => {
     expect(fixed.ships[0]!.damage).toBeUndefined();
     expect(fundsOf(fixed)).toBe(fundsOf(hurt) - 1_100_000);
     expect(fixed.bookings.at(-1)).toMatchObject({ shipCost: 'repair', amount: -1_100_000 });
-    expect(() => repairShip({ ...hurt, flight: c.flight! }, clock)).toThrow(/Systemflug/);
+    // Auch im Systemflug repariert die Werft (Owner, 30. November 2026: Banner statt Sperre).
+    expect(repairShip({ ...hurt, flight: c.flight! }, clock).ships[0]!.damage).toBeUndefined();
   });
 
   it('wird das eigene Schiff zerstört, endet der Systemflug und das Schiff ist ausgeblendet', () => {

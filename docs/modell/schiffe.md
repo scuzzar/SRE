@@ -288,7 +288,10 @@ wie das Gruppengepäck.
     zurück, und es wird nichts gebucht.
   - *Wo* (Owner): nur, wenn das Schiff in einer Stadt mit Raumhafen A oder B steht (SR 29: nur
     dort gibt es Werften) und die Gruppe bei ihm ist, nicht während eines Systemflugs. Ansehen kann
-    man die Bewaffnung überall.
+    man die Bewaffnung überall. **Seit dem 30. November 2026 nur ein Hinweis** (Owner): Umrüsten,
+    Munition und die Reparatur durch die Werft gehen überall; wo sie nach SR 29 nicht gingen, nennt ein
+    Banner den Grund (`yardWarning`). Ob ein Engineer selbst in der Werft repariert oder unterwegs
+    flickt, hängt weiter am Ort.
   - *Magazin und Vorrat* (seit 2026-11-30): siehe [Raumkampf, Stufe 3](raum.md#raumkampf-stufe-3-raketen-und-sand).
     ⚑ Baut man einen Rack oder Sandcaster aus oder fällt er beim Tausch der Turmart weg, geht seine
     Munition in den Vorrat.
@@ -435,7 +438,7 @@ nur an einer Werft), zusammengefasst in [`regeln-schiffe.md`](../regeln-schiffe.
   Cr 500.000. Misslingt er, kostet es eine **Gebühr** von Cr 10.000, kritisch Cr 20.000 (Owner).
   Gebucht wird wie die Reparatur (`shipCost` repair, `forShip`, Hinweis mit Zone und Erfolg). Reicht
   die Kasse für das Material nicht, geht der Versuch nicht.
-- **Die Werft repariert, was man auswählt** (Owner). Auf der Detailseite die Treffer anhaken; die
+- **Die Werft repariert, was man auswählt** (Owner; seit 30. November 2026 auch ohne Werft, mit Banner). Auf der Detailseite die Treffer anhaken; die
   Werft repariert genau diese zum bisherigen Preis (Cr 100.000, kritisch Cr 1.000.000), eine
   Buchung für alle. „Alles auswählen“ bleibt als Abkürzung.
 - **Ein Treffer verschwindet** (Werft oder selbst): Die übrigen Treffer behalten ihre Reihenfolge;

@@ -40,6 +40,7 @@ import {
   flightStartBlocker,
   launchWorld,
   armamentBlocker,
+  yardWarning,
   ammoBlocker,
   craftWeaponBlocker,
   weaponOfAmmo,
@@ -113,8 +114,10 @@ export interface RepairView {
   readonly hits: readonly RepairHit[];
   /** Das Schiff steht an einer Werft (A oder B) und die Gruppe ist bei ihm. */
   readonly atYard: boolean;
-  /** Warum die Werft gerade nicht reparieren kann. */
+  /** Warum die Werft gerade nicht reparieren kann (seit 2026-11-30 nie; bleibt für die Oberfläche). */
   readonly yardBlocker: string | undefined;
+  /** Warum die Werft hier eigentlich nicht repariert (SR 29): der Grund fürs Banner (2026-11-30). */
+  readonly yardWarning: string | undefined;
   /** Zielwert des Reparaturversuchs: unterwegs 10, in der Werft 8. */
   readonly target: number;
   readonly people: readonly RepairPerson[];
@@ -410,6 +413,8 @@ export interface ShipView {
         /** Die Turrets in der Reihenfolge der Hardpoints; warum gerade nicht umgerüstet werden kann (`undefined`: es geht). */
         readonly turrets: readonly TurretRow[];
         readonly armamentBlocker: string | undefined;
+        /** Umrüsten, Munition, Reparatur eigentlich nur an einer Werft (SR 29): der Grund fürs Banner; gehandelt wird trotzdem (2026-11-30). */
+        readonly yardWarning: string | undefined;
         /**
          * Munition (2026-11-30): je Art schussbereit in den Magazinen, im Vorrat, Preis je Stück und
          * warum sich 1 bzw. 3 Stück gerade nicht kaufen lassen; fehlt, wenn das Schiff weder Racks noch
@@ -640,6 +645,7 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
             computers: vesselsOf(campaign).map((v) => computerRow(v)),
             turrets: turretRows(ship),
             armamentBlocker: armamentBlocker(campaign),
+            yardWarning: yardWarning(campaign),
             ammo: ammoRows(campaign, ship),
             // Beiboote an Bord rüstet die Werft mit um (2026-11-30).
             yardCraft: isSmallCraft(ship)
@@ -648,7 +654,7 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
                   .filter((c) => c.aboard === true)
                   .map((c) => ({ id: c.id, name: c.name, designName: shipDesignOf(c.design).name, turrets: turretRows(c), offers: weaponOffers(campaign, c), ammo: ammoRows(campaign, c) })),
             retireBlocker: retireShipBlocker(campaign),
-            repairBlocker: shipyardBlocker(campaign)?.replace('umgerüstet', 'repariert').replace('Umrüsten', 'Reparieren'),
+            repairBlocker: undefined,
             craftWeapons: isSmallCraft(ship) ? weaponsLine(ship) : undefined,
             damage: damagedAtYard(campaign, ship).flatMap((s) => (s.damage?.hits ?? []).map((h, at) => `${s.id === ship.id ? '' : `${s.name}: `}${hitZoneNames[h]}${s.damage?.patched?.includes(at) ? ' (geflickt)' : ''}`)),
             turretsOut: turretsDown(ship.damage).map((i) => i + 1),
@@ -732,7 +738,9 @@ function repairView(campaign: Campaign, ship: Ship): RepairView {
   return {
     hits,
     atYard: yard,
-    yardBlocker: shipyardBlocker(campaign)?.replace('umgerüstet', 'repariert').replace('Umrüsten', 'Reparieren'),
+    // Die Werft repariert überall; wo keine ist, steht der Grund als Banner (Owner, 30. November 2026).
+    yardBlocker: undefined,
+    yardWarning: shipyardBlocker(campaign)?.replace('umgerüstet', 'repariert').replace('Umrüsten', 'Reparieren'),
     target,
     people: candidatesFor(campaign).map((c) => {
       const engineering = engineeringOf(c);

@@ -111,7 +111,7 @@ export function YardSheet({
           ))}
         </div>
         {blocker !== undefined && <LockHint text={blocker} />}
-        {blocker === undefined && tabWarning !== undefined && <RuleHint text={tabWarning} />}
+        {blocker === undefined && (tab === 'ship' ? boat?.yardWarning : tabWarning) !== undefined && <RuleHint text={(tab === 'ship' ? boat?.yardWarning : tabWarning)!} />}
         <div className={`yard-tab${blocker === undefined ? '' : ' locked'}`} role="tabpanel" aria-label={TAB_NAMES[tab]}>
           {tab === 'ship' ? (
             boat === undefined ? (

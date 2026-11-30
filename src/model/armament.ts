@@ -73,9 +73,22 @@ export function armedVessel(campaign: Campaign, shipId?: string): Ship {
   return craft;
 }
 
-/** Warum das eigene Schiff (oder sein Beiboot `shipId`) jetzt nicht umgerüstet werden kann; `undefined`, wenn es geht. Small Craft rüstet die Werft seit 2026-11-30 auch um. */
+/**
+ * Warum das eigene Schiff (oder sein Beiboot `shipId`) jetzt nicht umgerüstet werden kann; `undefined`,
+ * wenn es geht. Seit dem 30. November 2026 (Owner) sperrt die Werft nicht mehr – wo keine ist, sagt es
+ * `yardWarning` als Banner. Small Craft rüstet die Werft seit 2026-11-30 auch um.
+ */
 export function armamentBlocker(campaign: Campaign, shipId?: string): string | undefined {
   armedVessel(campaign, shipId);
+  return undefined;
+}
+
+/**
+ * Warum Umrüsten, Munition und Reparatur hier eigentlich nicht gehen (SR 29: nur an einer Werft an
+ * Raumhafen A oder B, mit der Gruppe beim Schiff, nicht im Systemflug). Seit dem 30. November 2026
+ * (Owner) nur ein Hinweis als Banner; gehandelt wird trotzdem.
+ */
+export function yardWarning(campaign: Campaign): string | undefined {
   return shipyardBlocker(campaign);
 }
 
@@ -256,8 +269,7 @@ export const weaponOfAmmo = (kind: AmmoKind): string => (kind === 'missile' ? MI
  * für Small Craft nicht), oder der Laderaum reicht nicht für den Vorrat.
  */
 export function ammoBlocker(campaign: Campaign, kind: AmmoKind, count: number, shipId?: string): string | undefined {
-  const blocker = shipyardBlocker(campaign);
-  if (blocker) return blocker;
+  // Ohne Werft nur ein Banner (`yardWarning`, Owner 30. November 2026).
   if (!Number.isInteger(count) || count < 1) return 'Wenigstens eine Rakete oder Ladung.';
   const ship = armedVessel(campaign, shipId);
   const fill = fillMagazines(ship, kind, count);
