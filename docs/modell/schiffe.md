@@ -368,8 +368,8 @@ zusammengefasst in [`regeln-schiffe.md`](../regeln-schiffe.md)). Entscheidungen 
   - **Launch**, **Anti-Missile** und **ECM** wirken seit Stufe 3 (2026-11-30, siehe
     [Raumkampf, Stufe 3](raum.md#raumkampf-stufe-3-raketen-und-sand)). Select, Multi-Target und
     Double Fire liegen an Bord, wirken aber noch nicht. Jump und Navigation prüft der Sprung ⚑ noch nicht.
-  - ⚑ **Fremde Schiffe** haben Maneuver und Target in der CPU, sonst nichts, wie ein neues Schiff
-    der Gruppe.
+  - ⚑ **Fremde Schiffe** haben alle Kampfprogramme außer dem Ausweichen (seit 30. November 2026,
+    siehe [Software fremder Schiffe](raum.md#software-fremder-schiffe)).
 - **DMs am Schuss**. Jeder Schuss hält fest, woraus sein DM kam (wie `bands` und `computerHits`
   seit 2026-11-21i): `predict`, `gunnery`, `evade` und ob es Rückfeuer war. So lässt sich der DM
   auch später noch erklären.

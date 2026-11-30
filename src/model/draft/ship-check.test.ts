@@ -67,7 +67,8 @@ describe('Schiffsbegegnungen bei Abreise und Ankunft (2026-11-22b)', () => {
 
   it('Angriff beim Start: Systemflug an der Startwelt mit dem fremden Schiff, die Reise wartet; „Reisen nach …“ setzt sie fort', () => {
     const { campaign, to, from } = demo();
-    const step = rollShipCheck(campaign, openShipCheck(from, { occasion: 'departure', travelTo: to }), attacking(campaign, from, 2, 3, 1), clock);
+    // Abstand 2 + 3, Richtung 1, der leere Turret des Scouts 4+ (2026-11-30b).
+    const step = rollShipCheck(campaign, openShipCheck(from, { occasion: 'departure', travelTo: to }), attacking(campaign, from, 2, 3, 1, 4), clock);
     expect(step).toMatchObject({ travelled: false, flight: true });
     const c = step.campaign;
     expect(c.flight).toMatchObject({ world: from, departure: { travelTo: to } });

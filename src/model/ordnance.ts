@@ -1,7 +1,6 @@
 import type { Campaign } from './campaign';
 import { DomainError } from './errors';
 import type { Clock, Random } from './ports';
-import { shipDesignOf } from './reference';
 import { roll2d6, sum, type Dice } from './rules';
 import { loadedOf, magazineOf, shipById, withLoaded, type Ship, type Turret } from './ship';
 import { antiMissile, canLaunch, jams, predictDm, usesGunner } from './software';
@@ -35,6 +34,7 @@ import {
   damageOfUnit,
   designOfUnit,
   dmPartsOf,
+  FOE_PREDICT,
   gunnerSkillOf,
   HIT_TARGET,
   lasersOfUnit,
@@ -88,18 +88,9 @@ export function ownSide(unit: SpaceUnit): boolean {
   return isVessel(unit) ? unit.ship !== undefined : unit.own === true;
 }
 
-/** Das volle Magazin eines fremden Schiffs (⚑ 2026-11-30): je Waffe der Turrets seines Entwurfs; ohne Racks und Sandcaster keins. */
-export function foeMagazine(design: string): readonly number[] | undefined {
-  const loaded = shipDesignOf(design).turrets.flatMap((t) => t.weapons.map((w) => magazineOf(w)));
-  return loaded.some((n) => n > 0) ? loaded : undefined;
-}
-
-/** Das Magazin je Turret einer Einheit: am eigenen Schiff an den Turrets, beim fremden an der Einheit. */
+/** Das Magazin je Turret einer Einheit: an den Turrets des eigenen Schiffs bzw. des fremden (2026-11-30b). */
 export function magazinesOf(campaign: Campaign, unit: SpaceUnit): readonly (readonly number[])[] {
-  const turrets = turretsOfUnit(campaign, unit);
-  if (unit.ship !== undefined) return turrets.map(loadedOf);
-  let at = 0;
-  return turrets.map((t) => t.weapons.map(() => unit.loaded?.[at++] ?? 0));
+  return turretsOfUnit(campaign, unit).map(loadedOf);
 }
 
 /** Setzt das Magazin eines Turrets einer Einheit. */
@@ -110,8 +101,8 @@ function setMagazine(campaign: Campaign, index: number, turret: number, loaded: 
     const id = unit.ship;
     return { ...campaign, ships: campaign.ships.map((s) => (s.id === id ? { ...s, turrets: s.turrets.map((t, i) => (i === turret ? withLoaded(t, loaded) : t)) } : s)) };
   }
-  const all = magazinesOf(campaign, unit).map((m, i) => (i === turret ? loaded : m)).flat();
-  return { ...campaign, flight: { ...flight, units: flight.units.map((u, i) => (i === index ? { ...u, loaded: all } : u)) } };
+  const turrets = turretsOfUnit(campaign, unit).map((t, i) => (i === turret ? withLoaded(t, loaded) : t));
+  return { ...campaign, flight: { ...flight, units: flight.units.map((u, i) => (i === index ? { ...u, turrets } : u)) } };
 }
 
 /** Die Einheit, auf die eine Rakete zielt; `undefined`, wenn es sie nicht mehr gibt. */
@@ -392,9 +383,13 @@ export function missileThreat(campaign: Campaign, scene: Scene, index: number, a
 /** Hat die Rakete ihr Ziel abgefangen? */
 const intercepting = (u: SpaceUnit) => u.kind === 'missile' && u.interceptKm !== undefined && !u.crashed;
 
-/** `/contact` einer Rakete oder eines Raketentreffers: nächste Annäherung unter 100 km. */
-export function contactAt(km: number): boolean {
-  return km < CONTACT_KM;
+/**
+ * `/contact` eines Raketentreffers (2026-11-30c): nächste Annäherung unter 100 km, und nur in der
+ * Bewegung direkt nach dem Start (Supplement 3). Einträge ohne Raumrunde des Starts (von vorher)
+ * zählen nur die Entfernung.
+ */
+export function strikeContact(entry: Pick<MissileStrike, 'distance' | 'round' | 'launchedRound'>): boolean {
+  return entry.distance < CONTACT_KM && (entry.launchedRound === undefined || entry.round - entry.launchedRound <= 1);
 }
 
 /** `/stopped`: ECM (7+) oder Sand (12+) hat die Rakete aufgehalten. */
@@ -403,9 +398,9 @@ export function strikeStopped(entry: Pick<MissileStrike, 'ecm' | 'sand'>): boole
 }
 
 /** `/hitCount`: 1W, bei Kontakt doppelt, je volle 30 km/s einer mehr; aufgehalten keine. */
-export function strikeHits(entry: Pick<MissileStrike, 'ecm' | 'sand' | 'dice' | 'distance' | 'speed'>): number {
+export function strikeHits(entry: Pick<MissileStrike, 'ecm' | 'sand' | 'dice' | 'distance' | 'speed' | 'round' | 'launchedRound'>): number {
   if (strikeStopped(entry) || entry.dice === undefined) return 0;
-  return entry.dice * (contactAt(entry.distance) ? 2 : 1) + Math.floor(entry.speed / SPEED_PER_HIT);
+  return entry.dice * (strikeContact(entry) ? 2 : 1) + Math.floor(entry.speed / SPEED_PER_HIT);
 }
 
 /**
@@ -417,32 +412,37 @@ function antiMissileFire(campaign: Campaign, random: Random, clock: Clock): Camp
   let after = campaign;
   const flight = activeFlight(campaign);
   for (const [vi, vessel] of flight.units.entries()) {
-    const ship = isVessel(vessel) ? shipOfUnit(after, vessel) : undefined;
-    if (ship === undefined || vessel.crashed || !antiMissile(ship) || !canFire(ship.damage)) continue;
+    if (!isVessel(vessel) || vessel.crashed) continue;
+    // Eigene Schiffe mit dem Programm, fremde immer (Owner, 30. November 2026: „Alles, was hilft“).
+    const ship = shipOfUnit(after, vessel);
+    const damage = damageOfUnit(after, vessel);
+    if ((ship !== undefined && !antiMissile(ship)) || !canFire(damage) || (ship === undefined && vessel.intent === undefined)) continue;
     const now = activeFlight(after);
     const key = unitKey(vessel);
-    const incoming = now.units.filter((m) => intercepting(m) && m.target === key && m.own !== true && lengthOf(sub(m.position, vessel.position)) <= BAND_KM);
+    const own = ownSide(vessel);
+    const incoming = now.units.filter((m) => intercepting(m) && m.target === key && (m.own === true) !== own && lengthOf(sub(m.position, vessel.position)) <= BAND_KM);
     if (incoming.length === 0) continue;
     const fired = now.units[vi]!.firedTurrets ?? [];
     const lasers = lasersOfUnit(after, now.units[vi]!).filter((l) => !fired.includes(l.turret));
     const used = new Set<number>();
     const gone = new Set<string>();
     const log: SpaceAttack[] = [];
-    const computerHits = count(ship.damage, 'computer');
-    const noComputer = withoutComputer(ship.design);
+    const computerHits = count(damage, 'computer');
+    const noComputer = withoutComputer(designOfUnit(after, vessel));
+    const name = nameOfUnit(after, vessel);
     for (const missile of incoming) {
       while (lasers.length > 0 && !gone.has(missile.name!)) {
         const laser = lasers.shift()!;
         used.add(laser.turret);
         const bands = bandOf(lengthOf(sub(missile.position, vessel.position)));
         const sand = sandBandsBetween(now, vessel.position, missile.position);
-        const predict = predictDm(ship);
-        const gunnery = usesGunner(ship) ? gunnerSkillOf(after, ship, laser.turret) : 0;
+        const predict = ship === undefined ? FOE_PREDICT : predictDm(ship);
+        const gunnery = ship !== undefined && usesGunner(ship) ? gunnerSkillOf(after, ship, laser.turret) : 0;
         const dm = dmPartsOf(laser.weapon, bands, computerHits, noComputer, { predict, gunnery, sand }).reduce((n, p) => n + p.dm, 0);
         const dice = roll2d6(random);
         if (sum(dice) + dm >= HIT_TARGET) gone.add(missile.name!);
         log.push({
-          kind: 'spaceAttack', at: clock.now(), day: after.day, round: now.round, attacker: ship.name, target: missile.name!, turret: laser.turret, weapon: laser.weapon, dice, dm, bands, computerHits,
+          kind: 'spaceAttack', at: clock.now(), day: after.day, round: now.round, attacker: name, target: missile.name!, turret: laser.turret, weapon: laser.weapon, dice, dm, bands, computerHits,
           ...(noComputer ? { noComputer: true } : {}), ...(predict ? { predict } : {}), ...(gunnery ? { gunnery } : {}), ...(sand > 0 ? { sand } : {}), antiMissile: true, hits: [],
         });
       }
@@ -474,7 +474,8 @@ export function resolveOrdnance(campaign: Campaign, random: Random, clock: Clock
     }
     const target = flight.units[at]!;
     const ship = shipOfUnit(after, target);
-    const ecm: Dice | undefined = ship !== undefined && jams(ship) ? roll2d6(random) : undefined;
+    // ECM: eigene Schiffe mit dem Programm, fremde immer (2026-11-30).
+    const ecm: Dice | undefined = (ship === undefined ? target.intent !== undefined : jams(ship)) ? roll2d6(random) : undefined;
     const sand: Dice[] = [];
     if (ecm === undefined || sum(ecm) < ECM_TARGET) {
       for (let k = 0; k < (missile.sandCrossed ?? 0); k++) {
@@ -483,13 +484,13 @@ export function resolveOrdnance(campaign: Campaign, random: Random, clock: Clock
         if (sum(roll) >= SAND_STOP) break;
       }
     }
-    const partial = { ...(ecm ? { ecm } : {}), ...(sand.length > 0 ? { sand } : {}), distance: missile.interceptKm!, speed: missile.interceptSpeed ?? 0 };
+    const partial = { ...(ecm ? { ecm } : {}), ...(sand.length > 0 ? { sand } : {}), distance: missile.interceptKm!, speed: missile.interceptSpeed ?? 0, round: flight.round, ...(missile.launchedRound === undefined ? {} : { launchedRound: missile.launchedRound }) };
     const dice = strikeStopped(partial) ? undefined : random.int(1, 6);
     const hitCount = strikeHits({ ...partial, ...(dice === undefined ? {} : { dice }) });
     const zones: HitZone[] = [];
     for (let k = 0; k < hitCount; k++) zones.push(...rollHits('beam-laser', designOfUnit(after, target), random));
     const entry: MissileStrike = {
-      kind: 'missileStrike', at: clock.now(), day: after.day, round: flight.round, attacker: missile.name!, target: nameOfUnit(after, target),
+      kind: 'missileStrike', at: clock.now(), day: after.day, attacker: missile.name!, target: nameOfUnit(after, target),
       ...partial, ...(dice === undefined ? {} : { dice }), hits: zones,
     };
     // Raketen stehen hinter den Schiffen: Die Stelle des Ziels bleibt, wenn die Rakete wegfällt.

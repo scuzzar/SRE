@@ -1,10 +1,10 @@
 import type { Campaign } from './campaign';
 import { DomainError } from './errors';
 import type { Clock } from './ports';
-import { shipDesignOf } from './reference';
+import { shipDesignOf, shipWeaponOf, turretTypeOf } from './reference';
 import { hexById, hexIdOfWorld, worldById, worldOf, type Hex, type World } from './sector';
 import { gravityOf, radiusOf } from './star-system';
-import { changeShip, craftOf, freeCargoOf, shipById, shipOf, vesselsOf, without, type Ship } from './ship';
+import { changeShip, craftOf, freeCargoOf, shipById, shipOf, vesselsOf, without, type Ship, type Turret } from './ship';
 import { passTime, START_DAY } from './time';
 import { placeGroup } from './upkeep';
 import { chooseLanding, needsLanding, shipArrives, shipDepartureBlocker } from './landing';
@@ -54,8 +54,8 @@ export interface SpaceUnit {
   readonly interceptSpeed?: number;
   /** Die Hardpoints, die in dieser Raumrunde schon Raketen oder Sand gestartet oder nachgeladen haben (2026-11-30). */
   readonly launchedTurrets?: readonly number[];
-  /** Das Magazin eines fremden Schiffs (2026-11-30): je Waffe der Turrets seines Entwurfs, der Reihe nach. */
-  readonly loaded?: readonly number[];
+  /** Die Turrets eines fremden Schiffs mit Magazin (Domänenmodell 2026-11-30b), gewürfelt beim Auftauchen. */
+  readonly turrets?: readonly Turret[];
   /** Das Schiff oder Small Craft der Kampagne; fehlt bei einem fremden Schiff (2026-11-21h). */
   readonly ship?: string;
   /** Fremdes Schiff: Standardentwurf, Name, Absicht (fehlt beim Wrack) und Schaden (2026-11-21h). */
@@ -1106,7 +1106,14 @@ export function checkFlight(campaign: Campaign, flight: SystemFlight): void {
     // Eigene Einheiten haben ein Schiff, fremde einen Entwurf (2026-11-21h).
     if ((unit.ship === undefined) === (unit.design === undefined)) throw new DomainError('Eine Einheit ist entweder ein eigenes Schiff oder ein fremdes mit Entwurf.');
     if (unit.design !== undefined) shipDesignOf(unit.design);
-    if (unit.damage !== undefined) checkDamage(unit.damage, shipDesignOf(unit.design ?? '').turrets.length);
+    if (unit.damage !== undefined) checkDamage(unit.damage, (unit.turrets ?? shipDesignOf(unit.design ?? '').turrets).length);
+    // Die Turrets eines fremden Schiffs (2026-11-30b): Turmart und Waffen gibt es, Magazin höchstens voll.
+    for (const t of unit.turrets ?? []) {
+      if (t.weapons.length > turretTypeOf(t.type).slots) throw new DomainError('Ein Turret eines fremden Schiffs hat mehr Waffen als Plätze.');
+      t.weapons.forEach((w, i) => {
+        if ((t.loaded?.[i] ?? 0) > (shipWeaponOf(w).magazine ?? 0)) throw new DomainError('Ein Magazin eines fremden Schiffs hält mehr, als die Waffe fasst.');
+      });
+    }
     if (unit.ship !== undefined && shipById(campaign, unit.ship).aboard) throw new DomainError('Ein Beiboot an Bord ist keine eigene Einheit.');
     const maxG = maxGOf(campaign, unit);
     if (unit.thrust !== undefined && lengthOf(unit.thrust) > maxG + 1e-6) throw new DomainError('Der Schub einer Einheit ist größer als ihr höchster Schub.');

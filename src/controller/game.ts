@@ -3210,7 +3210,7 @@ export class GameController {
   /** Lässt ein fremdes Schiff von Hand auftauchen: Entwurf und Absicht (2026-11-21h). */
   placeFoe(design: string, intent: Intent): void {
     const space = this.openSpaceState();
-    this.change(placeFoe(this.campaign, design, intent, this.deps.clock), { space: without(space, 'aim') });
+    this.change(placeFoe(this.campaign, design, intent, this.deps.clock, undefined, {}, { random: this.deps.random }), { space: without(space, 'aim') });
   }
 
   /** Tippt ein fremdes Schiff an: es wird das Ziel der Hardpoints (2026-11-23). */

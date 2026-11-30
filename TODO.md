@@ -119,9 +119,6 @@ Die offenen Stufen aus dem Stufenplan in [`docs/konzept-raumkampf.md`](docs/konz
 [`docs/regeln-schiffe.md`](docs/regeln-schiffe.md#raumkampf). Jede Stufe ist eine eigene Änderung
 im Modell.
 
-- [ ] **Kontakt der Raketen entscheiden**: Gemessen am 30. November 2026 (12 Kämpfe gegen einen
-  angreifenden Patrol Cruiser): 38 von 56 Raketentreffern mit Kontakt (68 %), meist aus 0 km, weil die
-  Rakete auf den Endpunkt ihres Ziels lenkt. Owner entscheidet, ob Kontakt seltener werden soll.
 - [ ] **Stufe 4b: Small Craft im Kampf und Entern**: Aussetzen während des Kampfs, Brennstufen nach
   Mayday, Rotten (ein Schub für mehrere), alle eigenen Einheiten kämpfen, Gunner der Small Craft,
   fremde Small Craft (das \* der Starship Encounter Table); Entern unter 100 km und 0,1 km/s mit

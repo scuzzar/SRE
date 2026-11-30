@@ -5,7 +5,7 @@ import { DRIVE_LETTERS, drivePotentialOf, ref, shipDesignOf, softwareOf } from '
 import { roll2d6, sum, type Dice } from './rules';
 import { hexById, hexIdOfWorld, worldById } from './sector';
 import { starportLetter } from './surface-map';
-import { AMMO_PER_TON, ammoTonsOf, cargoOf, craftOf, shipById, shipOf, type Ship, type Turret } from './ship';
+import { AMMO_PER_TON, ammoTonsOf, cargoOf, craftOf, shipById, shipOf, withFullMagazines, type Ship, type Turret } from './ship';
 import { evadeDmOf, evades, hasTarget, hasThrust, predictDm, returnsFire, TARGET_PROGRAM, usesGunner } from './software';
 import { gunnerPost, holderOf, postSkill, postsOf } from './crew';
 import type { DamageControl, SpaceAttack, SpaceBattle, SpaceBattleEnd } from './log';
@@ -32,7 +32,7 @@ import {
   isVessel,
   withVessel,
 } from './flight';
-import { foeMagazine, MISSILE_G, missileThreat, sandBandsBetween } from './ordnance';
+import { MISSILE_G, missileThreat, sandBandsBetween } from './ordnance';
 
 const d6 = (random: Random): number => random.int(1, 6);
 
@@ -200,6 +200,8 @@ export function designOfUnit(campaign: Campaign, unit: SpaceUnit): string {
 /** Die Turrets einer Einheit: die des eigenen Schiffs, beim fremden die seines Entwurfs. */
 export function turretsOfUnit(campaign: Campaign, unit: SpaceUnit): readonly Turret[] {
   if (!isVessel(unit)) return [];
+  // Ein fremdes Schiff hält seine Turrets selbst (2026-11-30b); in Ständen von vorher die seines Entwurfs.
+  if (unit.ship === undefined && unit.turrets !== undefined) return unit.turrets;
   return unit.ship !== undefined ? shipById(campaign, unit.ship).turrets : shipDesignOf(designOfUnit(campaign, unit)).turrets;
 }
 
@@ -337,7 +339,7 @@ export function rollShipEncounter(campaign: Campaign, random: Random, clock: Clo
   if (blocker) throw new DomainError(blocker);
   const roll = rollEncounterTable(encounterColumn(campaign), random);
   if (roll.code === undefined) return { campaign, encounter: roll.encounter, total: roll.total, code: undefined };
-  return { campaign: placeFoe(campaign, roll.design!, roll.intent!, clock, foeOffset(random), rolledFields(roll)), encounter: roll.encounter, total: roll.total, code: roll.code };
+  return { campaign: placeFoe(campaign, roll.design!, roll.intent!, clock, foeOffset(random), rolledFields(roll), { random, pirate: parseEncounter(roll.code!).pirate }), encounter: roll.encounter, total: roll.total, code: roll.code };
 }
 
 /** Anlass und Ziel einer Begegnung bei Abreise oder Ankunft (2026-11-22b). */
@@ -375,7 +377,7 @@ export function encounterFlight(campaign: Campaign, roll: ShipEncounterRoll, con
   }
   const departure = context.occasion === 'departure' ? { ...(context.jumpTo ? { jumpTo: context.jumpTo } : {}), ...(context.travelTo ? { travelTo: context.travelTo } : {}) } : undefined;
   if (departure !== undefined) started = { ...started, flight: { ...activeFlight(started), departure } };
-  return placeFoe(started, roll.design, roll.intent, clock, foeOffset(random), { ...rolledFields(roll), ...context });
+  return placeFoe(started, roll.design, roll.intent, clock, foeOffset(random), { ...rolledFields(roll), ...context }, { random, pirate: roll.code !== undefined && parseEncounter(roll.code).pirate });
 }
 
 /**
@@ -383,7 +385,15 @@ export function encounterFlight(campaign: Campaign, roll: ShipEncounterRoll, con
  * `offset.bands` Raumbänder vom eigenen Schiff in Richtung `offset.angle` (Grad), mit dessen
  * Geschwindigkeit; von Hand 7 Raumbänder voraus. Logeintrag `SpaceBattle`.
  */
-export function placeFoe(campaign: Campaign, design: string, intent: Intent, clock: Clock, offset?: { readonly bands: number; readonly angle: number }, extra: Partial<Pick<SpaceBattle, 'encounter' | 'reaction' | 'attack' | 'occasion' | 'jumpTo' | 'travelTo'>> = {}): Campaign {
+export function placeFoe(
+  campaign: Campaign,
+  design: string,
+  intent: Intent,
+  clock: Clock,
+  offset?: { readonly bands: number; readonly angle: number },
+  extra: Partial<Pick<SpaceBattle, 'encounter' | 'reaction' | 'attack' | 'occasion' | 'jumpTo' | 'travelTo'>> = {},
+  arming: { readonly random?: Random; readonly pirate?: boolean } = {},
+): Campaign {
   const blocker = encounterBlocker(campaign);
   if (blocker) throw new DomainError(blocker);
   const plan = shipDesignOf(design);
@@ -395,10 +405,41 @@ export function placeFoe(campaign: Campaign, design: string, intent: Intent, clo
   const position = { x: own.position.x + km * Math.cos(angle), y: own.position.y + km * Math.sin(angle) };
   const ownName = shipOf(campaign)?.name;
   const name = plan.name === ownName ? `${plan.name} (fremd)` : plan.name;
-  const loaded = foeMagazine(plan.id);
-  const foe: SpaceUnit = { design: plan.id, name, intent, ...(loaded === undefined ? {} : { loaded }), position, velocity: own.velocity, crashed: false, track: own.track.map(() => ({ position, velocity: own.velocity })) };
-  const entry: SpaceBattle = { kind: 'spaceBattle', at: clock.now(), day: campaign.day, foe: name, design: plan.id, intent, ...extra };
+  // Die Bewaffnung wird beim Auftauchen gewürfelt (2026-11-30b); wer danach keine Waffe hat, flieht.
+  const turrets = foeTurrets(plan.id, arming.random, arming.pirate === true);
+  const armed = turrets.some((t) => t.weapons.some((w) => w.endsWith('laser') || w === 'missile-rack'));
+  const acts: Intent = intent === 'attack' && !armed ? 'flee' : intent;
+  const foe: SpaceUnit = { design: plan.id, name, intent: acts, turrets, position, velocity: own.velocity, crashed: false, track: own.track.map(() => ({ position, velocity: own.velocity })) };
+  const entry: SpaceBattle = { kind: 'spaceBattle', at: clock.now(), day: campaign.day, foe: name, design: plan.id, intent: acts, ...extra };
   return { ...campaign, flight: { ...flight, units: withVessel(flight.units, foe) }, log: [...campaign.log, entry] };
+}
+
+/** Predict-5 der fremden Schiffe: DM +3 (Owner, 30. November 2026). */
+export const FOE_PREDICT = 3;
+
+/** Kriegsschiffe füllen jeden leeren Hardpoint (⚑ 2026-11-30b): Mercenary Cruiser, Patrol Cruiser, Corsair. */
+const WARSHIPS: readonly string[] = ['C', 'T', 'P'];
+/** Was ein leerer Hardpoint eines fremden Schiffs bekommt (⚑ 2026-11-30b). */
+const FOE_FILL: readonly string[] = ['beam-laser', 'missile-rack', 'sandcaster'];
+
+/**
+ * Die Turrets eines fremden Schiffs beim Auftauchen (Domänenmodell 2026-11-30b): die seines Entwurfs,
+ * jeder leere Hardpoint (Turret ohne Waffe oder gar keins) gefüllt mit einem Triple Turret mit Beam
+ * Laser, Missile Rack und Sandcaster – Kriegsschiffe und Piraten immer, alle anderen je Hardpoint bei
+ * 4+ auf 1W (ohne Würfel nie). Die Magazine sind voll.
+ */
+export function foeTurrets(design: string, random: Random | undefined, pirate: boolean): Turret[] {
+  const plan = shipDesignOf(design);
+  const always = pirate || WARSHIPS.includes(plan.id);
+  const slots = Math.max(plan.hardpoints, plan.turrets.length);
+  const turrets: Turret[] = [];
+  for (let at = 0; at < slots; at++) {
+    const own = plan.turrets[at];
+    if (own !== undefined && own.weapons.length > 0) turrets.push(withFullMagazines({ type: own.type, weapons: [...own.weapons] }));
+    else if (plan.kind !== 'smallCraft' && (always || (random !== undefined && d6(random) >= 4))) turrets.push(withFullMagazines({ type: 'triple', weapons: [...FOE_FILL] }));
+    else if (own !== undefined) turrets.push({ type: own.type, weapons: [] });
+  }
+  return turrets;
 }
 
 /** Warum eine Einheit gar nicht feuern kann: Ziel, Aufschlag, Entfernung und Sichtlinie. */
@@ -609,7 +650,8 @@ function shotsOf(campaign: Campaign, flight: SystemFlight, scene: Scene, from: n
   // Die Programme in der CPU des Schützen (2026-11-23): Predict und, mit Gunner Interact, die
   // Fertigkeit des Gunners dieses Hardpoints; die des Ziels: sein Ausweich-DM.
   const shooter = shipOfUnit(campaign, a);
-  const predict = shooter === undefined ? 0 : predictDm(shooter);
+  // Fremde Schiffe laufen mit Predict-5 (Owner, 30. November 2026: „Alles, was hilft“).
+  const predict = shooter === undefined ? FOE_PREDICT : predictDm(shooter);
   const target = shipOfUnit(campaign, b);
   const evade = target === undefined ? 0 : evadeDmOf(target, pilotSkillOf(campaign, b));
   const sand = sandBandsBetween(flight, a.position, b.position);
@@ -682,7 +724,8 @@ export function firePreview(campaign: Campaign, from: number, to: number, turret
   const computerHits = count(damage, 'computer');
   const noComputer = withoutComputer(designOfUnit(campaign, a));
   const shooter = shipOfUnit(campaign, a);
-  const predict = shooter === undefined ? 0 : predictDm(shooter);
+  // Fremde Schiffe laufen mit Predict-5 (Owner, 30. November 2026: „Alles, was hilft“).
+  const predict = shooter === undefined ? FOE_PREDICT : predictDm(shooter);
   const targetShip = shipOfUnit(campaign, b);
   const evade = targetShip === undefined ? 0 : evadeDmOf(targetShip, pilotSkillOf(campaign, b));
   // Gunner Interact: die Fertigkeit des Gunners des Hardpoints, der feuert (ohne Gunner 0).
@@ -882,8 +925,9 @@ function returnFireOf(campaign: Campaign, from: number, to: number, random: Rand
   if (unit === undefined || !isVessel(unit)) return campaign;
   const ship = shipOfUnit(campaign, unit);
   if (ship === undefined) {
-    if (fireBlocker(campaign, to, from) === undefined) return volley(campaign, to, from, random, clock);
-    return campaign;
+    // Fremde Schiffe haben Return Fire (2026-11-30): einmal je Raumrunde, auch wenn sie schon gefeuert haben.
+    if (unit.returned === true || shotBaseBlocker(campaign, to, from) !== undefined || lasersOfUnit(campaign, unit).length === 0) return campaign;
+    return volley(campaign, to, from, random, clock, { all: true, returnFire: true });
   }
   if (!returnsFire(ship) || unit.returned === true) return campaign;
   if (shotBaseBlocker(campaign, to, from) !== undefined || lasersOfUnit(campaign, unit).length === 0) return campaign;
@@ -1089,7 +1133,7 @@ export function settleBattle(campaign: Campaign, clock: Clock): { readonly campa
       result = battleEnd(result, name, 'escaped', clock);
       continue;
     }
-    if (disabledBy(design, shipDesignOf(design).turrets, u.damage)) {
+    if (disabledBy(design, turretsOfUnit(campaign, u), u.damage)) {
       result = battleEnd(result, name, 'disabled', clock);
       const { intent: _i, ...wreck } = u;
       void _i;
