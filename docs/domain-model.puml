@@ -187,6 +187,8 @@ hide <<browser>> stereotype
     inOrbit: boolean
     inHold: boolean
     mailContract: boolean
+    $new("2026-11-30", "missiles: number")
+    $new("2026-11-30", "sand: number")
   }
   enum ShipCost <<value>> $schiffe {
     price
@@ -197,6 +199,7 @@ hide <<browser>> stereotype
     armament
     repair
     software
+    $new("2026-11-30", "ammunition")
     goods
     handling
     broker
@@ -230,6 +233,7 @@ hide <<browser>> stereotype
     rating: number
   }
   class Turret $schiffe {
+    $new("2026-11-30", "loaded: number [*]")
   }
   class DesignTurret <<reference>> $schiffe {
   }
@@ -242,6 +246,8 @@ hide <<browser>> stereotype
   class ShipWeapon <<reference>> $schiffe {
     name: string
     price: number
+    $new("2026-11-30", "magazine: number [0..1]")
+    $new("2026-11-30", "ammoPrice: number [0..1]")
   }
   class ShipDesign <<reference>> $schiffe {
     code: string
@@ -533,7 +539,9 @@ hide <<browser>> stereotype
     predict: number
     gunnery: number
     evade: number
+    $new("2026-11-30", "sand: number")
     returnFire: boolean
+    $new("2026-11-30", "antiMissile: boolean")
     /hit: boolean
     hits: HitZone [*]
   }
@@ -550,6 +558,7 @@ hide <<browser>> stereotype
     departed
   }
   class SpaceUnit $raum {
+    $new("2026-11-30", "kind: UnitKind")
     position: Vec
     velocity: Vec
     thrust: Vec [0..1]
@@ -557,10 +566,46 @@ hide <<browser>> stereotype
     name: string [0..1]
     intent: Intent [0..1]
     firedTurrets: number [0..*]
+    $new("2026-11-30", "launchedTurrets: number [0..*]")
+    $new("2026-11-30", "loaded: number [*]")
+    $new("2026-11-30", "own: boolean")
+    $new("2026-11-30", "launchedRound: number [0..1]")
+    $new("2026-11-30", "burn: number [0..1]")
+    $new("2026-11-30", "sandCrossed: number")
+    $new("2026-11-30", "interceptKm: number [0..1]")
+    $new("2026-11-30", "interceptSpeed: number [0..1]")
+    $new("2026-11-30", "/contact: boolean")
     returned: boolean
     docking: boolean
     /maxG: number
     /evading: boolean
+  }
+  enum UnitKind <<value>> $raum $newClass("2026-11-30") {
+    vessel
+    missile
+    sand
+  }
+  class OrdnanceLaunch $raum $newClass("2026-11-30") {
+    round: number
+    unit: string
+    turret: number
+    kind: UnitKind
+    count: number
+    target: string [0..1]
+  }
+  class MissileStrike $raum $newClass("2026-11-30") {
+    round: number
+    attacker: string
+    target: string
+    distance: number
+    speed: number
+    ecm: number[2] [0..1]
+    sand: number[2] [0..*]
+    dice: number [0..1]
+    /contact: boolean
+    /stopped: boolean
+    /hitCount: number
+    hits: HitZone [*]
   }
   class DamageControl $raum {
     round: number
@@ -1609,6 +1654,12 @@ EncounterCheck "*" --> "0..1" Hex : jumpTo
 EncounterCheck "*" --> "0..1" World : travelTo
 SystemFlight "*" --> "1" SpaceUnit : party
 SpaceUnit "1" *-- "*" TrackPoint : track {ordered}
+SpaceUnit -$newArrow("2026-11-30")-> UnitKind
+SpaceUnit "*" -$newArrow("2026-11-30")-> "0..1" SpaceUnit : target
+LogEntry <|-$newArrow("2026-11-30")- OrdnanceLaunch
+OrdnanceLaunch -$newArrow("2026-11-30")-> UnitKind
+LogEntry <|-$newArrow("2026-11-30")- MissileStrike
+MissileStrike -$newArrow("2026-11-30")-> HitZone
 LogEntry <|-- Skimming
 Skimming "*" --> "1" World : at
 Skimming "*" --> "1" Ship : ship

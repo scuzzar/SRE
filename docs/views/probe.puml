@@ -91,6 +91,8 @@ hide <<browser>> stereotype
   class SpaceBattle $raum
   class SpaceAttack $raum
   class SpaceBattleEnd $raum
+  class OrdnanceLaunch $raum $newClass("2026-11-30")
+  class MissileStrike $raum $newClass("2026-11-30")
   class DamageControl $raum
   class ShipRepair $schiffe
 
@@ -175,6 +177,8 @@ LogEntry <|-- SpaceAttack
 LogEntry <|-- SpaceBattleEnd
 LogEntry <|-- DamageControl
 LogEntry <|-- ShipRepair
+LogEntry <|-$newArrow("2026-11-30")- OrdnanceLaunch
+LogEntry <|-$newArrow("2026-11-30")- MissileStrike
 LogEntry <|-- Skimming
 
 ' Zeit und Reisen
@@ -239,4 +243,5 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
+class SpaceAttack #line:d0021b;line.bold
 @enduml

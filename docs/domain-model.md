@@ -457,6 +457,18 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Bahnvorschau | (abgeleitet, View) | Die Bahn der laufenden Raumrunde mit dem gesetzten Schubvektor und gestrichelt die nächsten fünf Raumrunden ohne Schub; gerechnet, nicht gespeichert (2026-11-18c) |
 | Spur | `SpaceUnit.track` (`TrackPoint`) | Wo eine Einheit am Ende jeder vergangenen Raumrunde war, mit ihrer Geschwindigkeit dort (2026-11-18c) |
 | Himmelskörper | (abgeleitet aus `Hex`) | Ein Körper mit Schwerkraft auf der Raumkarte; in Stufe 1 nur die Welt, mit Radius und Masse aus ihrer Größe (2026-11-18c) |
+| Art der Einheit | `SpaceUnit.kind` (`UnitKind`) | Schiff oder Small Craft (`vessel`), Rakete (`missile`) oder Sandwolke (`sand`) (2026-11-30) |
+| Rakete | `SpaceUnit` mit `kind` missile | Eine Einheit, die sich selbst auf ihr Ziel (`target`) lenkt: Standardrakete 5G6, höchstens 5 G, 30 G-Runden (2026-11-30) |
+| Brennschluss | `SpaceUnit.burn` = 0 | Die Rakete hat ihre G-Runden verbraucht und fliegt ballistisch weiter (2026-11-30) |
+| Abfangen | `SpaceUnit.interceptKm`, `.interceptSpeed` | Eine Rakete kommt ihrem Ziel in der Bewegung auf 2.500 km nahe und detoniert am Ende der Feuerphase, wenn die Abwehr sie nicht aufhält (SS3) (2026-11-30) |
+| Kontakt | `SpaceUnit./contact`, `MissileStrike./contact` | Die Rakete kommt ihrem Ziel auf unter 100 km nahe: doppelte Treffer (2026-11-30) |
+| Sandwolke | `SpaceUnit` mit `kind` sand | Ausgestoßener Sand, der ohne Schub davontreibt: −3 je Raumband Sand im Weg eines Laserschusses, hält Raketen bei 12+ auf (2026-11-30) |
+| Magazin | `Turret.loaded`, `SpaceUnit.loaded`, `ShipWeapon.magazine` | Raketen bzw. Ladungen, die ein Missile Rack oder Sandcaster schussbereit hält, höchstens 3 (SR 41) (2026-11-30) |
+| Munitionsvorrat | `Ship.missiles`, `Ship.sand` | Raketen und Sandladungen an Bord, aus denen nachgeladen wird; gekauft in der Werft (2026-11-30) |
+| Nachladen | (Regel, `firedTurrets`, `launchedTurrets`) | Ein Hardpoint füllt einen Rack oder Sandcaster aus dem Vorrat auf und feuert in der Raumrunde nicht (SR 41) (2026-11-30) |
+| Start | `OrdnanceLaunch`, `SpaceUnit.launchedTurrets` | Logeintrag: Ein Hardpoint startet Raketen oder stößt Sand aus, einmal je Raumrunde (2026-11-30) |
+| Raketentreffer | `MissileStrike` | Logeintrag: Eine abfangende Rakete gegen die Abwehr (ECM, Sand) und ihre Treffer (2026-11-30) |
+| Anti-Missile | `SpaceAttack.antiMissile` | Laser gegen eine Rakete im eigenen Raumband am Ende der Feuerphase, mit dem gleichnamigen Programm (SR 40) (2026-11-30) |
 | Aufschlag | `SpaceUnit.crashed` | Eine Einheit ist unter die Oberfläche eines Himmelskörpers geraten; sie bewegt sich nicht mehr (2026-11-18c) |
 | Sternsystem | `StarSystem`, `Hex.system` | Die Sterne einer Welt, die höchste Bahn, die Bahn der Hauptwelt, ihre Monde und die Gasriesen des Systems nach Book 6; einmal gewürfelt, wenn die Raumkarte der Welt zum ersten Mal aufgeht (2026-11-18d) |
 | Stern | `Star`, `StarSystem.stars` | Ein Stern des Systems: Typ (O bis M), Zehntel (0 oder 5, bei weißen Zwergen keins) und Größe (Ia bis VI, D); der erste ist der Hauptstern, weitere sind Begleiter mit Bahn, nah oder fern (2026-11-18d) |

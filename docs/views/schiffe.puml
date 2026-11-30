@@ -102,6 +102,8 @@ hide <<browser>> stereotype
     inOrbit: boolean
     inHold: boolean
     mailContract: boolean
+    $new("2026-11-30", "missiles: number")
+    $new("2026-11-30", "sand: number")
   }
   enum ShipCost <<value>> $schiffe {
     price
@@ -112,6 +114,7 @@ hide <<browser>> stereotype
     armament
     repair
     software
+    $new("2026-11-30", "ammunition")
     goods
     handling
     broker
@@ -145,6 +148,7 @@ hide <<browser>> stereotype
     rating: number
   }
   class Turret $schiffe {
+    $new("2026-11-30", "loaded: number [*]")
   }
   class DesignTurret <<reference>> $schiffe {
   }
@@ -157,6 +161,8 @@ hide <<browser>> stereotype
   class ShipWeapon <<reference>> $schiffe {
     name: string
     price: number
+    $new("2026-11-30", "magazine: number [0..1]")
+    $new("2026-11-30", "ammoPrice: number [0..1]")
   }
   class ShipDesign <<reference>> $schiffe {
     code: string
@@ -331,4 +337,10 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
+class Ship #line:d0021b;line.bold
+class ShipCost #line:d0021b;line.bold
+class Turret #line:d0021b;line.bold
+class ShipWeapon #line:d0021b;line.bold
+class SpaceAttack #line:d0021b;line.bold
+class SpaceUnit #line:d0021b;line.bold
 @enduml

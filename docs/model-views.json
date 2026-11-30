@@ -843,6 +843,19 @@
         "City",
         "Place"
       ]
+    },
+    {
+      "id": "2026-11-30",
+      "file": "2026-11-30-raketen-und-sand",
+      "title": "Raumkampf, Stufe 3: Raketen und Sandwolken als Einheiten (Art, Ziel, Brennstufen, Abfangen, Kontakt), Magazine der Launcher und Sandcaster, Vorrat am Schiff aus der Werft, Logeinträge Start und Raketentreffer, Anti-Missile und Sand am Laserschuss",
+      "approved": false,
+      "show": [
+        "Ship",
+        "Turret",
+        "ShipWeapon",
+        "ShipCost",
+        "LogEntry"
+      ]
     }
   ]
 }

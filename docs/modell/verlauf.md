@@ -838,3 +838,13 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > ist.** Owner: „Das G sollte auf der Karte wandern, so dass man weiß, wo man an diesem Tag ist.“
 > Mitten in einem Flug ist der Ort der Fahrt das Feld unter dem Fluggerät auf dem Großkreis, nicht
 > mehr der Start. Regeln in [`logistik.md`](logistik.md) unter *Fahrt*.
+
+> Wartet auf Freigabe (Kennzeichen **2026-11-30**): **Raumkampf, Stufe 3: Raketen und Sand.**
+> Raketen und Sandwolken werden Einheiten (`SpaceUnit.kind` mit `UnitKind`, `target`, `own`,
+> `launchedRound`, `burn`, `sandCrossed`, `interceptKm`, `interceptSpeed`, `/contact`); Hardpoints
+> starten einmal je Raumrunde (`launchedTurrets`). Magazine an den Turrets (`Turret.loaded`, bei
+> fremden Schiffen `SpaceUnit.loaded`), Vorrat am Schiff (`Ship.missiles`, `Ship.sand`), Kauf in der
+> Werft (`ShipWeapon.magazine`, `.ammoPrice`, `ShipCost` ammunition). Neue Logeinträge
+> `OrdnanceLaunch` und `MissileStrike`; `SpaceAttack` bekommt `sand` und `antiMissile`. Regeln in
+> [`raum.md`](raum.md) unter *Raumkampf, Stufe 3*; Ausschnitt
+> [`changes/2026-11-30-raketen-und-sand.png`](../changes/2026-11-30-raketen-und-sand.png).

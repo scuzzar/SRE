@@ -185,3 +185,99 @@ der Owner entscheidet sie mit dem Ausprobieren.
   kritischem Treffer, je ausgewähltem Treffer (seit 2026-11-27d auf der Detailseite *Schaden*, siehe
   [Reparatur außerhalb des Kampfs](schiffe.md#reparatur-außerhalb-des-kampfs); Buchung mit
   `shipCost` repair). Ist alles repariert, ist `Ship.damage` leer; ausgefallene Turrets arbeiten wieder.
+
+## Raumkampf, Stufe 3: Raketen und Sand
+
+(wartet auf Freigabe, Kennzeichen 2026-11-30,
+[Ausschnitt](../changes/2026-11-30-raketen-und-sand.png)). Nach dem
+[Konzept](../konzept-raumkampf.md) (Abschnitt 4, *Waffen*), SR 40–41, SE 12–13 und Supplement 3
+(SS3 4–11), zusammengefasst in [`regeln-schiffe.md`](../regeln-schiffe.md#raumkampf). Hausregeln
+tragen ⚑; der Owner nickt sie am Ausschnitt ab.
+
+- **Art der Einheit** (`SpaceUnit.kind`, `UnitKind`): `vessel` (Schiff oder Small Craft, wie
+  bisher), `missile` (Rakete) oder `sand` (Sandwolke). Raketen und Sandwolken haben kein `ship` und
+  kein `design`; `own` sagt, ob sie von der Gruppe kommen, `name` heißt etwa „Rakete 2 der Yacht“.
+  Sie haben keinen Schaden, keine Turrets und keinen Schubkreis, den man ziehen könnte.
+- **Magazin** (`Turret.loaded`, je Waffe des Turrets in derselben Reihenfolge wie `weapons`; bei
+  Lasern 0): Jeder Missile Rack und jeder Sandcaster hält **3** Raketen bzw. Ladungen bereit
+  (SR 41, `ShipWeapon.magazine`). Fremde Schiffe halten ihr Magazin an der Einheit
+  (`SpaceUnit.loaded`, je Waffe der Turrets ihres Entwurfs), ⚑ beginnen voll und haben keinen
+  Vorrat zum Nachladen.
+- **Vorrat** (`Ship.missiles`, `Ship.sand`): Raketen und Sandladungen an Bord, aus denen
+  nachgeladen wird. ⚑ Der Vorrat kostet keinen Laderaum (SS3: 50 kg je Rakete, also 20 je Tonne;
+  das wäre erst bei großen Vorräten spürbar).
+- **Munition kaufen** in der Werft (Raumhafen A oder B, wie die Bewaffnung): Standardrakete
+  **Cr5.600** (SS3, auch Mayday), Sandladung ⚑ **Cr1.000** (die Quellen nennen keinen Preis), je
+  `ShipWeapon.ammoPrice`. Bar aus der Kasse, Buchung `ship` mit `shipCost` **ammunition**. Gekauftes
+  füllt ⚑ zuerst die leeren Plätze der Magazine, der Rest geht in den Vorrat. Ein neu eingebauter
+  Rack oder Sandcaster ist leer. Ab Werft: ⚑ Der Patrol Cruiser hat seine zwei Racks voll (je 3) und
+  keinen Vorrat.
+- **Starten** in der Feuerphase, je Hardpoint einmal je Raumrunde (`launchedTurrets`, getrennt von
+  den Lasern in `firedTurrets`, weil die SR Laserfeuer und Ordnance Launch als eigene Phasen
+  führen). ⚑ Ein Start ist entweder **Raketen** (jeder Rack des Turrets mit Munition startet eine
+  Rakete auf das gewählte Ziel) oder **Sand** (jeder Sandcaster mit Munition stößt eine Ladung
+  aus), nie beides (nach Mayday: wer Sand ausstößt, startet keine Rakete). Nötig sind **Launch**
+  und **Target** in der CPU (SR 38–39); ⚑ Small Craft starten ohne Programme (sie haben keinen
+  Rechner). Die neue Einheit steht am Ort des Schiffs mit seiner Geschwindigkeit und fliegt ab der
+  nächsten Bewegung (SR 41). Jeder Start ist ein Logeintrag `OrdnanceLaunch` (Raumrunde, Schiff,
+  Turret, Art, Anzahl, Ziel).
+- **Nachladen** in der Feuerphase: Ein Hardpoint füllt einen Rack oder Sandcaster aus dem Vorrat
+  wieder auf 3 (SR 41: ein Launcher je Runde); er feuert und startet in dieser Raumrunde nicht mehr
+  (er steht dann in `firedTurrets` und `launchedTurrets`). Ohne Vorrat geht es nicht. ⚑ Ohne
+  Logeintrag.
+- **Rakete im Flug**: Standardrakete **5G6** (Owner, 18. November 2026): höchstens 5 G je
+  Raumrunde, zusammen **30 G-Runden** (`burn`, die übrigen G-Runden; jede Raumrunde zieht ihre
+  Schubstärke ab). Sie lenkt sich ⚑ selbst auf ihr Ziel (`target`), mit demselben Planer wie die
+  NSC-Schiffe: der Schub, der sie in der Bewegung am nächsten ans Ziel bringt. Bei `burn` 0 ist
+  **Brennschluss**: Sie fliegt ballistisch weiter, nur die Schwerkraft lenkt sie. Sie verschwindet
+  ⚑, wenn ihr Ziel verschwindet oder zerstört ist, beim Aufschlag, nach der Detonation, wenn sie
+  abgewehrt ist, oder 90 Raumbänder vom nächsten Schiff entfernt. `launchedRound` ist die
+  Raumrunde des Starts.
+- **Abfangen** (SS3): Kommt die Rakete ihrem Ziel während der Bewegung auf **2.500 km** nahe, hat
+  sie es abgefangen; die Bewegung hält die nächste Annäherung (`interceptKm`) und die
+  Relativgeschwindigkeit dort (`interceptSpeed`, km/s) fest, weil die Detonation erst am Ende der
+  Feuerphase kommt und dazwischen gespeichert wird. `/contact`: ⚑ nächste Annäherung unter 100 km.
+  ⚑ Eine Rakete fängt nur ihr Ziel ab, keine andere Einheit.
+- **Sandwolke**: ⚑ eine Kugel (in der Ebene ein Kreis) mit **5.000 km** Halbmesser um ihren Ort,
+  also ein Raumband Durchmesser; sie treibt ohne Schub mit der Geschwindigkeit des Schiffs beim
+  Ausstoß, nur die Schwerkraft lenkt sie, und **verweht nach 6 Raumrunden** (`launchedRound`). Wer
+  keinen Schub gibt, bleibt in seiner Wolke; wer schubt, fliegt heraus (Mayday ergibt sich von
+  selbst). Mehrere Wolken zählen jede für sich.
+- **Sand gegen Laser** (SE 12): **−3 je Raumband Sand**, durch das ein Laserschuss geht, gleich in
+  welcher Richtung; ⚑ eine Wolke, die die Sichtlinie schneidet, zählt mindestens als ein Raumband,
+  der Weg durch sie wird aufgerundet. Der Schuss hält fest, wie viele Raumbänder Sand im Weg waren
+  (`SpaceAttack.sand`).
+- **Sand gegen Raketen** (SS3): Je angefangene 2.500 km, die eine Rakete in der Bewegung durch eine
+  fremde Sandwolke fliegt (`sandCrossed`, von der Bewegung gezählt), würfelt sie vor der
+  Detonation 2W6; bei **12+** ist sie unschädlich und verschwindet.
+- **Abwehr am Ende der Feuerphase** („End Turn“), in dieser Reihenfolge nach dem Laserfeuer der
+  fremden Schiffe und dem Rückfeuer, für beide Seiten gleich:
+  1. **Anti-Missile** (SR 40): Mit dem Programm in der CPU feuert ⚑ von selbst jeder Laser eines
+     Hardpoints, der in dieser Raumrunde noch nicht gefeuert hat, auf eine Rakete, die das eigene
+     Schiff abgefangen hat und **im eigenen Raumband** steht (unter 10.000 km); Trefferwurf wie
+     ein Laserschuss (8+, DMs wie gegen ein Schiff, ohne Ausweichen der Rakete). Ein Treffer
+     zerstört sie. Ein Logeintrag `SpaceAttack` mit `antiMissile` und ohne Trefferzonen; der
+     Hardpoint gilt danach als gefeuert.
+  2. **ECM** (Owner, 18. November 2026: **9+**, nach SS3): Mit dem Programm in der CPU würfelt das
+     Ziel je abfangende Rakete 2W6; bei 9+ verpufft sie folgenlos.
+  3. **Sand**: die Würfe aus *Sand gegen Raketen*.
+  4. **Detonation** (SR 41): Jede Rakete, die abgefangen hat und noch da ist, macht **1W Treffer**,
+     bei Kontakt doppelt so viele, und je volle 30 km/s `interceptSpeed` einen mehr (SS3). Jeder
+     Treffer ist ein Wurf auf die Trefferzone des Ziels (Starship oder Small Craft) wie beim Laser.
+  Für jede abfangende Rakete ein Logeintrag `MissileStrike` mit Raumrunde, Schütze, Ziel,
+  Entfernung (km), Geschwindigkeit (km/s), den Würfen für ECM und Sand, dem 1W und den Trefferzonen;
+  `/stopped`: ECM oder Sand hat sie aufgehalten; `/hitCount` folgt aus Würfel, Kontakt und
+  Geschwindigkeit. Eine von Anti-Missile zerstörte Rakete bekommt keinen `MissileStrike`.
+- **NSC-Schiffe** ⚑: Fremde Schiffe haben zu Maneuver und Target auch **Launch**, wenn sie Racks
+  oder Sandcaster tragen. Ein angreifendes fremdes Schiff startet am Ende der Feuerphase Raketen auf
+  das eigene Schiff, solange es Munition hat und das eigene Schiff höchstens **30 Raumbänder**
+  entfernt ist (so weit kommt eine 5G6 noch mit Treibstoff); es stößt stattdessen Sand aus, wenn
+  eine Rakete der Gruppe es in der nächsten Bewegung abfangen könnte. Der Planer meidet die Nähe
+  fremder Raketen (Konzept, Abschnitt 6).
+- **Log der laufenden Runde**: Starts, Schüsse und Raketentreffer der laufenden Raumrunde stehen
+  im Blatt (Konzept, Abschnitt 7); im Modell sind das die Logeinträge mit derselben Raumrunde, kein
+  eigener Stand.
+- **Noch nicht in Stufe 3**: Raketen aus Bauteilen, Minen, Raketen als Ziel im normalen Laserfeuer
+  (Mayday erlaubt es), Treffer auf den Laderaum, die Vorrat zerstören. Bewaffnung der Small Craft
+  mit Racks und Sandcastern hängt am Umrüsten der Small Craft (siehe
+  [Waffen der Small Craft](schiffe.md)).
