@@ -13,9 +13,6 @@ Sprung zu einer neuen Welt). Erst abstimmen, welche Punkte in diese Version komm
 - [ ] **Ausgegraute Knöpfe nur mit Titel, Rest**: Bei den Reisen (Reisedialoge, Weltkarte, Feld)
   steht der Grund jetzt als Zeile da. Außerhalb geprüft am 1. Dezember 2026 (den Titel im Titel
   sieht man auf dem Smartphone nicht); offen ist der Grund als Zeile, je ein Punkt:
-  - [ ] **Kampf: Grund an Bewegung und Angriff**: Der Bewegungsgrund steht nur im Titel, die
-    Pfeile ▸◀ haben keinen (`FightScreen.tsx`); „Angreifen“ ohne Ziel hat keinen Grund
-    (`CombatScreen.tsx`).
   - [ ] **Raumkampf: Grund über der Aktionsleiste**: Launch, Andocken sowie die Platzhalter
     „Anlanden“ und „Entern“ – der Grund steht nur im Titel (`SpacePanel.tsx`).
 - [ ] **Sprungweite im Subsektor zeigen**: Ob das eigene Schiff eine Welt erreicht, sagt erst der
