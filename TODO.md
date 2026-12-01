@@ -11,8 +11,30 @@ Aus einem Durchlauf der Demo am 29. November 2026 (Fahrt auf dem Globus, Reise i
 Sprung zu einer neuen Welt). Erst abstimmen, welche Punkte in diese Version kommen.
 
 - [ ] **Ausgegraute Knöpfe nur mit Titel, Rest**: Bei den Reisen (Reisedialoge, Weltkarte, Feld)
-  steht der Grund jetzt als Zeile da. Außerhalb (Shop, Werft, Bereich Schiff, Kampf) noch prüfen,
-  wo er nur im Titel steht; den sieht man auf dem Smartphone nicht.
+  steht der Grund jetzt als Zeile da. Außerhalb geprüft am 1. Dezember 2026 (den Titel im Titel
+  sieht man auf dem Smartphone nicht); offen ist der Grund als Zeile, je ein Punkt:
+  - [ ] **Shop: Grund am Preis**: Die Preis-Knöpfe sind grau, wenn die Kasse nicht reicht oder
+    ein Stück mit „nur einmal“ schon da ist – der Grund fehlt ganz (`ShopScreen.tsx`, `PriceButton`).
+  - [ ] **Werft: Grund am Schaden-Knopf**: Warum Reparieren gesperrt ist (`repairBlocker`), steht
+    nur im Titel (`YardSheet.tsx`).
+  - [ ] **Werft: Grund an den Munitions-Chips**: Die Zeile unter den Chips nennt nur den ersten
+    Grund, die Knöpfe selbst den ihren nur im Titel (`YardSheet.tsx`, `AmmoRows`).
+  - [ ] **Schiff: Grund am Postvertrag**: Warum sich der Postvertrag nicht schließen lässt
+    (`mailBlocker`), steht nur im Titel (`HoldTab.tsx`).
+  - [ ] **Schiff: Grund an „Werft“ und „Versuch“ auf der Schadensseite**: „Zu wenig in der
+    Kasse“ und `yardBlocker` stehen nur im Titel; „Wer repariert?“ fehlt als Zeile, solange noch
+    nichts gewählt ist (`ShipScreen.tsx`, Schadensseite).
+  - [ ] **Begegnung: Grund über der Zeit-Leiste**: Weiterfahren, Weiterreisen, Tage vergehen und
+    Woche beenden – der Grund steht nur im Titel, obwohl die Leiste die einzige Stelle dafür ist
+    (`EncounterDock.tsx`).
+  - [ ] **Begegnung: Grund an den Würfen**: Zufall, Tiere, Patron, Gerücht und Polizei zeigen beim
+    Sperren gar keinen Grund; Gründe für Patron, Gerücht und Polizei zuerst im Controller liefern
+    (`EncounterDock.tsx`, `snapshot.ts`).
+  - [ ] **Kampf: Grund an Bewegung und Angriff**: Der Bewegungsgrund steht nur im Titel, die
+    Pfeile ▸◀ haben keinen (`FightScreen.tsx`); „Angreifen“ ohne Ziel hat keinen Grund
+    (`CombatScreen.tsx`).
+  - [ ] **Raumkampf: Grund über der Aktionsleiste**: Launch, Andocken sowie die Platzhalter
+    „Anlanden“ und „Entern“ – der Grund steht nur im Titel (`SpacePanel.tsx`).
 - [ ] **Sprungweite im Subsektor zeigen**: Ob das eigene Schiff eine Welt erreicht, sagt erst der
   ausgegraute Knopf im Reisedialog („2 Parsec sind zu weit“). Die Felder in Sprungweite des Schiffs
   dezent markieren.
