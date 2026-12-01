@@ -13,8 +13,6 @@ Sprung zu einer neuen Welt). Erst abstimmen, welche Punkte in diese Version komm
 - [ ] **Ausgegraute Knöpfe nur mit Titel, Rest**: Bei den Reisen (Reisedialoge, Weltkarte, Feld)
   steht der Grund jetzt als Zeile da. Außerhalb geprüft am 1. Dezember 2026 (den Titel im Titel
   sieht man auf dem Smartphone nicht); offen ist der Grund als Zeile, je ein Punkt:
-  - [ ] **Shop: Grund am Preis**: Die Preis-Knöpfe sind grau, wenn die Kasse nicht reicht oder
-    ein Stück mit „nur einmal“ schon da ist – der Grund fehlt ganz (`ShopScreen.tsx`, `PriceButton`).
   - [ ] **Werft: Grund am Schaden-Knopf**: Warum Reparieren gesperrt ist (`repairBlocker`), steht
     nur im Titel (`YardSheet.tsx`).
   - [ ] **Werft: Grund an den Munitions-Chips**: Die Zeile unter den Chips nennt nur den ersten

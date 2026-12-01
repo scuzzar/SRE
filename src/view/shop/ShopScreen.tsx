@@ -115,9 +115,15 @@ export function ShopScreen({ view, onClose }: { view: Snapshot; onClose?: (() =>
 
 type Member = ShopView['members'][number];
 
-/** Was unter dem Namen einer Ware steht: Fertigkeit, Besitz, Verbot. */
+/** Warum der Preis einer Ware grau ist: die Kasse reicht nicht, oder das Stück ist nur einmal zu haben und schon da; sonst nichts. */
+function priceBlocker(item: ShopItem): string | undefined {
+  if (item.once && item.owned > 0) return 'nur einmal – schon vorhanden';
+  return item.affordable ? undefined : 'Kasse zu klein';
+}
+
+/** Was unter dem Namen einer Ware steht: Fertigkeit, Besitz, Verbot, Grund. Doppelte Gründe zeigt die Zeile nur einmal (Waffe und Magazin zu teuer). */
 function Meta({ parts, banned }: { parts: readonly (string | false | undefined)[]; banned: number | undefined }) {
-  const shown = parts.filter(Boolean);
+  const shown = [...new Set(parts.filter(Boolean))];
   if (shown.length === 0 && banned === undefined) return null;
   return (
     <span className="shop-meta">
@@ -130,12 +136,13 @@ function Meta({ parts, banned }: { parts: readonly (string | false | undefined)[
 /**
  * Der Preis in Cr als Knopf, immer gleich breit: ein Tipp kauft ein Stück für den Charakter oben.
  * Das Abzeichen in der Ecke sagt, wie viele davon er schon besitzt. Reicht die Kasse nicht, ist er grau; was man
- * nur einmal haben kann und schon hat, ebenso.
+ * nur einmal haben kann und schon hat, ebenso. Der Grund steht in der Meta-Zeile der Ware, nicht nur im
+ * Titel (QoL 2026-11-29).
  */
 function PriceButton({ item, sub, onBuy }: { item: ShopItem; sub?: string | undefined; onBuy: (item: ShopItem) => void }) {
-  const had = item.once && item.owned > 0;
+  const blocker = priceBlocker(item);
   return (
-    <button type="button" className="shop-price" disabled={!item.affordable || had} aria-label={`${item.label} kaufen`} onClick={() => onBuy(item)}>
+    <button type="button" className="shop-price" disabled={blocker !== undefined} title={blocker} aria-label={`${item.label} kaufen`} onClick={() => onBuy(item)}>
       <span>{item.price.toLocaleString('de-DE')}</span>
       {sub && <span className="shop-price-sub">{sub}</span>}
       {item.owned > 0 && (
@@ -192,7 +199,7 @@ function WeaponCounter({ shop, hintHidden, onBuy }: { shop: ShopView; hintHidden
                 <span role="cell" className="shop-name">
                   <span className="shop-label">{w.item.label}</span>
                   <Meta
-                    parts={[w.skill, w.unskilled, w.characteristic]}
+                    parts={[w.skill, w.unskilled, w.characteristic, priceBlocker(w.item), w.ammo ? priceBlocker(w.ammo) : undefined]}
                     banned={w.item.banned}
                   />
                 </span>
@@ -235,7 +242,7 @@ function ItemCounter({ title, items, onBuy }: { title: string; items: readonly S
           <div key={item.id} role="row" className="shop-row">
             <span role="cell" className="shop-name">
               <span className="shop-label">{item.label}</span>
-              <Meta parts={[item.worn ? 'getragen' : undefined]} banned={item.banned} />
+              <Meta parts={[item.worn ? 'getragen' : undefined, priceBlocker(item)]} banned={item.banned} />
             </span>
             <span role="cell" className="shop-num muted">
               {item.tl ?? '–'}
