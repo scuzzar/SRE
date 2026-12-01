@@ -13,12 +13,6 @@ Sprung zu einer neuen Welt). Erst abstimmen, welche Punkte in diese Version komm
 - [ ] **Ausgegraute Knöpfe nur mit Titel, Rest**: Bei den Reisen (Reisedialoge, Weltkarte, Feld)
   steht der Grund jetzt als Zeile da. Außerhalb geprüft am 1. Dezember 2026 (den Titel im Titel
   sieht man auf dem Smartphone nicht); offen ist der Grund als Zeile, je ein Punkt:
-  - [ ] **Begegnung: Grund über der Zeit-Leiste**: Weiterfahren, Weiterreisen, Tage vergehen und
-    Woche beenden – der Grund steht nur im Titel, obwohl die Leiste die einzige Stelle dafür ist
-    (`EncounterDock.tsx`).
-  - [ ] **Begegnung: Grund an den Würfen**: Zufall, Tiere, Patron, Gerücht und Polizei zeigen beim
-    Sperren gar keinen Grund; Gründe für Patron, Gerücht und Polizei zuerst im Controller liefern
-    (`EncounterDock.tsx`, `snapshot.ts`).
   - [ ] **Kampf: Grund an Bewegung und Angriff**: Der Bewegungsgrund steht nur im Titel, die
     Pfeile ▸◀ haben keinen (`FightScreen.tsx`); „Angreifen“ ohne Ziel hat keinen Grund
     (`CombatScreen.tsx`).
