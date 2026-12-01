@@ -10,9 +10,6 @@ Code ([AGENTS.md](AGENTS.md)). Die Regeln stehen in den Regeldokus unter [`docs/
 Aus einem Durchlauf der Demo am 29. November 2026 (Fahrt auf dem Globus, Reise im System zum Mond,
 Sprung zu einer neuen Welt). Erst abstimmen, welche Punkte in diese Version kommen.
 
-- [ ] **Ausgegraute Knöpfe nur mit Titel, Rest**: Bei den Reisen (Reisedialoge, Weltkarte, Feld)
-  steht der Grund jetzt als Zeile da. Außerhalb (Shop, Werft, Bereich Schiff, Kampf) noch prüfen,
-  wo er nur im Titel steht; den sieht man auf dem Smartphone nicht.
 - [ ] **Sprungweite im Subsektor zeigen**: Ob das eigene Schiff eine Welt erreicht, sagt erst der
   ausgegraute Knopf im Reisedialog („2 Parsec sind zu weit“). Die Felder in Sprungweite des Schiffs
   dezent markieren.

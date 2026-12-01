@@ -126,26 +126,30 @@ export function YardSheet({
             ) : (
               <>
                 {boat.damage.length > 0 && (
-                  <button
-                    type="button"
-                    className="yard-damage"
-                    aria-label="Schaden: Treffer ansehen und reparieren"
-                    /** Reparieren kann nur die Werft: Was der Sperrhinweis sperrt, ist auch hier zu (2026-11-28). */
-                    disabled={boat.repairBlocker !== undefined}
-                    title={boat.repairBlocker}
-                    onClick={onDamage}
-                  >
-                    <span className="yard-damage-t">
-                      Schaden · {boat.damage.length} Treffer
-                      <small>
-                        {boat.damage.join(', ')}
-                        {boat.turretsOut.length > 0 && boat.craftWeapons === undefined ? ` · Turret ${boat.turretsOut.join(', ')} ausgefallen` : ''} · Werft {mcr(boat.repairCost)}
-                      </small>
-                    </span>
-                    <span className="yard-chev" aria-hidden="true">
-                      ›
-                    </span>
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      className="yard-damage"
+                      aria-label="Schaden: Treffer ansehen und reparieren"
+                      /** Reparieren kann nur die Werft: Was der Sperrhinweis sperrt, ist auch hier zu (2026-11-28). */
+                      disabled={boat.repairBlocker !== undefined}
+                      title={boat.repairBlocker}
+                      onClick={onDamage}
+                    >
+                      <span className="yard-damage-t">
+                        Schaden · {boat.damage.length} Treffer
+                        <small>
+                          {boat.damage.join(', ')}
+                          {boat.turretsOut.length > 0 && boat.craftWeapons === undefined ? ` · Turret ${boat.turretsOut.join(', ')} ausgefallen` : ''} · Werft {mcr(boat.repairCost)}
+                        </small>
+                      </span>
+                      <span className="yard-chev" aria-hidden="true">
+                        ›
+                      </span>
+                    </button>
+                    {/* Warum Reparieren gerade nicht geht, sichtbar unter dem Knopf (auf dem Handy ist der Titel unsichtbar); nennt ihn der Sperrhinweis oben schon, nicht zweimal. */}
+                    {boat.repairBlocker !== undefined && boat.repairBlocker !== blocker && <p className="shop-hint muted">{boat.repairBlocker}</p>}
+                  </>
                 )}
                 {boat.hardpoints === 0 && boat.craftWeapons === undefined ? (
                   <p className="shop-hint muted">{boat.designName} hat keine Hardpoints.</p>
@@ -672,27 +676,31 @@ function offerNote(o: Offer, holding: number | undefined): string {
   return teile.join(' · ');
 }
 
-/** Munition eines Schiffs (2026-11-30): je Art Bestand und Preis, darunter Chips zum Kaufen; der Grund als Zeile, wenn es nicht geht. */
+/** Munition eines Schiffs (2026-11-30): je Art Bestand und Preis, darunter Chips zum Kaufen; alle Gründe der Chips als eine Zeile, wenn es nicht geht. */
 function AmmoRows({ rows, vessel, hideWhy }: { readonly rows: NonNullable<Boat['ammo']>; readonly vessel?: string; readonly hideWhy: boolean }) {
   const game = useGame();
   return (
     <>
       <h2 className="section-title">Munition</h2>
-      {rows.map((a) => (
-        <div key={a.kind} className="yard-ammo">
-          <p className="yard-hold muted mono">
-            {a.name}: {a.ready} schussbereit · {a.stock} im Vorrat · {price(a.price)} je Stück
-          </p>
-          <div className="yard-chips">
-            {([1, 3] as const).map((n, i) => (
-              <button key={n} type="button" className="yard-chip add" disabled={a.blockers[i] !== undefined} title={a.blockers[i]} onClick={() => game.buyAmmunition(a.kind, n, vessel)}>
-                +{n} · {price(n * a.price)}
-              </button>
-            ))}
+      {rows.map((a) => {
+        // Die Chips (+1, +3) können verschiedene Gründe haben: alle verschiedenen zusammen in eine Zeile (QoL 2026-11-29).
+        const whys = [...new Set(a.blockers)].filter((b) => b !== undefined);
+        return (
+          <div key={a.kind} className="yard-ammo">
+            <p className="yard-hold muted mono">
+              {a.name}: {a.ready} schussbereit · {a.stock} im Vorrat · {price(a.price)} je Stück
+            </p>
+            <div className="yard-chips">
+              {([1, 3] as const).map((n, i) => (
+                <button key={n} type="button" className="yard-chip add" disabled={a.blockers[i] !== undefined} title={a.blockers[i]} onClick={() => game.buyAmmunition(a.kind, n, vessel)}>
+                  +{n} · {price(n * a.price)}
+                </button>
+              ))}
+            </div>
+            {whys.length > 0 && !hideWhy && <p className="shop-hint muted">{whys.join(' · ')}</p>}
           </div>
-          {a.blockers[0] !== undefined && !hideWhy && <p className="shop-hint muted">{a.blockers[0]}</p>}
-        </div>
-      ))}
+        );
+      })}
       <p className="shop-hint muted">Gekauftes füllt zuerst die leeren Magazine, der Rest geht in den Vorrat: 20 Stück je Tonne Laderaum. Preise nach SR 33.</p>
     </>
   );

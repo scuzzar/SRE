@@ -5,7 +5,7 @@ import { EncounterIntro, FightScreen, MoraleDialog, SurpriseDialog } from './Fig
 import { SubTabs, encounterParts } from '../SubTabs';
 import { ButcheredDialog, LootDialog } from './LootDialogs';
 import { FireNote } from './FireNote';
-import { armorText, attackText, characteristicLabel, hex, partLabel, rangeMeters, rangeShort, rangeText, rangeTiny, signed } from '../format';
+import { armorText, attackText, characteristicLabel, hex, partLabel, rangeMeters, rangeShort, rangeText, rangeTiny, signed, woundStateText } from '../format';
 import { CloseIcon } from '../icons';
 import { useGame } from '../game-context';
 import { haptic } from '../haptics';
@@ -185,8 +185,11 @@ function AttackTable({ combat }: { combat: CombatView }) {
 function AttackDock({ combat }: { combat: CombatView }) {
   const game = useGame();
   const target = combat.target;
+  // Warum der Angriffs-Knopf gesperrt ist; das title sieht man auf dem Handy nicht.
+  const blocked = attackBlock(combat);
   return (
     <section className="dock attack-dock" aria-label="Angreifen">
+      {blocked && <p className="combat-hint">{blocked}</p>}
       <div className="actions">
         {combat.damage && (
           <button
@@ -249,6 +252,21 @@ function AttackDock({ combat }: { combat: CombatView }) {
       </div>
     </section>
   );
+}
+
+/** Warum der Angriffs-Knopf gesperrt ist; nur mit kurzem Grund, sonst nichts. */
+function attackBlock(combat: CombatView): string | undefined {
+  if (combat.fireChoices) return combat.fireChoices.every((c) => !c.can) ? blockedReason(combat) : undefined;
+  if (!combat.target) return 'Erst eine Zelle antippen.';
+  return combat.canAttack ? undefined : blockedReason(combat);
+}
+
+/** Kurzer Grund aus dem View-Model, warum der Angreifer nicht angreifen kann; ohne Grund nichts. */
+function blockedReason(combat: CombatView): string | undefined {
+  if (combat.state !== 'unhurt' && combat.state !== 'wounded') return `${combat.character} ist ${woundStateText[combat.state]}: kein Angriff.`;
+  const need = combat.fire?.rounds ?? 1;
+  if (combat.ammo !== undefined && combat.ammo.rounds < need) return combat.ammo.rounds === 0 ? 'Magazin leer: erst nachladen.' : `Zu wenig Schuss geladen (${combat.ammo.rounds} von ${need}): erst nachladen.`;
+  return undefined;
 }
 
 /** Schaden an einem SC: Der Spieler gibt jedem Würfel ein Attribut, dann kommt er in den Log. */

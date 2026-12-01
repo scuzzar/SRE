@@ -228,6 +228,9 @@ function RangeBar({ sim }: { sim: SimView }) {
   const npcsMove = move !== undefined && move.pc === undefined;
   const left = npcsMove ? { label: 'Die NSC gehen ein Band näher', can: canCloser, step: -1 as const } : { label: 'Ein Band weiter weg', can: canFarther, step: 1 as const };
   const right = npcsMove ? { label: 'Die NSC gehen ein Band weiter weg', can: canFarther, step: 1 as const } : { label: 'Ein Band näher', can: canCloser, step: -1 as const };
+  // Warum ein Pfeil gesperrt ist, als eigene Zeile (das title sieht man auf dem Handy nicht): der Grund
+  // aus dem Model, sonst, dass es nicht näher bzw. nicht weiter weg geht.
+  const blocked = move === undefined ? undefined : !move.can ? move.reason : !canCloser ? 'In Berührung: näher geht nicht.' : !canFarther ? 'Schon entkommen: weiter weg geht nicht.' : undefined;
   return (
     <>
       {/* Eine Zeile über dem Strahl: links Reichweite und Band des vorgewählten SC, rechts, wie weit die Partei am Zug gegangen ist. */}
@@ -294,6 +297,11 @@ function RangeBar({ sim }: { sim: SimView }) {
           ▶
         </button>
       </div>
+      {blocked && (
+        <p className="small-label fight-nudge" role="status">
+          {blocked}
+        </p>
+      )}
     </>
   );
 }
