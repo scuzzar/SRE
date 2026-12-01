@@ -13,10 +13,6 @@ Sprung zu einer neuen Welt). Erst abstimmen, welche Punkte in diese Version komm
 - [ ] **Ausgegraute Knöpfe nur mit Titel, Rest**: Bei den Reisen (Reisedialoge, Weltkarte, Feld)
   steht der Grund jetzt als Zeile da. Außerhalb geprüft am 1. Dezember 2026 (den Titel im Titel
   sieht man auf dem Smartphone nicht); offen ist der Grund als Zeile, je ein Punkt:
-  - [ ] **Werft: Grund am Schaden-Knopf**: Warum Reparieren gesperrt ist (`repairBlocker`), steht
-    nur im Titel (`YardSheet.tsx`).
-  - [ ] **Werft: Grund an den Munitions-Chips**: Die Zeile unter den Chips nennt nur den ersten
-    Grund, die Knöpfe selbst den ihren nur im Titel (`YardSheet.tsx`, `AmmoRows`).
   - [ ] **Schiff: Grund am Postvertrag**: Warum sich der Postvertrag nicht schließen lässt
     (`mailBlocker`), steht nur im Titel (`HoldTab.tsx`).
   - [ ] **Schiff: Grund an „Werft“ und „Versuch“ auf der Schadensseite**: „Zu wenig in der
