@@ -505,42 +505,50 @@ export function SpaceDock({ space }: { space: SpaceView }) {
   // „Landen“ und bleibt die Landeautomatik. Der Knopf ist in beiden Phasen zu haben: Wer heimfliegt,
   // dockt auch nach dem Feuer noch an. Weiter als 100 km weg ist kein Grund: „Andocken“ setzt dann
   // den Andockflug und dockt mit der nächsten Bewegung an (2026-11-23c).
+  // Warum „Launch“ bzw. „Andocken“ gesperrt ist, steht (wie im Vorbild vom Feld) als Zeile über der
+  // Aktionsreihe – auf dem Handy sieht man den Titel nicht.
+  const hint = dock === undefined ? (launchable.length === 0 ? 'Launch: Kein Beiboot am Mutterschiff.' : !thrust ? 'Launch: Beiboote startet man vor der Bewegung.' : undefined) : dock.blocker !== undefined ? `Andocken: ${dock.blocker}.` : undefined;
   return (
-    <div className="actions oracle-actions space-actions">
-      {dock === undefined ? (
-        <button
-          type="button"
-          className="action dice"
-          disabled={launchable.length === 0 || !thrust}
-          title={launchable.length === 0 ? 'Kein Beiboot am Mutterschiff' : thrust ? 'Nächstes Beiboot aus dem Stapel frei' : 'Beiboote startet man vor der Bewegung'}
-          onClick={() => launchable[0] !== undefined && game.launchCraft(launchable[0].id)}
-        >
-          Launch{launchable.length > 0 ? ` (${launchable.length})` : ''}
+    <>
+      {hint && <p className="combat-hint">{hint}</p>}
+      <div className="actions oracle-actions space-actions">
+        {dock === undefined ? (
+          <button
+            type="button"
+            className="action dice"
+            disabled={launchable.length === 0 || !thrust}
+            title={launchable.length === 0 ? 'Kein Beiboot am Mutterschiff' : thrust ? 'Nächstes Beiboot aus dem Stapel frei' : 'Beiboote startet man vor der Bewegung'}
+            onClick={() => launchable[0] !== undefined && game.launchCraft(launchable[0].id)}
+          >
+            Launch{launchable.length > 0 ? ` (${launchable.length})` : ''}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="action draw"
+            disabled={dock.blocker !== undefined}
+            title={
+              dock.armed
+                ? `Andockflug: dockt mit der nächsten Bewegung an ${dock.mother} an – nochmal tippen hebt ihn auf`
+                : dock.blocker ?? (dock.now ? `${dock.name} an ${dock.mother} andocken` : `Heimflug: ${gLabel(dock.g)} G bis ${dock.mother}, ${dock.name} hat ${gLabel(dock.maxG)} G`)
+            }
+            onClick={() => (dock.armed ? game.undockCraft(dock.id) : game.dockCraft(dock.id))}
+          >
+            {dock.armed ? 'Andocken ✓' : 'Andocken'}
+          </button>
+        )}
+        <button type="button" className="action dice" disabled title="Stufe 4b: ein Small Craft landet an Bord">
+          Anlanden
+          <span className="action-sub">Stufe 4b</span>
         </button>
-      ) : (
-        <button
-          type="button"
-          className="action draw"
-          disabled={dock.blocker !== undefined}
-          title={
-            dock.armed
-              ? `Andockflug: dockt mit der nächsten Bewegung an ${dock.mother} an – nochmal tippen hebt ihn auf`
-              : dock.blocker ?? (dock.now ? `${dock.name} an ${dock.mother} andocken` : `Heimflug: ${gLabel(dock.g)} G bis ${dock.mother}, ${dock.name} hat ${gLabel(dock.maxG)} G`)
-          }
-          onClick={() => (dock.armed ? game.undockCraft(dock.id) : game.dockCraft(dock.id))}
-        >
-          {dock.armed ? 'Andocken ✓' : 'Andocken'}
+        <button type="button" className="action dice" disabled title="Stufe 4b: Entern">
+          Entern
+          <span className="action-sub">Stufe 4b</span>
         </button>
-      )}
-      <button type="button" className="action dice" disabled title="Stufe 4b: ein Small Craft landet an Bord">
-        Anlanden
-      </button>
-      <button type="button" className="action dice" disabled title="Stufe 4b: Entern">
-        Entern
-      </button>
-      <button type="button" className="action draw" title={thrust ? 'Schub der Runde ausführen' : 'Salve schließen: die fremden Schiffe feuern, dann die nächste Raumrunde'} onClick={() => (thrust ? game.runRound() : game.endTurn())}>
-        {thrust ? 'Bewegen' : 'End Turn'}
-      </button>
-    </div>
+        <button type="button" className="action draw" title={thrust ? 'Schub der Runde ausführen' : 'Salve schließen: die fremden Schiffe feuern, dann die nächste Raumrunde'} onClick={() => (thrust ? game.runRound() : game.endTurn())}>
+          {thrust ? 'Bewegen' : 'End Turn'}
+        </button>
+      </div>
+    </>
   );
 }
