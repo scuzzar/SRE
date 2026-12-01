@@ -50,6 +50,8 @@ export function HoldTab({ hold, error }: { hold: HoldView | undefined; error: st
       <button type="button" className={hold.mailContract ? 'ghost' : 'primary'} disabled={hold.mailBlocker !== undefined} title={hold.mailBlocker} onClick={() => game.toggleMailContract()}>
         {hold.mailContract ? 'Postvertrag kündigen' : 'Postvertrag schließen'}
       </button>
+      {/* Der Sperr-Grund steht sichtbar unter dem Knopf (QoL 2026-12-01): im Titel ist er auf dem Smartphone unsichtbar. */}
+      {hold.mailBlocker !== undefined && <p className="combat-hint">{hold.mailBlocker}</p>}
     </div>
   );
 }

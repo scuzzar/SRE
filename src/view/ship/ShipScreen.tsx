@@ -432,6 +432,8 @@ function DamageSheet({ boat, funds, error, onClose }: { boat: Boat; funds: numbe
   const attemptBlocker =
     person === undefined ? 'Wer repariert?' : single === undefined ? 'Genau einen Treffer auswählen.' : person.blockers[repair.hits.indexOf(single)];
   const yardCost = chosen.reduce((n, h) => n + h.yardPrice, 0);
+  // Warum der Werft-Knopf aus ist (QoL 2026-12-01): auch als sichtbare Zeile, im Titel ist er auf dem Smartphone unsichtbar.
+  const yardBlocker = chosen.length === 0 ? 'Treffer auswählen' : yardCost > funds ? 'Zu wenig in der Kasse' : repair.yardBlocker;
   const toggle = (h: { ship: string; at: number }) => setPicked((p) => (p.includes(key(h)) ? p.filter((k) => k !== key(h)) : repair.atYard ? [...p, key(h)] : [key(h)]));
   const attemptLabel = repair.atYard ? `Selbst reparieren (${person?.need ?? repair.target}+)` : `Flicken (${person?.need ?? repair.target}+)`;
   return (
@@ -459,8 +461,8 @@ function DamageSheet({ boat, funds, error, onClose }: { boat: Boat; funds: numbe
             <button
               type="button"
               className={repair.atYard ? 'action gold' : 'action soft'}
-              disabled={chosen.length === 0 || yardCost > funds || repair.yardBlocker !== undefined}
-              title={chosen.length === 0 ? 'Treffer auswählen' : yardCost > funds ? 'Zu wenig in der Kasse' : repair.yardBlocker}
+              disabled={yardBlocker !== undefined}
+              title={yardBlocker}
               onClick={() => {
                 haptic('pick');
                 game.repairHits(chosen.map((h) => ({ ship: h.ship, at: h.at })));
@@ -506,13 +508,17 @@ function DamageSheet({ boat, funds, error, onClose }: { boat: Boat; funds: numbe
           </button>
         ))}
       </div>
-      {attemptBlocker !== undefined && person !== undefined && single !== undefined && <p className="combat-hint">{attemptBlocker}</p>}
-      {person?.blocker !== undefined && <p className="combat-hint">{person.blocker}</p>}
+      {/* Der Grund zum Flicken-Knopf steht immer da (QoL 2026-12-01), nicht erst, wenn Person und Treffer gewählt sind. */}
+      {attemptBlocker !== undefined && <p className="combat-hint">{attemptBlocker}</p>}
+      {/* Der allgemeine Grund ist oft derselbe Text wie der Grund oben (trefferunabhängig): dann nur einmal zeigen. */}
+      {person?.blocker !== undefined && person.blocker !== attemptBlocker && <p className="combat-hint">{person.blocker}</p>}
       <p className="shop-hint muted">
         {repair.atYard
           ? `In der Werft: Die Werft repariert, was ausgewählt ist (Cr 100.000 je Treffer, Cr 1.000.000 je kritischem). Oder ein Engineer ab Engineering-1 repariert einen Treffer selbst, 8+: gelingt es, kostet das Material ${credits(repair.material.hit)} (kritisch ${credits(repair.material.critical)}), sonst die Gebühr ${credits(repair.fee.hit)} (kritisch ${credits(repair.fee.critical)}). Je Engineer ein Treffer am Tag oder ein kritischer in der Woche.`
           : 'Unterwegs nur provisorisch (SR 42): Je Charakter einmal in der Woche, 2W6 + Engineering 10+, dann ist der Treffer geflickt – er wirkt nicht mehr, die Werft berechnet ihn trotzdem. Kritische Treffer repariert nur die Werft.'}
       </p>
+      {/* Der Grund zum Werft-Knopf (QoL 2026-12-01) als Zeile über der Aktionsleiste; der Sperr-Grund der Werft selbst steht schon als Banner oben. */}
+      {yardBlocker !== undefined && <p className="combat-hint">Werft: {yardBlocker}</p>}
     </DetailPage>
   );
 }
