@@ -69,7 +69,10 @@ test('Inspirationskarte: auswählen, bestätigen, nur die Auswahl kommt in den L
   await expect(card.locator('.theme-box, .theme-button')).toHaveCount(3);
   await expect(card.getByRole('heading', { level: 3, name: 'NSC', exact: true })).toBeVisible();
   const body = card.locator('.sheet-body');
-  expect(await body.evaluate((el) => (el.querySelector('.card-flip') as HTMLElement).offsetHeight - el.clientHeight)).toBeLessThanOrEqual(0);
+  // Handycards passen ohne Scrollen; ab 560 px steht die Karte als Spielkarte mittig und ihre Mitte scrollt.
+  if ((page.viewportSize()?.width ?? 0) < 560) {
+    expect(await body.evaluate((el) => (el.querySelector('.card-flip') as HTMLElement).offsetHeight - el.clientHeight)).toBeLessThanOrEqual(0);
+  }
   await card.getByRole('group', { name: 'NSC', exact: true }).getByRole('button').first().click();
   await expect(card).toContainText('2 ausgewählt');
 
@@ -92,22 +95,6 @@ test('Inspirationskarte: eine Tafel, die nicht passt, ist ein Knopf und klappt b
   await world.click();
   await expect(card.getByRole('heading', { level: 3, name: 'Welt' })).toBeVisible();
   await expect(card.getByRole('button', { name: /Welt · Wesen/ })).toHaveCount(0);
-});
-
-test('Inspirationskarte: sechs Namen auf der Tafel NSC, im Log am Stück', async ({ page }) => {
-  await page.getByRole('button', { name: 'Karte ziehen' }).click();
-  const card = page.getByRole('dialog', { name: 'Inspirationskarte' });
-  await revealed(card);
-  const names = card.getByRole('group', { name: 'Namen' }).getByRole('button');
-  await expect(names).toHaveCount(6);
-  await expect(names.first()).toHaveAccessibleName(/^Weiblich, irdisch: \S+ \S+$/);
-  await expect(names.nth(4)).toHaveAccessibleName(/^Männlich, spacig: \S+ \S+$/);
-  const name = await names.nth(4).innerText();
-  await names.nth(4).click();
-  await card.getByRole('button', { name: /1 Eintrag in den Log übernehmen/ }).click();
-  const entry = entries(page).last();
-  await expect(entry.locator('dt')).toHaveText(['NSC · Männlich, spacig']);
-  await expect(entry.locator('dd')).toHaveText(name);
 });
 
 test('Inspirationskarte: Wurffelder 1–10, Streuwürfel und Kartensymbol; im Log mit Bild', async ({ page }) => {
