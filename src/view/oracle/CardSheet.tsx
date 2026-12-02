@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { CardSectionView, CardView } from '../../controller';
-import { answerText, cardSelectionText, isYesAnswer, mapShort, mapText, nameText, pairText, scatterText } from '../format';
+import { answerText, cardSelectionText, isYesAnswer, mapShort, mapText, pairText, scatterText } from '../format';
 import { useGame } from '../game-context';
 import { animated, haptic } from '../haptics';
 import { CheckIcon, CloseIcon, Emblem, FlagIcon, PlusIcon, SenseIcon } from '../icons';
@@ -91,6 +91,9 @@ export function CardSheet({ card, onConfirm }: { card: CardView; onConfirm?: (te
     const el = body.current;
     const content = el?.querySelector<HTMLElement>('.card-flip');
     if (!el || !content) return;
+    // Auf breiten Bildschirmen steht die Karte als Spielkarte mittig; dort wird nichts eingeklappt,
+    // die Kartenmitte scrollt bei Bedarf (passt zum Durchbruch 560 px in styles.css).
+    if (window.innerWidth >= 560) return;
     const room = el.clientHeight - parseFloat(getComputedStyle(el).paddingTop) - parseFloat(getComputedStyle(el).paddingBottom);
     if (content.offsetHeight <= room + 1) return;
     for (let i = boxCount - 1; i >= 0; i--) {
@@ -148,7 +151,7 @@ export function CardSheet({ card, onConfirm }: { card: CardView; onConfirm?: (te
         </div>
         <div ref={body} className={drawing ? 'sheet-body drawing' : 'sheet-body'}>
           <div key={draw} className="card-flip">
-            <div className="card-front">
+            <div className={revealing ? 'card-front dealing' : 'card-front'}>
               <article className="card" aria-label="Karte">
                 {card.oracle.event && (
                   <p className="card-event" role="status">
@@ -284,9 +287,7 @@ function Oracle({ card }: { card: CardView }) {
             game.toggleOdds(choice.id);
           }}
         >
-          <span className="tile-label">
-            {choice.name} · {choice.chance} %
-          </span>
+          <span className="tile-label">{choice.name}</span>
           <span className={isYesAnswer(choice.answer) ? 'oracle-answer' : 'oracle-answer negative'}>{answerText[choice.answer]}</span>
         </button>
       ))}
@@ -335,7 +336,7 @@ function Rolls({ card }: { card: CardView }) {
   );
 }
 
-function Tile({ slot, variant, hideLabel }: { slot: SlotView; variant?: 'sense' | 'name' | 'flavor'; hideLabel?: boolean }) {
+function Tile({ slot, variant, hideLabel }: { slot: SlotView; variant?: 'sense' | 'flavor'; hideLabel?: boolean }) {
   const game = useGame();
   const sense = slot.id.split('.').pop() ?? '';
   return (
@@ -343,7 +344,7 @@ function Tile({ slot, variant, hideLabel }: { slot: SlotView; variant?: 'sense' 
       type="button"
       className={variant ? `tile ${variant}` : 'tile'}
       aria-pressed={slot.picked}
-      aria-label={hideLabel || variant === 'sense' ? `${slot.label}: ${variant === 'name' ? nameText(slot.texts) : pairText(slot.texts)}` : undefined}
+      aria-label={hideLabel || variant === 'sense' ? `${slot.label}: ${pairText(slot.texts)}` : undefined}
       onClick={() => {
         haptic(slot.picked ? 'unpick' : 'pick');
         game.togglePick(slot.id);
@@ -352,15 +353,11 @@ function Tile({ slot, variant, hideLabel }: { slot: SlotView; variant?: 'sense' 
       {variant === 'sense' && <SenseIcon sense={sense} />}
       {!hideLabel && variant !== 'sense' && <span className="tile-label">{slot.label}</span>}
       <span className="tile-text">
-        {variant === 'name' ? (
-          <span className="tile-line">{nameText(slot.texts)}</span>
-        ) : (
-          slot.texts.map((text, i) => (
-            <span key={i} className="tile-line">
-              {text}
-            </span>
-          ))
-        )}
+        {slot.texts.map((text, i) => (
+          <span key={i} className="tile-line">
+            {text}
+          </span>
+        ))}
       </span>
     </button>
   );
@@ -405,17 +402,9 @@ function Stack({ section, variant, hideLabels }: { section: CardSectionView | un
   );
 }
 
-function Banded({ section, variant, hideLabels, wide = false }: { section: CardSectionView | undefined; variant?: 'name'; hideLabels?: boolean; wide?: boolean }) {
+function Banded({ section, hideLabels }: { section: CardSectionView | undefined; hideLabels?: boolean }) {
   if (!section) return null;
-  const tiles = section.slots.map((slot) => <Tile key={slot.id} slot={slot} {...(variant ? { variant } : {})} hideLabel={hideLabels ?? false} />);
-  // Über die volle Breite eine knappe Zeile ohne Band, damit die ganze Karte auf einen Bildschirm passt.
-  if (wide) {
-    return (
-      <div className={`card-grid cols-${columns(section.slots)} wide-band`} role="group" aria-label={section.name}>
-        {tiles}
-      </div>
-    );
-  }
+  const tiles = section.slots.map((slot) => <Tile key={slot.id} slot={slot} hideLabel={hideLabels ?? false} />);
   return (
     <div className="card-stack" role="group" aria-label={section.name}>
       <div className="card-band" aria-hidden="true">
@@ -462,16 +451,6 @@ function Themes({ themes, collapsed, onOpen }: { themes: readonly CardSectionVie
               <h3 id={`theme-${theme.id}`} className="theme-title">
                 {theme.name}
               </h3>
-              {theme.slots.some((slot) => slot.name) && (
-                // Die Namen knapp nebeneinander, am Stück zu lesen: oben irdisch, unten spacig.
-                <div className="card-grid cols-3 wide-band theme-names" role="group" aria-label="Namen">
-                  {theme.slots
-                    .filter((slot) => slot.name)
-                    .map((slot) => (
-                      <Tile key={slot.id} slot={slot} variant="name" hideLabel />
-                    ))}
-                </div>
-              )}
               <div className={layout(theme.slots.filter((slot) => !slot.name))} role="group" aria-label={theme.name}>
                 {theme.slots
                   .filter((slot) => !slot.name)

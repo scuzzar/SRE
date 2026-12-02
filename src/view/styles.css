@@ -1300,26 +1300,6 @@ button:disabled {
   height: auto;
 }
 
-/* Die sechs Namen auf der Tafel NSC: knapp, damit die ganze Karte auf einen Bildschirm passt. */
-.theme-names {
-  margin-bottom: 3px;
-}
-
-/* Gleiche Spezifität wie `.card-grid.wide-band .tile.name`, deshalb mit `.theme` davor. */
-.theme .card-grid.theme-names .tile.name {
-  padding: 2px 3px;
-  font-size: 11px;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-}
-
-.card-grid.wide-band .tile.name {
-  min-height: 0;
-  padding: 3px 6px;
-  font-size: 12px;
-  line-height: 1.15;
-}
-
 .tile.flavor {
   min-height: 40px;
   font-style: italic;
@@ -1446,6 +1426,101 @@ button:disabled {
 .card-sheet .confirm {
   width: 48px;
   height: 48px;
+}
+
+/* Größere Schrift auf der Inspirationskarte: die Texte der Zufallstabellen sind sonst zu klein.
+   Gilt nur innerhalb der Karte, damit Kacheln sonstwo (Kapazität, Werft, Namen) gleich bleiben.
+   Passt die Karte dadurch nicht mehr auf den Bildschirm, klappt sie die unterste Themen-Tafel
+   automatisch zum Knopf zusammen (siehe CardSheet). */
+.card-sheet .card-grid .tile {
+  font-size: 17px;
+}
+
+.card-sheet .card-grid .tile .tile-label {
+  font-size: 11.5px;
+}
+
+.card-sheet .card-grid .tile.sense {
+  font-size: 17px;
+}
+
+.card-sheet .card-band {
+  font-size: 16px;
+}
+
+.card-sheet .theme-title {
+  font-size: 16px;
+}
+
+/* Piktogramme auf der Karte: mit der größeren Schrift dürfen die Symbole mitwachsen. */
+.card-sheet .tile.sense svg {
+  width: 26px;
+  height: 26px;
+}
+
+.card-sheet .tile.card-roll .roll-svg {
+  width: 64px;
+  height: 64px;
+}
+/* Die Glockenzahl neben der Kurve: vergleichbar mit den großen Piktogrammen. */
+.card-sheet .tile.card-roll .bell-number {
+  font-size: 52px;
+  line-height: 64px;
+}
+
+/* Die Orakelantworten ohne Prozente: doppelt so groß wie der Eintragstext. */
+.card-sheet .card-oracle .oracle-answer {
+  font-size: 36px;
+}
+
+.card-sheet .tile.card-roll .roll-caption {
+  font-size: 14px;
+}
+
+/* Bei der größeren Schrift auf den Wurffeldern: Beschriftung darf umbrechen und lange Werte trennen. */
+.card-sheet .tile.card-roll .roll-caption {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.card-sheet .card-grid .tile.card-roll .tile-label {
+  font-size: 10.5px;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.card-sheet .card-event {
+  font-size: 15px;
+}
+
+.card-sheet .card-event b {
+  font-size: 16px;
+}
+
+.card-sheet .theme-button-title {
+  font-size: 14px;
+}
+
+.card-sheet .theme-button-count {
+  font-size: 14px;
+}
+
+/* Auf breiten Bildschirmen: die Orakelkarte bleibt so schmal wie auf dem Handy und hält das
+   Verhältnis einer Spielkarte (63,5 × 88,9 mm ≈ 1 : 1,4). Sie wird aus der Höhe heraus begrenzt,
+   damit sie ganz auf den Bildschirm passt, und steht mittig auf der Bühne. */
+@media (min-width: 560px) {
+  .card-sheet.sheet {
+    flex: 0 1 auto;
+    align-self: center;
+    margin: auto;
+    width: min(92vw, 520px, calc((100dvh - 44px) / 1.4));
+    aspect-ratio: 1 / 1.4;
+    max-height: calc(100dvh - 34px);
+    border-bottom: 1px solid var(--line-strong);
+    border-radius: 16px;
+  }
 }
 
 .confirm:disabled {
@@ -3659,7 +3734,8 @@ button:disabled {
   opacity: 0.85;
 }
 
-/* Die Felder erscheinen der Reihe nach: erst die Karte oben, dann Kasten für Kasten. */
+/* Die Felder erscheinen der Reihe nach: erst die Karte oben, dann Kasten für Kasten.
+   Nur während des Aufdeckens (`dealing`); eine Kategorie, die später aufgeklappt wird, steht sofort. */
 .card-front .card {
   --tile-base: 540ms;
 }
@@ -3668,7 +3744,7 @@ button:disabled {
   --tile-base: calc(580ms + var(--deal, 0) * 50ms);
 }
 
-.card-front .tile {
+.card-front.dealing .tile {
   animation: tile-in 200ms calc(var(--tile-base) + var(--n, 0) * 14ms) cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
 }
 
@@ -8011,6 +8087,42 @@ button:disabled {
     font-size: 11px;
   }
 
+  /* auf niedrigen Bildschirmen knapp kleiner, aber weiter gut lesbar */
+  .card-sheet .card-grid .tile {
+    font-size: 14px;
+  }
+
+  .card-sheet .card-grid .tile .tile-label {
+    font-size: 10px;
+  }
+
+  .card-sheet .card-grid .tile.sense {
+    font-size: 14px;
+  }
+
+  /* Wurffelder auf niedrigen Bildschirmen: knapper Platz, etwas kleinere Werte, mehr Abstand zum Bild. */
+  .card-sheet .tile.card-roll .roll-caption {
+    font-size: 12px;
+  }
+
+  .card-sheet .tile.card-roll .roll-svg {
+    width: 46px;
+    height: 46px;
+  }
+
+  .card-sheet .tile.card-roll .bell-number {
+    font-size: 38px;
+    line-height: 46px;
+  }
+
+  .card-sheet .card-oracle .oracle-answer {
+    font-size: 28px;
+  }
+
+  .card-sheet .tile.card-roll {
+    gap: 6px;
+  }
+
   .card-oracle .oracle-answer {
     font-size: 15px;
   }
@@ -10505,6 +10617,15 @@ button:disabled {
 .ship-check .shop-buy-title {
   font-size: clamp(22px, 7vw, 30px);
   overflow-wrap: anywhere;
+}
+
+/* Die Prüfung bei der Ankunft im Dialog der Reise (2026-12-01): eigener Abschnitt unter dem Ergebnis. */
+.journey-ship-check {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
 }
 
 /*
