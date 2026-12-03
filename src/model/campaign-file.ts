@@ -14,7 +14,7 @@ import { checkJourney } from './travel';
 import { checkSystemJourney } from './system-journey';
 import { START_DAY } from './time';
 import { checkOf, encounterChecks } from './encounter-check';
-import { checkInterprets, checkKinds, isRandomEvent, physical, recoveryKinds, strikes, withQuestion, type AttackResult, type Butchering, type CardPick, type CheckRoll, type GoodsRoll, type PriceRoll, type Journey, type SystemJourney, type SpaceBattle, type SpaceAttack, type DamageControl, type OrdnanceLaunch, type MissileStrike, type ShipRepair, type DamageRoll, type LogEntry, type Note, type Recovery, type TripDay, type EncounterStart, type EncounterEnd, type Arrival, type Writing } from './log';
+import { checkInterprets, checkKinds, isRandomEvent, legacyWritings, physical, recoveryKinds, strikes, withQuestion, type AttackResult, type Butchering, type CardPick, type CheckRoll, type GoodsRoll, type PriceRoll, type Journey, type SystemJourney, type SpaceBattle, type SpaceAttack, type DamageControl, type OrdnanceLaunch, type MissileStrike, type ShipRepair, type DamageRoll, type LogEntry, type Note, type Recovery, type TripDay, type EncounterStart, type EncounterEnd, type Arrival, type Writing } from './log';
 import { checkRecovery } from './wounds';
 import { missionStates, validateMissions, type Mission, type MissionPlace } from './mission';
 import { armorClasses, computerModelOf, encounterTypeOf, entryOf, eventFocusOf, itemOf, oddsOf, patronOf, ranges, ref, shipDesignOf, slotOfEntry, softwareOf, weaponOf } from './reference';
@@ -681,7 +681,8 @@ export function fromCloudFile(text: string, id: CampaignId, key: string): Campai
 
 /**
  * Dateien von vor Formatversion 2 (2026-12-03): Kopf und Frage standen als Text da; sie werden der
- * Text des Kopfes und der Frage. Alles andere bleibt, wie es ist.
+ * Text des Kopfes und der Frage – die erste Zeile der Kopf, der Rest der Körper (`legacyWritings`).
+ * Alles andere bleibt, wie es ist.
  */
 function migrateFile(json: unknown): unknown {
   if (typeof json !== 'object' || json === null) return json;
@@ -692,7 +693,7 @@ function migrateFile(json: unknown): unknown {
     const e = entry as Record<string, unknown>;
     if (e.kind === 'note' && typeof e.text === 'string') {
       const { text, ...rest } = e;
-      return { ...rest, head: { text } };
+      return { ...rest, ...legacyWritings(text) };
     }
     if ((e.kind === 'card' || e.kind === 'oracle') && typeof e.question === 'string') {
       const { question, ...rest } = e;

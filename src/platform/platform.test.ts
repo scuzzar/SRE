@@ -121,6 +121,26 @@ describe('Ältere Spielstände', () => {
     expect((await repository.list())[0]?.log).toEqual(upgraded(campaign).log);
   });
 
+  it('machen aus dem einen Text einer alten Notiz Kopf und Körper (vor dem Stift 2026-12-03)', async () => {
+    const old = [
+      { kind: 'note', at: '2026-12-01T09:00:00.000Z', text: 'Wir landen auf Regina.\nDie Werft will drei Tage.' },
+      { kind: 'note', at: '2026-12-01T09:05:00.000Z', text: 'Nur eine Zeile.' },
+      { kind: 'card', at: '2026-12-01T09:10:00.000Z', question: 'Ist Halvek ehrlich?', oracle: 61, odds: 'low', chance: 25, items: [] },
+      { kind: 'note', at: '2026-12-01T09:15:00.000Z', head: { text: 'Jünger, schon mit Kopf' }, body: { text: 'und Körper' } },
+    ] as unknown as LogEntry[];
+    const campaign = old.reduce((c, e) => appendLog(c, e), createCampaign());
+    const log = upgraded(campaign).log;
+    // Die erste Zeile wird der Kurztext, der Rest der Körper; zusammen wieder der alte Text.
+    expect(log[0]).toEqual({ kind: 'note', at: '2026-12-01T09:00:00.000Z', head: { text: 'Wir landen auf Regina.' }, body: { text: 'Die Werft will drei Tage.' } });
+    expect(log[1]).toEqual({ kind: 'note', at: '2026-12-01T09:05:00.000Z', head: { text: 'Nur eine Zeile.' } });
+    expect(log[2]).toMatchObject({ kind: 'card', question: { text: 'Ist Halvek ehrlich?' } });
+    expect(log[3]).toEqual({ kind: 'note', at: '2026-12-01T09:15:00.000Z', head: { text: 'Jünger, schon mit Kopf' }, body: { text: 'und Körper' } });
+    // Auch über den Speicher, wie beim Start der App; ohne diese Umstellung fehlt der Kopf und die App stürzt ab.
+    const repository = await new DexieCampaignRepository(`test-${Math.random()}`).open();
+    await repository.save(campaign);
+    expect((await repository.list())[0]?.log).toEqual(log);
+  });
+
   it('übernehmen Hexfelder mit gespeicherten Würfen als Werte und ergänzen fehlende Hexfelder', () => {
     const rolls = [
       { kind: 'occurrence', dice: [2], dm: 0, target: 4 },

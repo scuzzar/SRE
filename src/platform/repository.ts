@@ -1,6 +1,6 @@
 import Dexie, { type EntityTable, type Table } from 'dexie';
 import { cryptoKeys } from './keys';
-import { hexFromFlat, hexFromRolls, keepFocus, withHighports, type FlatHex, START_DAY, settleStash, storedTurrets, legacyHold, legacyServiceShip, firstWorldOf, upgradeDistances, upgradeNpcs, upgradeOracle, HINT_IDS, type Campaign, type CampaignId, type CampaignRepository, type DeckMark, type DeckPlan, type Encounter, type Hex, type HintId, type LegacyWorldRoll, type Ship, type SyncMark, type TrayStop, TRAY_STOPS } from '../model';
+import { hexFromFlat, hexFromRolls, keepFocus, withHighports, type FlatHex, START_DAY, settleStash, storedTurrets, legacyHold, legacyServiceShip, firstWorldOf, upgradeDistances, upgradeNpcs, upgradeOracle, upgradeWritings, HINT_IDS, type Campaign, type CampaignId, type CampaignRepository, type DeckMark, type DeckPlan, type Encounter, type Hex, type HintId, type LegacyWorldRoll, type Ship, type SyncMark, type TrayStop, TRAY_STOPS } from '../model';
 
 /** Eine Kampagne liegt unter ihrer Id. */
 interface StoredCampaign {
@@ -176,6 +176,9 @@ export class DexieCampaignRepository implements CampaignRepository {
  * Vor der Spielzeit hatte eine Kampagne keinen Tag; sie beginnt am 001-1105.
  * Vor 2026-11-08c waren die NSC einer Begegnung eine eigene Art; heute sind sie Charaktere (`upgradeNpcs`).
  * Vor 2026-11-14d war eine Orakelantwort ein eigener Eintrag; heute steht sie in der Kartenauswahl (`upgradeOracle`).
+ * Vor dem Stift (2026-12-03) hatte eine Notiz einen einzigen Text und eine Kartenfrage stand als Text
+ * da; `upgradeWritings` macht Kopf, Körper und Frage daraus. Ohne diese Umstellung läßt ein alter
+ * Stand die App abstürzen, weil der Kopf fehlt.
  * Vor 2026-11-18 gab es keine Missionen; solche Kampagnen bekommen eine leere Liste. Vor 2026-11-18b
  * hatten Missionen keine Beteiligten; sie bekommen eine leere Liste. Vor den Turrets am Schiff
  * (2026-11-21g) hatten Schiffe keine eigenen; sie bekommen die ihres Entwurfs, fehlenden
@@ -189,14 +192,17 @@ export class DexieCampaignRepository implements CampaignRepository {
 export function upgraded(stored: Campaign): Campaign {
   const campaign = { ...stored } as Campaign & { odds?: string };
   delete campaign.odds;
-  const log = campaign.log.map((entry) => {
-    if (entry.kind !== 'card') return entry;
-    const items = entry.items.map((item) => {
-      const picked: unknown = item.picked;
-      return typeof picked === 'string' ? { picked: [picked] } : item;
-    });
-    return { ...entry, items };
-  });
+  // Karten von vor dem Stift: die Frage als Text wird Schriftliches (`upgradeWritings`).
+  const log = upgradeWritings({
+    log: campaign.log.map((entry) => {
+      if (entry.kind !== 'card') return entry;
+      const items = entry.items.map((item) => {
+        const picked: unknown = item.picked;
+        return typeof picked === 'string' ? { picked: [picked] } : item;
+      });
+      return { ...entry, items };
+    }),
+  }).log;
   // Charaktere von vor der Primär- und Sekundärwaffe: Die Waffe in der Hand wird die Primärwaffe.
   const characters = campaign.characters.map((c) => ({
     ...c,
