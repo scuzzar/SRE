@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import type { CardSectionView, CardView } from '../../controller';
 import type { Ink, Writing } from '../../model';
 import { usePenMode } from '../pen-mode';
-import { InkPad } from '../InkPad';
+import { InkPad, oneLine } from '../InkPad';
 import { KeyboardHintIcon, PencilIcon } from '../icons';
 import { answerText, cardSelectionText, isYesAnswer, mapShort, mapText, pairText, scatterText, writingText } from '../format';
 import { useGame } from '../game-context';
@@ -147,7 +147,7 @@ export function CardSheet({ card, onConfirm }: { card: CardView; onConfirm?: (te
               Enter (✓ auf der Tastatur) fügt keine Zeile ein, sondern schließt die Tastatur. */}
           {pen && qMode === 'ink' ? (
             <div className="card-question-pad">
-              <InkPad ink={qInk} height={56} lines={false} label="Frage an die Karte (geschrieben)" onChange={(spur) => setQInk(spur)} />
+              <InkPad ink={qInk} height={64} lines={oneLine} label="Frage an die Karte (geschrieben)" onChange={(spur) => setQInk(spur)} />
               <button
                 type="button"
                 className="ghost field-mode"

@@ -156,7 +156,7 @@ export const LogList = memo(function LogList({ log, days, onInterpret, onEdit, o
         </div>
       )}
       <p className="note-text">
-        {note.item.head.ink !== undefined ? <InkThumb ink={note.item.head.ink} /> : writingLine(note.item.head)}
+        {note.item.head.ink !== undefined ? <InkThumb ink={note.item.head.ink} wide /> : writingLine(note.item.head)}
         {!head && tools(note.index, 'Deutung', false)}
       </p>
       <DeleteBar {...deletion(note.index, 0)} what="Deutung" />

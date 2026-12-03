@@ -4,7 +4,7 @@ import type { NoteItem } from '../../controller';
 import { useGame } from '../game-context';
 import { haptic } from '../haptics';
 import { CloseIcon, KeyboardHintIcon, PencilIcon } from '../icons';
-import { InkPad } from '../InkPad';
+import { InkPad, oneLine, paperLines, type InkLines } from '../InkPad';
 
 /** Ein Feld der Detailseite: im Kopf- oder Körper-Modus, getippt oder als Schreibspur. */
 interface Draft {
@@ -76,15 +76,17 @@ export function NoteDetail({
             mark
             draft={head}
             onChange={setHead}
-            padHeight={64}
-            padLines={false}
+            padHeight={72}
+            lines={oneLine}
+            textRows={1}
           />
           <Field
             label="Mehr dazu (optional)"
             draft={body ?? { mode: 'ink', text: '', ink: undefined }}
             onChange={(next) => setBody(next)}
             padHeight={240}
-            padLines
+            lines={paperLines}
+            textRows={4}
           />
         </div>
         <div className="sheet-foot">
@@ -103,14 +105,17 @@ function Field({
   draft,
   onChange,
   padHeight,
-  padLines,
+  lines,
+  textRows,
   mark = false,
 }: {
   label: string;
   draft: Draft;
   onChange: (next: Draft) => void;
   padHeight: number;
-  padLines: boolean;
+  /** Die Hilfslinien der Schreibfläche: eine Zeile oder Schreibpapier. */
+  lines: InkLines;
+  textRows: number;
   mark?: boolean;
 }) {
   return (
@@ -135,14 +140,14 @@ function Field({
         <InkPad
           ink={draft.ink}
           height={padHeight}
-          lines={padLines}
+          lines={lines}
           label={label}
           onChange={(spur) => onChange({ ...draft, ink: spur })}
         />
       ) : (
         <textarea
           className="note-input field-text"
-          rows={padLines ? 4 : 1}
+          rows={textRows}
           value={draft.text}
           placeholder={label}
           onChange={(e) => onChange({ ...draft, text: e.target.value })}

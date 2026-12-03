@@ -1,21 +1,34 @@
 import type { Ink } from '../model';
+import { inkBand, inkBounds } from './ink';
+
+/** Wie viele Zeilen des Körpers im aufgeklappten Eintrag stehen (wie beim getippten Text drei Zeilen). */
+const bandLines = 3;
 
 /**
  * Eine Schreibspur als kleines Bild (2026-12-03): dasselbe Bild wie die Schreibfläche, nur
  * verkleinert – für die Zeile im Log und das Aufklappen. Kein OCR; die Spur bleibt ein Bild.
+ *
+ * Gezeigt wird immer, was wirklich geschrieben ist: Die Umrandung der Schrift ersetzt das leere
+ * Papier der Fläche, darum füllt die Schrift die Breite aus, statt darin zu versinken. `band` holt
+ * die obersten drei Zeilen des Körpers heran (wie drei Zeilen Text), `wide` nimmt die ganze Spur –
+ * beides skaliert nur, nichts wird abgeschnitten (2026-12-03).
  */
 export function InkThumb({ ink, wide = false, band = false }: { ink: Ink; wide?: boolean; band?: boolean }) {
+  // So dick wie auf der Fläche, damit Kopf und Körper gleich schwer dastehen.
+  const stroke = Math.max(ink.width, ink.height) / 180;
+  const box = (band ? inkBand(ink, bandLines) : undefined) ?? inkBounds(ink, stroke) ?? { x: 0, y: 0, width: ink.width, height: ink.height };
+  const pad = stroke;
   return (
     <svg
       className="ink-thumb"
-      viewBox={`0 0 ${ink.width} ${ink.height}`}
-      preserveAspectRatio={band ? 'xMinYMin slice' : 'xMidYMid meet'}
+      viewBox={`${box.x - pad} ${box.y - pad} ${box.width + 2 * pad} ${box.height + 2 * pad}`}
+      preserveAspectRatio="xMidYMid meet"
       role="img"
       aria-label="Handschrift"
-      style={band ? { width: '100%', height: '4.5em' } : wide ? { width: '100%', height: 'auto', maxHeight: '9em' } : undefined}
+      style={wide || band ? { width: '100%', height: 'auto', maxHeight: band ? '11em' : '9em' } : undefined}
     >
-      {ink.strokes.map((stroke, i) => (
-        <path key={i} d={pathOf(stroke)} fill="none" stroke="currentColor" strokeWidth={Math.max(ink.width, ink.height) / 180} strokeLinecap="round" strokeLinejoin="round" />
+      {ink.strokes.map((s, i) => (
+        <path key={i} d={pathOf(s)} fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" />
       ))}
     </svg>
   );

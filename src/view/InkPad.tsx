@@ -6,25 +6,49 @@ import { haptic } from './haptics';
 /** Wie weit der Radierer reicht, in Punkten des Formats. */
 const eraserRadius = 14;
 
+/** Die Hilfslinien einer Schreibfläche, in Punkten des Formats. */
+export interface InkLines {
+  /** Abstand der Linien. */
+  readonly every: number;
+  /** Höhe der ersten Linie von oben; sonst eine Zeile über dem ersten Abstand. */
+  readonly from?: number;
+}
+
+/** Die Schreiblinien des Körpers: Grundlinien wie Schreibpapier, alle 34 Punkte des Formats. */
+export const paperLines: InkLines = { every: 34 };
+
+/** Die Hilfslinien einer einzelnen Zeile (Kopf, Kartenfrage): Ober- und Grundlinie, dieselbe Größe wie eine Zeile des Körpers. */
+export const oneLine: InkLines = { every: 32, from: 20 };
+
 /**
  * Die Schreibfläche (2026-12-03): darauf schreiben nur Stiftspitze und Maus (für Tests und
  * Desktop), nie Finger oder Handballen. Gespeichert wird die Schreibspur in der Formatgröße der
  * Fläche; auf anderen Breiten skaliert die Fläche nur die Anzeige. Radiert wird mit dem
  * physischen Radierer-Ende des Stifts (wo er eins hat) oder mit dem Radierer-Knopf.
+ *
+ * Die angezeigte Höhe folgt immer derselben Skalierung wie die Breite (2026-12-03): sonst
+ * schriebe man unter das Format hinaus, und die Zeilen, die im Format keinen Platz haben, fehlten
+ * überall, wo die Spur kleiner gezeigt wird – im Log etwa. Deshalb steht die Höhe der Fläche aus
+ * der Angabe und der Breite, die die Fläche gerade hat.
+ *
+ * `lines` malt die Hilfslinien – der Körper auf Schreibpapier, der Kopf zwischen Ober- und
+ * Grundlinie (2026-12-03): ohne Linie fehlt die Vorgabe, wie groß man schreiben soll, und die
+ * Schrift ragt über das Feld hinaus. Die Linien stehen in Punkten des Formats und wachsen mit der
+ * Fläche, weil die ihr Formatverhältnis hält.
  */
 export function InkPad({
   ink,
   onChange,
   height = 220,
-  lines = true,
+  lines,
   label,
 }: {
   ink: Ink | undefined;
   onChange: (next: Ink | undefined) => void;
   /** Höhe der Fläche in Punkten des Formats. */
   height?: number;
-  /** Linierte Fläche wie Schreibpapier. */
-  lines?: boolean;
+  /** Hilfslinien in Punkten des Formats; ohne sie ist die Fläche leer. */
+  lines?: InkLines;
   label: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -45,6 +69,18 @@ export function InkPad({
     const rect = canvasEl.getBoundingClientRect();
     if (format.current.width === 0) format.current = { width: rect.width, height };
     return { scale: rect.width / format.current.width, rect };
+  }
+
+  /** Die Höhe der Fläche in Bildschirmpunkten: dieselbe Skalierung wie in der Breite. */
+  function fit(): void {
+    const canvasEl = canvas.current;
+    if (!canvasEl) return;
+    const w = canvasEl.getBoundingClientRect().width;
+    if (w === 0) return;
+    if (format.current.width === 0) format.current = { width: w, height };
+    const next = `${Math.round(w * (format.current.height / format.current.width))}px`;
+    if (canvasEl.style.height !== next) canvasEl.style.height = next;
+    draw();
   }
 
   function at(e: React.PointerEvent, rect: DOMRect, scale: number): [number, number] {
@@ -130,12 +166,23 @@ export function InkPad({
     draw();
   });
 
+  // Die Fläche paßt sich ihrer Breite an, sobald sich etwas an ihr oder der Höhe ändert.
+  useEffect(() => {
+    const canvasEl = canvas.current;
+    if (!canvasEl) return;
+    fit();
+    const observer = new ResizeObserver(() => fit());
+    observer.observe(canvasEl);
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [height, ink?.width]);
+
   return (
-    <div className={`ink-pad${lines ? ' lined' : ''}${eraser || penEraser ? ' erasing' : ''}`} ref={box}>
+    <div className={`ink-pad${eraser || penEraser ? ' erasing' : ''}`} ref={box} style={lines === undefined ? undefined : { backgroundImage: rules(height, lines) }}>
       <canvas
         ref={canvas}
         aria-label={label}
-        style={{ touchAction: 'none' }}
+        style={{ touchAction: 'none', height }}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
@@ -160,6 +207,20 @@ export function InkPad({
 /** Das Radierer-Ende des Stifts: Chrome und Edge melden Knopf 5 / Druckknopf-Bit 16. */
 function isPenEraser(e: React.PointerEvent): boolean {
   return e.buttons === 32 || e.buttons === 16 || e.button === 5;
+}
+
+/**
+ * Die Hilfslinien als Hintergrund der Fläche: je Zeile eine Linie, gesetzt in Höhenprozent – die
+ * Fläche hält immer das Formatverhältnis, darum stehen die Linien an denselben Punkten des Formats
+ * und wachsen mit der Fläche (2026-12-03).
+ */
+function rules(height: number, lines: InkLines): string {
+  const stops: string[] = [];
+  for (let y = lines.from ?? lines.every; y < height; y += lines.every) {
+    const at = `${((y / height) * 100).toFixed(2)}%`;
+    stops.push(`transparent calc(${at} - 0.5px)`, `var(--line) calc(${at} - 0.5px)`, `var(--line) calc(${at} + 0.5px)`, `transparent calc(${at} + 0.5px)`);
+  }
+  return stops.length === 0 ? 'none' : `linear-gradient(to bottom, ${stops.join(', ')})`;
 }
 
 /** Druck 0,05 bis 1; Geräte ohne Druckmeldung schreiben mit halbem Druck. */

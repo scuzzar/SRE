@@ -1049,10 +1049,6 @@ button:disabled {
   margin: 0;
 }
 
-.card-question .card-question-pad canvas {
-  height: 44px;
-}
-
 .card-question .field-mode {
   flex: 0 0 auto;
   min-height: 40px;
@@ -7950,7 +7946,8 @@ button:disabled {
   color: var(--dim);
 }
 
-/* Die Schreibfläche des Stifts (2026-12-03): liniert wie Schreibpapier, Radierer-Knopf oben rechts. */
+/* Die Schreibfläche des Stifts (2026-12-03): Hilfslinien setzt die Fläche selbst – sie stehen in
+   Punkten des Formats und wachsen mit ihr. Radierer-Knopf oben rechts. */
 .ink-pad {
   position: relative;
   margin: 0 16px;
@@ -7960,14 +7957,10 @@ button:disabled {
   overflow: hidden;
 }
 
-.ink-pad.lined {
-  background-image: repeating-linear-gradient(to bottom, transparent 0 33px, var(--line) 33px 34px);
-}
-
 .ink-pad canvas {
   display: block;
   width: 100%;
-  height: 220px;
+  /* Höhe setzt die Fläche selbst: sie folgt der Breite, damit Höhe und Breite dieselbe Skalierung haben. */
   color: var(--text);
   cursor: crosshair;
 }
@@ -7995,11 +7988,13 @@ button:disabled {
   color: var(--bg);
 }
 
-/* Die kleine Schreibspur in der Logzeile: dasselbe Bild wie die Fläche, nur kleiner. */
+/* Die kleine Schreibspur in der Logzeile: dasselbe Bild wie die Fläche, nur kleiner. Die Höhe
+   oriented sich an der Schrift, nicht mehr am leeren Papier der Fläche – darum bleibt die Handschrift
+   lesbar, auch in der schmalen Seitenspalte (2026-12-03). */
 .ink-thumb {
   display: inline-block;
-  height: 1.2em;
-  max-width: 70%;
+  height: 2em;
+  max-width: 100%;
   vertical-align: middle;
   color: var(--text);
 }
@@ -8016,8 +8011,18 @@ button:disabled {
   overflow: hidden;
 }
 
+/* Eine Schreibspur braucht keine Zeilenbegrenzung: sie zeigt selbst nur die obersten drei
+   Zeilen und würde hier doch nur oben- und unten beschnitten (2026-12-03). */
+.note-body:has(.ink-thumb) {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  overflow: visible;
+}
+
 .row-note .ink-thumb {
-  max-width: 55%;
+  /* Neben der Spur ist noch Platz für „lang ▾“. */
+  max-width: calc(100% - 3.6rem);
 }
 
 .row-note-lang {

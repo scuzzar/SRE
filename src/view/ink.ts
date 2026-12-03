@@ -51,3 +51,62 @@ export function toInk(width: number, height: number, spur: readonly Spur[]): Ink
 export function fromInk(ink: Ink): Spur[] {
   return ink.strokes.map((s) => [...s]);
 }
+
+/** Ein Ausschnitt einer Schreibspur, in Punkten des Formats. */
+export interface InkBox {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/**
+ * Was auf der Spur wirklich steht: die Umrandung aller Punkte, mit `rand` Abstand ringsum (ohne
+ * Punkte gibt es nichts). Leeres Papier über und unter der Schrift fällt so weg und die Schrift
+ * kann so groß gezeigt werden, wie das Feld breit ist (2026-12-03).
+ */
+export function inkBounds(ink: Ink, rand = 0): InkBox | undefined {
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const stroke of ink.strokes) {
+    for (let i = 0; i + 2 <= stroke.length; i += 3) {
+      minX = Math.min(minX, stroke[i]!);
+      maxX = Math.max(maxX, stroke[i]!);
+      minY = Math.min(minY, stroke[i + 1]!);
+      maxY = Math.max(maxY, stroke[i + 1]!);
+    }
+  }
+  if (minX > maxX) return undefined;
+  return { x: minX - rand, y: minY - rand, width: maxX - minX + 2 * rand, height: maxY - minY + 2 * rand };
+}
+
+/**
+ * Die ersten `lines` Schreibzeilen der Spur: die Zeilen sind die Höhenlagen, die durch eine Lücke
+ * voneinander getrennt sind. Geschnitten wird immer in der Lücke, nie mitten durch eine Zeile –
+ * ist die Schrift zusammenhängend (oder hat es gar nicht so viele Zeilen), ist der Ausschnitt die
+ * ganze Spur. Zeigt also stets ganze Zeilen und schneidet nie eine an (2026-12-03).
+ */
+export function inkBand(ink: Ink, lines: number): InkBox | undefined {
+  const whole = inkBounds(ink);
+  if (whole === undefined) return undefined;
+  const ys: number[] = [];
+  for (const stroke of ink.strokes) for (let i = 0; i + 2 <= stroke.length; i += 3) ys.push(stroke[i + 1]!);
+  ys.sort((a, b) => a - b);
+  const luecke = Math.max(4, ink.height / 14);
+  const rows: { top: number; bottom: number }[] = [];
+  let start = ys[0]!;
+  let end = ys[0]!;
+  for (const y of ys) {
+    if (y - end > luecke) {
+      rows.push({ top: start, bottom: end });
+      start = y;
+    }
+    end = y;
+  }
+  rows.push({ top: start, bottom: end });
+  if (rows.length <= lines) return whole;
+  const bottom = (rows[lines - 1]!.bottom + rows[lines]!.top) / 2;
+  return { x: whole.x, y: whole.y, width: whole.width, height: bottom - whole.y };
+}

@@ -276,16 +276,27 @@ Stift-Betrieb an (2026-12-03).
   Aktionsleiste mit der einen Handlung („Notieren“, „Deuten“, „Speichern“) – kein „Abbrechen“.
   Bei der Deutung steht darüber die Verweiszeile „zu …“.
 - Oben liegt das **Kurztextfeld** (`Note.head`, der Kopf) – die Zeile im Log; ein kleiner grauer
-  Strich daneben kennzeichnet es als Handschrift. Eine kurze Notiz ist nur dieser Kopf.
+  Strich daneben kennzeichnet es als Handschrift. Eine kurze Notiz ist nur dieser Kopf. Das Feld
+  trägt **Ober- und Grundlinie** (2026-12-03): ohne Linie fehlt die Vorgabe, und die Schrift ragt
+  über das Feld hinaus. Die Zeile ist so hoch wie eine Zeile des Körpers, darum schreiben Kopf und
+  Körper gleich groß. Dasselbe gilt für die handschriftliche **Kartenfrage**.
 - Darunter die **Schreibfläche** (`InkPad`) für den Körper (`Note.body`): liniert, unbegrenzt
   scrollbar, bleibt sie leer, gibt es keinen Körper. Auf ihr schreibt nur die Stiftspitze
-  (`touch-action: none`, Handballen und Finger schreiben nie).
+  (`touch-action: none`, Handballen und Finger schreiben nie). Ihre **Höhe folgt ihrer Breite**: die
+  Fläche zeigt ihr Format (Höhe in Punkten × aktuelle Breite), damit Höhe und Breite dieselbe
+  Skalierung haben – sonst schreibt man unter das Format hinaus, und diese Zeilen fehlen überall, wo
+  die Spur kleiner gezeigt wird, im Log etwa (2026-12-03).
 - Der **Radierer-Knopf** klein rechts oben an der Schreibfläche: an, und die nächsten Züge radieren;
   ein Stift mit physischem Radierer-Ende radiert auch ohne ihn. Radierte Punkte fallen aus dem
   Strich, der Rest bleibt stehen.
 - Im **Log** zeigt die Zeile den Kopf als kleine Schreibspur; „Stift“ unterscheidet sie von
   getippten Notizen, „lang ▾“ zeigt den Körper an. Aufgeklappt stehen die ersten drei Zeilen des
   Körpers da, darunter **„ganze Notiz ▸“**, das die Detailseite mit dem ganzen Körper öffnet.
+- Eine Schreibspur wird **immer ganz gezeigt** (2026-12-03): Bild ist die Umrandung dessen, was
+  geschrieben ist, nicht das leere Papier der Fläche – die Schrift füllt die Breite aus, statt darin
+  zu versinken, und die Zeile im Log trägt sie rund zwei Textzeilen hoch. Der **Streifen des
+  Körpers** endet in der Lücke *zwischen* zwei Zeilen: ganze Zeilen oder keine, nie eine
+  angeschnittene. Gezeigt wird durch Skalieren, nie durch Beschneiden.
 - Kurztext wie Körper sind **Schreibspur oder getippter Text**, nie beides und nie beide leer.
   Wer die Detailseite zum Ändern öffnet, schreibt an der betroffenen Stelle weiter oder radiert.
 
