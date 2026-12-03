@@ -1,4 +1,4 @@
-import type { Ink } from '../model';
+import type { Ink, Writing } from '../model';
 import { inkBand, inkBounds } from './ink';
 
 /** Wie viele Zeilen des Körpers im aufgeklappten Eintrag stehen (wie beim getippten Text drei Zeilen). */
@@ -47,4 +47,17 @@ function pathOf(stroke: readonly number[]): string {
   }
   if (stroke.length === 3) d += 'l0.01 0';
   return d;
+}
+
+/**
+ * Eine Frage an die Karte in Anführungszeichen: getippt als Text, geschrieben als kleines Bild der
+ * Schreibspur – nie als bloßes Kennzeichen (2026-12-03).
+ */
+export function QuestionView({ question }: { question: Writing }) {
+  if (question.ink === undefined) return <>„{question.text}“</>;
+  return (
+    <>
+      „<InkThumb ink={question.ink} />“
+    </>
+  );
 }

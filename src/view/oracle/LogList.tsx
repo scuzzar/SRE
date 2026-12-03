@@ -1,9 +1,9 @@
 import { Fragment, memo, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { DamageItem, JourneyItem, LogItem, NoteItem, TimeItem, TripDayItem } from '../../controller';
-import { answerText, attackTitle, encounterEndText, encounterOutcomeText, checkDetail, clockTime, damageDetail, isYesAnswer, recoveryLine, recoveryText, mapText, partLabel, patronDetail, patronName, rumorDetail, rumorName, eventDetail, saveDetail, butcheringDetail, pickText, quoted, resultLine, scatterText, taskDetail, taskTitle, tripDayDetail, credits, monthEndDetail, spaceAttackDetail, damageControlTitle, damageControlDetail, missileStrikeTitle, shipRepairTitle, shipRepairDetail, writingLine } from '../format';
+import { answerText, attackTitle, encounterEndText, encounterOutcomeText, checkDetail, clockTime, damageDetail, isYesAnswer, recoveryLine, recoveryText, mapText, partLabel, patronDetail, patronName, rumorDetail, rumorName, eventDetail, saveDetail, butcheringDetail, pickText, resultLine, scatterText, taskDetail, taskTitle, tripDayDetail, credits, monthEndDetail, spaceAttackDetail, damageControlTitle, damageControlDetail, missileStrikeTitle, shipRepairTitle, shipRepairDetail, writingLine } from '../format';
 import { useGame } from '../game-context';
 import { haptic } from '../haptics';
-import { InkThumb } from '../InkThumb';
+import { InkThumb, QuestionView } from '../InkThumb';
 import { FlagIcon, LightbulbIcon, PencilIcon, TrashIcon } from '../icons';
 import { MapIconSvg, ScatterRose } from './CardRollIcons';
 import { combatSummary, COMBAT_KINDS, passSummary, timeSummary, travelSummary } from './log-fold';
@@ -454,7 +454,7 @@ function CompactRow({ item, notes, extra }: { item: LogItem; notes: readonly str
   );
   return (
     <>
-      {onlyPicks ? pickChips(true) : <span className={item.kind === 'dice' ? 'row-what plain' : 'row-what'}>{item.kind === 'dice' ? `2W6 · ${line.rest}` : line.rest}</span>}
+      {onlyPicks ? pickChips(true) : <span className={item.kind === 'dice' ? 'row-what plain' : 'row-what'}>{item.kind === 'dice' ? `2W6 · ${line.rest}` : item.kind === 'card' && item.question?.ink !== undefined ? <QuestionView question={item.question} /> : line.rest}</span>}
       <span className={['row-result', negative ? 'negative' : '', item.kind === 'dice' ? 'gold' : '', item.kind === 'card' && !item.answer ? 'kind' : ''].filter(Boolean).join(' ')}>{item.kind === 'dice' ? item.total : line.head}</span>
       {picks.length > 0 && !onlyPicks && pickChips(false)}
       {item.kind === 'card' && item.answer?.event && <span className="row-extra event">Zufallsereignis: {item.answer.event.name}</span>}
@@ -670,7 +670,7 @@ function EntryBody({ item }: { item: LogItem }) {
     case 'card':
       return (
         <>
-          {item.question ? <span className="entry-question">{quoted(writingLine(item.question))}</span> : item.answer && <span className="entry-question">Ohne Frage</span>}
+          {item.question ? <span className="entry-question"><QuestionView question={item.question} /></span> : item.answer && <span className="entry-question">Ohne Frage</span>}
           {item.answer && (
             <>
               <span className={isYesAnswer(item.answer.answer) ? 'verdict' : 'verdict negative'}>{answerText[item.answer.answer]}</span>

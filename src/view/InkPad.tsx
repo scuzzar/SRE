@@ -119,8 +119,11 @@ export function InkPad({
     canvasEl.style.height = `${Math.round(need * scale)}px`;
   }
 
+  /** Der Punkt im Format; über den linken, rechten oder oberen Rand hinaus wird an den Rand gelegt. */
   function at(e: React.PointerEvent, rect: DOMRect, scale: number): [number, number] {
-    return [(e.clientX - rect.left) / scale, (e.clientY - rect.top) / scale];
+    const x = (e.clientX - rect.left) / scale;
+    const y = (e.clientY - rect.top) / scale;
+    return [Math.min(format.current.width, Math.max(0, x)), Math.max(0, y)];
   }
 
   /** Der Finger schiebt die Bauvorgabe, in der die Fläche steht – 1:1 mit der Hand (2026-12-04). */
@@ -180,7 +183,16 @@ export function InkPad({
       ctx.strokeStyle = getComputedStyle(canvasEl).color;
     }
     for (const stroke of spur.current) {
-      for (let i = 3; i + 2 < stroke.length + 1; i += 3) {
+      // Ein Strich aus einem Punkt (i-Punkt, Satzpunkt) ist ein Tupfer.
+      if (stroke.length === 3) {
+        ctx.lineWidth = 1.1 + 2.6 * stroke[2]!;
+        ctx.beginPath();
+        ctx.moveTo(stroke[0]!, stroke[1]!);
+        ctx.lineTo(stroke[0]! + 0.01, stroke[1]!);
+        ctx.stroke();
+        continue;
+      }
+      for (let i = 3; i + 2 < stroke.length; i += 3) {
         ctx.lineWidth = 1.1 + 2.6 * (stroke[i + 2] ?? 0.5);
         ctx.beginPath();
         ctx.moveTo(stroke[i - 3]!, stroke[i - 2]!);
@@ -278,7 +290,8 @@ export function InkPad({
     active.current = false;
     const wasErasing = erasing.current;
     erasing.current = false;
-    if (isPenEraser(e)) setPenEraser(false);
+    // Auch wenn das Loslassen den Radierer nicht mehr meldet (pointercancel): er ist jetzt aus.
+    setPenEraser(false);
     if (wasErasing) haptic('pick');
     commit();
   }
@@ -361,9 +374,12 @@ function roomToFill(canvasEl: HTMLCanvasElement): number {
   return Math.max(180, Math.round(room));
 }
 
-/** Das Radierer-Ende des Stifts: Chrome und Edge melden Knopf 5 / Druckknopf-Bit 16. */
+/**
+ * Das Radierer-Ende des Stifts: nach Pointer Events Knopf 5, im Bitfeld `buttons` die 32. Die 16
+ * gehört der Vor-Taste der Maus und radiert nicht.
+ */
 function isPenEraser(e: React.PointerEvent): boolean {
-  return e.buttons === 32 || e.buttons === 16 || e.button === 5;
+  return e.pointerType === 'pen' && ((e.buttons & 32) !== 0 || e.button === 5);
 }
 
 /** Druck 0,05 bis 1; Geräte ohne Druckmeldung schreiben mit halbem Druck. */
