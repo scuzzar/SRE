@@ -7946,8 +7946,8 @@ button:disabled {
   color: var(--dim);
 }
 
-/* Die Schreibfläche des Stifts (2026-12-03): Hilfslinien setzt die Fläche selbst – sie stehen in
-   Punkten des Formats und wachsen mit ihr. Radierer-Knopf oben rechts. */
+/* Die Schreibfläche des Stifts (2026-12-03): die Hilfslinien zeichnet die Fläche selbst – sie
+   stehen in Punkten des Formats und wachsen mit ihr. Radierer-Knopf oben rechts. */
 .ink-pad {
   position: relative;
   margin: 0 16px;
@@ -7967,6 +7967,29 @@ button:disabled {
 
 .ink-pad.erasing canvas {
   cursor: cell;
+}
+
+/* Hovern mit dem Stift zeigt die Spitze als Punkt, der Radierer nimmt den Kreis vorweg – kein
+   Fadenkreuz (2026-12-04). */
+.ink-pad.pen-cursor canvas {
+  cursor: none;
+}
+
+.ink-pad .ink-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ink-pad.erasing .ink-tip {
+  background: transparent;
+  border: 1px solid var(--text);
 }
 
 .ink-pad .ink-eraser {
@@ -8031,19 +8054,27 @@ button:disabled {
   color: var(--dim);
 }
 
-/* Die Stift-Detailseite (2026-12-03): Kurztext oben, Schreibfläche für den Körper darunter. */
+/* Die Stift-Detailseite (2026-12-03): Kurztext oben, Schreibfläche für den Körper darunter, die
+   eine Handlung unten in der Aktionsleiste wie auf jeder Detailseite. Sie füllt den Raum, damit die
+   Schreibfläche weiß, wie viel Raum sie hat. */
 .sheet.note-detail {
   flex: 1 1 auto;
-  margin-top: auto;
+  min-height: 0;
   gap: 10px;
   max-height: 100%;
 }
 
 .note-detail .note-detail-body {
+  /* Scrollen betrifft allein den Fließtext (2026-12-04): Titel, Kurztext und Aktionsleiste bleiben
+     stehen. Der Finger schiebt diese Bauvorgabe – die Schreibfläche selbst darf ihm nichts wegnehmen
+     und übernimmt das Scrollen (InkPad). */
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   padding: 2px 0 6px;
 }
 
@@ -8051,6 +8082,14 @@ button:disabled {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  flex: 0 0 auto;
+}
+
+/* Das Körperfeld füllt den Raum nach unten (2026-12-04); was geschrieben wird, steht in seiner
+   scrollenden Bauvorgabe, das Feld selbst wächst nicht über den Raum hinaus. */
+.note-detail .note-field.fill {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .note-detail .note-field-head {
@@ -8088,10 +8127,15 @@ button:disabled {
 
 .note-detail .ink-pad {
   margin: 0 16px;
+  /* Die Fläche wächst mit, was geschrieben wird – als Flexglied würde sie hier auf den Raum
+     zusammenstauchen und das Wachstume abschneiden (2026-12-04). */
+  flex: 0 0 auto;
 }
 
-.note-detail .sheet-foot .primary {
-  margin: 0 16px 12px;
+/* Auch das getippte Feld füllt den Raum – sonst steht darunter nichts als Leere (2026-12-04). */
+.note-detail .note-field.fill .field-text {
+  flex: 1 1 auto;
+  min-height: calc(100% - 8px);
 }
 
 /* Das Orakelfeld der Karte: je Stufe die Antwort. */

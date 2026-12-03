@@ -13,8 +13,14 @@ interface Draft {
   ink: Ink | undefined;
 }
 
+/**
+ * Der Stand eines Feldes: nichts Geschriebenes ist im Stift-Betrieb als Handschrift gemeint
+ * (2026-12-04), Getipptes von früher bleibt getippt.
+ */
 function draftOf(writing: Writing | undefined): Draft {
-  return writing?.ink !== undefined ? { mode: 'ink', text: '', ink: writing.ink } : { mode: 'text', text: writing?.text ?? '', ink: undefined };
+  if (writing?.ink !== undefined) return { mode: 'ink', text: '', ink: writing.ink };
+  const text = writing?.text ?? '';
+  return { mode: text.trim() === '' ? 'ink' : 'text', text, ink: undefined };
 }
 
 function ofDraft(draft: Draft | undefined): Writing | undefined {
@@ -26,8 +32,12 @@ function ofDraft(draft: Draft | undefined): Writing | undefined {
 /**
  * Die Stift-Detailseite für eine Notiz oder Deutung (2026-12-03): oben der Kurztext (`Note.head`)
  * mit dem grauen Strich als Kennzeichen, darunter die Schreibfläche für den Körper – bleibt sie
- * leer, gibt es keinen Körper. Jedes Feld wird geschrieben oder getippt, nie beides. Oben ✕,
- * unten die eine Handlung; ein „Abbrechen“ gibt es hier nicht.
+ * leer, gibt es keinen Körper. Jedes Feld wird geschrieben oder getippt, nie beides; leere Felder
+ * stehen von vornherein auf Stift (2026-12-04). Oben ✕, unten die eine Handlung in der
+ * Aktionsleiste wie auf jeder Detailseite; ein „Abbrechen“ gibt es hier nicht.
+ *
+ * Scrollen betrifft allein den **Fließtext** (2026-12-04): Titel, Kurztext und Aktionsleiste bleiben
+ * stehen, nur das Körperfeld gehört in die scrollende Bauvorgabe.
  */
 export function NoteDetail({
   target,
@@ -70,29 +80,32 @@ export function NoteDetail({
             </span>
           </p>
         )}
-        <div className="note-detail-body">
-          <Field
-            label={reading ? 'Was bedeutet das? (Kurztext)' : 'Was passiert? (Kurztext)'}
-            mark
-            draft={head}
-            onChange={setHead}
-            padHeight={72}
-            lines={oneLine}
-            textRows={1}
-          />
-          <Field
-            label="Mehr dazu (optional)"
-            draft={body ?? { mode: 'ink', text: '', ink: undefined }}
-            onChange={(next) => setBody(next)}
-            padHeight={240}
-            lines={paperLines}
-            textRows={4}
-          />
-        </div>
-        <div className="sheet-foot">
-          <button type="button" className="primary" disabled={!headReady} onClick={save}>
-            {edit ? 'Speichern' : reading ? 'Deuten' : 'Notieren'}
-          </button>
+        <Field
+          label={reading ? 'Was bedeutet das? (Kurztext)' : 'Was passiert? (Kurztext)'}
+          mark
+          draft={head}
+          onChange={setHead}
+          padHeight={72}
+          lines={oneLine}
+          textRows={1}
+        />
+        <Field
+          label="Mehr dazu (optional)"
+          draft={body ?? { mode: 'ink', text: '', ink: undefined }}
+          onChange={(next) => setBody(next)}
+          padHeight={200}
+          lines={paperLines}
+          textRows={4}
+          fill
+          scroll
+        />
+        <div className="dock">
+          <div className="actions">
+            <button type="button" className="action draw" disabled={!headReady} onClick={save}>
+              <PencilIcon />
+              {edit ? 'Speichern' : reading ? 'Deuten' : 'Notieren'}
+            </button>
+          </div>
         </div>
       </section>
     </div>
@@ -108,6 +121,8 @@ function Field({
   lines,
   textRows,
   mark = false,
+  fill = false,
+  scroll = false,
 }: {
   label: string;
   draft: Draft;
@@ -117,9 +132,32 @@ function Field({
   lines: InkLines;
   textRows: number;
   mark?: boolean;
+  /** Füllt das Feld den Raum nach unten; die Schreibfläche wächst mit dem Geschriebenen. */
+  fill?: boolean;
+  /** Steht der Inhalt in der scrollenden Bauvorgabe – hier allein wird gescrollt (2026-12-04). */
+  scroll?: boolean;
 }) {
+  const content =
+    draft.mode === 'ink' ? (
+      <InkPad
+        ink={draft.ink}
+        height={padHeight}
+        lines={lines}
+        fill={fill}
+        label={label}
+        onChange={(spur) => onChange({ ...draft, ink: spur })}
+      />
+    ) : (
+      <textarea
+        className="note-input field-text"
+        rows={textRows}
+        value={draft.text}
+        placeholder={label}
+        onChange={(e) => onChange({ ...draft, text: e.target.value })}
+      />
+    );
   return (
-    <div className="note-field">
+    <div className={`note-field${fill ? ' fill' : ''}`}>
       <div className="note-field-head">
         {mark && <span className="pen-mark" aria-hidden>—</span>}
         <span className="note-field-label">{label}</span>
@@ -136,23 +174,7 @@ function Field({
           {draft.mode === 'ink' ? <KeyboardHintIcon /> : <PencilIcon />}
         </button>
       </div>
-      {draft.mode === 'ink' ? (
-        <InkPad
-          ink={draft.ink}
-          height={padHeight}
-          lines={lines}
-          label={label}
-          onChange={(spur) => onChange({ ...draft, ink: spur })}
-        />
-      ) : (
-        <textarea
-          className="note-input field-text"
-          rows={textRows}
-          value={draft.text}
-          placeholder={label}
-          onChange={(e) => onChange({ ...draft, text: e.target.value })}
-        />
-      )}
+      {scroll ? <div className="note-detail-body">{content}</div> : content}
     </div>
   );
 }

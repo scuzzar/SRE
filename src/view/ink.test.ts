@@ -1,27 +1,38 @@
 import { describe, expect, it } from 'vitest';
-import { eraseSpur, eraseStroke, inkBand, inkBounds, toInk } from './ink';
+import { eraseSpur, inkBand, inkBounds, strokeHit, toInk, verbund } from './ink';
 
-describe('Radiieren auf der Schreibfläche', () => {
-  // Zwei Striche: ein waagerechter über (0,0) (30,0) (45,0) (60,0) (90,0), ein senkrechter durch (45,0).
-  const spur = [[0, 0, 0.5, 30, 0, 0.5, 45, 0, 0.5, 60, 0, 0.5, 90, 0, 0.5], [45, -20, 0.5, 45, 0, 0.5, 45, 20, 0.5]];
-
-  it('wirft getroffene Punkte raus und lässt den Strich in Reststücken stehen', () => {
-    expect(eraseStroke(spur[0]!, 45, 0, 10)).toEqual([
-      [0, 0, 0.5, 30, 0, 0.5],
-      [60, 0, 0.5, 90, 0, 0.5],
-    ]);
+describe('Radiieren auf der Schreibfläche (2026-12-04)', () => {
+  it('getroffen wird der Zug, nicht nur ein gesetzter Punkt', () => {
+    const strich = [0, 0, 0.5, 100, 0, 0.5];
+    expect(strokeHit(strich, 50, 2, 3)).toBe(true);
+    expect(strokeHit(strich, 50, 20, 3)).toBe(false);
+    expect(strokeHit([70, 40, 0.5], 72, 41, 3)).toBe(true);
   });
 
-  it('trifft der Radierer beide Striche, fallen bei beiden die Punkte', () => {
-    expect(eraseSpur(spur, 45, 0, 12)).toEqual([[0, 0, 0.5, 30, 0, 0.5], [60, 0, 0.5, 90, 0, 0.5]]);
+  it('ein getroffener Strich geht ganz, auch seine weit entfernten Punkte', () => {
+    const zeile = [0, 0, 0.5, 60, 0, 0.5, 120, 0, 0.5, 300, 0, 0.5];
+    expect(eraseSpur([zeile], 10, 0, 5)).toEqual([]);
   });
 
-  it('restlos radierte Striche verschwinden ganz; ein einzelner Punkt ist kein Reststück', () => {
-    expect(eraseSpur(spur, 45, 0, 200)).toEqual([]);
-    expect(eraseStroke([0, 0, 0.5, 80, 0, 0.5], 40, 0, 45)).toEqual([]);
+  it('was mit dem getroffenen Strich zusammenhängt, geht mit', () => {
+    // Der i-Punkt über dem Schaft: zwei Striche, ein Buchstabe; der Radierer reicht 14 Punkte.
+    const schaft = [40, 0, 0.5, 40, 12, 0.5, 40, 24, 0.5];
+    const punkt = [40, -6, 0.5];
+    const anderes = [400, 180, 0.5, 460, 180, 0.5];
+    expect(eraseSpur([schaft, punkt, anderes], 40, 10, 14)).toEqual([anderes]);
+  });
+
+  it('der Zusammenhang reicht über Zwischenstriche hinweg', () => {
+    const a = [0, 0, 0.5, 0, 20, 0.5];
+    const b = [0, 24, 0.5, 0, 44, 0.5];
+    const c = [0, 48, 0.5, 0, 68, 0.5];
+    const fern = [500, 500, 0.5, 520, 520, 0.5];
+    expect(verbund([a, b, c, fern], [0], 6)).toEqual(new Set([0, 1, 2]));
+    expect(eraseSpur([a, b, c, fern], 0, 5, 4)).toEqual([fern]);
   });
 
   it('ohne Treffer bleibt die Spur, wie sie ist', () => {
+    const spur = [[0, 0, 0.5, 60, 0, 0.5]];
     expect(eraseSpur(spur, 400, 400, 10)).toEqual(spur);
   });
 });
@@ -58,6 +69,15 @@ describe('Schreibspur zeigen (2026-12-03)', () => {
     expect(band.y).toBe(24);
     expect(band.height).toBeGreaterThan(170);
     expect(band.height).toBeLessThan(200);
+  });
+
+  it('eine Fläche, die den Raum füllt, hat ihre Zeilen doch getrennt', () => {
+    // Die Körperfläche füllt den Bildschirm (2026-12-04): die Lücke darf nicht mit ihrer Höhe wachsen.
+    const hoch = { width: 684, height: 520, strokes: [zeile(31), zeile(66), zeile(102), zeile(500)] };
+    const band = inkBand(hoch, 3)!;
+    expect(band.y).toBe(25);
+    expect(band.height).toBeGreaterThan(200);
+    expect(band.height).toBeLessThan(400);
   });
 
   it('hat die Spur nicht mehr Zeilen als gezeigt werden, ist der Streifen die ganze Spur', () => {

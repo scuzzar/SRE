@@ -274,7 +274,11 @@ Stift-Betrieb an (2026-12-03).
 
 - Im Stift-Betrieb sind Notiz und Deutung eine **Detailseite**: oben Titel und ✕, unten die
   Aktionsleiste mit der einen Handlung („Notieren“, „Deuten“, „Speichern“) – kein „Abbrechen“.
+  Die Seite füllt den Raum, damit die Schreibfläche weiß, wie viel Raum sie hat (2026-12-04).
   Bei der Deutung steht darüber die Verweiszeile „zu …“.
+- **Jedes Feld steht im Stift-Betrieb von vornherein auf Handschrift** (2026-12-04), auch der
+  Kurztext und die Kartenfrage. Der Knopf rechts daneben schaltet auf Tippfeld um; Getipptes von
+  früher bleibt getippt, wenn man die Notiz wieder öffnet.
 - Oben liegt das **Kurztextfeld** (`Note.head`, der Kopf) – die Zeile im Log; ein kleiner grauer
   Strich daneben kennzeichnet es als Handschrift. Eine kurze Notiz ist nur dieser Kopf. Das Feld
   trägt **Ober- und Grundlinie** (2026-12-03): ohne Linie fehlt die Vorgabe, und die Schrift ragt
@@ -286,9 +290,23 @@ Stift-Betrieb an (2026-12-03).
   Fläche zeigt ihr Format (Höhe in Punkten × aktuelle Breite), damit Höhe und Breite dieselbe
   Skalierung haben – sonst schreibt man unter das Format hinaus, und diese Zeilen fehlen überall, wo
   die Spur kleiner gezeigt wird, im Log etwa (2026-12-03).
+- Die Körperfläche **füllt den Raum nach unten** und **wächst mit**, was darunter geschrieben wird
+  (2026-12-04): unter ihr steht kein Feld, auf dem man nicht schreiben kann, gescrollt wird in ihrer
+  eigenen Bauvorgabe (siehe „Scrollen“). Das Format der Fläche wächst mit dem Raum und mit jeder Zeile,
+  die über ihren Rand hinweg gesetzt wird.
+- **Hovern mit dem Stift** zeigt die Spitze als Punkt auf der Fläche, der Radierer als Kreis, was er
+  wegnimmt – kein Fadenkreuz (2026-12-04). Der Finger zeigt nichts.
+- **Scrollen betrifft allein den Fließtext** (2026-12-04): Titel, Kurztext und Aktionsleiste bleiben
+  stehen, nur das Körperfeld gehört in die scrollende Bauvorgabe. Auf der Schreibfläche scrollt der
+  **Finger**: die Fläche darf dem Stift beim Schreiben weder das Scrollen wegnehmen noch ihn scrollen
+  lassen, darum schiebt der Finger die Bauvorgabe von der Handbewegung aus – geschrieben wird nie mit
+  dem Finger. Nahe am untern Rand rückt die Bauvorgabe beim Schreiben von selbst nach, bis die neue
+  Zeile zu sehen ist.
 - Der **Radierer-Knopf** klein rechts oben an der Schreibfläche: an, und die nächsten Züge radieren;
-  ein Stift mit physischem Radierer-Ende radiert auch ohne ihn. Radierte Punkte fallen aus dem
-  Strich, der Rest bleibt stehen.
+  ein Stift mit physischem Radierer-Ende radiert auch ohne ihn. Getroffen wird der **ganze Zug**, nicht
+  das Strichstückchen unter dem Radierer – und was mit ihm zusammenhängt, geht mit: der Punkt über dem
+  i, der Bogen eines Buchstabens, ein quer gesetzter Strich (2026-12-04). Was nichts angehort, bleibt
+  stehen.
 - Im **Log** zeigt die Zeile den Kopf als kleine Schreibspur; „Stift“ unterscheidet sie von
   getippten Notizen, „lang ▾“ zeigt den Körper an. Aufgeklappt stehen die ersten drei Zeilen des
   Körpers da, darunter **„ganze Notiz ▸“**, das die Detailseite mit dem ganzen Körper öffnet.
@@ -297,6 +315,9 @@ Stift-Betrieb an (2026-12-03).
   zu versinken, und die Zeile im Log trägt sie rund zwei Textzeilen hoch. Der **Streifen des
   Körpers** endet in der Lücke *zwischen* zwei Zeilen: ganze Zeilen oder keine, nie eine
   angeschnittene. Gezeigt wird durch Skalieren, nie durch Beschneiden.
+- **Größer als geschrieben steht die Schrift nirgends** (2026-12-04): die Breite des Geschriebenen ist
+  die Obergrenze im Log. Die Lücke zwischen zwei Zeilen bemißt sich an der Schreibgröße, nicht an der
+  Höhe der Fläche – sonst verschmelzen die Zeilen einer hohen Fläche zu einer.
 - Kurztext wie Körper sind **Schreibspur oder getippter Text**, nie beides und nie beide leer.
   Wer die Detailseite zum Ändern öffnet, schreibt an der betroffenen Stelle weiter oder radiert.
 

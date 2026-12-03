@@ -51,7 +51,9 @@ export function CardSheet({ card, onConfirm }: { card: CardView; onConfirm?: (te
   const [question, setQuestion] = useState(writingText(card.question));
   // Frage per Stift (2026-12-03): im Stift-Betrieb eine einzeilige Schreibfläche, getippt wird umgeschaltet.
   const pen = usePenMode();
-  const [qMode, setQMode] = useState<'text' | 'ink'>(card.question?.ink !== undefined ? 'ink' : 'text');
+  const [qMode, setQMode] = useState<'text' | 'ink'>(() =>
+    card.question?.ink !== undefined || (pen && card.question?.text === undefined) ? 'ink' : 'text',
+  );
   const [qInk, setQInk] = useState<Ink | undefined>(card.question?.ink);
   // Die Frage beim Bestätigen: im Stift-Betrieb die Schreibspur, sonst der getippte Text; leer gibt keine Frage.
   const questionDraft = (): Writing | undefined =>

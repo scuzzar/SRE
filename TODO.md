@@ -136,3 +136,15 @@ im Modell.
   hergeben), in AGENTS.md bei den Regeldokus nachtragen, dann ins Domänenmodell.
 - [ ] **Psionik bei Tieren und Begegnungen**: die Tier-Psionik (offen unter *Tierbegegnungen, Rest*)
   und die *Psionic Assaulters* aus den Ereignissen (`regeln-kampf.md`), sobald es Psi-Werte gibt.
+
+## Stift und Handschrift
+
+Was nach dem Stand vom 4. Dezember 2026 offen bleibt (das meiste zuerst mit dem Owner abstimmen):
+
+- [ ] **Der Radierer-Knopf deckt die erste Zeile zu**: er sitzt rechts oben auf der Schreibfläche,
+  und genau da beginnt die erste Zeile. Vorschlag: nach rechts unten.
+- [ ] **Notiz und Deutung als echte Detailseite**: sie füllen jetzt den Raum und haben die
+  Aktionsleiste wie die anderen Detailseiten, dunkeln die App aber weiter ab (sie sind Dialoge).
+  Eine echte Detailseite ohne Abdunkeln griffe in Log und Aktionsleiste ein.
+- [ ] **Schwungscrollen im Fließtext**: der Finger schiebt die Bauvorgabe 1:1, ohne Nachlaufen.
+  Echtes Trägheitsscrollen müßte die Fläche selbst rechnen.

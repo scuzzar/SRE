@@ -11,7 +11,9 @@ const bandLines = 3;
  * Gezeigt wird immer, was wirklich geschrieben ist: Die Umrandung der Schrift ersetzt das leere
  * Papier der Fläche, darum füllt die Schrift die Breite aus, statt darin zu versinken. `band` holt
  * die obersten drei Zeilen des Körpers heran (wie drei Zeilen Text), `wide` nimmt die ganze Spur –
- * beides skaliert nur, nichts wird abgeschnitten (2026-12-03).
+ * beides skaliert nur, nichts wird abgeschnitten (2026-12-03). Größer als geschrieben steht die
+ * Schrift nie: die Breite der geschriebenen Zeile ist die Obergrenze, damit das Log nicht mit
+ * überlebensgroßen Buchstaben vollsteht (2026-12-04).
  */
 export function InkThumb({ ink, wide = false, band = false }: { ink: Ink; wide?: boolean; band?: boolean }) {
   // So dick wie auf der Fläche, damit Kopf und Körper gleich schwer dastehen.
@@ -25,7 +27,11 @@ export function InkThumb({ ink, wide = false, band = false }: { ink: Ink; wide?:
       preserveAspectRatio="xMidYMid meet"
       role="img"
       aria-label="Handschrift"
-      style={wide || band ? { width: '100%', height: 'auto', maxHeight: band ? '11em' : '9em' } : undefined}
+      style={
+        wide || band
+          ? { width: `min(100%, ${Math.round(box.width + 2 * pad)}px)`, height: 'auto', maxHeight: band ? '11em' : '9em' }
+          : undefined
+      }
     >
       {ink.strokes.map((s, i) => (
         <path key={i} d={pathOf(s)} fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" />

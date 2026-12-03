@@ -136,6 +136,14 @@ Rahmen der View: `App.tsx` (Grundkarte, Ziehblatt, Desktop-Modus), `Tray.tsx` (Z
   würfeln, bis der Zufall mitspielt. Welche Welt entsteht, welche Tabellenzeile zieht und ob ein
   Schuss das fremde Schiff fallen lässt, steht damit für jeden Lauf fest; ein anderer Anfang der
   Folge (`wuerfelgleich(page, n)`) nimmt andere, aber wieder dieselben Würfe.
+- **Wackelkandidaten unter den GUI-Tests:** Ein Test, der im vollen Lauf fällt und einzeln nachgespielt
+  besteht, gilt als grün und wird hier nachgezogen, statt den Lauf zu wiederholen (AGENTS.md).
+  Bekannt und bisher ohne Ursache im Test selbst:
+  `e2e/sector.spec.ts` „Globus: Ein Feld ohne Stadt bekommt mit der Schreibfeder einen Namen …“
+  (die Suche nach dem stadtlosen Feld hängt an der gestreuten Welt) und in `e2e/oracle.spec.ts`
+  „Inspirationskarte: auswählen, bestätigen, nur die Auswahl kommt in den Log“ sowie „Eine ältere Karte
+  ohne Frage zeigt ihre Felder in der Zeile nur einmal“ (beide hängen an der Kartenkarte, gern unter
+  Last). Neue Kandidaten kommen hier hinein, sobald sie zweimal aufgefallen sind.
 
 ## Versionsnummer
 
