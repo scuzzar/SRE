@@ -704,7 +704,60 @@ export function upgradeOracle<T extends { readonly log: readonly LogEntry[] }>(c
   const log = campaign.log.map((entry): LogEntry => {
     if (!old(entry)) return entry;
     const { roll, question, ...rest } = entry as unknown as LegacyOracleAnswer;
-    return withQuestion({ ...rest, kind: 'card', oracle: roll, items: [] } as CardPick, question === undefined ? undefined : textWriting(question));
+    return withQuestion({ ...rest, kind: 'card', oracle: roll, items: [] } as CardPick, writingFromLegacy(question));
+  });
+  return { ...campaign, log };
+}
+
+/**
+ * Schriftliches von vor dem Stift: stand als Text da, ist aber schon Schriftliches, wenn der Stand
+ * teils umgestellt ist. Leerer Text wird keins, denn Schriftliches ist nie leer.
+ */
+function writingFromLegacy(value: string | Writing | undefined): Writing | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value === 'string') return value.trim() === '' ? undefined : { text: value };
+  if (value.text !== undefined) return { text: value.text };
+  const ink = value.ink!;
+  return { ink: { width: ink.width, height: ink.height, strokes: ink.strokes.map((points) => [...points]) } };
+}
+
+/**
+ * Der eine Text einer Notiz von vor dem Stift (2026-12-03): die erste Zeile wird der Kurztext, der
+ * Rest der Körper – zusammen gelesen sind sie wieder der alte Text. Ohne zweite Zeile bleibt alles
+ * Kurztext, mit leerer erster Zeile ebenso, denn leer darf ein Kurztext nicht sein.
+ */
+export function legacyWritings(text: string): { head: Writing; body?: Writing } {
+  const line = text.indexOf('\n');
+  if (line < 0) return { head: { text } };
+  const head = text.slice(0, line).replace(/\r$/, '');
+  const body = text.slice(line + 1);
+  if (head.trim() === '' || body.trim() === '') return { head: { text } };
+  return { head: { text: head }, body: { text: body } };
+}
+
+/**
+ * Macht Schriftliches von vor dem Stift (2026-12-03, Formatversion 1) zu Köpfen, Körpern und Fragen:
+ * Eine Notiz hatte einen einzigen Text, eine Kartenfrage stand als Text da. Orakelantworten von vor
+ * 2026-11-14d läßt diese Umstellung `upgradeOracle` – die macht aus ihrer Textfrage schon Schriftliches.
+ */
+export function upgradeWritings<T extends { readonly log: readonly LogEntry[] }>(campaign: T): T {
+  const old = (entry: LogEntry): boolean => {
+    const e = entry as unknown as { kind: string; text?: unknown; head?: unknown; question?: unknown };
+    return (e.kind === 'note' && e.head === undefined && typeof e.text === 'string') || (e.kind === 'card' && typeof e.question === 'string');
+  };
+  if (!campaign.log.some(old)) return campaign;
+  const log = campaign.log.map((entry): LogEntry => {
+    const e = entry as unknown as { kind: string; text?: string; head?: unknown; question?: string };
+    if (e.kind === 'note' && e.head === undefined && typeof e.text === 'string') {
+      const { text, ...rest } = e;
+      return { ...rest, ...legacyWritings(text) } as unknown as LogEntry;
+    }
+    if (e.kind === 'card' && typeof e.question === 'string') {
+      const { question, ...rest } = e;
+      const writing = writingFromLegacy(question);
+      return (writing === undefined ? rest : { ...rest, question: writing }) as unknown as LogEntry;
+    }
+    return entry;
   });
   return { ...campaign, log };
 }

@@ -65,11 +65,12 @@ describe('Kampagnendatei', () => {
     file.version = 1;
     file.campaign.log[0]!.question = 'Ist Halvek ehrlich?';
     file.campaign.log[5] = { kind: 'note', at: '2026-10-23T14:05:00.000Z', text: 'Halvek lügt, und er weiß, dass wir es wissen.', interprets: 0 };
-    file.campaign.log[6] = { kind: 'note', at: '2026-10-23T14:06:00.000Z', text: 'Wir landen auf Regina.' };
+    file.campaign.log[6] = { kind: 'note', at: '2026-10-23T14:06:00.000Z', text: 'Wir landen auf Regina.\nDie Werft will drei Tage.\nAlso warten.' };
     const read = fromCampaignFile(JSON.stringify(file), 'k11');
     expect(read.log[0]).toMatchObject({ kind: 'card', question: { text: 'Ist Halvek ehrlich?' } });
     expect(read.log[5]).toMatchObject({ kind: 'note', head: { text: 'Halvek lügt, und er weiß, dass wir es wissen.' }, interprets: 0 });
-    expect(read.log[6]).toMatchObject({ kind: 'note', head: { text: 'Wir landen auf Regina.' } });
+    // Die erste Zeile wird der Kurztext, der Rest der Körper; zusammen der alte Text.
+    expect(read.log[6]).toMatchObject({ kind: 'note', head: { text: 'Wir landen auf Regina.' }, body: { text: 'Die Werft will drei Tage.\nAlso warten.' } });
   });
 
   it('gibt eine Notiz mit Schreibspur unverändert zurück', () => {
