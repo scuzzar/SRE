@@ -1,14 +1,34 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../game-context';
 import { haptic } from '../haptics';
+import { usePenMode } from '../pen-mode';
+import { NoteDetail } from './NoteDetail';
 
 /**
  * Das Blatt für eine Notiz oder eine Deutung. Mit `target` (Stelle eines Ergebnisses im Log und seine
  * Zeile) wird der Text eine Deutung zu diesem Ergebnis, sonst eine Notiz. Mit `edit` (Stelle der
  * Notiz oder Deutung und ihr Text) ändert es deren Text. Der Text während des Tippens ist reine
  * Darstellung; übergeben wird beim Absenden.
+ *
+ * Im Stift-Betrieb ist hier die Detailseite (2026-12-03): Kurztext und Körper, je getippt oder
+ * geschrieben; ohne Stift bleibt es der Kurzdialog mit Tippfeld.
  */
 export function NoteSheet({
+  target,
+  edit,
+  onClose,
+}: {
+  target?: { readonly index: number; readonly head: string; readonly rest: string } | undefined;
+  edit?: { readonly index: number; readonly text: string } | undefined;
+  onClose: () => void;
+}) {
+  const pen = usePenMode();
+  if (pen) return <NoteDetail target={target} edit={edit} onClose={onClose} />;
+  return <NoteKeyboard target={target} edit={edit} onClose={onClose} />;
+}
+
+/** Der bisherige Kurzdialog zum Tippen. */
+function NoteKeyboard({
   target,
   edit,
   onClose,

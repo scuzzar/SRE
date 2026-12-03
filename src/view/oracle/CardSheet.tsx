@@ -1,5 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { CardSectionView, CardView } from '../../controller';
+import type { Ink, Writing } from '../../model';
+import { usePenMode } from '../pen-mode';
+import { InkPad } from '../InkPad';
+import { KeyboardHintIcon, PencilIcon } from '../icons';
 import { answerText, cardSelectionText, isYesAnswer, mapShort, mapText, pairText, scatterText, writingText } from '../format';
 import { useGame } from '../game-context';
 import { animated, haptic } from '../haptics';
@@ -45,6 +49,13 @@ export function CardSheet({ card, onConfirm }: { card: CardView; onConfirm?: (te
   const [skipped, setSkipped] = useState(false);
   const [leaving, setLeaving] = useState<'confirm' | 'discard' | undefined>(undefined);
   const [question, setQuestion] = useState(writingText(card.question));
+  // Frage per Stift (2026-12-03): im Stift-Betrieb eine einzeilige Schreibfläche, getippt wird umgeschaltet.
+  const pen = usePenMode();
+  const [qMode, setQMode] = useState<'text' | 'ink'>(card.question?.ink !== undefined ? 'ink' : 'text');
+  const [qInk, setQInk] = useState<Ink | undefined>(card.question?.ink);
+  // Die Frage beim Bestätigen: im Stift-Betrieb die Schreibspur, sonst der getippte Text; leer gibt keine Frage.
+  const questionDraft = (): Writing | undefined =>
+    pen && qMode === 'ink' ? (qInk === undefined ? undefined : { ink: qInk }) : question.trim() === '' ? undefined : { text: question };
   // Welche Themen-Tafeln als Knopf stehen und welche man zuletzt aufgeklappt hat; reine Anzeige.
   const [collapsed, setCollapsed] = useState<readonly number[]>([]);
   const [open, setOpen] = useState<number | undefined>(undefined);
@@ -134,20 +145,52 @@ export function CardSheet({ card, onConfirm }: { card: CardView; onConfirm?: (te
           {/* Ein einzeiliges Textfeld statt <input>: Chrome auf Android zeigt bei <input> trotz
               autoComplete="off" die Autofill-Leiste (Passwort, Karte, Adresse) statt Wortvorschlägen.
               Enter (✓ auf der Tastatur) fügt keine Zeile ein, sondern schließt die Tastatur. */}
-          <textarea
-            id="card-question"
-            rows={1}
-            value={question}
-            placeholder="Frage an die Karte (freiwillig)"
-            autoComplete="off"
-            enterKeyHint="done"
-            onChange={(e) => setQuestion(e.target.value.replace(/\n/g, ' '))}
-            onKeyDown={(e) => {
-              if (e.key !== 'Enter') return;
-              e.preventDefault();
-              e.currentTarget.blur();
-            }}
-          />
+          {pen && qMode === 'ink' ? (
+            <div className="card-question-pad">
+              <InkPad ink={qInk} height={56} lines={false} label="Frage an die Karte (geschrieben)" onChange={(spur) => setQInk(spur)} />
+              <button
+                type="button"
+                className="ghost field-mode"
+                aria-label="Stattdessen tippen"
+                onClick={() => {
+                  haptic('pick');
+                  setQMode('text');
+                }}
+              >
+                <KeyboardHintIcon />
+              </button>
+            </div>
+          ) : (
+            <>
+              <textarea
+                id="card-question"
+                rows={1}
+                value={question}
+                placeholder="Frage an die Karte (freiwillig)"
+                autoComplete="off"
+                enterKeyHint="done"
+                onChange={(e) => setQuestion(e.target.value.replace(/\n/g, ' '))}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter') return;
+                  e.preventDefault();
+                  e.currentTarget.blur();
+                }}
+              />
+              {pen && (
+                <button
+                  type="button"
+                  className="ghost field-mode"
+                  aria-label="Stattdessen schreiben"
+                  onClick={() => {
+                    haptic('pick');
+                    setQMode('ink');
+                  }}
+                >
+                  <PencilIcon />
+                </button>
+              )}
+            </>
+          )}
         </div>
         <div ref={body} className={drawing ? 'sheet-body drawing' : 'sheet-body'}>
           <div key={draw} className="card-flip">
@@ -255,7 +298,7 @@ export function CardSheet({ card, onConfirm }: { card: CardView; onConfirm?: (te
                   game.discardCard();
                 });
               } else {
-                leave('confirm', () => game.confirmCard(question.trim() === '' ? undefined : question));
+                leave('confirm', () => game.confirmCardWriting(questionDraft()));
               }
             }}
           >
