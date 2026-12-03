@@ -48,6 +48,9 @@ Umschalter, Reihe, großes und kleines Blatt, Würfelfenster und Hinweis).
 | Weltsymbol | (View, aus `Hex`) | Das kleine 3D-Bild einer fertigen Welt aus Größe, Atmosphäre, Wasser, Bevölkerung, TL, Temperatur und Leben; auf der Sektorkarte, im Feldkopf und oben auf dem Globus; auf der Weltkarte nicht, dort steht es schon auf der Karte daneben. Nur Darstellung, nichts davon wird gespeichert |
 | Globus | (View, aus `SurfaceMap`) | Die drehbare Kugel mit der Oberflächenkarte; nur Darstellung |
 | Raumkarte | (View, Grundkarte) | Der Raum um eine Welt, von ein paar tausend bis zu Millionen Kilometern, in 2D: die Welt als Himmelskörper, die Einheiten mit Bahnen und die Sprunggrenzen. Neben Subsektor und Globus die dritte Grundkarte; man erreicht sie über den Knopf „Raum“ (2026-11-18c) |
+| Stift-Betrieb | (View, `penSeen`) | Alles, was per Stift geht: erkannt durch irgendeinen Zeigerkontakt mit `pointerType: pen`, je Gerät gemerkt; ohne ihn bleibt alles beim Tippweg (2026-12-03, Entwurf) |
+| Schreibfläche | (View, `InkPad`) | Die linierte Fläche, auf der Notiz und Deutung per Stift geschrieben werden; schreibt nur mit der Stiftspitze, radiert mit Radierer-Ende oder Radierer-Knopf (2026-12-03, Entwurf) |
+| Radierer-Knopf | (View) | Kleiner Knopf rechts oben an der Schreibfläche: an, und die nächsten Züge radieren; für Stifte ohne physisches Radierer-Ende (2026-12-03, Entwurf) |
 | Knopf „Raum“ | (View) | Öffnet die Raumkarte einer Welt, am Globus und an der Welt im Subsektor; ein Tippen auf eine Welt öffnet weiter ihren Globus (2026-11-18c) |
 | Schubkreis | (View) | Der Kreis um eine eigene Einheit, so groß wie ihr höchster Schub; jedes Tippen oder Ziehen darin setzt den Schubvektor vom Schiff zum Finger, ohne die Einheit auszuwählen (2026-11-18c) |
 | Einrasten | (View) | Der Schubvektor springt auf eine Marke am Schubkreis, wenn er ihr auf etwa 5° nahekommt: prograd, retrograd, aufs Ziel, vom Ziel weg, angleichen (2026-11-18c) |
@@ -260,6 +263,30 @@ Dialog                               Kurzdialog
 - Ein Dialog öffnet höchstens einen weiteren (die Karte über dem Editor); tiefer wird nicht gestapelt.
 - Ein Dialog, den man nur entscheiden kann (Wunden verteilen, Landeplatz), hat weder ✕ noch
   „Abbrechen“; Esc springt dort nur zum Ergebnis.
+
+### Stift und Handschrift
+
+Für Notizen und Deutungen per Stift (2026-12-03, Entwurf). Stift-Betrieb gilt als erkannt, sobald
+irgendwo ein Zeigerkontakt mit `pointerType: pen` stattfand; das Gerät merkt sich das. Ohne
+Stift-Erkennung bleibt alles, wie es ist: Notiz und Deutung sind der bisherige Kurzdialog mit
+Tippfeldern.
+
+- Im Stift-Betrieb sind Notiz und Deutung eine **Detailseite**: oben Titel und ✕, unten die
+  Aktionsleiste mit der einen Handlung („Notieren“, „Deuten“, „Speichern“) – kein „Abbrechen“.
+  Bei der Deutung steht darüber die Verweiszeile „zu …“.
+- Oben liegt das **Kurztextfeld** (`Note.head`, der Kopf) – die Zeile im Log; ein kleiner grauer
+  Strich daneben kennzeichnet es als Handschrift. Eine kurze Notiz ist nur dieser Kopf.
+- Darunter die **Schreibfläche** (`InkPad`) für den Körper (`Note.body`): liniert, unbegrenzt
+  scrollbar, bleibt sie leer, gibt es keinen Körper. Auf ihr schreibt nur die Stiftspitze
+  (`touch-action: none`, Handballen und Finger schreiben nie).
+- Der **Radierer-Knopf** klein rechts oben an der Schreibfläche: an, und die nächsten Züge radieren;
+  ein Stift mit physischem Radierer-Ende radiert auch ohne ihn. Radierte Punkte fallen aus dem
+  Strich, der Rest bleibt stehen.
+- Im **Log** zeigt die Zeile den Kopf als kleine Schreibspur; „Stift“ unterscheidet sie von
+  getippten Notizen, „lang ▾“ zeigt den Körper an. Aufgeklappt stehen die ersten drei Zeilen des
+  Körpers da, darunter **„ganze Notiz ▸“**, das die Detailseite mit dem ganzen Körper öffnet.
+- Kurztext wie Körper sind **Schreibspur oder getippter Text**, nie beides und nie beide leer.
+  Wer die Detailseite zum Ändern öffnet, schreibt an der betroffenen Stelle weiter oder radiert.
 
 ### Würfelbühne
 
@@ -605,6 +632,7 @@ läuft. Regel für die Nummer: [`ARCHITECTURE.md`](../ARCHITECTURE.md), *Version
 | **Wischen** | In der Charakterleiste zum nächsten Charakter; das Ziehblatt eine Stufe weiter |
 | **Ziehen** | Das Ziehblatt; Gegenstände im Gepäck, Personen auf Posten und Programme im Computer (mit dem Finger kurz halten – 250 ms, es vibriert –, dann ziehen; gleich wischen scrollt; solange gezogen wird, scrollt nichts und das Ziehblatt bleibt stehen; mit der Maus gleich ziehen) |
 | **Zwei Finger / Mausrad** | Zoomen auf der Karte |
+| **Stiftspitze / Radierer-Ende** | Auf der Schreibfläche: schreiben / radieren (2026-12-03, Entwurf) |
 
 **Tastatur** (Desktop): K Karte, W 2W6 würfeln, N Notiz, T ein Tag,
 Ziffern für die Bereiche, Esc schließt den obersten Dialog bzw. die Würfelbühne (der Knopf mit `data-escape`). Ein Kürzel steht

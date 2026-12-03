@@ -86,10 +86,10 @@ fällt weg; der Kopf ist getippter Text oder Schreibspur, seit 2026-12-03 Entwur
 - **Schreibspur** (`Ink`, 2026-12-03, Entwurf): mit dem Stift Geschriebenes, je Strich eine Folge von
   Punkten mit Druck (`strokes`), gespeichert in fester Formatgröße (`width`, `height`) und beim Anzeigen
   skaliert. Kein OCR: eine Schreibspur bleibt ein Bild; die Logzeile zeigt den Kopf verkleinert. Der
-  **Radierer** radiert von Anfang an: trifft er (der physische Radierer-Ende des Stifts, wo er ihn hat)
-  Punkte eines Strichs, fallen diese aus `strokes` heraus und der Strich bleibt in Reststücken stehen –
-  gespeichert ist immer, was übrig bleibt; eine Radier-Geschichte gibt es nicht. Beim Ändern einer
-  Schreibspur ohne Radierer wird die ganze ersetzt. Beim Import wandert das
+  **Radierer** radiert von Anfang an, ob mit dem physischen Radierer-Ende des Stifts (wo er ihn hat)
+  oder mit dem Radierer-Knopf der Seite: trifft er Punkte eines Strichs, fallen diese aus `strokes`
+  heraus und der Strich bleibt in Reststücken stehen – gespeichert ist immer, was übrig bleibt;
+  eine Radier-Geschichte gibt es nicht. Beim Import wandert das
   bisherige `text` nach `head.text` (Kampagnendatei Formatversion 2).
 - Eine Deutung behält ihre eigene Zeit; die Reihenfolge im Log bleibt die der Ereignisse, auch
   wenn die Anzeige sie bei ihrem Ergebnis zeigt.
