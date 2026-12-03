@@ -68,8 +68,8 @@ Das Diagramm führt; die Begriffe stehen im Domänenmodell unter *Begriffe*.
 
 ## Deutungen und Notizen
 
-Beide sind ein `Note` mit Text, der nicht leer ist (Leerraum am Rand
-fällt weg). Die Frage gehört zur Karte, nicht in eine Notiz.
+Beide sind ein `Note` mit **Kopf**, der nicht leer ist (Leerraum am Rand
+fällt weg; der Kopf ist getippter Text oder Schreibspur, seit 2026-12-03 Entwurf). Die Frage gehört zur Karte, nicht in eine Notiz.
 - Eine **Deutung** verweist auf genau ein Ergebnis (`interprets`): eine Orakelantwort, einen Wurf,
   eine Kartenauswahl, eine Probe, einen Angriff oder einen Schadenswurf, nie auf eine Notiz oder Deutung, und immer auf einen
   früheren Eintrag, das man dafür auswählt. Ein Ergebnis kann mehrere Deutungen haben.
@@ -78,6 +78,16 @@ fällt weg). Die Frage gehört zur Karte, nicht in eine Notiz.
   sein **Text ändern**: Das ersetzt den Text und setzt `editedAt` (der Zeitpunkt der Änderung).
   Zeitpunkt, Stelle im Log und das gedeutete Ergebnis bleiben; ein leerer Text geht nicht (dafür
   gibt es Löschen). Alle anderen Logeinträge bleiben unveränderlich.
+- **Kopf und Körper** (2026-12-03, Entwurf): Der **Kopf** (`head`) ist der Kurztext des `Note` und immer da –
+  getippter Text oder Schreibspur (`Writing`), nie beide leer. Der **Körper** (`body`) ist der Fließtext,
+  optional, ebenso getippt oder geschrieben. Der Kopf ist die Zeile im Log; ein Körper steht nie ganz im Log:
+  der Aufklapp-Modus des Eintrags zeigt die ersten drei Zeilen des Körpers (bei einer Schreibspur der
+  obere Teil der Schreibfläche), darunter öffnet **„ganze Notiz ▸“** die Detailseite mit dem ganzen Körper.
+- **Schreibspur** (`Ink`, 2026-12-03, Entwurf): mit dem Stift Geschriebenes, je Strich eine Folge von
+  Punkten mit Druck (`strokes`), gespeichert in fester Formatgröße (`width`, `height`) und beim Anzeigen
+  skaliert. Kein OCR: eine Schreibspur bleibt ein Bild; die Logzeile zeigt den Kopf verkleinert. Beim Ändern
+  wird eine Schreibspur ganz ersetzt (Radieren einzelner Striche folgt später). Beim Import wandert das
+  bisherige `text` nach `head.text` (Kampagnendatei Formatversion 2).
 - Eine Deutung behält ihre eigene Zeit; die Reihenfolge im Log bleibt die der Ereignisse, auch
   wenn die Anzeige sie bei ihrem Ergebnis zeigt.
 - **Ein Ergebnis löschen löscht seine Deutungen mit.** Eine Deutung allein lässt sich löschen, ihr

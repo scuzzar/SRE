@@ -887,6 +887,15 @@
         "SpaceUnit",
         "Software"
       ]
+    },
+    {
+      "id": "2026-12-03",
+      "file": "2026-12-03-notiz-per-stift",
+      "title": "Notiz per Stift: Note hält Kopf (head) und optionalen Körper (body), je getippt (text) oder als Schreibspur (Ink: Punkt je Strich mit Druck, feste Formatgröße); alte text wird head.text; Aufklapp zeigt die ersten drei Zeilen des Körpers",
+      "approved": false,
+      "show": [
+        "LogEntry"
+      ]
     }
   ]
 }

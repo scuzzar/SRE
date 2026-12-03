@@ -906,3 +906,12 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Am 30. November 2026 auf Wunsch des Owners, ohne Änderung am Bild: **Programme tauschen.** Owner:
 > „Bei der Software sollte ich auch auf eine bestehende Software droppen können zum Tauschen. Aktuell
 > brauche ich da einen Extraplatz.“ Regel in [`schiffe.md`](schiffe.md) unter *Tauschen*.
+
+> Am 3. Dezember 2026, wartet auf Freigabe (Kennzeichen **2026-12-03**; Owner: „B reicht und die
+> ersten 3 Zeilen reichen“): **Notiz per Stift – Kopf, Körper, Schreibspur.** Notiz und Deutung
+> halten einen Kopf (`Note.head`, die Zeile im Log) und einen optionalen Körper (`Note.body`, der
+> Fließtext), je als Text oder Schreibspur (`Ink`: je Strich Punkte mit Druck, feste Formatgröße);
+> das bisherige `text` wird `head.text` (Formatversion 2). Der Aufklapp-Modus zeigt die ersten drei
+> Zeilen des Körpers, „ganze Notiz ▸“ öffnet die Detailseite; per Stift entsteht die Notiz dort.
+> Kein OCR. Regeln in [`karte.md`](karte.md) unter *Deutungen und Notizen*; Ausschnitt
+> [`changes/2026-12-03-notiz-per-stift.png`](../changes/2026-12-03-notiz-per-stift.png).

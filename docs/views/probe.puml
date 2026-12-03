@@ -113,8 +113,19 @@ hide <<browser>> stereotype
   }
   class CardPick $karte
   class Note $probe {
-    text: string
+    $gone("2026-12-03", "text: string")
+    $new("2026-12-03", "head: Writing")
+    $new("2026-12-03", "body: Writing [0..1]")
     editedAt: datetime [0..1]
+  }
+  class Writing <<value>> $probe $newClass("2026-12-03") {
+    $new("2026-12-03", "text: string [0..1]")
+    $new("2026-12-03", "ink: Ink [0..1]")
+  }
+  class Ink <<value>> $probe $newClass("2026-12-03") {
+    $new("2026-12-03", "width: number")
+    $new("2026-12-03", "height: number")
+    $new("2026-12-03", "strokes: number[][]")
   }
   class PatronRoll $begegnung
   class Butchering $begegnung
@@ -213,6 +224,9 @@ LogEntry <|-- PatronRoll
 LogEntry <|-- RumorRoll
 LogEntry <|-- Butchering
 Note "*" --> "0..1" LogEntry : interprets
+Note "1" -$newArrow("2026-12-03")-> "1" Writing : head
+Note "1" -$newArrow("2026-12-03")-> "0..1" Writing : body
+Writing "1" -$newArrow("2026-12-03")-> "0..1" Ink : ink
 TaskResult "*" --> "1" Character : for
 TaskResult "*" --> "0..1" SkillLevel : uses
 TaskResult --> "0..6" Characteristic : counts
@@ -243,4 +257,7 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
+class Note #line:d0021b;line.bold
+class Writing #line:d0021b;line.bold
+class Ink #line:d0021b;line.bold
 @enduml
