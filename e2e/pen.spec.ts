@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { oracle } from './layout';
+import { oracle, revealed } from './layout';
 
 // Der Stift-Betrieb (2026-12-03): Notiz und Deutung sind eine Detailseite mit Schreibflächen, im
 // Log steht die Handschrift als Bild. Diese Tests schalten den Stift-Betrieb über `?stift=1` an und
@@ -225,4 +225,45 @@ test('Eine geschriebene Notiz bleibt beim Ändern ganz erhalten', async ({ page 
   await detail.getByRole('button', { name: 'Speichern' }).click();
   await expect(detail).toBeHidden();
   expect((await page.locator('.entry.latest .note-body .ink-thumb').getAttribute('viewBox'))).toBe(before);
+});
+
+test('Ein Tupfer mit dem Stift steht auf der Fläche – der Punkt über dem i', async ({ page }) => {
+  const sheet = await openNote(page);
+  const pad = sheet.locator('.ink-pad canvas').nth(0);
+  const leer = (await inkZeilen(pad)).pixel;
+  const box = (await pad.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.4);
+  await page.mouse.down();
+  await page.mouse.up();
+  expect((await inkZeilen(pad)).pixel).toBeGreaterThan(leer);
+});
+
+test('Eine geschriebene Kartenfrage steht im Log als Bild, nicht als Kennzeichen', async ({ page }) => {
+  await page.getByRole('button', { name: 'Karte ziehen' }).click();
+  const card = page.getByRole('dialog', { name: 'Inspirationskarte' });
+  await revealed(card);
+  await write(page, card.locator('.card-question-pad canvas'), [0.5]);
+  await card.getByRole('group', { name: 'Zufallsereignis' }).getByRole('button').first().click();
+  await card.getByRole('button', { name: /in den Log übernehmen/ }).click();
+  await expect(card).toBeHidden();
+  const entry = page.locator('.entry.latest');
+  await expect(entry.locator('.entry-question .ink-thumb')).toBeVisible();
+  await expect(entry).not.toContainText('Handschrift (Stift)');
+});
+
+test('Ohne Stift ändert eine geschriebene Notiz die Detailseite – die Spur wird nie zu Text', async ({ page }) => {
+  await writeNote(page, []);
+  // Dasselbe Gerät ohne Stift-Betrieb, etwa das Handy nach dem Abgleich.
+  await page.goto('/');
+  const entry = page.locator('.entry.latest');
+  const before = (await entry.locator('.note-text .ink-thumb').getAttribute('viewBox'))!;
+  await entry.getByRole('button', { name: 'Notiz ändern' }).click();
+  const detail = page.getByRole('dialog', { name: /Notiz ändern/ });
+  await expect(detail.locator('.ink-pad')).toHaveCount(1);
+  await expect(detail).not.toContainText('Handschrift (Stift)');
+  // Das leere Körperfeld steht ohne Stift auf Tippen.
+  await expect(detail.locator('textarea')).toHaveCount(1);
+  await detail.getByRole('button', { name: 'Speichern' }).click();
+  await expect(detail).toBeHidden();
+  expect(await page.locator('.entry.latest .note-text .ink-thumb').getAttribute('viewBox')).toBe(before);
 });

@@ -5,20 +5,21 @@ import type { Answer, ArmorClass, AttackKind, BookingKind, ShipCost, ShipIncome,
 
 const hexDigits = '0123456789ABCDEFG';
 
-/** Ein Attributwert in der Hex-Schreibweise der UPP (10 → A). */
 /** Der getippte Text eines Schriftlichen für Felder; eine Schreibspur hat keinen. */
 export function writingText(writing: Writing | undefined): string {
   return writing?.text ?? '';
 }
 
 /**
- * Die Zeile eines Schriftlichen in Listen und Reihen: getippter Text, sonst das Kennzeichen der
- * Schreibspur – die Spur selbst wird zeichnen, sobald der Stift gebaut ist (2026-12-03).
+ * Die Zeile eines Schriftlichen, wo nur Text stehen kann (Bezugszeile, Liste des Geschehenen):
+ * getippter Text, sonst das Kennzeichen der Schreibspur. Wo Platz für ein Bild ist, zeigen
+ * `InkThumb` und `QuestionView` die Spur selbst.
  */
 export function writingLine(writing: Writing): string {
   return writing.text ?? 'Handschrift (Stift)';
 }
 
+/** Ein Attributwert in der Hex-Schreibweise der UPP (10 → A). */
 export function hex(value: number): string {
   return hexDigits[value] ?? String(value);
 }

@@ -42,6 +42,10 @@ describe('Schreibspur als Modellwert', () => {
     expect(toInk(600, 220, [[1, 2, 0.5]])).toEqual({ width: 600, height: 220, strokes: [[1, 2, 0.5]] });
     expect(toInk(600, 220, [[]])).toBeUndefined();
   });
+
+  it('legt Punkte über den Rand hinaus an den Rand, damit die Datei sie annimmt', () => {
+    expect(toInk(600, 220, [[-5, -1, 0.5, 610, 300, 1.4]])).toEqual({ width: 600, height: 220, strokes: [[0, 0, 0.5, 600, 220, 1]] });
+  });
 });
 
 describe('Schreibspur zeigen (2026-12-03)', () => {

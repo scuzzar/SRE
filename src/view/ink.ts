@@ -128,10 +128,19 @@ export function eraseSpur(spur: readonly Spur[], cx: number, cy: number, radius:
   return spur.filter((_, i) => !dabei.has(i));
 }
 
-/** Striche als Schreibspur im Format; ohne Striche gibt es keine Spur. */
+/**
+ * Striche als Schreibspur im Format; ohne Striche gibt es keine Spur. Jeder Punkt liegt danach im
+ * Format und hat Druck von 0 bis 1: Ein Stift, der über den Rand der Fläche hinauszieht, darf keine
+ * Punkte außerhalb hinterlassen – die Kampagnendatei nimmt sie nicht an.
+ */
 export function toInk(width: number, height: number, spur: readonly Spur[]): Ink | undefined {
-  const strokes = spur.filter((s) => s.length >= 3);
+  const strokes = spur.filter((s) => s.length >= 3).map((s) => s.map((v, i) => clamp(v, i % 3 === 0 ? width : i % 3 === 1 ? height : 1)));
   return strokes.length === 0 ? undefined : { width, height, strokes };
+}
+
+/** Ein Wert zwischen 0 und `max`. */
+function clamp(value: number, max: number): number {
+  return Math.min(max, Math.max(0, value));
 }
 
 /** Punkte einer gespeicherten Schreibspur als Striche zum Weiterarbeiten. */

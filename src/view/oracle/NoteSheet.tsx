@@ -11,7 +11,8 @@ import { NoteDetail } from './NoteDetail';
  * Darstellung; übergeben wird beim Absenden.
  *
  * Im Stift-Betrieb ist hier die Detailseite (2026-12-03): Kurztext und Körper, je getippt oder
- * geschrieben; ohne Stift bleibt es der Kurzdialog mit Tippfeld.
+ * geschrieben; ohne Stift bleibt es der Kurzdialog mit Tippfeld – außer beim Ändern einer Notiz, die
+ * Handschrift oder einen Körper hat: die bekommt auch ohne Stift die Detailseite.
  */
 export function NoteSheet({
   target,
@@ -23,7 +24,12 @@ export function NoteSheet({
   onClose: () => void;
 }) {
   const pen = usePenMode();
-  if (pen) return <NoteDetail target={target} edit={edit} onClose={onClose} />;
+  const game = useGame();
+  // Eine Notiz mit Handschrift oder Körper ändert auch ohne Stift die Detailseite: der Tippdialog
+  // kennt nur einen Text und überschriebe die Spur oder verschwiege den Körper.
+  const edited = edit === undefined ? undefined : game.snapshot().log[edit.index];
+  const detailed = edited?.kind === 'note' && (edited.head.ink !== undefined || edited.body !== undefined);
+  if (pen || detailed) return <NoteDetail target={target} edit={edit} pen={pen} onClose={onClose} />;
   return <NoteKeyboard target={target} edit={edit} onClose={onClose} />;
 }
 

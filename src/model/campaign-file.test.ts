@@ -73,6 +73,22 @@ describe('Kampagnendatei', () => {
     expect(read.log[6]).toMatchObject({ kind: 'note', head: { text: 'Wir landen auf Regina.' }, body: { text: 'Die Werft will drei Tage.\nAlso warten.' } });
   });
 
+  it('liest alte Orakelantworten ohne Frage, in Formatversion 1 und 2', () => {
+    for (const version of [1, 2]) {
+      const file = JSON.parse(toCampaignFile(campaign())) as { version: number; campaign: { log: Record<string, unknown>[] } };
+      file.version = version;
+      file.campaign.log[0] = { kind: 'oracle', at: '2026-10-23T14:00:00.000Z', roll: 61, chance: 25, odds: 'low' };
+      const read = fromCampaignFile(JSON.stringify(file), 'k12');
+      expect(read.log[0]).toMatchObject({ kind: 'card', oracle: 61 });
+      expect(read.log[0]).not.toHaveProperty('question');
+    }
+  });
+
+  it('lehnt eine Schreibspur mit Druck über 1 an einem späteren Punkt ab', () => {
+    const text = fileWith((c) => ((c.log as unknown[])[6] = { kind: 'note', at: '2026-10-23T14:06:00.000Z', head: { ink: { width: 10, height: 10, strokes: [[1, 1, 0.5, 2, 2, 7]] } } }));
+    expect(() => fromCampaignFile(text, 'k13')).toThrow(/gültige Kampagnendatei/);
+  });
+
   it('gibt eine Notiz mit Schreibspur unverändert zurück', () => {
     const spur = { width: 900, height: 1200, strokes: [[12, 40, 0.4, 18, 52, 0.55], [70, 90, 1]] };
     const original = appendLog(campaign(), { kind: 'note', at: '2026-10-23T14:09:00.000Z', head: { ink: spur }, body: { text: 'drei Zeilen Fließtext' } });

@@ -60,7 +60,7 @@ const writing = z
       .object({
         width: z.number().int().min(1),
         height: z.number().int().min(1),
-        strokes: z.array(z.array(z.number().min(0)).refine((p) => p.length >= 3 && p.length % 3 === 0 && p[2]! >= 0 && p[2]! <= 1)).min(1),
+        strokes: z.array(z.array(z.number().min(0)).refine((p) => p.length >= 3 && p.length % 3 === 0 && p.every((v, i) => i % 3 !== 2 || v <= 1), 'Jeder Punkt hat Druck von 0 bis 1.')).min(1),
       })
       .optional(),
   })
@@ -80,7 +80,7 @@ const place = PlaceSchema.optional();
 
 const LogEntrySchema = z.discriminatedUnion('kind', [
   // Orakelantworten von vor 2026-11-14d; beim Lesen werden sie zu Kartenauswahlen (upgradeOracle).
-  z.object({ kind: z.literal('oracle'), at, day, place, question: writing, roll: z.number().int().min(1).max(100), chance: z.number().int().min(0).max(100), odds: z.string() }),
+  z.object({ kind: z.literal('oracle'), at, day, place, question: writing.optional(), roll: z.number().int().min(1).max(100), chance: z.number().int().min(0).max(100), odds: z.string() }),
   z.object({ kind: z.literal('dice'), at, day, place, dice }),
   z.object({
     kind: z.literal('card'),

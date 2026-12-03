@@ -5,6 +5,7 @@ import { DicePairView, DiceView, THROW_MS, useTimeline } from '../Dice';
 import { answerText, characteristicLabel, credits, hex, isYesAnswer, resultLine, signed, withLevel, writingLine } from '../format';
 import { useGame } from '../game-context';
 import { HoldButton } from '../HoldButton';
+import { QuestionView } from '../InkThumb';
 import { animated, haptic, stopHaptics } from '../haptics';
 import { CardIcon, CloseIcon, DiceIcon, LightbulbIcon, PencilIcon, SectorIcon } from '../icons';
 import { NameFromCard } from '../NameFromCard';
@@ -716,7 +717,12 @@ function OracleBar({ log }: { log: readonly LogItem[] }) {
         <p className="generation-oracle-answer" aria-live="polite">
           <strong className={isYesAnswer(latest.answer.answer) ? 'verdict' : 'verdict negative'}>{answerText[latest.answer.answer]}</strong>
           <span className="small-label">
-            {latest.question ? `„${writingLine(latest.question)}“ · ` : ''}
+            {latest.question && (
+              <>
+                <QuestionView question={latest.question} />
+                {' · '}
+              </>
+            )}
             {latest.answer.odds} · W100: {latest.answer.roll} · Ja bis {latest.answer.chance}
             {latest.answer.event ? ` · Zufallsereignis: ${latest.answer.event.name}` : ''}
           </span>

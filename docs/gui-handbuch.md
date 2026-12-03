@@ -269,7 +269,9 @@ Dialog                               Kurzdialog
 Für Notizen und Deutungen per Stift (2026-12-03). Stift-Betrieb gilt als erkannt, sobald
 irgendwo ein Zeigerkontakt mit `pointerType: pen` stattfand; das Gerät merkt sich das. Ohne
 Stift-Erkennung bleibt alles, wie es ist: Notiz und Deutung sind der bisherige Kurzdialog mit
-Tippfeldern. Zum Anschauen auf Geräten ohne Stift schaltet `?stift=1` in der Adresse den
+Tippfeldern – nur eine Notiz, die schon Handschrift oder einen Körper hat, ändert auch ohne Stift
+die Detailseite, damit nichts davon verloren geht; ihre leeren Felder stehen dann auf Tippen
+(2026-12-04). Zum Anschauen auf Geräten ohne Stift schaltet `?stift=1` in der Adresse den
 Stift-Betrieb an (2026-12-03).
 
 - Im Stift-Betrieb sind Notiz und Deutung eine **Detailseite**: oben Titel und ✕, unten die

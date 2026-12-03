@@ -15,12 +15,12 @@ interface Draft {
 
 /**
  * Der Stand eines Feldes: nichts Geschriebenes ist im Stift-Betrieb als Handschrift gemeint
- * (2026-12-04), Getipptes von früher bleibt getippt.
+ * (2026-12-04), ohne Stift als getippter Text; Getipptes von früher bleibt getippt.
  */
-function draftOf(writing: Writing | undefined): Draft {
+function draftOf(writing: Writing | undefined, pen: boolean): Draft {
   if (writing?.ink !== undefined) return { mode: 'ink', text: '', ink: writing.ink };
   const text = writing?.text ?? '';
-  return { mode: text.trim() === '' ? 'ink' : 'text', text, ink: undefined };
+  return { mode: text.trim() === '' && pen ? 'ink' : 'text', text, ink: undefined };
 }
 
 function ofDraft(draft: Draft | undefined): Writing | undefined {
@@ -42,17 +42,20 @@ function ofDraft(draft: Draft | undefined): Writing | undefined {
 export function NoteDetail({
   target,
   edit,
+  pen = true,
   onClose,
 }: {
   target?: { readonly index: number; readonly head: string; readonly rest: string } | undefined;
   edit?: { readonly index: number; readonly text: string } | undefined;
+  /** Stift-Betrieb: leere Felder stehen auf Handschrift, sonst auf Tippen. */
+  pen?: boolean;
   onClose: () => void;
 }) {
   const game = useGame();
   const entry = edit === undefined ? undefined : game.snapshot().log[edit.index];
   const note: NoteItem | undefined = entry?.kind === 'note' ? entry : undefined;
-  const [head, setHead] = useState<Draft>(() => draftOf(note?.head));
-  const [body, setBody] = useState<Draft | undefined>(() => (note?.body === undefined ? undefined : draftOf(note.body)));
+  const [head, setHead] = useState<Draft>(() => draftOf(note?.head, pen));
+  const [body, setBody] = useState<Draft | undefined>(() => (note?.body === undefined ? undefined : draftOf(note.body, pen)));
   const reading = target !== undefined;
   const headReady = ofDraft(head) !== undefined;
   const save = () => {
@@ -91,7 +94,7 @@ export function NoteDetail({
         />
         <Field
           label="Mehr dazu (optional)"
-          draft={body ?? { mode: 'ink', text: '', ink: undefined }}
+          draft={body ?? draftOf(undefined, pen)}
           onChange={(next) => setBody(next)}
           padHeight={200}
           lines={paperLines}
