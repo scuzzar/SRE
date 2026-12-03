@@ -6,7 +6,7 @@ import type { Generation } from './generation';
 import type { Trip } from './trip';
 import type { Voyage } from './voyage';
 import type { Clock, Keys } from './ports';
-import { damageAfterOf, damageRollsOf, editNote, interpretationsOf, savesOf, volleyOf, type LogEntry } from './log';
+import { damageAfterOf, damageRollsOf, editNoteWriting, interpretationsOf, savesOf, volleyOf, type LogEntry, type Writing } from './log';
 import { worldOf, type Hex } from './sector';
 import type { Booking } from './shop';
 import type { Encounter, QuantityDie } from './encounter';
@@ -263,9 +263,9 @@ export function appendLog(campaign: Campaign, ...entries: readonly LogEntry[]): 
  * Schadenswurf und mit der ganzen Garbe, zu der er gehört; die übrigen behalten ihre Reihenfolge, und Deutungen und Schadenswürfe verweisen
  * weiter auf ihr Ergebnis.
  */
-/** Ersetzt den Text der Notiz oder Deutung an der Stelle `index`; alles andere im Log bleibt. */
-export function editLogNote(campaign: Campaign, index: number, text: string, clock: Clock): Campaign {
-  const note = editNote(campaign.log, index, text, clock);
+/** Ersetzt Kopf und Körper der Notiz oder Deutung an der Stelle `index`; alles andere im Log bleibt. */
+export function editLogNote(campaign: Campaign, index: number, head: Writing, body: Writing | undefined, clock: Clock): Campaign {
+  const note = editNoteWriting(campaign.log, index, head, body, clock);
   return note === campaign.log[index] ? campaign : { ...campaign, log: campaign.log.map((entry, i) => (i === index ? note : entry)) };
 }
 

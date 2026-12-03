@@ -18,7 +18,7 @@ describe('Handlungsfaden auf der Karte', () => {
   }
 
   it('lost bei einem Fadenfokus eine offene Mission aus und hält sie beim Bestätigen fest', () => {
-    const card = drawCard(afterOracle(11, 52, 1), 'Unbemerkt?', ['m1', 'm2']);
+    const card = drawCard(afterOracle(11, 52, 1), { text: 'Unbemerkt?' }, ['m1', 'm2']);
     expect(card.eventFocus).toBe(52);
     expect(card.thread).toBe('m2');
     expect(confirmCard(toggleOdds(card, 'medium'), clock).thread).toBe('m2');

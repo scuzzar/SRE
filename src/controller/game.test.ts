@@ -135,7 +135,7 @@ describe('Orakel-Screen', () => {
     game.confirmCard('  Ist Halvek ehrlich?  ');
     expect(game.snapshot().card).toBeUndefined();
     expect(game.snapshot().log).toEqual([
-      { kind: 'card', at: expect.any(String), question: 'Ist Halvek ehrlich?', bell: undefined, scatter: undefined, map: undefined, answer: { odds: 'Gering', roll: 1, chance: 25, answer: 'yesStrong', event: undefined }, items: [] },
+      { kind: 'card', at: expect.any(String), question: { text: 'Ist Halvek ehrlich?' }, bell: undefined, scatter: undefined, map: undefined, answer: { odds: 'Gering', roll: 1, chance: 25, answer: 'yesStrong', event: undefined }, items: [] },
     ]);
   });
 
@@ -169,7 +169,7 @@ describe('Orakel-Screen', () => {
     const { game } = await started(fixedRandom());
     game.writeNote('Wir landen auf Regina.');
     game.editNote(0, 'Wir landen auf Mora.');
-    expect(game.snapshot().log).toEqual([{ kind: 'note', at: expect.any(String), text: 'Wir landen auf Mora.', interprets: undefined, editedAt: expect.any(String) }]);
+    expect(game.snapshot().log).toEqual([{ kind: 'note', at: expect.any(String), head: { text: 'Wir landen auf Mora.' }, body: undefined, interprets: undefined, editedAt: expect.any(String) }]);
   });
 
   it('die Kampagne merkt sich keine Stufe; eine Probe würfelt mit der Stufe ihres Knopfs (2026-11-27)', async () => {
@@ -212,7 +212,7 @@ describe('Orakel-Screen', () => {
     const { game } = await started();
     game.drawCard('Was steckt hinter dem Notsignal?');
     const card = game.snapshot().card!;
-    expect(card.question).toBe('Was steckt hinter dem Notsignal?');
+    expect(card.question).toEqual({ text: 'Was steckt hinter dem Notsignal?' });
     expect(card.canConfirm).toBe(false);
     const smell = card.sections.find((s) => s.id === 'senses')!.slots.find((s) => s.label === 'Riechen')!;
     const action = card.sections[0]!.slots[0]!;
@@ -227,7 +227,7 @@ describe('Orakel-Screen', () => {
       {
         kind: 'card',
         at: '2026-10-23T14:01:00.000Z',
-        question: 'Was steckt hinter dem Notsignal?',
+        question: { text: 'Was steckt hinter dem Notsignal?' },
         bell: undefined,
         scatter: undefined,
         map: undefined,
@@ -276,7 +276,7 @@ describe('Orakel-Screen', () => {
     game.drawCard('Und jetzt?');
     game.togglePick(game.snapshot().card!.sections[0]!.slots[0]!.id);
     game.redrawCard();
-    expect(game.snapshot().card).toMatchObject({ question: 'Und jetzt?', pickedCount: 0 });
+    expect(game.snapshot().card).toMatchObject({ question: { text: 'Und jetzt?' }, pickedCount: 0 });
     game.discardCard();
     expect(game.snapshot().card).toBeUndefined();
     expect(game.snapshot().log).toHaveLength(0);
@@ -1485,15 +1485,15 @@ describe('Log', () => {
     game.writeNote('Der Zoll winkt uns durch.', 2);
     game.writeNote('Doch nicht ganz glatt.', 0);
     expect(game.snapshot().log.slice(1)).toEqual([
-      { kind: 'note', at: '2026-10-23T14:03:00.000Z', text: 'Wir landen auf Regina.', interprets: undefined },
+      { kind: 'note', at: '2026-10-23T14:03:00.000Z', head: { text: 'Wir landen auf Regina.' }, interprets: undefined },
       expect.objectContaining({ kind: 'dice', total: 4 }),
-      { kind: 'note', at: '2026-10-23T14:07:00.000Z', text: 'Der Zoll winkt uns durch.', interprets: 2 },
-      { kind: 'note', at: '2026-10-23T14:09:00.000Z', text: 'Doch nicht ganz glatt.', interprets: 0 },
+      { kind: 'note', at: '2026-10-23T14:07:00.000Z', head: { text: 'Der Zoll winkt uns durch.' }, interprets: 2 },
+      { kind: 'note', at: '2026-10-23T14:09:00.000Z', head: { text: 'Doch nicht ganz glatt.' }, interprets: 0 },
     ]);
     expect(() => game.writeNote('Zur Notiz?', 1)).toThrow(/nur ein Ergebnis/);
     game.deleteLogEntry(0);
     await game.whenSaved();
-    expect(game.snapshot().log.map((e) => e.kind === 'note' ? [e.text, e.interprets] : e.kind)).toEqual([['Wir landen auf Regina.', undefined], 'dice', ['Der Zoll winkt uns durch.', 1]]);
+    expect(game.snapshot().log.map((e) => e.kind === 'note' ? [e.head.text, e.interprets] : e.kind)).toEqual([['Wir landen auf Regina.', undefined], 'dice', ['Der Zoll winkt uns durch.', 1]]);
     expect(repository.saved?.log).toHaveLength(3);
   });
 

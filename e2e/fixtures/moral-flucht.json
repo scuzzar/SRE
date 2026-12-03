@@ -1,6 +1,6 @@
 {
   "format": "solo-rpg-engine/kampagne",
-  "version": 1,
+  "version": 2,
   "campaign": {
     "key": "key-k1",
     "changedAt": "1970-01-01T00:00:00.000Z",

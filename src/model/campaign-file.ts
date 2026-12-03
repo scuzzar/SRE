@@ -14,7 +14,7 @@ import { checkJourney } from './travel';
 import { checkSystemJourney } from './system-journey';
 import { START_DAY } from './time';
 import { checkOf, encounterChecks } from './encounter-check';
-import { checkInterprets, checkKinds, isRandomEvent, physical, recoveryKinds, strikes, withQuestion, type AttackResult, type Butchering, type CardPick, type CheckRoll, type GoodsRoll, type PriceRoll, type Journey, type SystemJourney, type SpaceBattle, type SpaceAttack, type DamageControl, type OrdnanceLaunch, type MissileStrike, type ShipRepair, type DamageRoll, type LogEntry, type Note, type Recovery, type TripDay, type EncounterStart, type EncounterEnd, type Arrival } from './log';
+import { checkInterprets, checkKinds, isRandomEvent, physical, recoveryKinds, strikes, withQuestion, type AttackResult, type Butchering, type CardPick, type CheckRoll, type GoodsRoll, type PriceRoll, type Journey, type SystemJourney, type SpaceBattle, type SpaceAttack, type DamageControl, type OrdnanceLaunch, type MissileStrike, type ShipRepair, type DamageRoll, type LogEntry, type Note, type Recovery, type TripDay, type EncounterStart, type EncounterEnd, type Arrival, type Writing } from './log';
 import { checkRecovery } from './wounds';
 import { missionStates, validateMissions, type Mission, type MissionPlace } from './mission';
 import { armorClasses, computerModelOf, encounterTypeOf, entryOf, eventFocusOf, itemOf, oddsOf, patronOf, ranges, ref, shipDesignOf, slotOfEntry, softwareOf, weaponOf } from './reference';
@@ -42,14 +42,29 @@ import { checkStarSystems } from './star-system';
  * der Kampagne hängt, aber keine Entwürfe und keine Referenzdaten; Verweise bleiben Ids.
  */
 export const campaignFileFormat = 'solo-rpg-engine/kampagne';
-export const campaignFileVersion = 1;
+export const campaignFileVersion = 2;
 
 const die = z.number().int().min(1).max(6);
 /** Der Moraltest einer Partei: 2W6, ihr DM und die Runde, in der er fiel (S. 5). */
 const morale = z.object({ dice: z.tuple([die, die]), dm: z.number().int(), round: z.number().int().min(1) });
 const dice = z.tuple([die, die]);
 const at = z.string().refine((s) => !Number.isNaN(Date.parse(s)), 'kein Zeitpunkt');
-const question = z.string().trim().min(1).optional();
+/**
+ * Schriftliches (2026-12-03): getippter Text oder Schreibspur, nie beides und nie leer.
+ * Punkte jeder Schreibspur liegen als Dreierefolge `x, y, druck` in einem Strich.
+ */
+const writing = z
+  .object({
+    text: z.string().trim().min(1).optional(),
+    ink: z
+      .object({
+        width: z.number().int().min(1),
+        height: z.number().int().min(1),
+        strokes: z.array(z.array(z.number().min(0)).refine((p) => p.length >= 3 && p.length % 3 === 0 && p[2]! >= 0 && p[2]! <= 1)).min(1),
+      })
+      .optional(),
+  })
+  .refine((w) => (w.text === undefined) !== (w.ink === undefined), 'Schriftliches ist Text oder Schreibspur, nie beides und nie keins.');
 /** Der Spieltag eines Eintrags; fehlt bei Einträgen von vor der Spielzeit. */
 const day = z.number().int().min(0).optional();
 
@@ -65,14 +80,14 @@ const place = PlaceSchema.optional();
 
 const LogEntrySchema = z.discriminatedUnion('kind', [
   // Orakelantworten von vor 2026-11-14d; beim Lesen werden sie zu Kartenauswahlen (upgradeOracle).
-  z.object({ kind: z.literal('oracle'), at, day, place, question, roll: z.number().int().min(1).max(100), chance: z.number().int().min(0).max(100), odds: z.string() }),
+  z.object({ kind: z.literal('oracle'), at, day, place, question: writing, roll: z.number().int().min(1).max(100), chance: z.number().int().min(0).max(100), odds: z.string() }),
   z.object({ kind: z.literal('dice'), at, day, place, dice }),
   z.object({
     kind: z.literal('card'),
     at,
     day,
     place,
-    question,
+    question: writing.optional(),
     bell: z.number().int().min(1).max(10).optional(),
     scatter: z.enum(scatters).optional(),
     map: z.object(Object.fromEntries(mapDirections.map((d) => [d, z.enum(pathKinds)])) as Record<MapDirection, z.ZodEnum<{ [K in PathKind]: K }>>).optional(),
@@ -134,7 +149,7 @@ const LogEntrySchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('butchering'), at, day, place, /** Wer die Beute bekam; in Dateien von vor dem Gruppengepäck, wird nicht übernommen. */ for: z.string().min(1).optional(), of: z.string().min(1), meatDie: die.optional(), meatSkill: z.number().int().min(0), furSkill: z.number().int().min(0) }),
   z.object({ kind: z.literal('event'), at, day, place, in: z.string().min(1), terrain: z.string().min(1), tableDice: dice }),
   z.object({ kind: z.literal('patron'), at, day, place, list: z.union([z.literal(1), z.literal(2)]), dice, dms: z.tuple([z.number().int(), z.number().int()]) }),
-  z.object({ kind: z.literal('note'), at, day, place, text: z.string().trim().min(1), interprets: z.number().int().optional(), editedAt: at.optional() }),
+  z.object({ kind: z.literal('note'), at, day, place, head: writing, body: writing.optional(), interprets: z.number().int().optional(), editedAt: at.optional() }),
   z.object({ kind: z.literal('time'), at, day, place, days: z.number().int().min(1).max(7), week: z.boolean() }),
   z.object({ kind: z.literal('monthEnd'), at, day, place, costsFrom: z.number().int().min(0), costsTo: z.number().int().min(0) }),
   z.object({ kind: z.literal('tripDay'), at, day, place, hours: z.number().positive(), rent: z.number().int().min(0), fare: z.number().int().min(0).optional(), arrived: z.boolean() }),
@@ -664,6 +679,30 @@ export function fromCloudFile(text: string, id: CampaignId, key: string): Campai
   });
 }
 
+/**
+ * Dateien von vor Formatversion 2 (2026-12-03): Kopf und Frage standen als Text da; sie werden der
+ * Text des Kopfes und der Frage. Alles andere bleibt, wie es ist.
+ */
+function migrateFile(json: unknown): unknown {
+  if (typeof json !== 'object' || json === null) return json;
+  const file = json as { version?: unknown; campaign?: { log?: unknown } };
+  if (file.version !== 1 || !Array.isArray(file.campaign?.log)) return json;
+  const log = (file.campaign.log as unknown[]).map((entry) => {
+    if (typeof entry !== 'object' || entry === null) return entry;
+    const e = entry as Record<string, unknown>;
+    if (e.kind === 'note' && typeof e.text === 'string') {
+      const { text, ...rest } = e;
+      return { ...rest, head: { text } };
+    }
+    if ((e.kind === 'card' || e.kind === 'oracle') && typeof e.question === 'string') {
+      const { question, ...rest } = e;
+      return { ...rest, question: { text: question } };
+    }
+    return entry;
+  });
+  return { ...file, version: 2, campaign: { ...file.campaign, log } };
+}
+
 function readCampaignFile(text: string, id: CampaignId, stampOf: (file: { readonly key?: string | undefined; readonly changedAt?: string | undefined }) => Stamp): Campaign {
   let json: unknown;
   try {
@@ -671,7 +710,7 @@ function readCampaignFile(text: string, id: CampaignId, stampOf: (file: { readon
   } catch {
     throw new DomainError('Die Datei ist keine Kampagnendatei (kein JSON).');
   }
-  const parsed = CampaignFileSchema.safeParse(json);
+  const parsed = CampaignFileSchema.safeParse(migrateFile(json));
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     throw new DomainError(`Die Datei ist keine gültige Kampagnendatei${issue ? ` (${issue.path.join('.') || issue.message})` : ''}.`);
@@ -914,15 +953,22 @@ function logEntry(input: FileEntry): LogEntry {
   return { ...read, ...(day === undefined ? {} : { day }), ...(place === undefined ? {} : { place: placeFromFile(place) }) };
 }
 
+/** Schriftliches aus der Datei, ohne leere optionale Felder. */
+function writingFromFile(w: { readonly text?: string | undefined; readonly ink?: { readonly width: number; readonly height: number; readonly strokes: readonly (readonly number[])[] } | undefined }): Writing {
+  if (w.text !== undefined) return { text: w.text };
+  const ink = w.ink!;
+  return { ink: { width: ink.width, height: ink.height, strokes: ink.strokes.map((s) => [...s]) } };
+}
+
 function fileEntryOf(entry: WithoutDay<FileEntry>): LogEntry {
   switch (entry.kind) {
     case 'oracle': {
       const { question, roll, ...rest } = entry;
-      return withQuestion({ ...rest, kind: 'card', oracle: roll, items: [] } satisfies CardPick, question);
+      return withQuestion({ ...rest, kind: 'card', oracle: roll, items: [] } satisfies CardPick, question === undefined ? undefined : writingFromFile(question));
     }
     case 'card': {
       const { question, ...rest } = entry;
-      return withQuestion(stripped(rest) as Omit<CardPick, 'question'>, question);
+      return withQuestion(stripped(rest) as Omit<CardPick, 'question'>, question === undefined ? undefined : writingFromFile(question));
     }
     case 'task': {
       const { uses, ...rest } = entry;
@@ -976,8 +1022,10 @@ function fileEntryOf(entry: WithoutDay<FileEntry>): LogEntry {
       return stripped(entry) as EncounterStart | Arrival;
     case 'encounterEnd':
       return stripped({ ...entry, dead: [...entry.dead], down: [...entry.down] }) as EncounterEnd;
-    case 'note':
-      return stripped(entry) as Note;
+    case 'note': {
+      const { head, body, ...rest } = entry;
+      return stripped({ ...rest, head: writingFromFile(head), ...(body === undefined ? {} : { body: writingFromFile(body) }) }) as Note;
+    }
   }
 }
 

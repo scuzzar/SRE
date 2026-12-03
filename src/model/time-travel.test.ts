@@ -112,18 +112,18 @@ describe('Spielzeit im Imperialen Kalender', () => {
 
   it('Ändern und Löschen geben alten Einträgen weder Tag noch Ort: nur neue Einträge bekommen sie', () => {
     // Ein alter Log ohne Tag und Ort: eine Notiz, ein Wurf und eine Deutung dazu.
-    const note = writeNote([], 'Notiz', clock);
+    const note = writeNote([], { text: 'Notiz' }, clock);
     const dice = { kind: 'dice' as const, at: clock.now(), dice: [3, 4] as [number, number] };
-    const interpretation = writeNote([note, dice], 'Deutung', clock, 1);
+    const interpretation = writeNote([note, dice], { text: 'Deutung' }, clock, 1);
     const old: Campaign = { ...there, day: START_DAY + 9, log: [note, dice, interpretation] };
     const stamp = (before: Campaign, after: Campaign) => stampPlaces(before.log, stampDays(before.log, after));
     const stamps = (c: Campaign) => c.log.map((e) => [e.day, e.place]);
     // Die Notiz ändern: Sie bleibt ohne Tag und Ort.
-    expect(stamps(stamp(old, editLogNote(old, 0, 'Notiz, geändert', clock)))).toEqual([[undefined, undefined], [undefined, undefined], [undefined, undefined]]);
+    expect(stamps(stamp(old, editLogNote(old, 0, { text: 'Notiz, geändert' }, undefined, clock)))).toEqual([[undefined, undefined], [undefined, undefined], [undefined, undefined]]);
     // Die Notiz löschen: Die Deutung rückt nach und wird dabei kopiert; auch sie bleibt ohne Tag und Ort.
     expect(stamps(stamp(old, removeLogEntry(old, 0)))).toEqual([[undefined, undefined], [undefined, undefined]]);
     // Ein neuer Eintrag bekommt beides.
-    const added = stamp(old, { ...old, log: [...old.log, writeNote(old.log, 'Neu', clock)] });
+    const added = stamp(old, { ...old, log: [...old.log, writeNote(old.log, { text: 'Neu' }, clock)] });
     expect(added.log.at(-1)).toMatchObject({ day: START_DAY + 9, place: { world: '0101' } });
     expect(added.log.slice(0, 3)).toEqual(old.log);
   });
@@ -341,7 +341,7 @@ describe('Unterwegs: die Reise Tag für Tag (2026-11-22c)', () => {
   });
 
   it('löscht man unterwegs eine Notiz vor der Reise, rückt ihr Verweis nach', () => {
-    const noted: Campaign = { ...scout, log: [...scout.log, writeNote(scout.log, 'vorher', clock)] };
+    const noted: Campaign = { ...scout, log: [...scout.log, writeNote(scout.log, { text: 'vorher' }, clock)] };
     const left = travelShip(noted, '0103', fixedRandom(2, 5), clock);
     const removed = removeLogEntry(left, noted.log.length - 1);
     expect(removed.voyage?.entry).toBe(left.voyage!.entry - 1);

@@ -139,7 +139,7 @@ describe('Abgleich mit OneDrive', () => {
     const run = handy.game.snapshot().campaigns.find((c) => c.name === 'Spinward Run')!;
     expect(run.entries).toBe(1);
     handy.game.openCampaign(run.id);
-    expect(handy.game.snapshot().log).toMatchObject([{ kind: 'note', text: 'Vom Tablet.' }]);
+    expect(handy.game.snapshot().log).toMatchObject([{ kind: 'note', head: { text: 'Vom Tablet.' } }]);
   });
 
   it('„OneDrive“: der Stand dort ersetzt den hier', async () => {
@@ -149,7 +149,7 @@ describe('Abgleich mit OneDrive', () => {
     await handy.game.sync();
     await tablet.game.sync();
     await tablet.game.resolveConflict(tablet.game.snapshot().conflicts[0]!.key, 'remote');
-    expect(tablet.game.snapshot().log).toMatchObject([{ kind: 'note', text: 'Vom Handy.' }]);
+    expect(tablet.game.snapshot().log).toMatchObject([{ kind: 'note', head: { text: 'Vom Handy.' } }]);
     await handy.game.sync();
     expect(handy.game.snapshot().conflicts).toEqual([]);
   });
@@ -163,7 +163,7 @@ describe('Abgleich mit OneDrive', () => {
     await tablet.game.resolveConflict(tablet.game.snapshot().conflicts[0]!.key, 'both');
     expect(names(tablet.game)).toEqual(['Demo-Kampagne', 'Demo-Kampagne', 'Spinward Run', 'Spinward Run (Kopie)']);
     expect(tablet.game.snapshot().campaign.name).toBe('Spinward Run (Kopie)');
-    expect(tablet.game.snapshot().log).toMatchObject([{ text: 'Vom Tablet.' }]);
+    expect(tablet.game.snapshot().log).toMatchObject([{ head: { text: 'Vom Tablet.' } }]);
     expect(cloud.files.size).toBe(4);
     // Das Handy sieht an seiner Kampagne keine Änderung, nur eine neue daneben.
     await handy.game.sync();
@@ -197,7 +197,7 @@ describe('Abgleich mit OneDrive', () => {
     await handy.game.sync();
     expect(handy.game.snapshot().sync.status).toBe('synced');
     await tablet.game.sync();
-    expect(tablet.game.snapshot().log).toMatchObject([{ text: 'Im Funkloch.' }]);
+    expect(tablet.game.snapshot().log).toMatchObject([{ head: { text: 'Im Funkloch.' } }]);
   });
 
   it('nach Abmelden und erneutem Anmelden ist Gleiches kein Konflikt', async () => {
@@ -218,7 +218,7 @@ describe('Abgleich mit OneDrive', () => {
     await handy.game.sync();
     expect(handy.game.snapshot().sync.status).toBe('error');
     await tablet.game.sync();
-    expect(tablet.game.snapshot().log).toMatchObject([{ text: 'Trotzdem.' }]);
+    expect(tablet.game.snapshot().log).toMatchObject([{ head: { text: 'Trotzdem.' } }]);
   });
 
   it('stößt den Abgleich kurz nach einer Änderung an', async () => {

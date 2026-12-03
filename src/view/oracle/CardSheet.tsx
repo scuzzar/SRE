@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { CardSectionView, CardView } from '../../controller';
-import { answerText, cardSelectionText, isYesAnswer, mapShort, mapText, pairText, scatterText } from '../format';
+import { answerText, cardSelectionText, isYesAnswer, mapShort, mapText, pairText, scatterText, writingText } from '../format';
 import { useGame } from '../game-context';
 import { animated, haptic } from '../haptics';
 import { CheckIcon, CloseIcon, Emblem, FlagIcon, PlusIcon, SenseIcon } from '../icons';
@@ -44,7 +44,7 @@ export function CardSheet({ card, onConfirm }: { card: CardView; onConfirm?: (te
   const [revealing, setRevealing] = useState(animated);
   const [skipped, setSkipped] = useState(false);
   const [leaving, setLeaving] = useState<'confirm' | 'discard' | undefined>(undefined);
-  const [question, setQuestion] = useState(card.question ?? '');
+  const [question, setQuestion] = useState(writingText(card.question));
   // Welche Themen-Tafeln als Knopf stehen und welche man zuletzt aufgeklappt hat; reine Anzeige.
   const [collapsed, setCollapsed] = useState<readonly number[]>([]);
   const [open, setOpen] = useState<number | undefined>(undefined);
@@ -255,7 +255,7 @@ export function CardSheet({ card, onConfirm }: { card: CardView; onConfirm?: (te
                   game.discardCard();
                 });
               } else {
-                leave('confirm', () => game.confirmCard(question));
+                leave('confirm', () => game.confirmCard(question.trim() === '' ? undefined : question));
               }
             }}
           >

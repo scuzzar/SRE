@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answerOf, answerOfPick, editNote, isRandomEvent, isSuccess, isYesAnswer, rollDice, slotOf, totalOf, upgradeOracle, writeNote, type CardPick, type LogEntry, type TaskResult } from './log';
+import { answerOf, answerOfPick, editNoteWriting, inkWriting, isRandomEvent, isSuccess, isYesAnswer, rollDice, slotOf, textWriting, totalOf, upgradeOracle, writeNote, type CardPick, type LogEntry, type TaskResult } from './log';
 import { fixedClock, fixedRandom } from './testing';
 
 describe('Orakel', () => {
@@ -25,8 +25,8 @@ describe('Orakel', () => {
 
   it('macht aus einer alten Orakelantwort eine Kartenauswahl an derselben Stelle, mit Frage, Wurf, Stufe und Chance', () => {
     const old = { kind: 'oracle', at: '2026-10-23T14:00:00.000Z', day: 3, question: 'Ist Halvek ehrlich?', roll: 61, chance: 25, odds: 'low' } as unknown as LogEntry;
-    const note: LogEntry = { kind: 'note', at: '2026-10-23T14:01:00.000Z', text: 'Er lügt.', interprets: 0 };
-    expect(upgradeOracle({ log: [old, note] }).log).toEqual([{ kind: 'card', at: '2026-10-23T14:00:00.000Z', day: 3, question: 'Ist Halvek ehrlich?', oracle: 61, odds: 'low', chance: 25, items: [] }, note]);
+    const note: LogEntry = { kind: 'note', at: '2026-10-23T14:01:00.000Z', head: { text: 'Er lügt.' }, interprets: 0 };
+    expect(upgradeOracle({ log: [old, note] }).log).toEqual([{ kind: 'card', at: '2026-10-23T14:00:00.000Z', day: 3, question: { text: 'Ist Halvek ehrlich?' }, oracle: 61, odds: 'low', chance: 25, items: [] }, note]);
     const today = { log: [note] };
     expect(upgradeOracle(today)).toBe(today);
   });
@@ -41,30 +41,43 @@ describe('Zufallsereignis', () => {
 describe('Deutungen und Notizen', () => {
   const log: LogEntry[] = [
     { kind: 'card', at: '2026-10-23T14:00:00.000Z', oracle: 61, odds: 'low', chance: 25, items: [] },
-    { kind: 'note', at: '2026-10-23T14:01:00.000Z', text: 'Wir landen auf Regina.' },
+    { kind: 'note', at: '2026-10-23T14:01:00.000Z', head: { text: 'Wir landen auf Regina.' } },
   ];
 
   it('schreibt eine Notiz ohne Verweis; Leerraum am Rand fällt weg', () => {
-    expect(writeNote(log, '  Fracht an Bord.  ', fixedClock())).toEqual({ kind: 'note', at: '2026-10-23T14:00:00.000Z', text: 'Fracht an Bord.' });
+    expect(writeNote(log, { text: '  Fracht an Bord.  ' }, fixedClock())).toEqual({ kind: 'note', at: '2026-10-23T14:00:00.000Z', head: { text: 'Fracht an Bord.' } });
   });
 
-  it('ändert den Text einer Notiz; Zeitpunkt und Verweis bleiben, editedAt kommt dazu', () => {
-    const withReading: LogEntry[] = [...log, { kind: 'note', at: '2026-10-23T14:02:00.000Z', text: 'Halvek lügt.', interprets: 0 }];
-    expect(editNote(withReading, 2, '  Halvek lügt nicht.  ', fixedClock())).toEqual({ kind: 'note', at: '2026-10-23T14:02:00.000Z', text: 'Halvek lügt nicht.', interprets: 0, editedAt: '2026-10-23T14:00:00.000Z' });
-    expect(editNote(withReading, 2, 'Halvek lügt.', fixedClock())).toBe(withReading[2]);
-    expect(() => editNote(withReading, 2, '   ', fixedClock())).toThrow(/braucht Text/);
-    expect(() => editNote(withReading, 0, 'Text', fixedClock())).toThrow(/nur der Text einer Notiz/);
+  it('schreibt eine Notiz mit Körper und mit Schreibspur', () => {
+    const spur = { width: 600, height: 400, strokes: [[10, 20, 0.5, 14, 26, 0.6]] };
+    expect(writeNote(log, inkWriting(spur), fixedClock(), undefined, textWriting('  drei Zeilen Fließtext  '))).toEqual({
+      kind: 'note',
+      at: '2026-10-23T14:00:00.000Z',
+      head: { ink: spur },
+      body: { text: 'drei Zeilen Fließtext' },
+    });
+  });
+
+  it('ändert den Kopf einer Notiz; Zeitpunkt und Verweis bleiben, editedAt kommt dazu', () => {
+    const withReading: LogEntry[] = [...log, { kind: 'note', at: '2026-10-23T14:02:00.000Z', head: { text: 'Halvek lügt.' }, interprets: 0 }];
+    expect(editNoteWriting(withReading, 2, { text: '  Halvek lügt nicht.  ' }, undefined, fixedClock())).toEqual({ kind: 'note', at: '2026-10-23T14:02:00.000Z', head: { text: 'Halvek lügt nicht.' }, interprets: 0, editedAt: '2026-10-23T14:00:00.000Z' });
+    expect(editNoteWriting(withReading, 2, { text: 'Halvek lügt.' }, undefined, fixedClock())).toBe(withReading[2]);
+    expect(() => editNoteWriting(withReading, 2, { text: '   ' }, undefined, fixedClock())).toThrow(/Kurztext/);
+    expect(() => editNoteWriting(withReading, 0, { text: 'Text' }, undefined, fixedClock())).toThrow(/nur eine Notiz/);
   });
 
   it('schreibt eine Deutung zu einem früheren Ergebnis', () => {
-    expect(writeNote(log, 'Halvek lügt.', fixedClock(), 0)).toMatchObject({ kind: 'note', text: 'Halvek lügt.', interprets: 0 });
+    expect(writeNote(log, { text: 'Halvek lügt.' }, fixedClock(), 0)).toMatchObject({ kind: 'note', head: { text: 'Halvek lügt.' }, interprets: 0 });
   });
 
   it('kennt keine leere Notiz und deutet keine Notiz und nichts, was es nicht gibt', () => {
-    expect(() => writeNote(log, '   ', fixedClock())).toThrow(/braucht Text/);
-    expect(() => writeNote(log, 'So.', fixedClock(), 1)).toThrow(/nur ein Ergebnis/);
-    expect(() => writeNote(log, 'So.', fixedClock(), 2)).toThrow(/gibt/);
-    expect(() => writeNote(log, 'So.', fixedClock(), -1)).toThrow(/gibt/);
+    expect(() => writeNote(log, { text: '   ' }, fixedClock())).toThrow(/Kurztext/);
+    expect(() => writeNote(log, { ink: { width: 10, height: 10, strokes: [] } }, fixedClock())).toThrow(/Kurztext/);
+    expect(() => inkWriting({ width: 10, height: 10, strokes: [] })).toThrow(/leere Schreibspur/);
+    expect(() => writeNote(log, { text: 'So.' }, fixedClock(), 0, { text: '  ' })).toThrow(/Körper braucht Inhalt/);
+    expect(() => writeNote(log, { text: 'So.' }, fixedClock(), 1)).toThrow(/nur ein Ergebnis/);
+    expect(() => writeNote(log, { text: 'So.' }, fixedClock(), 2)).toThrow(/gibt/);
+    expect(() => writeNote(log, { text: 'So.' }, fixedClock(), -1)).toThrow(/gibt/);
   });
 });
 

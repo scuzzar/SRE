@@ -133,7 +133,7 @@ describe('Angriffsergebnis und Schaden', () => {
   it('löscht mit dem Treffer seinen Schadenswurf und dessen Deutungen; die Verweise danach rücken nach', () => {
     let log = appendLog(appendLog(createCampaign(), miss), hit);
     log = appendLog(log, rollDamage(log, 1, fixedRandom(1, 2, 3), fixedClock()));
-    log = appendLog(log, writeNote(log.log, 'Streifschuss', fixedClock(), 2));
+    log = appendLog(log, writeNote(log.log, { text: 'Streifschuss' }, fixedClock(), 2));
     expect(removeLogEntry(log, 1).log).toEqual([miss]);
     const shifted = removeLogEntry(log, 0).log;
     expect(shifted.map((e) => e.kind)).toEqual(['attack', 'damage', 'note']);

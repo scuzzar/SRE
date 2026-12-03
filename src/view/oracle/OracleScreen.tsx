@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import type { Snapshot } from '../../controller';
-import { resultLine } from '../format';
+import { resultLine, writingLine } from '../format';
 import { LogList } from './LogList';
 import { NoteSheet } from './NoteSheet';
 import { OracleDock } from './OracleDock';
@@ -29,7 +29,7 @@ export function OracleScreen({ view, dock = true }: { view: Snapshot; /** Ohne d
       {sheet && (
         <NoteSheet
           target={sheet.reading !== undefined && reading ? { index: sheet.reading, ...resultLine(reading) } : undefined}
-          edit={sheet.edit !== undefined && edited?.kind === 'note' ? { index: sheet.edit, text: edited.text } : undefined}
+          edit={sheet.edit !== undefined && edited?.kind === 'note' ? { index: sheet.edit, text: writingLine(edited.head) } : undefined}
           onClose={() => setSheet(undefined)}
         />
       )}

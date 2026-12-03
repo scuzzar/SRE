@@ -219,6 +219,8 @@ import {
   patronOfRoll,
   type EncounterCheck,
   writeNote,
+  textWriting,
+  type Writing,
   rollNext,
   rollSkill,
   nameWorld,
@@ -1461,9 +1463,14 @@ export class GameController {
     }
   }
 
-  /** Eine Notiz, oder mit `interprets` (Stelle eines Ergebnisses im Log) eine Deutung dazu. */
+  /** Eine getippte Notiz, oder mit `interprets` (Stelle eines Ergebnisses im Log) eine Deutung dazu. */
   writeNote(text: string, interprets?: number): void {
-    this.change(appendLog(this.campaign, writeNote(this.campaign.log, text, this.deps.clock, interprets)));
+    this.writeNoteWriting(textWriting(text), undefined, interprets);
+  }
+
+  /** Eine Notiz oder Deutung mit Kopf und Körper, je getippt oder Schreibspur (Stift, 2026-12-03). */
+  writeNoteWriting(head: Writing, body: Writing | undefined, interprets?: number): void {
+    this.change(appendLog(this.campaign, writeNote(this.campaign.log, head, this.deps.clock, interprets, body)));
   }
 
   /**
@@ -1471,7 +1478,7 @@ export class GameController {
    * Aus dem Feld Notiz des Charakter-Editors gezogen (`forNote`) landet die Auswahl beim Bestätigen im Notiztext statt im Log.
    */
   drawCard(question?: string, forNote = false): void {
-    this.update({ card: drawCard(this.deps.random, question, this.threads()), cardFor: forNote ? 'note' : undefined });
+    this.update({ card: drawCard(this.deps.random, question === undefined ? undefined : textWriting(question), this.threads()), cardFor: forNote ? 'note' : undefined });
   }
 
   /** Wählt im Orakelfeld der offenen Karte eine Stufe oder nimmt sie wieder heraus. */
@@ -1505,16 +1512,27 @@ export class GameController {
     this.update({ card: undefined, cardFor: undefined });
   }
 
-  /** Bestätigt die Karte; `question` ist der Text im Fragefeld der Karte, falls einer übergeben wird. */
+  /** Bestätigt die Karte; `question` ist der getippte Text im Fragefeld der Karte, falls einer übergeben wird. */
   confirmCard(question?: string): void {
+    this.confirmCardWriting(question === undefined ? undefined : textWriting(question));
+  }
+
+  /** Bestätigt die Karte mit einer Frage als Schriftliches – getippt oder Schreibspur (2026-12-03). */
+  confirmCardWriting(question: Writing | undefined): void {
     const card = question === undefined ? this.openCard : askCard(this.openCard, question);
     const pick = confirmCard(card, this.deps.clock);
     this.change(appendLog(this.campaign, pick), { card: undefined, cardFor: undefined });
   }
 
-  /** Ändert den Text der Notiz oder Deutung an der Stelle `index`. */
+  /** Ändert den getippten Kopf der Notiz oder Deutung an der Stelle `index`; ein Körper bleibt, wie er ist. */
   editNote(index: number, text: string): void {
-    this.change(editLogNote(this.campaign, index, text, this.deps.clock));
+    const note = this.campaign.log[index];
+    this.editNoteWriting(index, textWriting(text), note?.kind === 'note' ? note.body : undefined);
+  }
+
+  /** Ändert Kopf und Körper einer Notiz oder Deutung, je getippt oder Schreibspur (Stift, 2026-12-03). */
+  editNoteWriting(index: number, head: Writing, body: Writing | undefined): void {
+    this.change(editLogNote(this.campaign, index, head, body, this.deps.clock));
   }
 
   /** Löscht einen Logeintrag endgültig, ein Ergebnis mit seinen Deutungen. */
