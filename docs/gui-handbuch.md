@@ -48,6 +48,9 @@ Umschalter, Reihe, großes und kleines Blatt, Würfelfenster und Hinweis).
 | Weltsymbol | (View, aus `Hex`) | Das kleine 3D-Bild einer fertigen Welt aus Größe, Atmosphäre, Wasser, Bevölkerung, TL, Temperatur und Leben; auf der Sektorkarte, im Feldkopf und oben auf dem Globus; auf der Weltkarte nicht, dort steht es schon auf der Karte daneben. Nur Darstellung, nichts davon wird gespeichert |
 | Globus | (View, aus `SurfaceMap`) | Die drehbare Kugel mit der Oberflächenkarte; nur Darstellung |
 | Raumkarte | (View, Grundkarte) | Der Raum um eine Welt, von ein paar tausend bis zu Millionen Kilometern, in 2D: die Welt als Himmelskörper, die Einheiten mit Bahnen und die Sprunggrenzen. Neben Subsektor und Globus die dritte Grundkarte; man erreicht sie über den Knopf „Raum“ (2026-11-18c) |
+| Stift-Betrieb | (View, `penSeen`) | Alles, was per Stift geht: erkannt durch irgendeinen Zeigerkontakt mit `pointerType: pen`, je Gerät gemerkt; ohne ihn bleibt alles beim Tippweg (2026-12-03) |
+| Schreibfläche | (View, `InkPad`) | Die linierte Fläche, auf der Notiz und Deutung per Stift geschrieben werden; schreibt nur mit der Stiftspitze, radiert mit Radierer-Ende oder Radierer-Knopf (2026-12-03) |
+| Radierer-Knopf | (View) | Kleiner Knopf rechts oben an der Schreibfläche: an, und die nächsten Züge radieren; für Stifte ohne physisches Radierer-Ende (2026-12-03) |
 | Knopf „Raum“ | (View) | Öffnet die Raumkarte einer Welt, am Globus und an der Welt im Subsektor; ein Tippen auf eine Welt öffnet weiter ihren Globus (2026-11-18c) |
 | Schubkreis | (View) | Der Kreis um eine eigene Einheit, so groß wie ihr höchster Schub; jedes Tippen oder Ziehen darin setzt den Schubvektor vom Schiff zum Finger, ohne die Einheit auszuwählen (2026-11-18c) |
 | Einrasten | (View) | Der Schubvektor springt auf eine Marke am Schubkreis, wenn er ihr auf etwa 5° nahekommt: prograd, retrograd, aufs Ziel, vom Ziel weg, angleichen (2026-11-18c) |
@@ -260,6 +263,63 @@ Dialog                               Kurzdialog
 - Ein Dialog öffnet höchstens einen weiteren (die Karte über dem Editor); tiefer wird nicht gestapelt.
 - Ein Dialog, den man nur entscheiden kann (Wunden verteilen, Landeplatz), hat weder ✕ noch
   „Abbrechen“; Esc springt dort nur zum Ergebnis.
+
+### Stift und Handschrift
+
+Für Notizen und Deutungen per Stift (2026-12-03). Stift-Betrieb gilt als erkannt, sobald
+irgendwo ein Zeigerkontakt mit `pointerType: pen` stattfand; das Gerät merkt sich das. Ohne
+Stift-Erkennung bleibt alles, wie es ist: Notiz und Deutung sind der bisherige Kurzdialog mit
+Tippfeldern. Zum Anschauen auf Geräten ohne Stift schaltet `?stift=1` in der Adresse den
+Stift-Betrieb an (2026-12-03).
+
+- Im Stift-Betrieb sind Notiz und Deutung eine **Detailseite**: oben Titel und ✕, unten die
+  Aktionsleiste mit der einen Handlung („Notieren“, „Deuten“, „Speichern“) – kein „Abbrechen“.
+  Die Seite füllt den Raum, damit die Schreibfläche weiß, wie viel Raum sie hat (2026-12-04).
+  Bei der Deutung steht darüber die Verweiszeile „zu …“.
+- **Jedes Feld steht im Stift-Betrieb von vornherein auf Handschrift** (2026-12-04), auch der
+  Kurztext und die Kartenfrage. Der Knopf rechts daneben schaltet auf Tippfeld um; Getipptes von
+  früher bleibt getippt, wenn man die Notiz wieder öffnet.
+- Oben liegt das **Kurztextfeld** (`Note.head`, der Kopf) – die Zeile im Log; ein kleiner grauer
+  Strich daneben kennzeichnet es als Handschrift. Eine kurze Notiz ist nur dieser Kopf. Das Feld
+  trägt **Ober- und Grundlinie** (2026-12-03): ohne Linie fehlt die Vorgabe, und die Schrift ragt
+  über das Feld hinaus. Die Zeile ist so hoch wie eine Zeile des Körpers, darum schreiben Kopf und
+  Körper gleich groß. Dasselbe gilt für die handschriftliche **Kartenfrage**.
+- Darunter die **Schreibfläche** (`InkPad`) für den Körper (`Note.body`): liniert, unbegrenzt
+  scrollbar, bleibt sie leer, gibt es keinen Körper. Auf ihr schreibt nur die Stiftspitze
+  (`touch-action: none`, Handballen und Finger schreiben nie). Ihre **Höhe folgt ihrer Breite**: die
+  Fläche zeigt ihr Format (Höhe in Punkten × aktuelle Breite), damit Höhe und Breite dieselbe
+  Skalierung haben – sonst schreibt man unter das Format hinaus, und diese Zeilen fehlen überall, wo
+  die Spur kleiner gezeigt wird, im Log etwa (2026-12-03).
+- Die Körperfläche **füllt den Raum nach unten** und **wächst mit**, was darunter geschrieben wird
+  (2026-12-04): unter ihr steht kein Feld, auf dem man nicht schreiben kann, gescrollt wird in ihrer
+  eigenen Bauvorgabe (siehe „Scrollen“). Das Format der Fläche wächst mit dem Raum und mit jeder Zeile,
+  die über ihren Rand hinweg gesetzt wird.
+- **Hovern mit dem Stift** zeigt die Spitze als Punkt auf der Fläche, der Radierer als Kreis, was er
+  wegnimmt – kein Fadenkreuz (2026-12-04). Der Finger zeigt nichts.
+- **Scrollen betrifft allein den Fließtext** (2026-12-04): Titel, Kurztext und Aktionsleiste bleiben
+  stehen, nur das Körperfeld gehört in die scrollende Bauvorgabe. Auf der Schreibfläche scrollt der
+  **Finger**: die Fläche darf dem Stift beim Schreiben weder das Scrollen wegnehmen noch ihn scrollen
+  lassen, darum schiebt der Finger die Bauvorgabe von der Handbewegung aus – geschrieben wird nie mit
+  dem Finger. Nahe am untern Rand rückt die Bauvorgabe beim Schreiben von selbst nach, bis die neue
+  Zeile zu sehen ist.
+- Der **Radierer-Knopf** klein rechts oben an der Schreibfläche: an, und die nächsten Züge radieren;
+  ein Stift mit physischem Radierer-Ende radiert auch ohne ihn. Getroffen wird der **ganze Zug**, nicht
+  das Strichstückchen unter dem Radierer – und was mit ihm zusammenhängt, geht mit: der Punkt über dem
+  i, der Bogen eines Buchstabens, ein quer gesetzter Strich (2026-12-04). Was nichts angehort, bleibt
+  stehen.
+- Im **Log** zeigt die Zeile den Kopf als kleine Schreibspur; „Stift“ unterscheidet sie von
+  getippten Notizen, „lang ▾“ zeigt den Körper an. Aufgeklappt stehen die ersten drei Zeilen des
+  Körpers da, darunter **„ganze Notiz ▸“**, das die Detailseite mit dem ganzen Körper öffnet.
+- Eine Schreibspur wird **immer ganz gezeigt** (2026-12-03): Bild ist die Umrandung dessen, was
+  geschrieben ist, nicht das leere Papier der Fläche – die Schrift füllt die Breite aus, statt darin
+  zu versinken, und die Zeile im Log trägt sie rund zwei Textzeilen hoch. Der **Streifen des
+  Körpers** endet in der Lücke *zwischen* zwei Zeilen: ganze Zeilen oder keine, nie eine
+  angeschnittene. Gezeigt wird durch Skalieren, nie durch Beschneiden.
+- **Größer als geschrieben steht die Schrift nirgends** (2026-12-04): die Breite des Geschriebenen ist
+  die Obergrenze im Log. Die Lücke zwischen zwei Zeilen bemißt sich an der Schreibgröße, nicht an der
+  Höhe der Fläche – sonst verschmelzen die Zeilen einer hohen Fläche zu einer.
+- Kurztext wie Körper sind **Schreibspur oder getippter Text**, nie beides und nie beide leer.
+  Wer die Detailseite zum Ändern öffnet, schreibt an der betroffenen Stelle weiter oder radiert.
 
 ### Würfelbühne
 
@@ -605,6 +665,7 @@ läuft. Regel für die Nummer: [`ARCHITECTURE.md`](../ARCHITECTURE.md), *Version
 | **Wischen** | In der Charakterleiste zum nächsten Charakter; das Ziehblatt eine Stufe weiter |
 | **Ziehen** | Das Ziehblatt; Gegenstände im Gepäck, Personen auf Posten und Programme im Computer (mit dem Finger kurz halten – 250 ms, es vibriert –, dann ziehen; gleich wischen scrollt; solange gezogen wird, scrollt nichts und das Ziehblatt bleibt stehen; mit der Maus gleich ziehen) |
 | **Zwei Finger / Mausrad** | Zoomen auf der Karte |
+| **Stiftspitze / Radierer-Ende** | Auf der Schreibfläche: schreiben / radieren (2026-12-03) |
 
 **Tastatur** (Desktop): K Karte, W 2W6 würfeln, N Notiz, T ein Tag,
 Ziffern für die Bereiche, Esc schließt den obersten Dialog bzw. die Würfelbühne (der Knopf mit `data-escape`). Ein Kürzel steht

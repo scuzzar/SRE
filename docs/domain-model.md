@@ -100,6 +100,10 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Orakelfeld | `Card.oracle` | Das Feld der Karte mit der Antwort für Hoch, Mittel und Gering; man wählt die Stufe, die zur Frage passt |
 | Notiz | `Note` ohne `interprets` | Freier Text im Log, z. B. „Wir landen auf Regina.“ |
 | Deutung | `Note` mit `interprets` | Was man aus einem Ergebnis macht, z. B. „Die Tür ist offen, aber jemand war schon hier.“ |
+| Kopf | `Note.head` | Der Kurztext einer Notiz oder Deutung; er ist die Zeile im Log, getippt oder geschrieben (2026-12-03) |
+| Frage (an die Karte) | `Card.question`, `CardPick.question` | Freiwillig; getippt oder per Stift einzeilig geschrieben, nie leer – eine leere Schreibspur zählt als keine Frage (2026-12-03) |
+| Körper | `Note.body` | Der Fließtext einer Notiz, optional; im Log höchstens die ersten drei Zeilen im Aufklapp-Modus, sonst in der Detailseite (2026-12-03) |
+| Schreibspur | `Ink` | Mit dem Stift Geschriebenes: je Strich Punkte mit Druck, ohne OCR ein Bild (2026-12-03) |
 | Ergebnis | `DiceRoll`, `CardPick`, `TaskResult`, `AttackResult`, `DamageRoll`, `PatronRoll`, `RumorRoll` | Ein Logeintrag, den das Orakel, die Würfel oder die Karte liefert; nur ihn kann man deuten |
 | Würfelwurf (2W6) | `DiceRoll` | Ein einfacher Wurf mit zwei Würfeln |
 | Inspirationskarte | `Card` | Eine gezogene Karte, solange sie offen ist |

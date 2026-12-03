@@ -398,6 +398,16 @@ export function PencilIcon() {
   );
 }
 
+/** Eine kleine Tastatur: der Umschalter von Schreibfläche auf Tippfeld (2026-12-03). */
+export function KeyboardHintIcon() {
+  return (
+    <svg {...base} strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="7" width="18" height="11" rx="2" />
+      <path d="M7 11h.01M11 11h.01M15 11h.01M8 14.5h8" />
+    </svg>
+  );
+}
+
 export function TrashIcon() {
   return (
     <svg {...base} strokeLinecap="round" strokeLinejoin="round">

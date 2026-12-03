@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { landformAt, type GlobeView, type LogItem, type TripPlanView, type TripView, type WorldView } from '../../controller';
 import { FARBTAFEL, mitDeckkraft } from '../farbtafel';
 import { TripHint, TripPlanCard } from './TripPanels';
-import { resultLine, roleText } from '../format';
+import { resultLine, roleText, writingLine } from '../format';
 import { useGame } from '../game-context';
 import { CloseIcon, FlagIcon, LocateIcon, PencilIcon, ShipIcon } from '../icons';
 import { createGlobeRenderer, type GlobeRenderer } from './globe-gl';
@@ -875,7 +875,7 @@ function FieldLog({ log, logDays, only }: { readonly log: readonly LogItem[]; re
       {sheet && (
         <NoteSheet
           target={sheet.reading !== undefined && reading ? { index: sheet.reading, ...resultLine(reading) } : undefined}
-          edit={sheet.edit !== undefined && edited?.kind === 'note' ? { index: sheet.edit, text: edited.text } : undefined}
+          edit={sheet.edit !== undefined && edited?.kind === 'note' ? { index: sheet.edit, text: writingLine(edited.head) } : undefined}
           onClose={() => setSheet(undefined)}
         />
       )}

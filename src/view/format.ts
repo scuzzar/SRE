@@ -1,11 +1,24 @@
 import type { AttackItem, CardItem, CardView, CheckItem, DamageItem, DmPart, EncounterEndItem, ButcheringItem, EventItem, JourneyItem, LogItem, MonthEndItem, TripDayItem, PatronItem, RecoveryItem, RumorItem, SaveItem, TaskItem, SpaceAttackItem, DamageControlItem, MissileStrikeItem, ShipRepairItem } from '../controller';
-import type { Answer, ArmorClass, AttackKind, BookingKind, ShipCost, ShipIncome, MissionState, NpcRole, RecoveryKind, WoundState, Characteristic, ItemKind, MapDirection, MapIcon, PathKind, Range, Scatter } from '../model';
+import type { Answer, ArmorClass, AttackKind, BookingKind, ShipCost, ShipIncome, MissionState, NpcRole, RecoveryKind, WoundState, Characteristic, ItemKind, MapDirection, MapIcon, PathKind, Range, Scatter, Writing } from '../model';
 
 // Reine Darstellung: Schreibweisen, die keine Regel sind.
 
 const hexDigits = '0123456789ABCDEFG';
 
 /** Ein Attributwert in der Hex-Schreibweise der UPP (10 → A). */
+/** Der getippte Text eines Schriftlichen für Felder; eine Schreibspur hat keinen. */
+export function writingText(writing: Writing | undefined): string {
+  return writing?.text ?? '';
+}
+
+/**
+ * Die Zeile eines Schriftlichen in Listen und Reihen: getippter Text, sonst das Kennzeichen der
+ * Schreibspur – die Spur selbst wird zeichnen, sobald der Stift gebaut ist (2026-12-03).
+ */
+export function writingLine(writing: Writing): string {
+  return writing.text ?? 'Handschrift (Stift)';
+}
+
 export function hex(value: number): string {
   return hexDigits[value] ?? String(value);
 }
@@ -373,8 +386,8 @@ export function resultLine(item: LogItem): { head: string; rest: string } {
       return { head: `2W6: ${item.total}`, rest: `${item.dice[0]} + ${item.dice[1]}` };
     case 'card':
       return item.answer
-        ? { head: answerText[item.answer.answer], rest: item.question ? quoted(item.question) : `Orakel · ${item.answer.odds}` }
-        : { head: 'Karte', rest: item.question ? quoted(item.question) : cardPickText(item) };
+        ? { head: answerText[item.answer.answer], rest: item.question ? quoted(writingLine(item.question)) : `Orakel · ${item.answer.odds}` }
+        : { head: 'Karte', rest: item.question ? quoted(writingLine(item.question)) : cardPickText(item) };
     case 'task':
       return { head: item.success ? 'ERFOLG' : 'FEHLSCHLAG', rest: taskTitle(item) };
     case 'attack':
@@ -430,7 +443,7 @@ export function resultLine(item: LogItem): { head: string; rest: string } {
     case 'arrival':
       return { head: `Ankunft auf ${item.to}`, rest: item.system ? 'Reise im System' : 'Reise' };
     case 'note':
-      return { head: item.interprets === undefined ? 'Notiz' : 'Deutung', rest: item.text };
+      return { head: item.interprets === undefined ? 'Notiz' : 'Deutung', rest: writingLine(item.head) };
   }
 }
 

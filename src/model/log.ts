@@ -354,7 +354,7 @@ export interface DiceRoll extends LogEntryBase {
 
 export interface CardPick extends LogEntryBase {
   readonly kind: 'card';
-  readonly question?: string;
+  readonly question?: Writing;
   /** Die Werte der ausgewählten Wurffelder; nicht ausgewählte fehlen. */
   readonly bell?: number;
   readonly scatter?: Scatter;
@@ -544,14 +544,58 @@ export const physical = ['STR', 'DEX', 'END'] as const;
 export type PhysicalCharacteristic = (typeof physical)[number];
 
 /**
+ * Eine Schreibspur mit dem Stift (2026-12-03): Punkte mit Druck in der Formatgröße der Fläche.
+ * Jeder Strich liegt als Dreierefolge `x, y, druck` in `strokes` für sich; radierte Punkte fallen
+ * heraus, der Rest bleibt in Reststücken stehen.
+ */
+export interface Ink {
+  readonly width: number;
+  readonly height: number;
+  readonly strokes: readonly (readonly number[])[];
+}
+
+/**
+ * Schriftliches: getippter Text oder Schreibspur, nie beides und nie leer. Kopf und Körper der
+ * Notiz sind je ein Writing, so auch die Frage an die Karte.
+ */
+export interface Writing {
+  readonly text?: string;
+  readonly ink?: Ink;
+}
+
+/** Getippter Text als Schriftliches; Leerraum am Rand fällt weg, leer wird nichts. */
+export function textWriting(value: string): Writing {
+  const trimmed = value.trim();
+  if (!trimmed) throw new DomainError('Leer geschrieben wird nicht.');
+  return { text: trimmed };
+}
+
+/** Schreibspur als Schriftliches; eine leere Spur gibt es nicht. */
+export function inkWriting(ink: Ink): Writing {
+  if (ink.strokes.length === 0) throw new DomainError('Eine leere Schreibspur gibt es nicht.');
+  return { ink };
+}
+
+/** Schriftliches hat Inhalt: getippten Text oder eine Schreibspur. */
+export function hasWriting(value: Writing): boolean {
+  return (value.text !== undefined && value.text.trim() !== '') || (value.ink !== undefined && value.ink.strokes.length > 0);
+}
+/** Zwei Schriftliches sind gleich, solange Text und Spur dieselben sind. */
+export function sameWriting(a: Writing | undefined, b: Writing | undefined): boolean {
+  return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+}
+
+/**
  * Eine Notiz, oder mit `interprets` eine Deutung. `interprets` ist im Code die Stelle des gedeuteten
- * Ergebnisses im Log; sie liegt immer vor der Deutung selbst.
+ * Ergebnisses im Log; sie liegt immer vor der Deutung selbst. Der **Kopf** ist die Zeile im Log,
+ * der **Körper** der Fließtext darunter – je getippt oder als Schreibspur (2026-12-03).
  */
 export interface Note extends LogEntryBase {
   readonly kind: 'note';
-  readonly text: string;
+  readonly head: Writing;
+  readonly body?: Writing;
   readonly interprets?: number;
-  /** Wann der Text zuletzt geändert wurde; fehlt, solange er so ist, wie er geschrieben wurde. */
+  /** Wann die Notiz zuletzt geändert wurde; fehlt, solange sie ist, wie sie geschrieben wurde. */
   readonly editedAt?: string;
 }
 
@@ -561,14 +605,26 @@ export function isResult(entry: LogEntry): entry is LogResult {
 
 /**
  * Schreibt eine Notiz, oder mit `interprets` eine Deutung zu dem Ergebnis an dieser Stelle des Logs.
- * Der Text darf nicht leer sein; Leerraum am Rand fällt weg.
+ * Der Kopf hat immer Inhalt; ein Körper ist freiwillig, dann aber nicht leer.
  */
-export function writeNote(log: readonly LogEntry[], text: string, clock: Clock, interprets?: number): Note {
-  const trimmed = text.trim();
-  if (!trimmed) throw new DomainError('Eine Notiz braucht Text.');
-  if (interprets === undefined) return { kind: 'note', at: clock.now(), text: trimmed };
+export function writeNote(log: readonly LogEntry[], head: Writing, clock: Clock, interprets?: number, body?: Writing): Note {
+  const kurz = written(head, 'Eine Notiz braucht einen Kurztext.');
+  const lang = body === undefined ? undefined : written(body, 'Ein Körper braucht Inhalt; eine kurze Notiz hat keinen.');
+  const rest = lang === undefined ? {} : { body: lang };
+  if (interprets === undefined) return { kind: 'note', at: clock.now(), head: kurz, ...rest };
   checkInterprets(log, interprets, log.length);
-  return { kind: 'note', at: clock.now(), text: trimmed, interprets };
+  return { kind: 'note', at: clock.now(), head: kurz, ...rest, interprets };
+}
+
+/** Schriftliches mit Inhalt; getippter Text ohne Randleerraum. */
+function written(value: Writing, error: string): Writing {
+  if (value.text !== undefined) {
+    const trimmed = value.text.trim();
+    if (!trimmed) throw new DomainError(error);
+    return { text: trimmed };
+  }
+  if (!hasWriting(value)) throw new DomainError(error);
+  return value;
 }
 
 /** Eine Deutung an der Stelle `at` verweist auf ein früheres Ergebnis. */
@@ -579,15 +635,18 @@ export function checkInterprets(log: readonly LogEntry[], interprets: number, at
 }
 
 /**
- * Ändert den Text der Notiz oder Deutung an der Stelle `index`: Zeitpunkt, Stelle und das gedeutete
- * Ergebnis bleiben, `editedAt` ist jetzt. Der Text darf nicht leer sein; Leerraum am Rand fällt weg.
+ * Ändert eine Notiz oder Deutung an der Stelle `index` – Kopf und, wo einer da ist oder sein soll,
+ * der Körper: Zeitpunkt, Stelle und das gedeutete Ergebnis bleiben, `editedAt` ist jetzt. Der Kopf
+ * hat immer Inhalt; ein leerer Körper fällt weg, zum Entfernen einer ganzen Notiz gibt es Löschen.
  */
-export function editNote(log: readonly LogEntry[], index: number, text: string, clock: Clock): Note {
+export function editNoteWriting(log: readonly LogEntry[], index: number, head: Writing, body: Writing | undefined, clock: Clock): Note {
   const note = log[index];
-  if (!note || note.kind !== 'note') throw new DomainError('Ändern lässt sich nur der Text einer Notiz oder Deutung.');
-  const trimmed = text.trim();
-  if (!trimmed) throw new DomainError('Eine Notiz braucht Text; zum Entfernen gibt es Löschen.');
-  return trimmed === note.text ? note : { ...note, text: trimmed, editedAt: clock.now() };
+  if (!note || note.kind !== 'note') throw new DomainError('Ändern lässt sich nur eine Notiz oder Deutung.');
+  const kurz = written(head, 'Eine Notiz braucht einen Kurztext.');
+  const lang = body === undefined ? undefined : written(body, 'Ein Körper braucht Inhalt; eine kurze Notiz hat keinen.');
+  if (sameWriting(note.head, kurz) && sameWriting(note.body, lang)) return note;
+  const rest = Object.fromEntries(Object.entries(note).filter(([key]) => key !== 'body' && key !== 'editedAt'));
+  return { ...rest, head: kurz, ...(lang === undefined ? {} : { body: lang }), editedAt: clock.now() } as Note;
 }
 
 /** Die Stellen der Deutungen, die das Ergebnis an der Stelle `index` hat. */
@@ -595,10 +654,9 @@ export function interpretationsOf(log: readonly LogEntry[], index: number): numb
   return log.flatMap((entry, i) => (entry.kind === 'note' && entry.interprets === index ? [i] : []));
 }
 
-/** Eine Frage ist freiwillig; eine leere Frage gibt es nicht. */
-export function withQuestion<T extends object>(value: T, question: string | undefined): T & { question?: string } {
-  const trimmed = question?.trim();
-  return trimmed ? { ...value, question: trimmed } : value;
+/** Eine Frage ist freiwillig; eine leere Frage gibt es nicht, auch keine leere Schreibspur. */
+export function withQuestion<T extends object>(value: T, question: Writing | undefined): T & { question?: Writing } {
+  return question !== undefined && hasWriting(question) ? { ...value, question } : value;
 }
 
 /**
@@ -646,7 +704,7 @@ export function upgradeOracle<T extends { readonly log: readonly LogEntry[] }>(c
   const log = campaign.log.map((entry): LogEntry => {
     if (!old(entry)) return entry;
     const { roll, question, ...rest } = entry as unknown as LegacyOracleAnswer;
-    return withQuestion({ ...rest, kind: 'card', oracle: roll, items: [] } as CardPick, question);
+    return withQuestion({ ...rest, kind: 'card', oracle: roll, items: [] } as CardPick, question === undefined ? undefined : textWriting(question));
   });
   return { ...campaign, log };
 }

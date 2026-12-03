@@ -756,7 +756,7 @@ hide <<browser>> stereotype
     /total: number
   }
   class CardPick $karte {
-    question: string [0..1]
+    question: Writing [0..1]
     bell: number [0..1]
     scatter: Scatter [0..1]
     oracle: number [0..1]
@@ -767,8 +767,18 @@ hide <<browser>> stereotype
   }
   class PickedItem $karte
   class Note $probe {
-    text: string
+    head: Writing
+    body: Writing [0..1]
     editedAt: datetime [0..1]
+  }
+  class Writing <<value>> $probe {
+    text: string [0..1]
+    ink: Ink [0..1]
+  }
+  class Ink <<value>> $probe {
+    width: number
+    height: number
+    strokes: number[][]
   }
   class PatronRoll $begegnung {
     dice: number[2]
@@ -864,7 +874,7 @@ hide <<browser>> stereotype
     /remoteLogCount: number [0..1]
   }
   class Card <<transient>> $karte {
-    question: string [0..1]
+    question: Writing [0..1]
     bell: number
     scatter: Scatter
     pickedRolls: CardRoll [*]
@@ -1860,6 +1870,10 @@ Butchering "*" --> "1" Character : of
 Possession "*" --> "0..1" AnimalRow : from
 RumorRoll "*" --> "1" Rumor : /of
 Note "*" --> "0..1" LogEntry : interprets
+Note "1" --> "1" Writing : head
+CardPick "1" --> "0..1" Writing : question
+Note "1" --> "0..1" Writing : body
+Writing "1" --> "0..1" Ink : ink
 CardPick "1" *-- "*" PickedItem : items {ordered}
 CardPick "1" *-- "0..1" MapIcon : map
 TaskResult "*" --> "1" Character : for

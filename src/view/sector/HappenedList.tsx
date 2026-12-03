@@ -1,5 +1,5 @@
 import type { LogItem } from '../../controller';
-import { resultLine } from '../format';
+import { resultLine, writingLine } from '../format';
 
 /**
  * „Was hier geschah“: die Logeinträge mit diesem Ort, das Neueste oben, je eine Zeile mit Spieltag,
@@ -15,7 +15,7 @@ export function HappenedList({ title, indices, log, logDays, limit = 12 }: { tit
           {shown.map((i) => {
             const item = log[i];
             if (!item) return null;
-            const line = item.kind === 'note' ? { head: 'Notiz', rest: item.text } : resultLine(item);
+            const line = item.kind === 'note' ? { head: 'Notiz', rest: writingLine(item.head) } : resultLine(item);
             return (
               <li key={i}>
                 <span>

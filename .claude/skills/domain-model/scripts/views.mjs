@@ -14,7 +14,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const docs = process.argv[2] ?? 'docs';
-const source = readFileSync(join(docs, 'domain-model.puml'), 'utf8');
+// CRLF-normalisieren: die Zerlegung unten sonst an \r in jedem Zeilenende scheitert (Windows-Arbeitskopie).
+const source = readFileSync(join(docs, 'domain-model.puml'), 'utf8').replace(/\r\n?/g, '\n');
 const config = JSON.parse(readFileSync(join(docs, 'model-views.json'), 'utf8'));
 const areaIds = new Set(config.views.map((v) => v.id));
 const changeIds = new Set(config.changes.map((c) => c.id));

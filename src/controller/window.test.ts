@@ -41,14 +41,14 @@ describe('Zwei Fenster', () => {
     await first.whenSaved();
     await second.takeOver();
     expect(second.snapshot().elsewhere).toBe(false);
-    expect(second.snapshot().log.map((e) => e.kind === 'note' && e.text)).toEqual(['Im ersten Fenster.']);
+    expect(second.snapshot().log.map((e) => e.kind === 'note' && e.head.text)).toEqual(['Im ersten Fenster.']);
     expect(first.snapshot().elsewhere).toBe(true);
 
     first.writeNote('Zu spät.');
     second.writeNote('Jetzt hier.');
     await first.whenSaved();
     await second.whenSaved();
-    expect(repository.saved?.log.map((e) => e.kind === 'note' && e.text)).toEqual(['Im ersten Fenster.', 'Jetzt hier.']);
+    expect(repository.saved?.log.map((e) => e.kind === 'note' && e.head.text)).toEqual(['Im ersten Fenster.', 'Jetzt hier.']);
   });
 });
 

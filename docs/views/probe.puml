@@ -113,8 +113,18 @@ hide <<browser>> stereotype
   }
   class CardPick $karte
   class Note $probe {
-    text: string
+    head: Writing
+    body: Writing [0..1]
     editedAt: datetime [0..1]
+  }
+  class Writing <<value>> $probe {
+    text: string [0..1]
+    ink: Ink [0..1]
+  }
+  class Ink <<value>> $probe {
+    width: number
+    height: number
+    strokes: number[][]
   }
   class PatronRoll $begegnung
   class Butchering $begegnung
@@ -213,6 +223,10 @@ LogEntry <|-- PatronRoll
 LogEntry <|-- RumorRoll
 LogEntry <|-- Butchering
 Note "*" --> "0..1" LogEntry : interprets
+Note "1" --> "1" Writing : head
+CardPick "1" --> "0..1" Writing : question
+Note "1" --> "0..1" Writing : body
+Writing "1" --> "0..1" Ink : ink
 TaskResult "*" --> "1" Character : for
 TaskResult "*" --> "0..1" SkillLevel : uses
 TaskResult --> "0..6" Characteristic : counts

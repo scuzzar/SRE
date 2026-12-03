@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { entryOf, ref, slotOf, slotWithId } from '..';
 import { fixedClock, fixedRandom } from '../testing';
+import { textWriting } from '../log';
 import { askCard, canConfirm, confirmCard, drawableEntries, drawCard, drawNames, drawnIn, isVisible, pickedCount, redrawCard, toggleOdds, togglePick, toggleRoll } from './card';
 import { bellWeights, pathCount, rollBell, rollMap, rollScatter, scatters } from '../card-roll';
 
@@ -22,8 +23,8 @@ describe('Karte ziehen', () => {
   });
 
   it('nimmt eine gestellte Frage mit auf die Karte', () => {
-    expect(drawCard(fixedRandom(), 'Was will der Kontakt?').question).toBe('Was will der Kontakt?');
-    expect('question' in drawCard(fixedRandom(), '')).toBe(false);
+    expect(drawCard(fixedRandom(), textWriting('Was will der Kontakt?')).question).toEqual({ text: 'Was will der Kontakt?' });
+    expect('question' in drawCard(fixedRandom())).toBe(false);
   });
 
   it('übergeht Felder, in denen eine Spalte nur ausgeblendete Einträge hat', () => {
@@ -65,7 +66,7 @@ describe('Auswahl auf der Karte', () => {
   });
 
   it('bestätigt erst mit Auswahl, dann je Feld beide Einträge, in der Reihenfolge der Karte und mit der Frage', () => {
-    const asked = { ...card, question: 'Wer steckt dahinter?' };
+    const asked = { ...card, question: { text: 'Wer steckt dahinter?' } };
     expect(canConfirm(asked)).toBe(false);
     expect(() => confirmCard(asked, fixedClock())).toThrow(/mindestens ein Feld oder eine Stufe/);
     const picked = togglePick(togglePick(asked, 'mythic.npc.appearance'), 'mythic.event.action');
@@ -73,17 +74,17 @@ describe('Auswahl auf der Karte', () => {
     expect(pick).toEqual({
       kind: 'card',
       at: '2026-10-23T14:00:00.000Z',
-      question: 'Wer steckt dahinter?',
+      question: { text: 'Wer steckt dahinter?' },
       items: [{ picked: firstOf('mythic.event.action') }, { picked: firstOf('mythic.npc.appearance') }],
     });
     expect(pick.items.map((i) => slotOf(i).label)).toEqual(['Aktion', 'Aussehen']);
   });
 
   it('neu ziehen verliert die Auswahl und behält die Frage', () => {
-    const picked = togglePick({ ...card, question: 'Und jetzt?' }, 'mythic.event.action');
+    const picked = togglePick({ ...card, question: { text: 'Und jetzt?' } }, 'mythic.event.action');
     const again = redrawCard(picked, fixedRandom(1));
     expect(again.picked).toEqual([]);
-    expect(again.question).toBe('Und jetzt?');
+    expect(again.question).toEqual({ text: 'Und jetzt?' });
     expect(entryOf(again.drawn[0]!).text).toBe('begleiten');
   });
 });
@@ -126,8 +127,8 @@ describe('Wurffelder der Karte', () => {
     const picked = toggleRoll(toggleRoll(card, 'map'), 'bell');
     expect(pickedCount(picked)).toBe(2);
     expect(toggleRoll(picked, 'map').pickedRolls).toEqual(['bell']);
-    const pick = confirmCard({ ...picked, question: 'Wohin?' }, fixedClock());
-    expect(pick).toEqual({ kind: 'card', at: '2026-10-23T14:00:00.000Z', question: 'Wohin?', bell: 1, map: card.map, items: [] });
+    const pick = confirmCard({ ...picked, question: { text: 'Wohin?' } }, fixedClock());
+    expect(pick).toEqual({ kind: 'card', at: '2026-10-23T14:00:00.000Z', question: { text: 'Wohin?' }, bell: 1, map: card.map, items: [] });
   });
 });
 
@@ -153,9 +154,9 @@ describe('Orakelfeld der Karte', () => {
   });
 
   it('bestätigt die Antwort mit Wurf, Stufe und ihrer Chance, auch ohne Feld', () => {
-    const card = askCard(toggleOdds(drawCard(fixedRandom()), 'medium'), '  Ist das Wrack unter Druck?  ');
-    expect(confirmCard(card, fixedClock())).toEqual({ kind: 'card', at: '2026-10-23T14:00:00.000Z', question: 'Ist das Wrack unter Druck?', oracle: 1, odds: 'medium', chance: 50, items: [] });
-    expect('question' in askCard(card, '   ')).toBe(false);
+    const card = askCard(toggleOdds(drawCard(fixedRandom()), 'medium'), textWriting('  Ist das Wrack unter Druck?  '));
+    expect(confirmCard(card, fixedClock())).toEqual({ kind: 'card', at: '2026-10-23T14:00:00.000Z', question: { text: 'Ist das Wrack unter Druck?' }, oracle: 1, odds: 'medium', chance: 50, items: [] });
+    expect('question' in askCard(card, { text: '   ' })).toBe(false);
   });
 });
 

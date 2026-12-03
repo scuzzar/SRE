@@ -33,7 +33,9 @@ Das Diagramm führt; die Begriffe stehen im Domänenmodell unter *Begriffe*.
 
 - **Eine eigene Ja/Nein-Frage gibt es nicht mehr**, auch nicht in der Charaktererschaffung: Wer
   das Orakel fragt, zieht eine Karte. Die Frage gehört zur offenen Karte (`Card.question`,
-  freiwillig, wie bisher).
+  freiwillig, wie bisher; seit 2026-12-03 getippt oder per Stift einzeilig geschrieben –
+  eine leere Schreibspur zählt als keine Frage). Über die Kartenauswahl (`CardPick.question`)
+  steht sie im Log.
 - **Die gewählte Stufe der Kampagne (`Campaign.odds`) gilt nur noch für Proben.** Seit
   2026-11-27 gibt es sie nicht mehr; die Probe wählt die Stufe beim Würfeln (siehe
   [Die Stufe der Proben](probe.md#die-stufe-der-proben)).
@@ -68,8 +70,8 @@ Das Diagramm führt; die Begriffe stehen im Domänenmodell unter *Begriffe*.
 
 ## Deutungen und Notizen
 
-Beide sind ein `Note` mit Text, der nicht leer ist (Leerraum am Rand
-fällt weg). Die Frage gehört zur Karte, nicht in eine Notiz.
+Beide sind ein `Note` mit **Kopf**, der nicht leer ist (Leerraum am Rand
+fällt weg; der Kopf ist getippter Text oder Schreibspur, seit 2026-12-03). Die Frage gehört zur Karte, nicht in eine Notiz.
 - Eine **Deutung** verweist auf genau ein Ergebnis (`interprets`): eine Orakelantwort, einen Wurf,
   eine Kartenauswahl, eine Probe, einen Angriff oder einen Schadenswurf, nie auf eine Notiz oder Deutung, und immer auf einen
   früheren Eintrag, das man dafür auswählt. Ein Ergebnis kann mehrere Deutungen haben.
@@ -78,6 +80,19 @@ fällt weg). Die Frage gehört zur Karte, nicht in eine Notiz.
   sein **Text ändern**: Das ersetzt den Text und setzt `editedAt` (der Zeitpunkt der Änderung).
   Zeitpunkt, Stelle im Log und das gedeutete Ergebnis bleiben; ein leerer Text geht nicht (dafür
   gibt es Löschen). Alle anderen Logeinträge bleiben unveränderlich.
+- **Kopf und Körper** (2026-12-03): Der **Kopf** (`head`) ist der Kurztext des `Note` und immer da –
+  getippter Text oder Schreibspur (`Writing`), nie beide leer. Der **Körper** (`body`) ist der Fließtext,
+  optional, ebenso getippt oder geschrieben. Der Kopf ist die Zeile im Log; ein Körper steht nie ganz im Log:
+  der Aufklapp-Modus des Eintrags zeigt die ersten drei Zeilen des Körpers (bei einer Schreibspur der
+  obere Teil der Schreibfläche), darunter öffnet **„ganze Notiz ▸“** die Detailseite mit dem ganzen Körper.
+- **Schreibspur** (`Ink`, 2026-12-03): mit dem Stift Geschriebenes, je Strich eine Folge von
+  Punkten mit Druck (`strokes`), gespeichert in fester Formatgröße (`width`, `height`) und beim Anzeigen
+  skaliert. Kein OCR: eine Schreibspur bleibt ein Bild; die Logzeile zeigt den Kopf verkleinert. Der
+  **Radierer** radiert von Anfang an, ob mit dem physischen Radierer-Ende des Stifts (wo er ihn hat)
+  oder mit dem Radierer-Knopf der Seite: trifft er Punkte eines Strichs, fallen diese aus `strokes`
+  heraus und der Strich bleibt in Reststücken stehen – gespeichert ist immer, was übrig bleibt;
+  eine Radier-Geschichte gibt es nicht. Beim Import wandert das
+  bisherige `text` nach `head.text` (Kampagnendatei Formatversion 2).
 - Eine Deutung behält ihre eigene Zeit; die Reihenfolge im Log bleibt die der Ereignisse, auch
   wenn die Anzeige sie bei ihrem Ergebnis zeigt.
 - **Ein Ergebnis löschen löscht seine Deutungen mit.** Eine Deutung allein lässt sich löschen, ihr
@@ -89,6 +104,9 @@ fällt weg). Die Frage gehört zur Karte, nicht in eine Notiz.
   früheres Ergebnis derselben Datei verweisen, sonst wird nichts importiert.
 - Auch in der Charaktererschaffung gibt es Deutungen und Notizen; eine Deutung gilt dort immer dem
   neuesten Ergebnis.
+- **Stand in der App** (3. Dezember 2026): Modell, Kampagnendatei Formatversion 2 mit Migration,
+  Stift-Erkennung, Schreibfläche mit Radierer (physisches Ende und Knopf), Stift-Detailseite für
+  Notiz und Deutung, Stift-Frage auf der Karte und die Anzeige im Log sind gebaut; OCR nicht.
 
 ## Karte ziehen
 

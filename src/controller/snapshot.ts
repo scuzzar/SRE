@@ -125,6 +125,7 @@ import {
   type Characteristic,
   type Dice,
   type LogEntry,
+  type Writing,
   type MapIcon,
   type Scatter,
   type SectionKind,
@@ -692,9 +693,12 @@ export interface PatronView {
 export interface NoteItem {
   readonly kind: 'note';
   readonly at: string;
-  readonly text: string;
+  /** Der Kurztext, die Zeile im Log: getippt oder Schreibspur (2026-12-03). */
+  readonly head: Writing;
+  /** Der Körper darunter, nur wenn die Notiz lang ist. */
+  readonly body: Writing | undefined;
   readonly interprets: number | undefined;
-  /** Wann der Text zuletzt geändert wurde; fehlt, solange er so ist, wie er geschrieben wurde. */
+  /** Wann die Notiz zuletzt geändert wurde; fehlt, solange sie ist, wie sie geschrieben wurde. */
   readonly editedAt: string | undefined;
 }
 
@@ -727,7 +731,7 @@ export interface DiceItem {
 export interface CardItem {
   readonly kind: 'card';
   readonly at: string;
-  readonly question: string | undefined;
+  readonly question: Writing | undefined;
   /** Die übernommenen Wurffelder; nicht übernommene fehlen. */
   readonly bell: number | undefined;
   readonly scatter: Scatter | undefined;
@@ -1422,7 +1426,7 @@ export interface StashView {
 }
 
 export interface CardView {
-  readonly question: string | undefined;
+  readonly question: Writing | undefined;
   /** Aus dem Feld Notiz des Charakter-Editors gezogen: die Auswahl landet beim Bestätigen im Notiztext statt im Log. */
   readonly forNote: boolean;
   /** Die Wurffelder mit ihrem Wert und ob sie ausgewählt sind. */
@@ -2956,7 +2960,7 @@ function logItem(campaign: Campaign, entry: LogEntry, index: number): LogItem {
       return { kind: 'arrival', at: entry.at, of: entry.of, from: journey === undefined ? '' : worldName(campaign.hexes, journey.from), to: journey === undefined ? '' : worldName(campaign.hexes, journey.to), system: journey?.kind === 'systemJourney' };
     }
     case 'note':
-      return { kind: 'note', at: entry.at, text: entry.text, interprets: entry.interprets, editedAt: entry.editedAt };
+      return { kind: 'note', at: entry.at, head: entry.head, body: entry.body, interprets: entry.interprets, editedAt: entry.editedAt };
   }
 }
 

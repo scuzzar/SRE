@@ -1,8 +1,9 @@
 import { Fragment, memo, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { DamageItem, JourneyItem, LogItem, NoteItem, TimeItem, TripDayItem } from '../../controller';
-import { answerText, attackTitle, encounterEndText, encounterOutcomeText, checkDetail, clockTime, damageDetail, isYesAnswer, recoveryLine, recoveryText, mapText, partLabel, patronDetail, patronName, rumorDetail, rumorName, eventDetail, saveDetail, butcheringDetail, pickText, quoted, resultLine, scatterText, taskDetail, taskTitle, tripDayDetail, credits, monthEndDetail, spaceAttackDetail, damageControlTitle, damageControlDetail, missileStrikeTitle, shipRepairTitle, shipRepairDetail } from '../format';
+import { answerText, attackTitle, encounterEndText, encounterOutcomeText, checkDetail, clockTime, damageDetail, isYesAnswer, recoveryLine, recoveryText, mapText, partLabel, patronDetail, patronName, rumorDetail, rumorName, eventDetail, saveDetail, butcheringDetail, pickText, quoted, resultLine, scatterText, taskDetail, taskTitle, tripDayDetail, credits, monthEndDetail, spaceAttackDetail, damageControlTitle, damageControlDetail, missileStrikeTitle, shipRepairTitle, shipRepairDetail, writingLine } from '../format';
 import { useGame } from '../game-context';
 import { haptic } from '../haptics';
+import { InkThumb } from '../InkThumb';
 import { FlagIcon, LightbulbIcon, PencilIcon, TrashIcon } from '../icons';
 import { MapIconSvg, ScatterRose } from './CardRollIcons';
 import { combatSummary, COMBAT_KINDS, passSummary, timeSummary, travelSummary } from './log-fold';
@@ -155,7 +156,7 @@ export const LogList = memo(function LogList({ log, days, onInterpret, onEdit, o
         </div>
       )}
       <p className="note-text">
-        {note.item.text}
+        {note.item.head.ink !== undefined ? <InkThumb ink={note.item.head.ink} wide /> : writingLine(note.item.head)}
         {!head && tools(note.index, 'Deutung', false)}
       </p>
       <DeleteBar {...deletion(note.index, 0)} what="Deutung" />
@@ -330,7 +331,7 @@ export const LogList = memo(function LogList({ log, days, onInterpret, onEdit, o
                     {dayLine}
                     <li className={result ? 'log-row' : 'log-row note'}>
                       <button type="button" className="log-row-button" aria-expanded={false} onClick={() => setOpened({ index, length: log.length })}>
-                        <CompactRow item={item} notes={notes.map((n) => n.item.text)} extra={[...(damage ? [resultLine(damage.item).head] : []), ...volley.map((v) => `${resultLine(v.item).head}${v.damage ? ` · ${resultLine(v.damage.item).head}` : ''}`)]} />
+                        <CompactRow item={item} notes={notes.map((n) => writingLine(n.item.head))} extra={[...(damage ? [resultLine(damage.item).head] : []), ...volley.map((v) => `${resultLine(v.item).head}${v.damage ? ` · ${resultLine(v.damage.item).head}` : ''}`)]} />
                       </button>
                     </li>
                   </Fragment>
@@ -387,6 +388,11 @@ export const LogList = memo(function LogList({ log, days, onInterpret, onEdit, o
                           </button>
                         )}
                         <span className="entry-actions-end">
+                          {item.kind === 'note' && item.body !== undefined && (
+                            <button type="button" className="ghost compact" onClick={() => onEdit(index)}>
+                              ganze Notiz ▸
+                            </button>
+                          )}
                           {item.kind === 'note' && (
                             <button type="button" className="icon-button" aria-label="Notiz ändern" onClick={() => onEdit(index)}>
                               <PencilIcon />
@@ -427,7 +433,13 @@ function Edited({ at, editedAt }: { at: string; editedAt: string | undefined }) 
 
 /** Ein älterer Eintrag als Zeile: links was (Frage, Probe, Wurf), rechts das Ergebnis; darunter Kartenfelder und Deutungen. */
 function CompactRow({ item, notes, extra }: { item: LogItem; notes: readonly string[]; extra: readonly string[] }): ReactNode {
-  if (item.kind === 'note') return <span className="row-what row-note">{item.text}</span>;
+  if (item.kind === 'note')
+    return (
+      <span className="row-what row-note">
+        {item.head.ink !== undefined ? <InkThumb ink={item.head.ink} /> : writingLine(item.head)}
+        {item.body !== undefined && <span className="row-note-lang">lang ▾</span>}
+      </span>
+    );
   const line = resultLine(item);
   const negative = (item.kind === 'card' && item.answer !== undefined && !isYesAnswer(item.answer.answer)) || ((item.kind === 'task' || item.kind === 'attack' || item.kind === 'save') && !item.success);
   const picks = item.kind === 'card' ? [...(item.bell === undefined ? [] : [String(item.bell)]), ...(item.scatter === undefined ? [] : [scatterText[item.scatter]]), ...(item.map === undefined ? [] : [mapText(item.map)]), ...item.items.map((i) => pickText(i.name, i.texts))] : [];
@@ -658,7 +670,7 @@ function EntryBody({ item }: { item: LogItem }) {
     case 'card':
       return (
         <>
-          {item.question ? <span className="entry-question">{quoted(item.question)}</span> : item.answer && <span className="entry-question">Ohne Frage</span>}
+          {item.question ? <span className="entry-question">{quoted(writingLine(item.question))}</span> : item.answer && <span className="entry-question">Ohne Frage</span>}
           {item.answer && (
             <>
               <span className={isYesAnswer(item.answer.answer) ? 'verdict' : 'verdict negative'}>{answerText[item.answer.answer]}</span>
@@ -934,7 +946,12 @@ function EntryBody({ item }: { item: LogItem }) {
         </span>
       );
     case 'note':
-      return <p className="note-text">{item.text}</p>;
+      return (
+        <>
+          <p className="note-text">{item.head.ink !== undefined ? <InkThumb ink={item.head.ink} wide /> : writingLine(item.head)}</p>
+          {item.body !== undefined && <p className="note-body">{item.body.ink !== undefined ? <InkThumb ink={item.body.ink} band /> : item.body.text}</p>}
+        </>
+      );
   }
 }
 

@@ -12,6 +12,7 @@ import {
   slotOfEntry,
   slotWithId,
   withQuestion,
+  sameWriting,
   type CardPick,
   type CardRoll,
   type Clock,
@@ -22,11 +23,12 @@ import {
   type Random,
   type Scatter,
   type Slot,
+  type Writing,
 } from '..';
 
 /** Die offene Inspirationskarte. Flüchtig: wird beim Bestätigen zum `CardPick`, nie gespeichert. */
 export interface Card {
-  readonly question?: string;
+  readonly question?: Writing;
   /**
    * Je sichtbarem Feld aus jeder Spalte ein Eintrag, Themen-Tafeln eingeschlossen, in der Reihenfolge
    * der Bereiche, Felder und Spalten. Ein Feld mit zwei Spalten steht hier mit seinem Paar.
@@ -65,7 +67,7 @@ export function isVisible(slot: Slot): boolean {
  * Eintrag zufällig. Ausgeblendete Felder werden übergangen. `threads` sind die offenen Missionen der
  * Kampagne: Fällt ein Fadenfokus, lost die Karte gleich eine davon aus, alle gleich wahrscheinlich.
  */
-export function drawCard(random: Random, question?: string, threads: readonly string[] = []): Card {
+export function drawCard(random: Random, question?: Writing, threads: readonly string[] = []): Card {
   const drawn = ref.sections.flatMap((section) =>
     section.slots.filter(isVisible).flatMap((slot) =>
       slot.columns.map((column) => {
@@ -118,9 +120,9 @@ export function toggleOdds(card: Card, oddsId: string): Card {
 }
 
 /** Die Frage auf der offenen Karte; eine leere gibt es nicht. */
-export function askCard(card: Card, question: string | undefined): Card {
+export function askCard(card: Card, question: Writing | undefined): Card {
   const { question: old, ...rest } = card;
-  return old === question ? card : withQuestion(rest, question);
+  return sameWriting(old, question) ? card : withQuestion(rest, question);
 }
 
 /** Wie viel ausgewählt ist: Felder, Wurffelder und die Stufe im Orakelfeld. */

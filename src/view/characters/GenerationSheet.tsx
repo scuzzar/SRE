@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import type { CareerLine, GenerationAction, GenerationView, LogItem } from '../../controller';
 import type { RollKind, ThrowOdds, WeaponCharacteristic } from '../../model';
 import { DicePairView, DiceView, THROW_MS, useTimeline } from '../Dice';
-import { answerText, characteristicLabel, credits, hex, isYesAnswer, resultLine, signed, withLevel } from '../format';
+import { answerText, characteristicLabel, credits, hex, isYesAnswer, resultLine, signed, withLevel, writingLine } from '../format';
 import { useGame } from '../game-context';
 import { HoldButton } from '../HoldButton';
 import { animated, haptic, stopHaptics } from '../haptics';
@@ -716,7 +716,7 @@ function OracleBar({ log }: { log: readonly LogItem[] }) {
         <p className="generation-oracle-answer" aria-live="polite">
           <strong className={isYesAnswer(latest.answer.answer) ? 'verdict' : 'verdict negative'}>{answerText[latest.answer.answer]}</strong>
           <span className="small-label">
-            {latest.question ? `„${latest.question}“ · ` : ''}
+            {latest.question ? `„${writingLine(latest.question)}“ · ` : ''}
             {latest.answer.odds} · W100: {latest.answer.roll} · Ja bis {latest.answer.chance}
             {latest.answer.event ? ` · Zufallsereignis: ${latest.answer.event.name}` : ''}
           </span>
@@ -725,7 +725,7 @@ function OracleBar({ log }: { log: readonly LogItem[] }) {
       {latest?.kind === 'note' && (
         <p className="generation-oracle-answer generation-note" aria-live="polite">
           <strong className="kicker">{latest.interprets === undefined ? 'Notiz' : 'Deutung'}</strong>
-          <span className="small-label">{latest.text}</span>
+          <span className="small-label">{writingLine(latest.head)}</span>
         </p>
       )}
       {sheet && <NoteSheet target={sheet === 'reading' && target >= 0 ? { index: target, ...resultLine(log[target]!) } : undefined} onClose={() => setSheet(undefined)} />}

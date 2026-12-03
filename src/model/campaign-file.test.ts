@@ -5,13 +5,13 @@ import { atStarport, fixedClock } from './testing';
 import type { LogEntry } from './log';
 
 const log: LogEntry[] = [
-  { kind: 'card', at: '2026-10-23T14:00:00.000Z', question: 'Ist Halvek ehrlich?', oracle: 61, odds: 'low', chance: 25, items: [] },
+  { kind: 'card', at: '2026-10-23T14:00:00.000Z', question: { text: 'Ist Halvek ehrlich?' }, oracle: 61, odds: 'low', chance: 25, items: [] },
   { kind: 'dice', at: '2026-10-23T14:01:00.000Z', dice: [5, 4] },
   { kind: 'card', at: '2026-10-23T14:02:00.000Z', items: [{ picked: ['event.action.1.mythic.1', 'event.action.2.mythic.1'] }] },
   { kind: 'task', at: '2026-10-23T14:03:00.000Z', for: 'c1', uses: 'pilot', counts: ['DEX'], odds: 'low', dice: [4, 5], dm: 3, target: 10 },
   { kind: 'task', at: '2026-10-23T14:04:00.000Z', for: 'c2', counts: [], odds: 'medium', dice: [1, 1], dm: -3, target: 8 },
-  { kind: 'note', at: '2026-10-23T14:05:00.000Z', text: 'Halvek lügt, und er weiß, dass wir es wissen.', interprets: 0 },
-  { kind: 'note', at: '2026-10-23T14:06:00.000Z', text: 'Wir landen auf Regina.' },
+  { kind: 'note', at: '2026-10-23T14:05:00.000Z', head: { text: 'Halvek lügt, und er weiß, dass wir es wissen.' }, interprets: 0 },
+  { kind: 'note', at: '2026-10-23T14:06:00.000Z', head: { text: 'Wir landen auf Regina.' } },
 ];
 
 /** Kartenauswahlen mit Wurffeldern und einem Namen von der Tafel NSC. */
@@ -19,7 +19,7 @@ const rolled: LogEntry[] = [
   {
     kind: 'card',
     at: '2026-10-23T14:07:00.000Z',
-    question: 'Wohin führt der Gang?',
+    question: { text: 'Wohin führt der Gang?' },
     bell: 6,
     scatter: 'ne',
     map: { north: 'path', east: 'none', south: 'deadEnd', west: 'hidden', up: 'none', down: 'obstacle' },
@@ -55,9 +55,33 @@ describe('Kampagnendatei', () => {
   it('enthält alles, was an der Kampagne hängt, ohne Id, und liest sich unverändert zurück', () => {
     const original = campaign();
     const text = toCampaignFile(original);
-    expect(JSON.parse(text)).toMatchObject({ format: 'solo-rpg-engine/kampagne', version: 1, campaign: { name: 'Spinward Run' } });
+    expect(JSON.parse(text)).toMatchObject({ format: 'solo-rpg-engine/kampagne', version: 2, campaign: { name: 'Spinward Run' } });
     expect(JSON.parse(text).campaign.id).toBeUndefined();
     expect(fromCampaignFile(text, 'k7')).toEqual({ ...original, id: 'k7', key: 'key-k7' });
+  });
+
+  it('liest Dateien von vor Formatversion 2: Kopf und Frage standen als Text da', () => {
+    const file = JSON.parse(toCampaignFile(campaign())) as { version: number; campaign: { log: Record<string, unknown>[] } };
+    file.version = 1;
+    file.campaign.log[0]!.question = 'Ist Halvek ehrlich?';
+    file.campaign.log[5] = { kind: 'note', at: '2026-10-23T14:05:00.000Z', text: 'Halvek lügt, und er weiß, dass wir es wissen.', interprets: 0 };
+    file.campaign.log[6] = { kind: 'note', at: '2026-10-23T14:06:00.000Z', text: 'Wir landen auf Regina.' };
+    const read = fromCampaignFile(JSON.stringify(file), 'k11');
+    expect(read.log[0]).toMatchObject({ kind: 'card', question: { text: 'Ist Halvek ehrlich?' } });
+    expect(read.log[5]).toMatchObject({ kind: 'note', head: { text: 'Halvek lügt, und er weiß, dass wir es wissen.' }, interprets: 0 });
+    expect(read.log[6]).toMatchObject({ kind: 'note', head: { text: 'Wir landen auf Regina.' } });
+  });
+
+  it('gibt eine Notiz mit Schreibspur unverändert zurück', () => {
+    const spur = { width: 900, height: 1200, strokes: [[12, 40, 0.4, 18, 52, 0.55], [70, 90, 1]] };
+    const original = appendLog(campaign(), { kind: 'note', at: '2026-10-23T14:09:00.000Z', head: { ink: spur }, body: { text: 'drei Zeilen Fließtext' } });
+    expect(fromCampaignFile(toCampaignFile(original), 'k12')).toEqual({ ...original, id: 'k12', key: 'key-k12' });
+  });
+
+  it('weist ein Schriftliches mit Text und Schreibspur zugleich zurück', () => {
+    const file = JSON.parse(toCampaignFile(campaign())) as { campaign: { log: Record<string, unknown>[] } };
+    file.campaign.log[6] = { kind: 'note', at: '2026-10-23T14:06:00.000Z', head: { text: 'Beides', ink: { width: 10, height: 10, strokes: [[1, 1, 0.5]] } } };
+    expect(() => fromCampaignFile(JSON.stringify(file), 'k13')).toThrow(/keine gültige/);
   });
 
   it('bekommt einen Dateinamen aus Name und Tag', () => {
@@ -73,7 +97,7 @@ describe('Kampagnendatei', () => {
     ['mit unbekannter Fertigkeit', () => fileWith((c) => ((c.characters as { skills: { of: string }[] }[])[0]!.skills[0]!.of = 'zauberei')), /Fertigkeit zauberei/],
     ['mit unbekanntem Karteneintrag', () => fileWith((c) => ((c.log as { items?: { picked: string[] }[] }[])[2]!.items![0]!.picked = ['gibt.es.nicht'])), /Eintrag/],
     ['mit einer Probe für einen fremden Charakter', () => fileWith((c) => ((c.log as { for?: string }[])[3]!.for = 'c9')), /Charakter c9/],
-    ['mit einer leeren Notiz', () => fileWith((c) => ((c.log as { text?: string }[])[6]!.text = '  ')), /keine gültige/],
+    ['mit einer leeren Notiz', () => fileWith((c) => ((c.log as { head: { text: string } }[])[6]!.head.text = '  ')), /keine gültige/],
     ['mit einer Deutung einer Notiz', () => fileWith((c) => ((c.log as { interprets?: number }[])[5]!.interprets = 6)), /Eintrag, den es davor nicht gibt/],
     ['mit einer Deutung einer Deutung', () => fileWith((c) => ((c.log as { interprets?: number }[])[6]!.interprets = 5)), /nur ein Ergebnis/],
     ['mit einer Deutung ins Leere', () => fileWith((c) => ((c.log as { interprets?: number }[])[5]!.interprets = 9)), /Eintrag, den es davor nicht gibt/],
@@ -122,9 +146,9 @@ describe('Kampagnendatei mit Charakter oben', () => {
 
 describe('Kampagnendatei von vor 2026-11-14d', () => {
   it('macht aus einer alten Orakelantwort eine Kartenauswahl mit der Antwort; ihre Deutung bleibt', () => {
-    const text = fileWith((c) => ((c.log as unknown[])[0] = { kind: 'oracle', at: '2026-10-23T14:00:00.000Z', question: 'Ist Halvek ehrlich?', roll: 61, chance: 25, odds: 'low' }));
+    const text = fileWith((c) => ((c.log as unknown[])[0] = { kind: 'oracle', at: '2026-10-23T14:00:00.000Z', question: { text: 'Ist Halvek ehrlich?' }, roll: 61, chance: 25, odds: 'low' }));
     const read = fromCampaignFile(text, 'k9');
-    expect(read.log[0]).toEqual({ kind: 'card', at: '2026-10-23T14:00:00.000Z', question: 'Ist Halvek ehrlich?', oracle: 61, odds: 'low', chance: 25, items: [] });
+    expect(read.log[0]).toEqual({ kind: 'card', at: '2026-10-23T14:00:00.000Z', question: { text: 'Ist Halvek ehrlich?' }, oracle: 61, odds: 'low', chance: 25, items: [] });
     expect(read.log[5]).toMatchObject({ kind: 'note', interprets: 0 });
   });
 });
@@ -137,10 +161,10 @@ describe('Logeintrag löschen', () => {
   });
 
   it('löscht ein Ergebnis mit seinen Deutungen; andere Deutungen zeigen weiter auf ihr Ergebnis', () => {
-    const withMore = appendLog(campaign(), { kind: 'note', at: '2026-10-23T14:07:00.000Z', text: 'Ein Paar zum Verrat.', interprets: 2 });
+    const withMore = appendLog(campaign(), { kind: 'note', at: '2026-10-23T14:07:00.000Z', head: { text: 'Ein Paar zum Verrat.' }, interprets: 2 });
     const after = removeLogEntry(withMore, 0);
     expect(after.log.map((e) => e.kind)).toEqual(['dice', 'card', 'task', 'task', 'note', 'note']);
-    expect(after.log.at(-1)).toMatchObject({ text: 'Ein Paar zum Verrat.', interprets: 1 });
+    expect(after.log.at(-1)).toMatchObject({ head: { text: 'Ein Paar zum Verrat.' }, interprets: 1 });
     expect(after.log[1]?.kind).toBe('card');
   });
 

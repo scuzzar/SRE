@@ -1037,6 +1037,25 @@ button:disabled {
   margin: 0 12px 6px;
 }
 
+/* Die Frage per Stift (2026-12-03): einzeilige Schreibfläche neben dem Umschaltknopf. */
+.card-question .card-question-pad {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.card-question .card-question-pad .ink-pad {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+.card-question .field-mode {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 4px 8px;
+  color: var(--dim);
+}
+
 .card-question textarea {
   display: block;
   width: 100%;
@@ -7925,6 +7944,198 @@ button:disabled {
 .note-sheet .primary:disabled {
   background: var(--disabled);
   color: var(--dim);
+}
+
+/* Die Schreibfläche des Stifts (2026-12-03): die Hilfslinien zeichnet die Fläche selbst – sie
+   stehen in Punkten des Formats und wachsen mit ihr. Radierer-Knopf oben rechts. */
+.ink-pad {
+  position: relative;
+  margin: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.ink-pad canvas {
+  display: block;
+  width: 100%;
+  /* Höhe setzt die Fläche selbst: sie folgt der Breite, damit Höhe und Breite dieselbe Skalierung haben. */
+  color: var(--text);
+  cursor: crosshair;
+}
+
+.ink-pad.erasing canvas {
+  cursor: cell;
+}
+
+/* Hovern mit dem Stift zeigt die Spitze als Punkt, der Radierer nimmt den Kreis vorweg – kein
+   Fadenkreuz (2026-12-04). */
+.ink-pad.pen-cursor canvas {
+  cursor: none;
+}
+
+.ink-pad .ink-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ink-pad.erasing .ink-tip {
+  background: transparent;
+  border: 1px solid var(--text);
+}
+
+.ink-pad .ink-eraser {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--dim);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.ink-pad .ink-eraser.on {
+  background: var(--accent, var(--gold));
+  color: var(--bg);
+}
+
+/* Die kleine Schreibspur in der Logzeile: dasselbe Bild wie die Fläche, nur kleiner. Die Höhe
+   oriented sich an der Schrift, nicht mehr am leeren Papier der Fläche – darum bleibt die Handschrift
+   lesbar, auch in der schmalen Seitenspalte (2026-12-03). */
+.ink-thumb {
+  display: inline-block;
+  height: 2em;
+  max-width: 100%;
+  vertical-align: middle;
+  color: var(--text);
+}
+
+/* Der Körper einer langen Notiz im aufgeklappten Eintrag: die ersten drei Zeilen. */
+.note-body {
+  margin: 2px 0 0;
+  color: var(--dim);
+  white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Eine Schreibspur braucht keine Zeilenbegrenzung: sie zeigt selbst nur die obersten drei
+   Zeilen und würde hier doch nur oben- und unten beschnitten (2026-12-03). */
+.note-body:has(.ink-thumb) {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  overflow: visible;
+}
+
+.row-note .ink-thumb {
+  /* Neben der Spur ist noch Platz für „lang ▾“. */
+  max-width: calc(100% - 3.6rem);
+}
+
+.row-note-lang {
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--dim);
+}
+
+/* Die Stift-Detailseite (2026-12-03): Kurztext oben, Schreibfläche für den Körper darunter, die
+   eine Handlung unten in der Aktionsleiste wie auf jeder Detailseite. Sie füllt den Raum, damit die
+   Schreibfläche weiß, wie viel Raum sie hat. */
+.sheet.note-detail {
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 10px;
+  max-height: 100%;
+}
+
+.note-detail .note-detail-body {
+  /* Scrollen betrifft allein den Fließtext (2026-12-04): Titel, Kurztext und Aktionsleiste bleiben
+     stehen. Der Finger schiebt diese Bauvorgabe – die Schreibfläche selbst darf ihm nichts wegnehmen
+     und übernimmt das Scrollen (InkPad). */
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 2px 0 6px;
+}
+
+.note-detail .note-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+/* Das Körperfeld füllt den Raum nach unten (2026-12-04); was geschrieben wird, steht in seiner
+   scrollenden Bauvorgabe, das Feld selbst wächst nicht über den Raum hinaus. */
+.note-detail .note-field.fill {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.note-detail .note-field-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 16px;
+}
+
+.note-detail .note-field-label {
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.note-detail .sheet-head .grow {
+  flex: 1 1 auto;
+}
+
+/* Der kleine graue Strich, der den Kurztext als Handschrift kennzeichnet. */
+.note-detail .pen-mark {
+  color: var(--dim);
+  font-weight: 700;
+}
+
+.note-detail .field-mode {
+  min-height: 36px;
+  padding: 4px 8px;
+  color: var(--dim);
+}
+
+.note-detail .field-text {
+  margin: 0 16px;
+  min-height: 0;
+}
+
+.note-detail .ink-pad {
+  margin: 0 16px;
+  /* Die Fläche wächst mit, was geschrieben wird – als Flexglied würde sie hier auf den Raum
+     zusammenstauchen und das Wachstume abschneiden (2026-12-04). */
+  flex: 0 0 auto;
+}
+
+/* Auch das getippte Feld füllt den Raum – sonst steht darunter nichts als Leere (2026-12-04). */
+.note-detail .note-field.fill .field-text {
+  flex: 1 1 auto;
+  min-height: calc(100% - 8px);
 }
 
 /* Das Orakelfeld der Karte: je Stufe die Antwort. */
