@@ -7,8 +7,17 @@ import { useEffect, useState } from 'react';
  */
 const key = 'sre-stift-gesehen';
 
-let seen = read();
+let seen = read() || forcedByUrl();
 const listeners = new Set<() => void>();
+
+function forcedByUrl(): boolean {
+  // `?stift=1` schaltet den Stift-Betrieb an – zum Anschauen auf Geräten ohne Stift und für Tests.
+  try {
+    return typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('stift') === '1';
+  } catch {
+    return false;
+  }
+}
 
 function read(): boolean {
   try {
