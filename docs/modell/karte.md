@@ -104,6 +104,9 @@ fällt weg; der Kopf ist getippter Text oder Schreibspur, seit 2026-12-03). Die 
   früheres Ergebnis derselben Datei verweisen, sonst wird nichts importiert.
 - Auch in der Charaktererschaffung gibt es Deutungen und Notizen; eine Deutung gilt dort immer dem
   neuesten Ergebnis.
+- **Stand in der App** (3. Dezember 2026): Modell, Kampagnendatei Formatversion 2 mit Migration,
+  Stift-Erkennung, Schreibfläche mit Radierer (physisches Ende und Knopf), Stift-Detailseite für
+  Notiz und Deutung, Stift-Frage auf der Karte und die Anzeige im Log sind gebaut; OCR nicht.
 
 ## Karte ziehen
 

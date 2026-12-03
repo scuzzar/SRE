@@ -949,7 +949,7 @@ function EntryBody({ item }: { item: LogItem }) {
       return (
         <>
           <p className="note-text">{item.head.ink !== undefined ? <InkThumb ink={item.head.ink} wide /> : writingLine(item.head)}</p>
-          {item.body !== undefined && <p className="note-body">{item.body.ink !== undefined ? <InkThumb ink={item.body.ink} wide /> : item.body.text}</p>}
+          {item.body !== undefined && <p className="note-body">{item.body.ink !== undefined ? <InkThumb ink={item.body.ink} band /> : item.body.text}</p>}
         </>
       );
   }
