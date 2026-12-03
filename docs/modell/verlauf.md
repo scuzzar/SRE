@@ -913,5 +913,7 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Fließtext), je als Text oder Schreibspur (`Ink`: je Strich Punkte mit Druck, feste Formatgröße);
 > das bisherige `text` wird `head.text` (Formatversion 2). Der Aufklapp-Modus zeigt die ersten drei
 > Zeilen des Körpers, „ganze Notiz ▸“ öffnet die Detailseite; per Stift entsteht die Notiz dort.
-> Kein OCR. Regeln in [`karte.md`](karte.md) unter *Deutungen und Notizen*; Ausschnitt
+> Kein OCR. Der **Radierer** radiert mit von Anfang an: der physische Radierer-Ende des Stifts (wo er
+> ihn hat) wirft getroffene Punkte aus `strokes` heraus, gespeichert ist immer der Rest. Regeln in
+> [`karte.md`](karte.md) unter *Deutungen und Notizen*; Ausschnitt
 > [`changes/2026-12-03-notiz-per-stift.png`](../changes/2026-12-03-notiz-per-stift.png).
