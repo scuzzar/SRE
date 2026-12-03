@@ -94,8 +94,7 @@ hide <<browser>> stereotype
 ' Verlauf
   abstract class LogEntry $probe
   class CardPick $karte {
-    $gone("2026-12-03", "question: string [0..1]")
-    $new("2026-12-03", "question: Writing [0..1]")
+    question: Writing [0..1]
     bell: number [0..1]
     scatter: Scatter [0..1]
     oracle: number [0..1]
@@ -105,14 +104,13 @@ hide <<browser>> stereotype
     /randomEvent: boolean
   }
   class PickedItem $karte
-  class Writing <<value>> $probe $newClass("2026-12-03")
+  class Writing <<value>> $probe
 
 ' Zeit und Reisen
 
 ' Entwürfe: flüchtig, zwischen zwei Eingaben da, nie gespeichert (im Code: model/draft/)
   class Card <<transient>> $karte {
-    $gone("2026-12-03", "question: string [0..1]")
-    $new("2026-12-03", "question: Writing [0..1]")
+    question: Writing [0..1]
     bell: number
     scatter: Scatter
     pickedRolls: CardRoll [*]
@@ -217,7 +215,7 @@ hide <<browser>> stereotype
 
 ' Verlauf
 LogEntry <|-- CardPick
-CardPick "1" -$newArrow("2026-12-03")-> "0..1" Writing : question
+CardPick "1" --> "0..1" Writing : question
 CardPick "1" *-- "*" PickedItem : items {ordered}
 CardPick "1" *-- "0..1" MapIcon : map
 TaskResult "*" --> "1" Odds : odds
@@ -255,7 +253,4 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
-class CardPick #line:d0021b;line.bold
-class Writing #line:d0021b;line.bold
-class Card #line:d0021b;line.bold
 @enduml

@@ -907,8 +907,8 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > „Bei der Software sollte ich auch auf eine bestehende Software droppen können zum Tauschen. Aktuell
 > brauche ich da einen Extraplatz.“ Regel in [`schiffe.md`](schiffe.md) unter *Tauschen*.
 
-> Am 3. Dezember 2026, wartet auf Freigabe (Kennzeichen **2026-12-03**; Owner: „B reicht und die
-> ersten 3 Zeilen reichen“): **Notiz per Stift – Kopf, Körper, Schreibspur.** Notiz und Deutung
+> Am 3. Dezember 2026 freigegeben (Kennzeichen **2026-12-03**; Owner: „B reicht und die ersten
+> 3 Zeilen reichen“, „ja kleiner knopf“, „rein damit“, „ok dann freigabe“): **Notiz per Stift – Kopf, Körper, Schreibspur.** Notiz und Deutung
 > halten einen Kopf (`Note.head`, die Zeile im Log) und einen optionalen Körper (`Note.body`, der
 > Fließtext), je als Text oder Schreibspur (`Ink`: je Strich Punkte mit Druck, feste Formatgröße);
 > das bisherige `text` wird `head.text` (Formatversion 2). Der Aufklapp-Modus zeigt die ersten drei

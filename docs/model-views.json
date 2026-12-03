@@ -892,7 +892,7 @@
       "id": "2026-12-03",
       "file": "2026-12-03-notiz-per-stift",
       "title": "Notiz per Stift: Note hält Kopf (head) und optionalen Körper (body), je getippt (text) oder als Schreibspur (Ink); Card.question und CardPick.question werden Writing [0..1] (einzeilig, freiwillig); alte text/frage werden head.text/question.text; Aufklapp zeigt die ersten drei Zeilen des Körpers",
-      "approved": false,
+      "approved": true,
       "show": [
         "LogEntry"
       ]
