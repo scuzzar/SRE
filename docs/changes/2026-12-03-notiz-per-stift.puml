@@ -47,7 +47,7 @@
 !return ""
 !endfunction
 !pragma layout smetana
-title Änderung 2026-12-03: Notiz per Stift: Note hält Kopf (head) und optionalen Körper (body), je getippt (text) oder als Schreibspur (Ink: Punkt je Strich mit Druck, feste Formatgröße); alte text wird head.text; Aufklapp zeigt die ersten drei Zeilen des Körpers
+title Änderung 2026-12-03: Notiz per Stift: Note hält Kopf (head) und optionalen Körper (body), je getippt (text) oder als Schreibspur (Ink); Card.question und CardPick.question werden Writing [0..1] (einzeilig, freiwillig); alte text/frage werden head.text/question.text; Aufklapp zeigt die ersten drei Zeilen des Körpers
 hide empty members
 hide methods
 skinparam classAttributeIconSize 0
@@ -97,6 +97,18 @@ hide <<browser>> stereotype
 
 ' Verlauf
   abstract class LogEntry $probe
+  class CardPick $karte {
+    $gone("2026-12-03", "question: string [0..1]")
+    $new("2026-12-03", "question: Writing [0..1]")
+    bell: number [0..1]
+    scatter: Scatter [0..1]
+    oracle: number [0..1]
+    chance: number [0..1]
+    /answer: Answer [0..1]
+    eventFocus: number [0..1]
+    /randomEvent: boolean
+  }
+  class PickedItem $karte
   class Note $probe {
     $gone("2026-12-03", "text: string")
     $new("2026-12-03", "head: Writing")
@@ -116,8 +128,23 @@ hide <<browser>> stereotype
 ' Zeit und Reisen
 
 ' Entwürfe: flüchtig, zwischen zwei Eingaben da, nie gespeichert (im Code: model/draft/)
+  class Card <<transient>> $karte {
+    $gone("2026-12-03", "question: string [0..1]")
+    $new("2026-12-03", "question: Writing [0..1]")
+    bell: number
+    scatter: Scatter
+    pickedRolls: CardRoll [*]
+    oracle: number
+    eventFocus: number [0..1]
+    /randomEvent: boolean
+  }
+  class MapIcon <<value>> $karte
 
 ' Referenzdaten
+  class Odds <<reference>> $karte
+  class EventFocus <<reference>> $karte
+  class Slot <<reference>> $karte
+  class Entry <<reference>> $karte
 ' Fahrzeuge und Wege auf der Oberfläche
   ' Was ein verworfener Lauf eines NSC gab; die Wartenscheibe zählt mit.
 
@@ -142,11 +169,15 @@ hide <<browser>> stereotype
 ' Waffen (Referenzdaten)
 
 ' Verlauf
+LogEntry <|-- CardPick
 LogEntry <|-- Note
 Note "*" --> "0..1" LogEntry : interprets
 Note "1" -$newArrow("2026-12-03")-> "1" Writing : head
+CardPick "1" -$newArrow("2026-12-03")-> "0..1" Writing : question
 Note "1" -$newArrow("2026-12-03")-> "0..1" Writing : body
 Writing "1" -$newArrow("2026-12-03")-> "0..1" Ink : ink
+CardPick "1" *-- "*" PickedItem : items {ordered}
+CardPick "1" *-- "0..1" MapIcon : map
 
 ' Probe
 
@@ -155,6 +186,14 @@ Writing "1" -$newArrow("2026-12-03")-> "0..1" Ink : ink
 ' Begegnung
 
 ' Karte
+Card "*" --> "1..*" Entry : drawn {ordered}
+Card "*" --> "*" Slot : picked
+Card ..> CardPick : on confirm
+CardPick "*" --> "0..1" Odds : odds
+Card "*" --> "0..1" Odds : pickedOdds
+Card "*" --> "0..1" EventFocus : /focus
+CardPick "*" --> "0..1" EventFocus : /focus
+Card "1" *-- "1" MapIcon : map
 
 
 legend right
@@ -164,7 +203,9 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
+class CardPick #line:d0021b;line.bold
 class Note #line:d0021b;line.bold
 class Writing #line:d0021b;line.bold
 class Ink #line:d0021b;line.bold
+class Card #line:d0021b;line.bold
 @enduml

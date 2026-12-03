@@ -101,6 +101,7 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Notiz | `Note` ohne `interprets` | Freier Text im Log, z. B. „Wir landen auf Regina.“ |
 | Deutung | `Note` mit `interprets` | Was man aus einem Ergebnis macht, z. B. „Die Tür ist offen, aber jemand war schon hier.“ |
 | Kopf | `Note.head` | Der Kurztext einer Notiz oder Deutung; er ist die Zeile im Log, getippt oder geschrieben (2026-12-03, Entwurf) |
+| Frage (an die Karte) | `Card.question`, `CardPick.question` | Freiwillig; getippt oder per Stift einzeilig geschrieben, nie leer – eine leere Schreibspur zählt als keine Frage (2026-12-03, Entwurf) |
 | Körper | `Note.body` | Der Fließtext einer Notiz, optional; im Log höchstens die ersten drei Zeilen im Aufklapp-Modus, sonst in der Detailseite (2026-12-03, Entwurf) |
 | Schreibspur | `Ink` | Mit dem Stift Geschriebenes: je Strich Punkte mit Druck, ohne OCR ein Bild (2026-12-03, Entwurf) |
 | Ergebnis | `DiceRoll`, `CardPick`, `TaskResult`, `AttackResult`, `DamageRoll`, `PatronRoll`, `RumorRoll` | Ein Logeintrag, den das Orakel, die Würfel oder die Karte liefert; nur ihn kann man deuten |

@@ -913,6 +913,8 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Fließtext), je als Text oder Schreibspur (`Ink`: je Strich Punkte mit Druck, feste Formatgröße);
 > das bisherige `text` wird `head.text` (Formatversion 2). Der Aufklapp-Modus zeigt die ersten drei
 > Zeilen des Körpers, „ganze Notiz ▸“ öffnet die Detailseite; per Stift entsteht die Notiz dort.
+> Auch die **Frage** wird geschrieben: `Card.question` und `CardPick.question` sind je Text oder
+> Schreibspur (einzeilig, freiwillig; eine leere Schreibspur zählt als keine Frage).
 > Kein OCR. Der **Radierer** radiert mit von Anfang an, mit dem physischen Radierer-Ende des
 > Stifts (wo er ihn hat) wie mit dem Radierer-Knopf der Seite: getroffene Punkte fallen aus `strokes`
 > heraus, gespeichert ist immer der Rest. Regeln in

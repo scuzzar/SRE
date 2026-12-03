@@ -225,6 +225,7 @@ LogEntry <|-- RumorRoll
 LogEntry <|-- Butchering
 Note "*" --> "0..1" LogEntry : interprets
 Note "1" -$newArrow("2026-12-03")-> "1" Writing : head
+CardPick "1" -$newArrow("2026-12-03")-> "0..1" Writing : question
 Note "1" -$newArrow("2026-12-03")-> "0..1" Writing : body
 Writing "1" -$newArrow("2026-12-03")-> "0..1" Ink : ink
 TaskResult "*" --> "1" Character : for
@@ -257,6 +258,7 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
+class CardPick #line:d0021b;line.bold
 class Note #line:d0021b;line.bold
 class Writing #line:d0021b;line.bold
 class Ink #line:d0021b;line.bold

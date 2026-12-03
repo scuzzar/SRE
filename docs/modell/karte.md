@@ -33,7 +33,9 @@ Das Diagramm führt; die Begriffe stehen im Domänenmodell unter *Begriffe*.
 
 - **Eine eigene Ja/Nein-Frage gibt es nicht mehr**, auch nicht in der Charaktererschaffung: Wer
   das Orakel fragt, zieht eine Karte. Die Frage gehört zur offenen Karte (`Card.question`,
-  freiwillig, wie bisher).
+  freiwillig, wie bisher; seit 2026-12-03 Entwurf getippt oder per Stift einzeilig geschrieben –
+  eine leere Schreibspur zählt als keine Frage). Über die Kartenauswahl (`CardPick.question`)
+  steht sie im Log.
 - **Die gewählte Stufe der Kampagne (`Campaign.odds`) gilt nur noch für Proben.** Seit
   2026-11-27 gibt es sie nicht mehr; die Probe wählt die Stufe beim Würfeln (siehe
   [Die Stufe der Proben](probe.md#die-stufe-der-proben)).
