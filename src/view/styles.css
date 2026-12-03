@@ -7927,6 +7927,60 @@ button:disabled {
   color: var(--dim);
 }
 
+/* Die Schreibfläche des Stifts (2026-12-03): liniert wie Schreibpapier, Radierer-Knopf oben rechts. */
+.ink-pad {
+  position: relative;
+  margin: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.ink-pad.lined {
+  background-image: repeating-linear-gradient(to bottom, transparent 0 33px, var(--line) 33px 34px);
+}
+
+.ink-pad canvas {
+  display: block;
+  width: 100%;
+  height: 220px;
+  color: var(--text);
+  cursor: crosshair;
+}
+
+.ink-pad.erasing canvas {
+  cursor: cell;
+}
+
+.ink-pad .ink-eraser {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--dim);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.ink-pad .ink-eraser.on {
+  background: var(--accent, var(--gold));
+  color: var(--bg);
+}
+
+/* Die kleine Schreibspur in der Logzeile: dasselbe Bild wie die Fläche, nur kleiner. */
+.ink-thumb {
+  display: inline-block;
+  height: 1.2em;
+  max-width: 70%;
+  vertical-align: middle;
+  color: var(--text);
+}
+
 /* Das Orakelfeld der Karte: je Stufe die Antwort. */
 .card-oracle .tile.oracle-choice {
   align-items: center;
