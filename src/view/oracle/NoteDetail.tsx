@@ -5,6 +5,7 @@ import { useGame } from '../game-context';
 import { haptic } from '../haptics';
 import { CloseIcon, KeyboardHintIcon, PencilIcon } from '../icons';
 import { InkPad, oneLine, paperLines, type InkLines } from '../InkPad';
+import { PenToggle } from '../PenToggle';
 
 /** Ein Feld der Detailseite: im Kopf- oder Körper-Modus, getippt oder als Schreibspur. */
 interface Draft {
@@ -43,18 +44,29 @@ export function NoteDetail({
   target,
   edit,
   pen = true,
+  carried,
   onClose,
+  onPenToggle,
 }: {
   target?: { readonly index: number; readonly head: string; readonly rest: string } | undefined;
   edit?: { readonly index: number; readonly text: string } | undefined;
   /** Stift-Betrieb: leere Felder stehen auf Handschrift, sonst auf Tippen. */
   pen?: boolean;
+  /** Was im Tippdialog schon getippt war, bevor auf den Stift umgeschaltet wurde: wird der Kurztext. */
+  carried?: string | undefined;
   onClose: () => void;
+  /**
+   * Vor dem Wechsel am Stift-Schalter: der getippte Kurztext, der mitgehen soll, und ob die Seite
+   * offen bleiben muss, weil Handschrift oder ein Körper darauf steht.
+   */
+  onPenToggle?: (text: string | undefined, keep: boolean) => void;
 }) {
   const game = useGame();
   const entry = edit === undefined ? undefined : game.snapshot().log[edit.index];
   const note: NoteItem | undefined = entry?.kind === 'note' ? entry : undefined;
-  const [head, setHead] = useState<Draft>(() => draftOf(note?.head, pen));
+  const [head, setHead] = useState<Draft>(() =>
+    carried !== undefined && carried.trim() !== '' ? { mode: 'text', text: carried, ink: undefined } : draftOf(note?.head, pen),
+  );
   const [body, setBody] = useState<Draft | undefined>(() => (note?.body === undefined ? undefined : draftOf(note.body, pen)));
   const reading = target !== undefined;
   const headReady = ofDraft(head) !== undefined;
@@ -72,6 +84,19 @@ export function NoteDetail({
         <div className="sheet-head">
           <h2 id="note-detail-title">{reading ? 'Deutung' : 'Notiz'}{edit ? ' ändern' : ''}</h2>
           <span className="grow" />
+          {onPenToggle && (
+            <PenToggle
+              onToggle={(on) => {
+                // Leere Felder folgen dem neuen Betrieb; Geschriebenes bleibt, wie es ist.
+                const follow = (d: Draft): Draft =>
+                  ofDraft(d) === undefined ? { mode: on ? 'ink' : 'text', text: '', ink: undefined } : d;
+                setHead(follow(head));
+                setBody(body === undefined ? undefined : follow(body));
+                const keep = head.mode === 'ink' && head.ink !== undefined ? true : ofDraft(body) !== undefined;
+                onPenToggle(head.mode === 'text' ? head.text : undefined, keep);
+              }}
+            />
+          )}
           <button type="button" className="ghost" data-escape aria-label="Schließen" onClick={onClose}>
             <CloseIcon />
           </button>
