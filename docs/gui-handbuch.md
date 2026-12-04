@@ -49,6 +49,7 @@ Umschalter, Reihe, großes und kleines Blatt, Würfelfenster und Hinweis).
 | Globus | (View, aus `SurfaceMap`) | Die drehbare Kugel mit der Oberflächenkarte; nur Darstellung |
 | Raumkarte | (View, Grundkarte) | Der Raum um eine Welt, von ein paar tausend bis zu Millionen Kilometern, in 2D: die Welt als Himmelskörper, die Einheiten mit Bahnen und die Sprunggrenzen. Neben Subsektor und Globus die dritte Grundkarte; man erreicht sie über den Knopf „Raum“ (2026-11-18c) |
 | Stift-Betrieb | (View, `penSeen`) | Alles, was per Stift geht: erkannt durch irgendeinen Zeigerkontakt mit `pointerType: pen`, je Gerät gemerkt; ohne ihn bleibt alles beim Tippweg (2026-12-03) |
+| Stift-Schalter | (View, `PenToggle`) | Knopf „Stift“ im Kopf von Notiz und Deutung: legt den Stift-Betrieb dauerhaft an oder aus, gleich ob ein Stift erkannt ist (2026-12-04) |
 | Schreibfläche | (View, `InkPad`) | Die linierte Fläche, auf der Notiz und Deutung per Stift geschrieben werden; schreibt nur mit der Stiftspitze, radiert mit Radierer-Ende oder Radierer-Knopf (2026-12-03) |
 | Radierer-Knopf | (View) | Kleiner Knopf rechts oben an der Schreibfläche: an, und die nächsten Züge radieren; für Stifte ohne physisches Radierer-Ende (2026-12-03) |
 | Knopf „Raum“ | (View) | Öffnet die Raumkarte einer Welt, am Globus und an der Welt im Subsektor; ein Tippen auf eine Welt öffnet weiter ihren Globus (2026-11-18c) |
@@ -273,6 +274,14 @@ Tippfeldern – nur eine Notiz, die schon Handschrift oder einen Körper hat, ä
 die Detailseite, damit nichts davon verloren geht; ihre leeren Felder stehen dann auf Tippen
 (2026-12-04). Zum Anschauen auf Geräten ohne Stift schaltet `?stift=1` in der Adresse den
 Stift-Betrieb an (2026-12-03).
+
+- Der **Stift-Schalter** (2026-12-04) steht rechts im Kopf von Notiz und Deutung, im Tippdialog wie
+  auf der Detailseite: ein Knopf „Stift“ mit Stiftzeichen, gedrückt (hell gefüllt) im
+  Stift-Betrieb. Er legt den Betrieb **dauerhaft** fest und geht der Erkennung vor: aus, auch wenn
+  ein Stift da ist, an, auch ohne Stift; das Gerät merkt sich die Wahl. Er wechselt sofort und
+  nimmt mit, was getippt ist (der getippte Text wird der Kurztext und umgekehrt). Steht auf der
+  Detailseite schon Handschrift oder ein Körper, bleibt sie beim Ausschalten offen, bis sie
+  geschlossen wird – nur ihre leeren Felder wechseln aufs Tippen; verloren geht nichts.
 
 - Im Stift-Betrieb sind Notiz und Deutung eine **Detailseite**: oben Titel und ✕, unten die
   Aktionsleiste mit der einen Handlung („Notieren“, „Deuten“, „Speichern“) – kein „Abbrechen“.

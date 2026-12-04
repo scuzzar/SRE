@@ -148,6 +148,3 @@ Was nach dem Stand vom 4. Dezember 2026 offen bleibt (das meiste zuerst mit dem 
   Eine echte Detailseite ohne Abdunkeln griffe in Log und Aktionsleiste ein.
 - [ ] **Schwungscrollen im Fließtext**: der Finger schiebt die Bauvorgabe 1:1, ohne Nachlaufen.
   Echtes Trägheitsscrollen müßte die Fläche selbst rechnen.
-- [ ] **Stift-Betrieb abschalten**: einmal erkannt, bleibt er auf dem Gerät für immer an
-  (`localStorage`), `?stift=1` schaltet nur ein. Ein Ausschalter (etwa im Menü) braucht ein Muster
-  im GUI-Handbuch.

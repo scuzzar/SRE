@@ -11640,3 +11640,23 @@ button.tile-open {
     display: none;
   }
 }
+
+/* Der Stift-Schalter im Kopf von Notiz und Deutung (2026-12-04): gedrückt gilt der Stift-Betrieb. */
+.pen-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 13px;
+  color: var(--dim);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+}
+
+.pen-toggle[aria-pressed='true'] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--ink);
+  font-weight: 700;
+}
