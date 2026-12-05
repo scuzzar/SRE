@@ -55,7 +55,7 @@ Umschalter, Reihe, großes und kleines Blatt, Würfelfenster und Hinweis).
 | Knopf „Raum“ | (View) | Öffnet die Raumkarte einer Welt, am Globus und an der Welt im Subsektor; ein Tippen auf eine Welt öffnet weiter ihren Globus (2026-11-18c) |
 | Schubkreis | (View) | Der Kreis um eine eigene Einheit, so groß wie ihr höchster Schub; jedes Tippen oder Ziehen darin setzt den Schubvektor vom Schiff zum Finger, ohne die Einheit auszuwählen (2026-11-18c) |
 | Einrasten | (View) | Der Schubvektor springt auf eine Marke am Schubkreis, wenn er ihr auf etwa 5° nahekommt: prograd, retrograd, aufs Ziel, vom Ziel weg, angleichen (2026-11-18c) |
-| Ankunftsdialog | (View; `JourneySheet`, `SystemJourneySheet`) | (2026-12-05, Vorschlag) Der Dialog, der eine Ankunft zeigt: oben *Angekommen*, darunter was bei der Ankunft wirkt **und die Begegnungsprüfung der Ankunft im selben Dialog**, eine Entscheidung, keine Dialogreihe |
+| Ankunftsdialog | (View; `JourneySheet`, `SystemJourneySheet`) | (2026-12-05) Der Dialog, der eine Ankunft zeigt: oben *Angekommen*, darunter die Begegnungsprüfung der Ankunft und erst danach, was bei der Ankunft wirkt — eine Entscheidung, keine Dialogreihe |
 | Sprungbereich | (View, aus dem Snapshot) | (2026-12-05) Auf der Sektorkarte die goldene Linie um die Felder, die das eigene Schiff von hier aus erreicht (Sprungzahl nach dem Schaden); nur der **Rand**, nicht die Fläche; die Reise mit Passagen (Sprung 2) zeichnet nichts |
 
 ---
@@ -272,22 +272,24 @@ Dialog                               Kurzdialog
   und Ankunft, dazu Schiff, Treibstoff, Kabinen und Lebenserhaltung bzw. Strecke und Kosten; Regeln
   und Formeln nur klein darunter. Ist die Gruppe unterwegs, ist die Hauptaktion **Weiterreisen**
   (darunter klein „noch 3 Tage“); ✕ schließt, weiter geht es dann unter dem Log.
-- **Ankunftsdialog** (Sprung, Reise im System; Vorschlag 2026-12-05, Owner: erst gewürfelt): Kommt
-  eine Reise an, stehen **Ankunft und die Begegnungsprüfung der Ankunft in einem Dialog**, nicht
-  hintereinander in zwei. Oben der Kopf *Angekommen: Regina* mit den Eckdaten der Reise als Kacheln
-  (Sprung, Tage, Treibstoff); **darunter zuerst die Prüfung**, wie der Dialog der Begegnungsprüfung:
-  Spalte, DMs und Zielwert mit **Würfeln** und langem Druck zum Auslassen, danach Würfel und Urteil im
-  selben Dialog, bei einer Sichtung die Antwort („Zur Raumkarte“ oder „Weiter“) hier. Erst **nach der
-  Entscheidung** steht darunter, was bei der Ankunft wirkt: Kälteschlaf mit Aufwachwurf und Lotterie,
-  Liegegebühr ab dem Ankunftstag, Einnahmen am Ziel. Unten **Weiter**, und danach kommt der Landeplatz,
-  wenn einer nötig ist. Solange die Prüfung offen ist, hat der Dialog **kein ✕** (Owner, 5. Dezember
+- **Ankunftsdialog** (Sprung, Reise im System; Vorschlag 2026-12-05, vom Owner am selben Tag
+  freigegeben): Kommt eine Reise an, stehen **Ankunft und die Begegnungsprüfung der Ankunft in einem
+  Dialog**, nicht hintereinander in zwei. Oben der Kopf *Angekommen: Regina* mit den Eckdaten der Reise
+  (Sprung, Tage, Treibstoff) und den Kabinen; **darunter zuerst die Prüfung**, wie der Dialog der
+  Begegnungsprüfung (`ShipCheckBody`): Spalte, DMs und Zielwert mit **Würfeln** und langem Druck zum
+  Auslassen, danach Würfel und Urteil im selben Dialog, bei einer Sichtung die Antwort („Zur Raumkarte“
+  oder „Weiter“) hier. Erst **nach der Entscheidung** steht darunter, was bei der Ankunft wirkt:
+  Kälteschlaf mit Aufwachwurf und Lotterie, Liegegebühr ab dem Ankunftstag, Einnahmen am Ziel.
+  Unten **Weiter**, und danach kommt der Landeplatz als eigener Dialog, wenn einer nötig ist. Solange
+  die Prüfung offen ist, hat der Dialog **kein ✕** und *Weiter* ist **vergraut** (Owner, 5. Dezember
   2026): erst der Wurf, dann ✕ und *Weiter*; ein Versehen soll den Wurf nicht kosten. Geht die App zu,
   bevor entschieden ist, gilt der Wurf als auslassen — die Reise ist angekommen, die Gruppe steht am
   Ziel, und kein Wurf steht an ihr ([`modell/schiffe.md`](modell/schiffe.md#schiffsbegegnungen-bei-abreise-und-ankunft)).
   Die Reihenfolge ist nur die **Anzeige**: Im Modell endet die Reise und wirkt die Ankunft, danach
   folgt die Prüfung; der Dialog zeigt sie umgekehrt, damit der Wurf gleich da ist (Owner, 5. Dezember
   2026). Der Grund: Bis dahin hieß der Weg *Angekommen* → Weiter → Prüfung → Weiter → Landeplatz,
-  drei Blätter für einen Schritt.
+  drei Blätter für einen Schritt. Die Prüfung der **Abreise** hängt weiterhin allein vor der Reise
+  (2026-11-22b); sie entscheidet über den Start und steht nicht in einem Dialog.
 - **Kurzdialog** (eine kurze Eingabe oder Entscheidung): kein ✕, unten **„Abbrechen“** (`ghost`) links
   und die Hauptaktion (`primary`) rechts, beide im Daumenbereich. So gebaut: Notiz und Deutung, Name
   von der Karte, Beute, Wahl der Begegnungsart, Würfelbühne beim Patron.

@@ -1,8 +1,9 @@
 import type { CSSProperties } from 'react';
-import type { SystemJourneyView } from '../../controller';
+import type { ShipCheckView, SystemJourneyView } from '../../controller';
 import { useGame } from '../game-context';
 import { haptic } from '../haptics';
 import { CloseIcon } from '../icons';
+import { ShipCheckBody } from '../space/ShipCheckDialog';
 import { JourneyTiles } from './JourneyTiles';
 
 /** Cr mit Tausenderpunkt. */
@@ -13,12 +14,16 @@ function cr(value: number): string {
 /**
  * Die Reise im System (2026-11-20d), wie der Sprung als Dialog: mit Ticket (Cr 25 je Stunde und
  * Reisendem, 1 G) oder mit dem eigenen Schiff. Entfernung, Flugzeit nach T = 2·√(D/A), Tage und
- * Preis rechnet der Controller; nach der Reise zeigt der Dialog das Ergebnis.
+ * Preis rechnet der Controller; nach der Reise zeigt der Dialog das Ergebnis, bei der Ankunft mit
+ * der Begegnungsprüfung der Ankunft im selben Dialog (2026-12-05).
  */
-export function SystemJourneySheet({ journey }: { journey: SystemJourneyView }) {
+export function SystemJourneySheet({ journey, check }: { journey: SystemJourneyView; check?: ShipCheckView | undefined }) {
   const game = useGame();
   const result = journey.result;
   const chosen = journey.options.find((o) => o.mode === journey.mode && o.craft === journey.craft);
+  // Solange die Prüfung der Ankunft offen ist, gibt es weder ✕ noch „Weiter“ (Owner, 5. Dezember 2026).
+  const arrived = result?.arrived === true;
+  const waiting = arrived && check !== undefined && check.phase === 'ready';
   return (
     <div className="modal">
       <section className="result journey-sheet" role="dialog" aria-modal="true" aria-labelledby="system-journey-title">
@@ -26,12 +31,21 @@ export function SystemJourneySheet({ journey }: { journey: SystemJourneyView }) 
           <h2 id="system-journey-title" className="journey-title">
             {result ? (result.arrived ? 'Angekommen' : 'Unterwegs') : 'Reise im System'}: {journey.fromName} → {journey.toName}
           </h2>
-          <button data-escape type="button" className="icon-button" aria-label="Schließen" onClick={() => game.closeSystemJourney()}>
-            <CloseIcon />
-          </button>
+          {!waiting && (
+            <button data-escape type="button" className="icon-button" aria-label="Schließen" onClick={() => game.closeSystemJourney()}>
+              <CloseIcon />
+            </button>
+          )}
         </div>
         {result ? (
           <>
+            {arrived && check !== undefined && (
+              <div className="journey-ship-check">
+                <span className="kicker">{check.kicker}</span>
+                <ShipCheckBody check={check} nextButton={false} />
+              </div>
+            )}
+            {arrived && check !== undefined && <h3 className="section-title">Was bei der Ankunft wirkt</h3>}
             <span className="verdict small">
               {result.from} → {result.to}
             </span>
@@ -39,7 +53,7 @@ export function SystemJourneySheet({ journey }: { journey: SystemJourneyView }) 
               {result.fromDate} → {result.toDate} · {result.flight} · {result.how}
             </p>
             {result.arrived ? (
-              <button type="button" className="primary" onClick={() => game.closeSystemJourney()}>
+              <button type="button" className="primary" disabled={waiting} onClick={() => game.closeSystemJourney()}>
                 Weiter
               </button>
             ) : (

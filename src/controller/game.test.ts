@@ -902,6 +902,40 @@ describe('Begegnung und Kampfsimulation', () => {
     expect(game.snapshot().shipCheck).toBeUndefined();
   });
 
+  it('Ankunftsdialog (2026-12-05): Die Prüfung der Ankunft steht im Dialog der Reise; erst der Wurf, dann was wirkt', async () => {
+    const random = queued();
+    const outpost = { ...regina, column: 1, row: 3, name: 'Außenposten', uwp: { ...regina.uwp, starport: 31 } };
+    const withShip = addShip(book(setHexes(createCampaign(), [regina, outpost].map(hexFromFlat)), 'income', 10_000, fixedClock()), 'S', undefined).campaign;
+    const { game } = await started(random, memoryRepository(withShip));
+    game.chooseHex(1, 1);
+    game.stayHere();
+    game.closeWorld();
+    game.chooseHex(1, 3);
+    random.queue.push(3);
+    game.openJourney();
+    game.travel();
+    // Beim Start steht die Prüfung allein da (2026-11-22b); die Reise kommt nach dem Wurf.
+    expect(game.snapshot().shipCheck).toMatchObject({ occasion: 'departure', phase: 'ready' });
+    random.queue.push(1, 1, 2, 5);
+    game.rollShipCheck();
+    game.closeShipCheck();
+    game.closeJourney();
+    // Unterwegs gibt es keine Prüfung.
+    for (let i = 0; i < 7; i++) game.travelOn();
+    expect(game.snapshot().journey?.result).toMatchObject({ arrived: true });
+    // Die Ankunft kommt mit ihrer offenen Prüfung im selben Stand: ein Dialog, kein Blatt danach.
+    expect(game.snapshot().shipCheck).toMatchObject({ occasion: 'arrival', phase: 'ready', kicker: expect.stringContaining('Ankunft in Außenposten') });
+    // Der Wurf im Ankunftsdialog (Owner, 5. Dezember 2026): Die Reise bleibt offen, bis „Weiter“ ihn fortführt.
+    random.queue.push(1, 1);
+    game.rollShipCheck();
+    expect(game.snapshot().shipCheck).toMatchObject({ occasion: 'arrival', phase: 'rolled' });
+    expect(game.snapshot().journey?.result).toMatchObject({ arrived: true });
+    game.closeJourney();
+    // Eine entschiedene Prüfung fällt mit dem Reise-Dialog; der Landeplatz kommt danach.
+    expect(game.snapshot().shipCheck).toBeUndefined();
+    expect(game.snapshot().journey).toBeUndefined();
+  });
+
   it('Reise: Ein Pirat beim Start öffnet die Raumkarte; „Springen nach …“ springt von dort mit DM +15 (2026-11-22b)', async () => {
     const random = queued();
     const outpost = { ...regina, column: 1, row: 3, name: 'Außenposten', uwp: { ...regina.uwp, starport: 31 } };

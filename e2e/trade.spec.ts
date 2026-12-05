@@ -104,8 +104,14 @@ test('Aufträge: Fracht annehmen, springen, landen – die Abrechnung kommt nach
   await expect(arrived).toBeVisible();
   // Bei der Ankunft noch keine Einnahmen.
   await expect(arrived.getByText('Einnahmen am Ziel')).toHaveCount(0);
+  // Der Ankunftsdialog (2026-12-05): die Prüfung der Ankunft steht hier im selben Blatt.
+  await expect(arrived).toContainText('Ankunft in');
+  await arrived.getByRole('button', { name: 'Abbrechen' }).hover();
+  await page.mouse.down();
+  await page.waitForTimeout(1100);
+  await page.mouse.up();
+  await expect(arrived.getByRole('button', { name: 'Abbrechen' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Weiter', exact: true }).click();
-  await skipCheck(page);
   await land(page);
   const settlement = page.getByRole('dialog', { name: 'Abrechnung in Nachbar' });
   await expect(settlement).toContainText(/Fracht \d+ t geliefert/);

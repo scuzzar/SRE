@@ -95,6 +95,11 @@ export function App() {
   if (!view.ready) return <div className="app" aria-busy="true" />;
   const closeResult = () => game.closeResult();
 
+  // Der Ankunftsdialog (2026-12-05): Die Begegnungsprüfung der Ankunft steht im Dialog der Reise selbst,
+  // nicht als Blatt darüber; die übrigen Prüfungen (Start, von Hand) bleiben ihr eigener Dialog.
+  const arrivalCheck = view.shipCheck?.occasion === 'arrival' && (view.journey !== undefined || view.systemJourney !== undefined) ? view.shipCheck : undefined;
+  const checkDialog = arrivalCheck === undefined ? view.shipCheck : undefined;
+
   // Den Sektor gibt es nicht mehr als Bereich: Er ist die Grundkarte ohne Globus. Wer dort noch steht,
   // sieht das Log.
   const screen: Screen = view.screen === 'sector' ? 'oracle' : view.screen;
@@ -269,9 +274,9 @@ export function App() {
           </section>
         </div>
       )}
-      {view.journey && <JourneySheet journey={view.journey} />}
+      {view.journey && <JourneySheet journey={view.journey} check={arrivalCheck} />}
       {view.settlement && !view.journey && !view.landing && <SettlementDialog settlement={view.settlement} />}
-      {view.systemJourney && <SystemJourneySheet journey={view.systemJourney} />}
+      {view.systemJourney && <SystemJourneySheet journey={view.systemJourney} check={arrivalCheck} />}
       {view.landing && !view.landing.picking && !view.systemJourney && !view.journey && !view.shipCheck && <LandingSheet landing={view.landing} />}
       {view.card && !view.card.forNote && <CardSheet card={view.card} />}
       {view.encounterChoice && <EncounterChoiceDialog kind={view.encounterChoice} view={view} />}
@@ -281,7 +286,7 @@ export function App() {
       ) : (
         view.result && <ResultDialog result={view.result} />
       )}
-      {view.shipCheck && <ShipCheckDialog key={`${view.shipCheck.kicker}-${view.shipCheck.phase}-${view.shipCheck.dice ? 'r' : 'n'}`} check={view.shipCheck} />}
+      {checkDialog && <ShipCheckDialog key={`${checkDialog.kicker}-${checkDialog.phase}-${checkDialog.dice ? 'r' : 'n'}`} check={checkDialog} />}
       {view.spaceVolley && <SpaceVolley key={view.spaceVolley.key} volley={view.spaceVolley} onShot={setShot} onDone={() => game.closeVolley()} />}
       <LoadingOverlay />
       <NpcRunDisc run={view.npcRun} />

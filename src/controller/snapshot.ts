@@ -1733,10 +1733,8 @@ export interface ControllerState {
   readonly space: OpenSpace | undefined;
   /** Salven, deren Würfe gerade im Vordergrund rollen (2026-11-21i): ab dieser Stelle im Log; `delay` ms warten (die Bewegung spielt erst ab). */
   readonly volley?: { readonly from: number; readonly delay: number } | undefined;
-  /** Die offene Begegnungsprüfung (2026-11-22b, `model/draft/ship-check.ts`). */
+  /** Die offene Begegnungsprüfung (2026-11-22b, `model/draft/ship-check.ts`); bei der Ankunft steht sie im Ankunftsdialog der Reise (2026-12-05). */
   readonly shipCheck?: ShipEncounterCheck | undefined;
-  /** Die Prüfung der Ankunft, die nach dem Dialog der Reise kommt (beim Start fand die Reise statt). */
-  readonly nextShipCheck?: ShipEncounterCheck | undefined;
   /**
    * Ein Ortsverweis wurde angetippt (etwa ein Ort einer Mission): Der Globus soll zu diesem Feld fliegen
    * und hineinzoomen. `n` zählt hoch, damit derselbe Ort ein zweites Mal wieder hinfliegt.
