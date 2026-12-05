@@ -281,7 +281,8 @@ Dialog                               Kurzdialog
   oder „Weiter“) hier. Erst **nach der Entscheidung** steht darunter, was bei der Ankunft wirkt:
   Kälteschlaf mit Aufwachwurf und Lotterie, Liegegebühr ab dem Ankunftstag, Einnahmen am Ziel.
   Unten **Weiter**, und danach kommt der Landeplatz als eigener Dialog, wenn einer nötig ist. Solange
-  die Prüfung offen ist, hat der Dialog **kein ✕** und *Weiter* ist **vergraut** (Owner, 5. Dezember
+  die Prüfung offen ist — auch solange zur Sichtung geantwortet werden muss —, hat der Dialog **kein ✕**
+  und *Weiter* ist **vergraut** (Owner, 5. Dezember
   2026): erst der Wurf, dann ✕ und *Weiter*; ein Versehen soll den Wurf nicht kosten. Geht die App zu,
   bevor entschieden ist, gilt der Wurf als auslassen — die Reise ist angekommen, die Gruppe steht am
   Ziel, und kein Wurf steht an ihr ([`modell/schiffe.md`](modell/schiffe.md#schiffsbegegnungen-bei-abreise-und-ankunft)).

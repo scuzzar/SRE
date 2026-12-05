@@ -21,9 +21,10 @@ export function SystemJourneySheet({ journey, check }: { journey: SystemJourneyV
   const game = useGame();
   const result = journey.result;
   const chosen = journey.options.find((o) => o.mode === journey.mode && o.craft === journey.craft);
-  // Solange die Prüfung der Ankunft offen ist, gibt es weder ✕ noch „Weiter“ (Owner, 5. Dezember 2026).
   const arrived = result?.arrived === true;
-  const waiting = arrived && check !== undefined && check.phase === 'ready';
+  // Solange die Prüfung der Ankunft offen ist, gibt es weder ✕ noch „Weiter“ (Owner, 5. Dezember
+  // 2026) — auch nicht, solange zur Sichtung geantwortet werden muss.
+  const waiting = arrived && check !== undefined && check.phase !== 'rolled';
   return (
     <div className="modal">
       <section className="result journey-sheet" role="dialog" aria-modal="true" aria-labelledby="system-journey-title">

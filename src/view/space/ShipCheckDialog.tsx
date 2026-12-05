@@ -28,8 +28,16 @@ export function ShipCheckDialog({ check }: { check: ShipCheckView }) {
  * Reise ist angekommen, und ihre Begegnungsprüfung folgt im selben Blatt, erst der Wurf und dann, was
  * bei der Ankunft wirkt (GUI-Handbuch, *Ankunftsdialog*). Mit `nextButton` fällt der Knopf nach dem
  * Wurf weg, wenn der Dialog selbst einen hat.
+ *
+ * Der Schlüssel `würfel` vs. `bereit` lässt den Wurfteil neu starten, sobald die Würfel da sind: Die
+ * Zeitleiste steht im ruhenden Zustand schon am Ende, ohne Neustart würde der Wurf direkt als Ergebnis
+ * aufschlagen (Owner, 5. Dezember 2026).
  */
 export function ShipCheckBody({ check, nextButton = true }: { readonly check: ShipCheckView; readonly nextButton?: boolean }) {
+  return <ShipCheckRoll key={check.dice ? 'wuerfel' : 'bereit'} check={check} nextButton={nextButton} />;
+}
+
+function ShipCheckRoll({ check, nextButton }: { readonly check: ShipCheckView; readonly nextButton: boolean }) {
   const game = useGame();
   const thrown = check.dice !== undefined;
   const [phase, skip] = useTimeline(thrown ? [200, THROW_MS, 250] : [0, 0, 0]);
