@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { land, openOracle, openSector } from './layout';
 
 test.use({ reducedMotion: 'reduce' });
@@ -46,10 +46,15 @@ test('Nebenwelt aus dem Unterreiter System öffnen, benennen und mit dem eigenen
     for (let i = 0; i < 30 && !(await arrived.isVisible()); i++) await travelOn.click();
   }
   await expect(arrived).toBeVisible();
+  // Der Ankunftsdialog (2026-12-05): Die Prüfung der Ankunft steht im Blatt der Reise, erst der Wurf,
+  // dann was wirkt; solange er offen ist, gibt es weder ✕ noch „Weiter“.
+  await expect(arrived).toContainText('Ankunft in Tertius');
+  await expect(arrived).toContainText(/Schiff bei \d/);
+  await expect(arrived.getByRole('button', { name: 'Weiter', exact: true })).toBeDisabled();
+  await expect(arrived.getByRole('button', { name: 'Schließen' })).toHaveCount(0);
+  await skipArrivalCheck(page, arrived);
+  await expect(arrived.getByRole('button', { name: 'Weiter', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: 'Weiter', exact: true }).click();
-  // Danach die Prüfung der Ankunft.
-  await expect(check).toContainText('Ankunft in Tertius');
-  await skipCheck(page);
   // Mit dem eigenen Schiff gelandet: Der Dialog Landeplatz bietet auch einen beliebigen Ort (2026-11-21).
   const landing = page.getByRole('dialog', { name: 'Landeplatz auf Tertius' });
   await expect(landing.getByRole('button', { name: /Anderer Ort/ })).toBeVisible();
@@ -75,4 +80,13 @@ async function skipCheck(page: Page): Promise<void> {
   await page.waitForTimeout(1100);
   await page.mouse.up();
   await expect(page.getByRole('dialog', { name: 'Schiffsbegegnung' })).toHaveCount(0);
+}
+
+/** Dasselbe im Ankunftsdialog (2026-12-05): Die Prüfung steht im Blatt der Reise, nicht darüber. */
+async function skipArrivalCheck(page: Page, dialog: Locator): Promise<void> {
+  await dialog.getByRole('button', { name: 'Abbrechen' }).hover();
+  await page.mouse.down();
+  await page.waitForTimeout(1100);
+  await page.mouse.up();
+  await expect(dialog.getByRole('button', { name: 'Abbrechen' })).toHaveCount(0);
 }

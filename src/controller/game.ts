@@ -363,7 +363,7 @@ const NPC_REPAINT_EVERY = 10;
 /** Der Schlüssel eines Deckplan-Platzes in den Marken: „Entwurf/Platz“. */
 const slotKey = (slot: { readonly design: string; readonly name: string }): string => `${slot.design}/${slot.name}`;
 
-const closedDrafts = { card: undefined, cardFor: undefined, names: undefined, task: undefined, taskPage: false, attack: undefined, wounding: undefined, combatNote: undefined, joining: [], lootOpen: undefined, butchered: undefined, patronNote: undefined, rumorNote: undefined, animalNote: undefined, legalNote: undefined, timeNote: undefined, journey: undefined, systemJourney: undefined, shipCheck: undefined, nextShipCheck: undefined, tripPlan: undefined, tripNote: undefined, encounterRoll: undefined, encounterChoice: undefined, npcJoining: undefined, npcPlacing: undefined, shopFrom: undefined, simTarget: undefined, encounterIntro: false, surpriseShown: false, moraleShown: false, shopError: undefined, shipError: undefined, deckPlans: [], opened: undefined, result: undefined, editor: undefined, missionEditor: undefined, generating: false, generationError: undefined, world: undefined, worldError: undefined, globe: undefined, globeFocus: undefined, space: undefined, selected: undefined, picking: false } as const;
+const closedDrafts = { card: undefined, cardFor: undefined, names: undefined, task: undefined, taskPage: false, attack: undefined, wounding: undefined, combatNote: undefined, joining: [], lootOpen: undefined, butchered: undefined, patronNote: undefined, rumorNote: undefined, animalNote: undefined, legalNote: undefined, timeNote: undefined, journey: undefined, systemJourney: undefined, shipCheck: undefined, tripPlan: undefined, tripNote: undefined, encounterRoll: undefined, encounterChoice: undefined, npcJoining: undefined, npcPlacing: undefined, shopFrom: undefined, simTarget: undefined, encounterIntro: false, surpriseShown: false, moraleShown: false, shopError: undefined, shipError: undefined, deckPlans: [], opened: undefined, result: undefined, editor: undefined, missionEditor: undefined, generating: false, generationError: undefined, world: undefined, worldError: undefined, globe: undefined, globeFocus: undefined, space: undefined, selected: undefined, picking: false } as const;
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -1181,7 +1181,8 @@ export class GameController {
           : entry.kind === 'systemJourney'
             ? { systemJourney: { to: entry.to, mode: entry.ship === undefined ? ('ticket' as const) : ('ship' as const), error: undefined, done: index } }
             : {};
-      this.change(day.campaign, { ...cleanup, ...dialog, nextShipCheck: check });
+      // Der Ankunftsdialog (2026-12-05): die Prüfung der Ankunft steht im Dialog der Reise selbst, nicht in einem Blatt danach.
+      this.change(day.campaign, { ...cleanup, ...dialog, shipCheck: check });
       // Ohne Landeplatz (Welt ohne Globus) kommt die Abrechnung des Handels gleich mit der Ankunft (2026-11-27).
       if (entry.kind === 'journey' && entry.ship !== undefined && !needsLanding(this.campaign)) {
         const settled = settleOnLanding(this.campaign, entry.ship, this.deps.clock);
@@ -1326,7 +1327,7 @@ export class GameController {
 
   /** Schließt den Dialog der Reise, vorher oder nach dem Ergebnis; danach kommt die Prüfung der Ankunft, falls sie wartet. */
   closeJourney(): void {
-    this.update({ journey: undefined, ...this.arrivalNext() });
+    this.update({ journey: undefined, ...this.settledArrivalCheck() });
   }
 
   /** Reise im System: mit Ticket, mit dem eigenen Schiff oder mit einem Beiboot (`craft`, 2026-11-21b). */
@@ -1357,17 +1358,21 @@ export class GameController {
     }
   }
 
-  /** Schließt den Dialog der Reise im System; danach kommt die Prüfung der Ankunft, falls sie wartet. */
+  /** Schließt den Dialog der Reise im System; die Entscheidung der Ankunft bleibt offen, bis sie gefällt ist. */
   closeSystemJourney(): void {
-    this.update({ systemJourney: undefined, ...this.arrivalNext() });
+    this.update({ systemJourney: undefined, ...this.settledArrivalCheck() });
   }
 
   // --- Schiffsbegegnungen bei Abreise und Ankunft (siehe modell/schiffe.md, 2026-11-22b) -------------
 
-  /** Die wartende Prüfung der Ankunft wird zur offenen, wenn gerade keine andere offen ist. */
-  private arrivalNext(): Partial<ControllerState> {
-    if (this.state.nextShipCheck === undefined || this.state.shipCheck !== undefined) return {};
-    return { shipCheck: this.state.nextShipCheck, nextShipCheck: undefined };
+  /**
+   * Fällt die Prüfung der Ankunft mit dem Reise-Dialog (2026-12-05), ist sie schon entschieden:
+   * gewürfelt, gesichtet oder ausgelassen. Offen bleibt sie, bis sie entschieden ist; dann steht sie
+   * weiter allein da, wenn der Reise-Dialog schon zu ist.
+   */
+  private settledArrivalCheck(): Partial<ControllerState> {
+    const check = this.state.shipCheck;
+    return check !== undefined && check.occasion === 'arrival' && check.result !== undefined ? { shipCheck: undefined } : {};
   }
 
   /** Die Prüfung der Ankunft an der Welt, an der die Gruppe jetzt ist. */
@@ -1429,10 +1434,9 @@ export class GameController {
     }
   }
 
-  /** Schließt den Dialog nach dem Ergebnis; wartet die Ankunft und ist kein Dialog der Reise offen, kommt sie. */
+  /** Schließt den Dialog nach dem Wurf; im Ankunftsdialog bleibt der Reise-Dialog offen, dort führt „Weiter“ ihn fort. */
   closeShipCheck(): void {
-    const waiting = this.state.journey === undefined && this.state.systemJourney === undefined ? this.state.nextShipCheck : undefined;
-    this.update({ shipCheck: waiting, ...(waiting ? { nextShipCheck: undefined } : {}) });
+    this.update({ shipCheck: undefined });
   }
 
   /**

@@ -8,6 +8,8 @@ export interface ShipCheckView {
   /** Was ins Kleine über den Titel kommt: Tabelle und Anlass. */
   readonly kicker: string;
   readonly title: string;
+  /** Der Anlass (2026-12-05): die Prüfung der Ankunft steht im Ankunftsdialog selbst, die anderen beiden in einem eigenen Blatt. */
+  readonly occasion: 'departure' | 'arrival' | 'manual';
   readonly column: string;
   readonly dm: number;
   /** Die DMs mit Grund, z. B. „Marinebasis +2“. */
@@ -47,6 +49,7 @@ export function shipCheckView(campaign: Campaign, check: ShipEncounterCheck): Sh
   const name = worldName(campaign.hexes, check.world);
   const dmParts = [...(column.navalBase ? ['Marinebasis +2'] : []), ...(column.scoutBase ? ['Scoutbasis +1'] : [])];
   const occasion = check.occasion === 'departure' ? `Start von ${name}` : check.occasion === 'arrival' ? `Ankunft in ${name}` : `${name}, von Hand`;
+  const kind = check.occasion ?? 'manual';
   const result = check.result;
   let text: string | undefined;
   if (result !== undefined) {
@@ -65,6 +68,7 @@ export function shipCheckView(campaign: Campaign, check: ShipEncounterCheck): Sh
   return {
     kicker: `Starship Encounter Table (SE 13) · ${occasion}`,
     title: 'Schiffsbegegnung',
+    occasion: kind,
     column: column.column,
     dm: column.dm,
     dmParts,
