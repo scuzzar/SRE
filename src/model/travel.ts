@@ -4,7 +4,7 @@ import type { Journey, LowBerth, Passenger } from './log';
 import type { Clock, Random } from './ports';
 import { itemOf, shipDesignOf } from './reference';
 import { sum, type Dice } from './rules';
-import { hexById, hexId, hexIdOfWorld, worldOf, type Hex, type World } from './sector';
+import { hexById, hexId, hexIdOfWorld, worldOf, SECTOR_COLUMNS, SECTOR_ROWS, type Hex, type World } from './sector';
 import { bookShip, bookShipIncome, fundsOf, locationOf, type Booking } from './shop';
 import { craftOf, jumpFuelOf, shipOf, without, type Ship } from './ship';
 import { portDepartureBlocker, shipDepartureBlocker, leaveShipBehind } from './landing';
@@ -50,6 +50,28 @@ export function parsecs(a: Pick<Hex, 'column' | 'row'>, b: Pick<Hex, 'column' | 
   const dq = p.q - o.q;
   const dr = p.r - o.r;
   return (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2;
+}
+
+/**
+ * Der Sprungbereich: die Felder, die das eigene Schiff von dem Feld des Aufenthaltsorts aus
+ * erreicht, also bis zur Sprungzahl nach dem Schaden (2026-12-05). Leere und nicht erzeugte Felder
+ * zählen mit; der Bereich sagt, wie weit das Schiff kommt, nicht wo es etwas gibt. Leer, wenn die
+ * Gruppe auf keiner Welt steht, kein Schiff hat, nicht springen kann (Small Craft, zerstörter
+ * Antrieb) oder nicht bei seinem Schiff ist.
+ */
+export function jumpReachOf(campaign: Campaign): ReadonlySet<string> {
+  const ship = shipOf(campaign);
+  const world = campaign.location?.world;
+  const from = ship === undefined || world === undefined ? undefined : hexById(campaign.hexes, hexIdOfWorld(world));
+  const jump = ship === undefined ? 0 : jumpAfter(ship.design, ship.damage);
+  if (!from || jump === 0 || shipDepartureBlocker(campaign, ship) !== undefined) return new Set();
+  const reach = new Set<string>();
+  for (let column = 1; column <= SECTOR_COLUMNS; column++) {
+    for (let row = 1; row <= SECTOR_ROWS; row++) {
+      if (parsecs(from, { column, row }) <= jump) reach.add(hexId(column, row));
+    }
+  }
+  return reach;
 }
 
 /** Wer reist: alle lebenden, nicht ausgeblendeten Charaktere der Kampagne. */

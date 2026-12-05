@@ -920,3 +920,11 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > heraus, gespeichert ist immer der Rest. Regeln in
 > [`karte.md`](karte.md) unter *Deutungen und Notizen*; Ausschnitt
 > [`changes/2026-12-03-notiz-per-stift.png`](../changes/2026-12-03-notiz-per-stift.png).
+
+> Am 5. Dezember 2026 freigegeben (Owner, auf den Vergleich vierer Markierungen: „ja c“), ohne
+> Änderung am Bild: **Sprungbereich auf der Sektorkarte.** Der Rand der Felder, die das eigene
+> Schiff von einem Feld aus erreicht – Sprungzahl nach dem Schaden –, steht auf der Karte als goldene
+> Linie. Gezeichnet wird der **Rand entlang der Feldkanten** (nicht die Fläche, nicht ein Sechseck
+> knapp darum, nicht in Violett), damit die Linie genau dort liegt, wo ein Feld endet. Abgeleitet:
+> nichts Neues im Bild, nichts gespeichert. Regeln in [`reise.md`](reise.md#sprungbereich); die
+> Zeichnung steht im [GUI-Handbuch](../gui-handbuch.md) unter *Sprungbereich*.
