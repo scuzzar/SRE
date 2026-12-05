@@ -280,9 +280,10 @@ Dialog                               Kurzdialog
   selben Dialog, bei einer Sichtung die Antwort („Zur Raumkarte“ oder „Weiter“) hier. Erst **nach der
   Entscheidung** steht darunter, was bei der Ankunft wirkt: Kälteschlaf mit Aufwachwurf und Lotterie,
   Liegegebühr ab dem Ankunftstag, Einnahmen am Ziel. Unten **Weiter**, und danach kommt der Landeplatz,
-  wenn einer nötig ist. Solange die Prüfung offen ist, hat der Dialog kein ✕: Geht die App zu, bevor
-  entschieden ist, gilt der Wurf als auslassen — die Reise ist angekommen, die Gruppe steht am Ziel,
-  und kein Wurf steht an ihr ([`modell/schiffe.md`](modell/schiffe.md#schiffsbegegnungen-bei-abreise-und-ankunft)).
+  wenn einer nötig ist. Solange die Prüfung offen ist, hat der Dialog **kein ✕** (Owner, 5. Dezember
+  2026): erst der Wurf, dann ✕ und *Weiter*; ein Versehen soll den Wurf nicht kosten. Geht die App zu,
+  bevor entschieden ist, gilt der Wurf als auslassen — die Reise ist angekommen, die Gruppe steht am
+  Ziel, und kein Wurf steht an ihr ([`modell/schiffe.md`](modell/schiffe.md#schiffsbegegnungen-bei-abreise-und-ankunft)).
   Die Reihenfolge ist nur die **Anzeige**: Im Modell endet die Reise und wirkt die Ankunft, danach
   folgt die Prüfung; der Dialog zeigt sie umgekehrt, damit der Wurf gleich da ist (Owner, 5. Dezember
   2026). Der Grund: Bis dahin hieß der Weg *Angekommen* → Weiter → Prüfung → Weiter → Landeplatz,
