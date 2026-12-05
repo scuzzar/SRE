@@ -10,9 +10,6 @@ Code ([AGENTS.md](AGENTS.md)). Die Regeln stehen in den Regeldokus unter [`docs/
 Aus einem Durchlauf der Demo am 29. November 2026 (Fahrt auf dem Globus, Reise im System zum Mond,
 Sprung zu einer neuen Welt). Erst abstimmen, welche Punkte in diese Version kommen.
 
-- [ ] **Kurze Reise ohne Dialogkette, Rest**: *Unterwegs* reist jetzt selbst weiter. Offen:
-  *Angekommen* und die Prüfung bei der Ankunft in einem Dialog; der Vorschlag dafür steht im
-  GUI-Handbuch unter *Ankunftsdialog* (2026-12-05) und wartet auf Freigabe.
 - [ ] **Landeplatz mit Karte**: Die besten Häfen stehen jetzt oben, der Rest eingeklappt; wo sie
   liegen, zeigt der Dialog weiter nicht. Idee: gleich auf dem Globus mit markierten Häfen wählen.
 - [ ] **Städtename unter Abzeichen**: Auf dem Globus verdecken Schiff und Hafenabzeichen den Namen
