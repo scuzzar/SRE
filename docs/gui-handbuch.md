@@ -55,6 +55,7 @@ Umschalter, Reihe, großes und kleines Blatt, Würfelfenster und Hinweis).
 | Knopf „Raum“ | (View) | Öffnet die Raumkarte einer Welt, am Globus und an der Welt im Subsektor; ein Tippen auf eine Welt öffnet weiter ihren Globus (2026-11-18c) |
 | Schubkreis | (View) | Der Kreis um eine eigene Einheit, so groß wie ihr höchster Schub; jedes Tippen oder Ziehen darin setzt den Schubvektor vom Schiff zum Finger, ohne die Einheit auszuwählen (2026-11-18c) |
 | Einrasten | (View) | Der Schubvektor springt auf eine Marke am Schubkreis, wenn er ihr auf etwa 5° nahekommt: prograd, retrograd, aufs Ziel, vom Ziel weg, angleichen (2026-11-18c) |
+| Sprungbereich | (View, aus dem Snapshot) | (2026-12-05) Auf der Sektorkarte die goldene Linie um die Felder, die das eigene Schiff von hier aus erreicht (Sprungzahl nach dem Schaden); nur der **Rand**, nicht die Fläche; die Reise mit Passagen (Sprung 2) zeichnet nichts |
 
 ---
 
@@ -124,6 +125,19 @@ Smartphone                          Desktop-Modus (ab 1024 px)
   es zur Weltkarte im Subsektor, mit „Globus erzeugen“ (QoL 2026-11-29).
 - Was man auf der Karte antippt (ein Feld, eine Welt), öffnet sich als **Feld im Ziehblatt**,
   nicht in einem eigenen Dialog. Die Karte schiebt das Angetippte über das Ziehblatt, damit es sichtbar bleibt.
+- **Sprungbereich** (2026-12-05; Regeln in [`modell/reise.md`](modell/reise.md#sprungbereich)). Hat die
+  Gruppe ein Schiff, das springen kann, steht im Subsektor eine **goldene Linie** (`--gold`,
+  durchgezogen, so dünn wie das Gitter der Felder – dicker ist sie aufdringlich, Owner 5. Dezember
+  2026) um die Felder, die das Schiff von hier aus erreicht – entlang der Kanten der
+  Felder, damit sie genau dort liegt, wo ein Feld endet. Die Fläche bleibt frei: Die Felder sind voll
+  besetzt, und ein dunkles Feld heißt auf dieser Karte „nicht erzeugt”. Zwei goldene Sechsecke, das
+  kleine *hier* und das große *so weit das Schiff kommt*, gehören zusammen. Zieht ein `jump`-Treffer
+  im Raumkampf die Sprungzahl ein, zieht die Linie ein Feld enger zusammen; steht das Schiff nicht
+  mehr an der Gruppe oder kann es nicht springen, fällt sie weg. In der Legende steht ein Satz dazu.
+  Eine **Zahl** in der Mitte fehlt absichtlich (Owner, 5. Dezember 2026): die Linie heißt *so weit*,
+  nicht *wie weit*; die Sprungzahl steht im Reisedialog, wo gerechnet wird. Sie bleibt **Gold** auch
+  daneben (Owner, 5. Dezember 2026): das gewählte Feld hebt sich in Rot und in einer anderen Form ab,
+  eine eigene Farbe für die Sprungweite braucht es nicht.
 
 ### Ziehblatt (Smartphone)
 

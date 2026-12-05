@@ -358,6 +358,7 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Kontinente- und Ozeane-Tabelle | `SurfaceRow`, `SurfaceTable` | Die beiden Tabellen des *World Builder's Handbook* (S. 70), aus denen die Land- bzw. Wassermassen kommen |
 | Würfelausdruck | `DiceExpr` | Wie viele W6 plus welcher DM, z. B. 2W6 + 1 oder 3W6 − 3; mit `less` abgezogene W6 (3D−1D) und mit `times` ein Faktor (3D×5) (2026-11-27) |
 | Reisezone | `Hex.travelZone`, `TravelZone` | Amber oder Red, von Hand gesetzt; ohne Zone ist das System grün (2026-11-27) |
+| Sprungbereich | (abgeleitet) | Die Felder des Subsektors, die das eigene Schiff von einem Feld aus erreicht: höchstens so viele Parsec wie es nach dem Schaden springt (`ShipDamage./jump`); leere und nicht erzeugte Felder zählen mit; auf der Sektorkarte als goldener Rand um sie (2026-12-05) |
 | Ware | `TradeGood` | Eine Zeile der Trade and Speculation Table (SE 22): Wurf, Name, Grundpreis, Menge, Purchase und Resale DMs je Handelscode (`TradeDm`); Stückwaren mit Tonnen je Stück (2026-11-27) |
 | Grundpreis | `TradeGood.basePrice` | Der feste Wert einer Ware je Tonne bzw. Stück; Kauf- und Verkaufspreis sind Prozente davon (2026-11-27) |
 | Actual Value Table | `ActualValue` | Prozent des Grundpreises nach dem modifizierten 2W6-Wurf (SE 22) (2026-11-27) |

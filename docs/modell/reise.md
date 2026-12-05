@@ -154,6 +154,28 @@ mit dem **eigenen Schiff** (2026-11-16d, siehe *Eigenes Schiff*), je nachdem, wa
 - Gepäckgrenzen (High 1000 kg, Middle 100 kg, Low 10 kg), Bumping der Middle Passage, Hijacking
   und Working Passage kommen später.
 
+## Sprungbereich
+
+*freigegeben am 5. Dezember 2026; Owner, 5. Dezember 2026.* Wie weit das eigene Schiff von hier
+kommt, steht auf der Karte, ohne den Reisedialog zu öffnen. **Abgeleitet:** es wird nichts
+gespeichert, das Model rechnet es aus dem, was es schon kennt.
+
+- **Was zählt:** Der **Sprungbereich** eines Feldes sind alle Felder des Subsektors, die von dort
+  höchstens so viele Parsec entfernt liegen, wie das Schiff springt: die Sprungzahl nach dem Schaden
+  (`ShipDamage./jump`, `jumpAfter`) und nicht die des Entwurfs. Zieht ein `jump`-Treffer im
+  Raumkampf die Sprungzahl um einen ein, zieht der Bereich ein Feld enger zusammen.
+- **Ab wo:** Vom Feld des **Aufenthaltsorts** der Gruppe (`Campaign.location`); dieses Feld gehört
+  selbst dazu. Ohne Aufenthaltsort, ohne Schiff oder ohne Sprungzahl – ein Small Craft, ein
+  zerstörter Antrieb – gibt es keinen Bereich. Steht das Schiff nicht bei der Gruppe (andere Welt,
+  andere Stadt, in der Umlaufbahn; `shipDepartureBlocker`), gibt es keinen Bereich von hier aus:
+  gesprungen wird nur, wenn alle bei ihm sind.
+- **Was mitzählt:** Auch leere und noch nicht erzeugte Felder. Der Bereich sagt, wie weit das
+  Schiff kommt, nicht wo es etwas gibt.
+- **Nur der Rand:** Auf der Sektorkarte gezeichnet wird der **Rand** des Bereichs, nicht seine
+  Fläche (GUI-Handbuch, *Sprungbereich*).
+- **Nicht für Passagen:** Die Reise mit Passagen bleibt bei Sprung 2 (`MAX_JUMP`) und zeichnet
+  nichts; sonst lägen zwei Ränder übereinander.
+
 ## Unterwegs
 
 *freigegeben am 22. November 2026, Kennzeichen 2026-11-22c; Owner, 22. November 2026.* Jede Reise

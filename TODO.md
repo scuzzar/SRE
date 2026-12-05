@@ -10,9 +10,6 @@ Code ([AGENTS.md](AGENTS.md)). Die Regeln stehen in den Regeldokus unter [`docs/
 Aus einem Durchlauf der Demo am 29. November 2026 (Fahrt auf dem Globus, Reise im System zum Mond,
 Sprung zu einer neuen Welt). Erst abstimmen, welche Punkte in diese Version kommen.
 
-- [ ] **Sprungweite im Subsektor zeigen**: Ob das eigene Schiff eine Welt erreicht, sagt erst der
-  ausgegraute Knopf im Reisedialog („2 Parsec sind zu weit“). Die Felder in Sprungweite des Schiffs
-  dezent markieren.
 - [ ] **Kurze Reise ohne Dialogkette, Rest**: *Unterwegs* reist jetzt selbst weiter. Offen:
   *Angekommen* und die Prüfung bei der Ankunft in einem Dialog.
 - [ ] **Landeplatz mit Karte**: Die besten Häfen stehen jetzt oben, der Rest eingeklappt; wo sie

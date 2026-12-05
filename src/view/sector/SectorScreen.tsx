@@ -8,6 +8,7 @@ import { withLoading } from '../loading';
 import { CloseIcon, DiceIcon, LocateIcon, ShipIcon } from '../icons';
 import { trayTop } from '../Tray';
 import { RollStage } from './WorldSheet';
+import { reachEdges } from './reach';
 import { worldImageUrl } from './world-icon';
 
 // Reine Darstellung: die Karte eines Subsektors wie TAS Form 6, mit den Zeichen, die in Classic
@@ -35,6 +36,29 @@ function corners(x: number, y: number): string {
       return `${(x + S * Math.cos(rad)).toFixed(1)},${(y + S * Math.sin(rad)).toFixed(1)}`;
     })
     .join(' ');
+}
+
+/**
+ * Der Sprungbereich (2026-12-05): die goldene Linie um die Felder, die das eigene Schiff von hier
+ * aus erreicht. Gezeichnet wird nur der Rand entlang der Feldkanten, nicht die Fläche; welche Felder
+ * dazu gehören, rechnet das Model (`jumpReachOf`), hier steht nur, wo die Grenze läuft.
+ */
+function ReachLines({ sector }: { sector: readonly HexView[] }) {
+  return (
+    <g className="hex-reach" aria-hidden="true">
+      {reachEdges(sector).map((edge, index) => {
+        const a = center(edge.a.column, edge.a.row);
+        const b = center(edge.b.column, edge.b.row);
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+        // Die gemeinsame Kante steht senkrecht auf der Linie der beiden Mittelpunkte, ist genau
+        // eine Feldkante lang (S) und liegt um ihre Hälfte zu beiden Seiten des Mittelpunkts.
+        const nx = -(b.y - a.y) / (Math.sqrt(3) * S);
+        const ny = (b.x - a.x) / (Math.sqrt(3) * S);
+        return <line key={index} x1={mx + nx * (S / 2)} y1={my + ny * (S / 2)} x2={mx - nx * (S / 2)} y2={my - ny * (S / 2)} />;
+      })}
+    </g>
+  );
 }
 
 /** Ein fünfzackiger Stern für die Marinebasis. */
@@ -545,13 +569,16 @@ export function SectorScreen({ view, heading = 'Subsektor', fill = false, dockTo
         <div className="sector-body">
           <ZoomableMap fill={fill} focus={fill && marked ? { id: marked.id, ...center(marked.column, marked.row) } : undefined}>
             {(pixelsPerUnit) =>
-              sector.map((hex) => <HexCell key={hex.id} hex={hex} selected={hex.id === marked?.id} disabled={rolling} detail={detailAt(pixelsPerUnit)} here={hex.id === view.location} opens={!view.picking} />)
+              <>
+                {sector.map((hex) => <HexCell key={hex.id} hex={hex} selected={hex.id === marked?.id} disabled={rolling} detail={detailAt(pixelsPerUnit)} here={hex.id === view.location} opens={!view.picking} />)}
+                <ReachLines sector={sector} />
+              </>
             }
           </ZoomableMap>
           {panel === 'legend' && (
             <div className="sector-panel" role="region" aria-label="Legende">
               <p className="sector-legend small-label">
-                Dunkle Felder sind nicht erzeugt: antippen, dann unten das Vorkommen würfeln. Helle ohne Zeichen sind leer. Eine Welt antippen zeigt ihre Werte, doppelt antippen öffnet sie. Das Bild zeigt die Welt: Größe, Atmosphäre als Leuchten, Wasser und Land, Lichter der Städte, ab TL 8 Umlaufbahnen. ★ Marinebasis, ▲ Scoutbasis, • rechts oben Gasriese.
+                Dunkle Felder sind nicht erzeugt: antippen, dann unten das Vorkommen würfeln. Helle ohne Zeichen sind leer. Eine Welt antippen zeigt ihre Werte, doppelt antippen öffnet sie. Das Bild zeigt die Welt: Größe, Atmosphäre als Leuchten, Wasser und Land, Lichter der Städte, ab TL 8 Umlaufbahnen. ★ Marinebasis, ▲ Scoutbasis, • rechts oben Gasriese. Die goldene Linie umschließt die Felder, die das eigene Schiff von hier aus erreicht.
               </p>
             </div>
           )}

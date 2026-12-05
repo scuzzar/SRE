@@ -5142,6 +5142,17 @@ button:disabled {
   stroke-width: 2.5;
 }
 
+/* Der Sprungbereich (2026-12-05): die goldene Linie um die Felder, die das eigene Schiff von hier
+   aus erreicht. Entlang der Feldkanten, durchgezogen und so dünn wie das Gitter der Felder (Owner:
+   dicker ist sie aufdringlich); sie liegt über den Zellen, damit keine Nachbarzelle sie überdeckt,
+   und fängt keine Berührungen ab. */
+.hex-reach line {
+  stroke: var(--gold);
+  stroke-width: 1;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
 /* Eine eigene Zeile über die ganze Breite, sonst landet der Hinweis in der schmalen Spalte der Basen. */
 .world-list-here {
   grid-column: 1 / -1;
