@@ -394,7 +394,7 @@ test('Raketen und Sand (2026-11-30): Rack einbauen, Munition kaufen, im Raumkamp
   await expect(card).toContainText('Vorrat: 3 Raketen, 0 Sand');
 });
 
-test('Weltkarte über der offenen Raumkarte: der Knopf „Raum" fehlt, danach steht er wieder (2026-12-07)', async ({ page }) => {
+test('Weltkarte über der offenen Raumkarte: der Knopf „Raum" fehlt, danach steht er wieder (2026-12-06)', async ({ page }) => {
   await page.goto('/');
   await openSector(page);
   await page.getByRole('group', { name: 'Karte des Subsektors' }).getByRole('button', { name: '0405, Kessra: Weltkarte öffnen' }).click();

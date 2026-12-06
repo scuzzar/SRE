@@ -8,9 +8,7 @@ Code ([AGENTS.md](AGENTS.md)). Die Regeln stehen in den Regeldokus unter [`docs/
 ## Reisen: Globus, System und Sektor im Zusammenspiel
 
 Aus einem Durchlauf der Demo am 29. November 2026 (Fahrt auf dem Globus, Reise im System zum Mond,
-Sprung zu einer neuen Welt). Erst abstimmen, welche Punkte in diese Version kommen. (Der Punkt
-*Raumkarte* ist am 7. Dezember 2026 erledigt: Über der offenen Raumkarte fehlt der Knopf *Raum* in
-der Aktionsleiste an der Welt; der Verlauf steht in Git.)
+Sprung zu einer neuen Welt). Erst abstimmen, welche Punkte in diese Version kommen.
 
 - [ ] **Eigenes Schiff oder Beiboot auf der Fahrt** (Idee, braucht das Modell): Die Fahrt über die
   Oberfläche bietet nur Fußweg und gemietete oder eigene Fahrzeuge, nicht das gelandete Schiff mit
