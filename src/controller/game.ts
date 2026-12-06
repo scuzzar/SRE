@@ -1556,10 +1556,15 @@ export class GameController {
   // --- Charakter oben und Proben ---------------------------------------------------------------
 
   showScreen(screen: Screen): void {
+    // Ein Tipp in die Navigationsleiste schließt jede offene Detailseite, damit am Platz des Bereichs
+    // der gewählte Bereich steht und nicht noch das, was dort vorher war (Owner, 8. Dezember 2026).
     // Ein angetipptes Feld des Globus oder ein gewähltes Feld des Subsektors steht an der Stelle des
     // Bereichs; ein Tipp in die Navigationsleiste lässt es los.
+    // Ebenso die offene Weltkarte im Subsektor (2026-12-08): Steht kein Globus dahinter, geht sie zu –
+    // mit offenem Globus gehört sie zu ihm und bleibt. Die Weltkarte im Blatt über dem Globus fällt mit
+    // dem Zurücksetzen von `globe` von selbst weg.
     // Ebenso der Charakter-Editor, eine Detailseite (2026-11-26): wie ✕, ohne zu speichern.
-    const released = { globe: this.state.globe && { picked: undefined }, selected: undefined, worldError: this.state.globe ? this.state.worldError : undefined, editor: undefined, taskPage: false, task: undefined };
+    const released = { globe: this.state.globe && { picked: undefined }, selected: undefined, world: this.state.globe ? this.state.world : undefined, worldError: this.state.globe ? this.state.worldError : undefined, editor: undefined, taskPage: false, task: undefined };
     // Die NSC-Liste zeigt beim Öffnen wieder nur die NSC des Aufenthaltsorts.
     // Ein Tipp in die Navigationsleiste bricht auch NSC platzieren ab und verlässt den Shop.
     // Ein Tipp in die Navigationsleiste bricht auch das Ort wählen einer Mission ab; der Editor bleibt mit seiner Eingabe.
