@@ -1103,6 +1103,25 @@ function drawMarkers(ctx: CanvasRenderingContext2D, globe: GlobeView, camera: Ca
       if (c.port === undefined || c.cell === undefined) continue;
       badge(c.cell, dx, dy, FARBTAFEL.weltHighport, c.port);
     }
+    // Der Name steht immer dabei (Owner, 6. Dezember 2026): Wer wählt, soll nicht raten müssen,
+    // welcher Buchstabe welcher Hafen ist. Er steht am Abzeichen, nicht am Ort selbst, damit er
+    // nicht mit dem Städtenamen kollidiert.
+    ctx.font = `600 ${Math.round(10 * scale)}px system-ui, sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    for (const c of globe.cities) {
+      if (c.port === undefined || c.cell === undefined) continue;
+      const p = at(c.cell);
+      if (!p) continue;
+      const x = p.x + (dx + 9) * scale;
+      const y = p.y + dy * scale;
+      ctx.lineWidth = 3 * scale;
+      ctx.strokeStyle = mitDeckkraft(FARBTAFEL.shadowSolid, 0.8);
+      ctx.strokeText(c.label, x, y);
+      ctx.fillStyle = mitDeckkraft(FARBTAFEL.weltStadttext, 0.98);
+      ctx.fillText(c.label, x, y);
+    }
   }
   // Der auf dem Globus angewählte Landeplatz (2026-12-06): ein fetter Ring um Stadt oder Feld.
   if (pick !== undefined) {

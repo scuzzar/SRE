@@ -692,6 +692,9 @@ ohne die Zeile zur Werft. Umstecken ist immer frei, auch aus dem Archiv. Ein ang
     (fetter Rand, fetter Name, `landing-picked`) — die Stadt kommt in der Liste nicht doppelt vor.
   - **Ein Klick in der Liste landet sofort**, ohne Bestätigung; ein zweiter Klick auf die pinnte Zeile
     hebt die Wahl nicht auf, es gibt auch keinen Weg zurück.
+  - **Jeder Hafen trägt auf der Kugel seinen Namen dabei** (Owner, 6. Dezember 2026): Beim Auswählen
+    rät man nicht, welcher Buchstabe welcher Hafen ist. Der Name steht am Abzeichen, nicht am Ort
+    selbst, damit er den Städtenamen nicht verdeckt.
   - **Die Reihenfolge der Liste** bleibt wie am 29.11.: Oben die Raumhäfen A–E am Boden, dann der
     Highport („Andocken · Raumhafen C“); die Landeplätze F–H stehen eingeklappt darunter
     („Weitere Landeplätze (20) ▾“). Gibt es keinen Raumhafen, stehen die ersten fünf Landeplätze da,
