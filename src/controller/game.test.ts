@@ -2125,6 +2125,24 @@ describe('Globus (Oberflächenkarte)', () => {
     expect(again.snapshot().globe).toBeUndefined();
   });
 
+  it('ein Tipp in die Navigationsleiste schließt die offene Detailseite: die Weltkarte im Subsektor geht zu, mit offenem Globus bleibt sie', async () => {
+    const { game } = await started();
+    // Die Weltkarte im Subsektor steht an der Stelle des Bereichs (Detailseite); ein Tipp in die
+    // Navigationsleiste schließt sie wie ✕ (Owner, 8. Dezember 2026: „offene Detailseiten immer zu“).
+    game.openWorld('0405');
+    expect(game.snapshot().world).toBeDefined();
+    expect(game.snapshot().globe).toBeUndefined();
+    game.showScreen('characters');
+    expect(game.snapshot()).toMatchObject({ screen: 'characters', world: undefined, globe: undefined });
+    // Mit offenem Globus gehört die Welt zu ihm: er bleibt stehen, nur das angetippte Feld geht los.
+    openWithGlobe(game, 4, 5);
+    game.pickCell(0);
+    game.showWorldCard();
+    expect(game.snapshot().worldCard).toBe(true);
+    game.showScreen('ship');
+    expect(game.snapshot()).toMatchObject({ screen: 'ship', worldCard: false, globe: { picked: undefined } });
+  });
+
   it('übersteht die Kampagnendatei und lässt sich neu würfeln', async () => {
     const { game } = await started();
     openWithGlobe(game, 4, 5);
