@@ -1824,7 +1824,8 @@ function pickedLanding(
   // Ein Feld in einer Stadt ohne Hafen ist die Stadt (so rechnet es `chooseLanding`), kein freies Feld.
   const city = map?.cities?.find((c) => c.cell === picked.cell);
   if (city) return { city: undefined, cell: picked.cell, name: city.name, kind: 'Stadt ohne Hafen' };
-  const name = (map === undefined ? undefined : cellNameOf(map, picked.cell)) ?? `Feld ${picked.cell}`;
+  // Wie das Feld auf der Karte heißt: sein Name, sonst Geländeart und Lage.
+  const name = placeWhere(campaign, { world, cell: picked.cell }) ?? `Feld ${picked.cell}`;
   return { city: undefined, cell: picked.cell, name, kind: 'freies Feld' };
 }
 
