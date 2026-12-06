@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { portKind, type LandingPickedView, type LandingView } from '../../controller';
+import type { LandingPickedView, LandingPortView, LandingView } from '../../controller';
 import { useGame } from '../game-context';
 
 /**
@@ -17,9 +17,11 @@ export function LandingPage({ landing }: { landing: LandingView }) {
   const pads = sorted.filter((p) => !p.highport && p.port > 'E');
   // Ohne Raumhafen die ersten fünf Landeplätze, der Rest eingeklappt.
   const top = spaceports.length > 0 ? spaceports : pads.slice(0, 5);
-  const folded = sorted.length > top.length;
-  const shown = folded && !more ? top : sorted;
   const picked = landing.picked;
+  // Die gewählte Stadt steht oben angepinnt; eingeklappt zählt sie nicht mit.
+  const hidden = sorted.filter((p) => !top.includes(p) && p.city !== picked?.city).length;
+  const folded = hidden > 0;
+  const shown = folded && !more ? top : sorted;
   const rest = picked === undefined ? shown : shown.filter((p) => p.city !== picked.city);
   return (
     <section className="field-card scroll landing-page" aria-label={`Landeplatz auf ${landing.name}`}>
@@ -27,7 +29,7 @@ export function LandingPage({ landing }: { landing: LandingView }) {
         <h3>Landeplatz</h3>
       </div>
       <p className="globe-sheet-sub">
-        Auf {landing.name}: Wo landet die Gruppe? {landing.free ? 'Ein Tipp auf die Kugel wählt ein Feld.' : 'Ein fremdes Schiff landet an einem Hafen.'}
+        Auf {landing.name}: Wo landet die Gruppe? {landing.free ? 'Ein Tipp auf die Kugel wählt ein Feld.' : 'Ein fremdes Schiff landet an einem Hafen: ein Tipp auf sein Abzeichen wählt ihn.'}
       </p>
       <div className="landing-ports" role="group" aria-label="Landeplätze">
         {picked !== undefined && <LandingRow picked={picked} />}
@@ -36,7 +38,7 @@ export function LandingPage({ landing }: { landing: LandingView }) {
         ))}
         {folded && (
           <button type="button" className="link-button landing-more" aria-expanded={more} onClick={() => setMore(!more)}>
-            {more ? 'Weniger zeigen ▴' : `Weitere Landeplätze (${sorted.length - top.length}) ▾`}
+            {more ? 'Weniger zeigen ▴' : `Weitere Landeplätze (${hidden}) ▾`}
           </button>
         )}
       </div>
@@ -45,7 +47,7 @@ export function LandingPage({ landing }: { landing: LandingView }) {
 }
 
 /** Eine Zeile der Liste: ein Klick auf sie landet sofort (2026-12-06). */
-function LandingRow({ port, picked }: { port?: { readonly city: number; readonly name: string; readonly port: string; readonly highport: boolean }; picked?: LandingPickedView }) {
+function LandingRow({ port, picked }: { port?: LandingPortView; picked?: LandingPickedView }) {
   const game = useGame();
   if (picked !== undefined) {
     return (
@@ -59,7 +61,7 @@ function LandingRow({ port, picked }: { port?: { readonly city: number; readonly
   return (
     <button type="button" className={p.highport || p.port <= 'E' ? 'ghost landing-port spaceport' : 'ghost landing-port'} aria-label={`${p.highport ? 'Andocken am' : 'Landen in'} ${p.name}`} onClick={() => game.landAtPort(p.city)}>
       <span className="landing-port-name">{p.name}</span>
-      <span className="landing-port-kind">{portKind(p.port, p.highport)}</span>
+      <span className="landing-port-kind">{p.kind}</span>
     </button>
   );
 }

@@ -2125,6 +2125,24 @@ describe('Globus (Oberflächenkarte)', () => {
     expect(again.snapshot().globe).toBeUndefined();
   });
 
+  it('ein Tipp in die Navigationsleiste schließt die offene Detailseite: die Weltkarte im Subsektor geht zu, mit offenem Globus bleibt sie', async () => {
+    const { game } = await started();
+    // Die Weltkarte im Subsektor steht an der Stelle des Bereichs (Detailseite); ein Tipp in die
+    // Navigationsleiste schließt sie wie ✕ (Owner, 6. Dezember 2026: „offene Detailseiten immer geschlossen“).
+    game.openWorld('0405');
+    expect(game.snapshot().world).toBeDefined();
+    expect(game.snapshot().globe).toBeUndefined();
+    game.showScreen('characters');
+    expect(game.snapshot()).toMatchObject({ screen: 'characters', world: undefined, globe: undefined });
+    // Mit offenem Globus gehört die Welt zu ihm: er bleibt stehen, nur das angetippte Feld geht los.
+    openWithGlobe(game, 4, 5);
+    game.pickCell(0);
+    game.showWorldCard();
+    expect(game.snapshot().worldCard).toBe(true);
+    game.showScreen('ship');
+    expect(game.snapshot()).toMatchObject({ screen: 'ship', worldCard: false, globe: { picked: undefined } });
+  });
+
   it('übersteht die Kampagnendatei und lässt sich neu würfeln', async () => {
     const { game } = await started();
     openWithGlobe(game, 4, 5);
@@ -2504,22 +2522,21 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
     // Der Globus steht offen, solange gewählt werden muss; ein Tipp auf ein Feld wählt es aus.
     expect(game.snapshot().globe?.id).toBe('0405');
     expect(game.snapshot().globe?.landing).toBe(true);
-    const city = new Set(game.snapshot().globe!.cities.map((c) => c.cell));
-    const cell = [...Array(200).keys()].find((i) => !city.has(i))!;
-    // Ein Tipp auf die Kugel wählt aus (siehe GlobeScreen), ein zweiter auf dasselbe Feld hebt ihn auf.
+    const cities = game.snapshot().globe!.cities;
+    const cell = [...Array(200).keys()].find((i) => !cities.some((c) => c.cell === i))!;
+    // Ein Tipp auf die Kugel wählt aus (siehe GlobeScreen), `{}` hebt die Wahl auf.
     game.pickLanding({ cell });
     expect(game.snapshot().landing?.picked).toMatchObject({ city: undefined, cell, kind: 'freies Feld' });
     game.pickLanding({});
     expect(game.snapshot().landing?.picked).toBeUndefined();
-    game.pickLanding({ city: landing.ports[0]!.city });
-    expect(game.snapshot().landing?.picked).toMatchObject({ city: landing.ports[0]!.city, cell: undefined });
-    // Ein Feld in einer Stadt gilt als ihre Stadt.
-    game.pickLanding({ cell: city.values().next().value! });
-    expect(game.snapshot().landing?.picked?.city).toBe(game.snapshot().globe!.cities.find((c) => c.cell === city.values().next().value)?.index);
+    // Ein Feld in einer Stadt mit Hafen gilt als ihre Stadt, wie beim Landen selbst.
+    const port = cities.find((c) => c.port !== undefined && c.cell !== undefined && landing.ports.some((p) => p.city === c.index))!;
+    game.pickLanding({ cell: port.cell! });
+    expect(game.snapshot().landing?.picked).toMatchObject({ city: port.index, cell: undefined, name: port.label });
     game.landHere();
     expect(game.snapshot().landing).toBeUndefined();
     expect(game.snapshot().globe?.landing).toBe(false);
-    expect(game.snapshot().globe?.partyOrbit).toBe(landing.ports[0]!.city === game.snapshot().globe?.highport?.city ? landing.ports[0]!.city : undefined);
+    expect(game.snapshot().globe).toMatchObject({ partyCell: port.cell, shipCell: port.cell });
     // Die Landeanimation spielt einmal je Landung; die Weltkarte steht unten.
     expect(game.snapshot().globe?.touchdown).toBe(1);
     expect(game.snapshot().worldCard).toBe(true);
@@ -2536,6 +2553,31 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
     expect(game.snapshot().landing).toBeUndefined();
     expect(game.snapshot().globe?.shipCell).toBe(cell);
     expect(game.snapshot().globe?.partyCell).toBe(cell);
+  });
+
+  it('Landeplatz ohne eigenes Schiff (2026-12-06): ein freies Feld lässt sich nicht wählen, nur ein Hafen', async () => {
+    const { game } = await started();
+    game.retireShip();
+    openWithGlobe(game, 4, 5);
+    const landing = game.snapshot().landing!;
+    expect(landing.ports.length).toBeGreaterThan(0);
+    expect(landing.free).toBe(false);
+    const cities = game.snapshot().globe!.cities;
+    const cell = [...Array(200).keys()].find((i) => !cities.some((c) => c.cell === i))!;
+    game.pickLanding({ cell });
+    expect(game.snapshot().landing?.picked).toBeUndefined();
+    // Ein gewählter Hafen bleibt stehen, wenn danach ein Feld angetippt wird, auf dem man nicht landen darf.
+    game.pickLanding({ city: landing.ports[0]!.city });
+    game.pickLanding({ cell });
+    expect(game.snapshot().landing?.picked).toMatchObject({ city: landing.ports[0]!.city, kind: landing.ports[0]!.kind });
+    // Eine Stadt ohne Hafen ist kein Landeplatz.
+    const noPort = cities.find((c) => c.port === undefined && c.cell !== undefined);
+    if (noPort) {
+      game.pickLanding({ city: noPort.index });
+      expect(game.snapshot().landing?.picked?.city).toBe(landing.ports[0]!.city);
+    }
+    game.landHere();
+    expect(game.snapshot().landing).toBeUndefined();
   });
 
   it('Zum Schiff (QoL 2026-11-29): Wer vom Schiff weg ist, erfährt an der Weltkarte, warum es nicht abfliegt, und kommt mit einem Tipp zurück', async () => {
@@ -2568,7 +2610,8 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
     openWithGlobe(game, 4, 5);
     const port = game.snapshot().landing!.ports.find((p) => !p.highport)!;
     game.landAtPort(port.city);
-    expect(game.snapshot().shipAway).toBeUndefined();    // Mit Ticket zu einer anderen Welt des Systems: Das Schiff bleibt auf Kessra.
+    expect(game.snapshot().shipAway).toBeUndefined();
+    // Mit Ticket zu einer anderen Welt des Systems: Das Schiff bleibt auf Kessra.
     const body = game.snapshot().world!.system!.orbits.flatMap((o) => [o.body, ...o.moons]).find((b) => b.openable && !b.main && b.label.startsWith('Welt'))!;
     game.openWorld(body.id!);
     game.openJourney();

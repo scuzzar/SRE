@@ -55,6 +55,8 @@ export function useWorldDock(
   orders: { readonly blocker: string | undefined } | undefined = undefined,
   /** Wie viele lebende NSC es gibt, und ob gerade ein Ort für eine Mission gewählt wird (2026-11-27). */
   extra: { readonly npcTotal: number; readonly missionPicking: { readonly title: string } | undefined } = { npcTotal: 0, missionPicking: undefined },
+  /** Ob die Raumkarte offen ist (2026-12-06): dann fehlt der Knopf „Raum“, man steht schon im Raum. */
+  inSpace = false,
 ): { field: ReactNode; foot: ReactNode; title: string | undefined } {
   const game = useGame();
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -155,7 +157,7 @@ export function useWorldDock(
     <MissionWorldDock world={view} title={extra.missionPicking.title} onGlobe={onGlobe} />
   ) : world.canGlobe || world.canNote ? (
     <section className="dock" aria-label="An der Welt">
-      <WorldActions world={view} here={here} travel={travel} onGlobe={onGlobe} orders={orders} npcTotal={extra.npcTotal} />
+      <WorldActions world={view} here={here} travel={travel} onGlobe={onGlobe} orders={orders} npcTotal={extra.npcTotal} inSpace={inSpace} />
     </section>
   ) : undefined;
   const foot = rollDock || actionsDock ? (
@@ -502,7 +504,7 @@ export function SystemSection({ system }: { system: SystemView }) {
  * setzen“ am Feld; ist die Gruppe schon hier, ausgegraut) und Öffnen (die Hexkarte der Welt, nicht
  * auf dem Globus selbst).
  */
-export function WorldActions({ world, here, travel, onGlobe = false, orders, npcTotal = 0 }: { world: WorldView; here: boolean; travel: { readonly blocker: string | undefined; readonly inSystem?: boolean; readonly toShip?: boolean } | undefined; onGlobe?: boolean; /** Aufträge zu dieser Welt (2026-11-27); fehlt ohne Schiff. */ orders?: { readonly blocker: string | undefined } | undefined; /** Wie viele lebende NSC es gibt (2026-11-27). */ npcTotal?: number }) {
+export function WorldActions({ world, here, travel, onGlobe = false, orders, npcTotal = 0, inSpace = false }: { world: WorldView; here: boolean; travel: { readonly blocker: string | undefined; readonly inSystem?: boolean; readonly toShip?: boolean } | undefined; onGlobe?: boolean; /** Aufträge zu dieser Welt (2026-11-27); fehlt ohne Schiff. */ orders?: { readonly blocker: string | undefined } | undefined; /** Wie viele lebende NSC es gibt (2026-11-27). */ npcTotal?: number; /** Ob die Raumkarte offen ist (2026-12-06). */ inSpace?: boolean }) {
   const game = useGame();
   // Den Globus gibt es erst auf ausdrücklichen Knopfdruck (2026-11-20d): „Globus erzeugen“, danach „Öffnen“.
   const showGlobe = !onGlobe && world.canGlobe;
@@ -576,7 +578,8 @@ export function WorldActions({ world, here, travel, onGlobe = false, orders, npc
             Globus erzeugen
           </button>
         )}
-        {world.canNote && (
+        {/* Steht die Weltkarte über der offenen Raumkarte, fehlt der Knopf: man ist schon im Raum (2026-12-06). */}
+        {world.canNote && !inSpace && (
           <button type="button" className="action note" title="Die Raumkarte um die Welt: Systemflug" onClick={() => game.openSpace()}>
             <ShipIcon />
             Raum

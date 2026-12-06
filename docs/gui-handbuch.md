@@ -26,7 +26,7 @@ Umschalter, Reihe, großes und kleines Blatt, Würfelfenster und Hinweis).
 | Grundkarte | (View) | Was auf dem Handy wie im Desktop-Modus unter allem liegt: der Globus der offenen Welt, beim Start der des Aufenthaltsorts (sobald seine Oberflächenkarte entstanden ist); mit ✕ oder ganz herausgezoomt der Subsektor, in dem ein Tippen auf eine Welt deren Globus öffnet |
 | Ziehblatt | `Tray` (Smartphone; Stufe `TrayStop`) | Das Blatt unten über der Grundkarte, wie in einer Karten-App. Es rastet beim Loslassen immer auf einer von vier **Stufen** ein: versteckt (nur der Griff, mit Abstand zum Rand; Aktionsleiste und Navigationsleiste rutschen hinaus), eingeklappt (Kopf, Aktionsleiste und Navigationsleiste, bei einem offenen Feld auch dessen Feldkopf), halb und voll; nach einem Wisch eine Stufe weiter in seine Richtung. Ziehen lässt es sich am Griff, an Aktions- und Navigationsleiste und im Inhalt nach unten, wenn der ganz oben steht. Das Gerät merkt sich die Stufe, nicht die Höhe. Von oben nach unten: Griff, der gewählte Bereich oder das angetippte Feld (dafür fährt es mindestens auf halbe Höhe, und die Karte holt das Feld über das Blatt), die Aktionsleiste, ganz unten die Navigationsleiste |
 | Desktop-Modus | (View, media query) | Das Layout ab 1024 px Bildschirmbreite: links die **Seitenspalte** mit der Navigationsleiste oben, darunter das Log; ein Bereich (oder ein angetipptes Feld) steht an der Stelle des Logs in derselben Spalte, ✕ führt zurück; unten die Aktionsleiste des Logs, auch unter Bereichen mit eigener (Schiff), nur unter dem Kampf nicht; den Rest füllt die Grundkarte. Gleiche Screens, gleiche Komponenten wie auf dem Smartphone |
-| Navigationsleiste | (View, `nav` „Bereiche“) | Die Leiste mit den fünf Bereichen, ganz unten im Ziehblatt bzw. oben in der Seitenspalte. Ein Tipp darauf öffnet den Bereich und bricht einen laufenden Ablauf ab (NSC platzieren, Ort wählen) |
+| Navigationsleiste | (View, `nav` „Bereiche“) | Die Leiste mit den fünf Bereichen, ganz unten im Ziehblatt bzw. oben in der Seitenspalte. Ein Tipp darauf öffnet den Bereich, bricht einen laufenden Ablauf ab (NSC platzieren, Ort wählen) und schließt eine offene Detailseite, wie ✕ (2026-12-06) |
 | Bereich | `Screen` | Einer der fünf Teile der App: **Log, Begegnung, Charaktere, Schiff, Missionen** (Missionen seit 2026-11-18). Begegnung und Charaktere haben Unterreiter |
 | Unterreiter | `SubTabs` | Die Wahl oben in einem Bereich, welcher Teil zu sehen ist: im Bereich Begegnung *Begegnung · Kampf*, im Bereich Charaktere *SC · Kasse · NSC*, im Bereich Schiff *Deckplan · Crew · Computer · Beiboote* (Beiboote seit 2026-11-28c), an der Weltkarte *Welt · System* |
 | Aktionsleiste | `…Dock` (`OracleDock`, `EncounterDock`, `FieldDock`) | Die drei bis fünf gleich breiten Knöpfe zum Handeln über der Navigationsleiste, im Daumenbereich. Im Log *Notiz, Tag, 2W6, Karte*, auf der Detailseite Probe *2W6, Leicht, Mittel, Schwer*, am angetippten Feld *Hierhin reisen, Gruppe setzen, NSC platzieren, Einkaufen* |
@@ -52,7 +52,7 @@ Umschalter, Reihe, großes und kleines Blatt, Würfelfenster und Hinweis).
 | Stift-Schalter | (View, `PenToggle`) | Knopf „Stift“ im Kopf von Notiz und Deutung: legt den Stift-Betrieb dauerhaft an oder aus, gleich ob ein Stift erkannt ist (2026-12-04) |
 | Schreibfläche | (View, `InkPad`) | Die linierte Fläche, auf der Notiz und Deutung per Stift geschrieben werden; schreibt nur mit der Stiftspitze, radiert mit Radierer-Ende oder Radierer-Knopf (2026-12-03) |
 | Radierer-Knopf | (View) | Kleiner Knopf rechts oben an der Schreibfläche: an, und die nächsten Züge radieren; für Stifte ohne physisches Radierer-Ende (2026-12-03) |
-| Knopf „Raum“ | (View) | Öffnet die Raumkarte einer Welt, am Globus und an der Welt im Subsektor; ein Tippen auf eine Welt öffnet weiter ihren Globus (2026-11-18c) |
+| Knopf „Raum“ | (View) | Öffnet die Raumkarte einer Welt, am Globus und an der Welt im Subsektor; ein Tippen auf eine Welt öffnet weiter ihren Globus (2026-11-18c). In der Aktionsleiste an der Welt fehlt er, solange die Raumkarte offen ist (2026-12-06) |
 | Schubkreis | (View) | Der Kreis um eine eigene Einheit, so groß wie ihr höchster Schub; jedes Tippen oder Ziehen darin setzt den Schubvektor vom Schiff zum Finger, ohne die Einheit auszuwählen (2026-11-18c) |
 | Einrasten | (View) | Der Schubvektor springt auf eine Marke am Schubkreis, wenn er ihr auf etwa 5° nahekommt: prograd, retrograd, aufs Ziel, vom Ziel weg, angleichen (2026-11-18c) |
 | Ankunftsdialog | (View; `JourneySheet`, `SystemJourneySheet`) | (2026-12-05) Der Dialog, der eine Ankunft zeigt: oben *Angekommen*, darunter die Begegnungsprüfung der Ankunft und erst danach, was bei der Ankunft wirkt — eine Entscheidung, keine Dialogreihe |
@@ -103,6 +103,8 @@ Smartphone                          Desktop-Modus (ab 1024 px)
 ### Grundkarte
 
 - Globus der offenen Welt, herausgezoomt der **Subsektor**, über den Knopf „Raum“ die **Raumkarte**.
+  Steht die Weltkarte im Ziehblatt über der offenen Raumkarte, fehlt ihr Knopf „Raum“: man ist schon
+  im Raum (2026-12-06).
 - Rechts am Globus untereinander: **Raum**, **Zur Gruppe** (blaues Fadenkreuz) und, solange das Schiff
   der Gruppe auf dieser Welt woanders steht als sie, **Zum Schiff** (gelb wie das Abzeichen des Schiffs).
   „Zum Schiff“ dreht die Karte hin, tippt das Feld des Schiffs an und plant gleich die Fahrt dorthin
@@ -166,6 +168,11 @@ Smartphone                          Desktop-Modus (ab 1024 px)
 
 - Genau fünf Bereiche: **Log, Begegnung, Charaktere, Schiff, Missionen**. Die Navigationsleiste steht
   ganz unten im Ziehblatt, im Desktop-Modus oben in der Seitenspalte.
+- Ein Tipp darauf schließt jede offene **Detailseite** am Platz des Bereichs – das angetippte Feld, die
+  offene Weltkarte im Subsektor, Charakter- und Missions-Editor, die Probe, Markt und Aufträge –, damit
+  dort steht, was man gerade gewählt hat, und nicht, was vorher offen war (Owner, 6. Dezember 2026:
+  „offene Detailseiten immer geschlossen“). Ausnahme: der Missions-Editor behält seine Eingabe, bis man
+  ihn speichert oder verwirft; er steht beim Zurückkommen in *Missionen* wieder da.
 - Etwas Neues wird kein sechster Bereich, sondern ein Teil eines bestehenden (Unterreiter) oder ein
   Dialog, den man von dort öffnet.
 
@@ -236,7 +243,8 @@ Smartphone                          Desktop-Modus (ab 1024 px)
 - Oben Titel und **✕**, unten ihre eigene Aktionsleiste mit der Handlung („Kaufen“, „Speichern“).
   Zurück geht es mit ✕ oder Esc; ein „Abbrechen“ daneben gibt es nicht. Innerhalb einer Detailseite
   führt ein Schritt zurück mit „←“ und dem Ziel („← Werft“).
-- Ein Tipp in die Navigationsleiste verlässt sie, wie ✕.
+- Ein Tipp in die Navigationsleiste verlässt sie, wie ✕; Ausnahme der Missions-Editor, der seine
+  Eingabe behält (siehe *Navigationsleiste*).
 - Ein **Editor** (Charakter, Mission) als Detailseite zieht das Ziehblatt beim Öffnen ganz hoch und
   beim Schließen zurück auf die Stufe von vorher, ebenso, solange man für ihn einen Ort auf dem
   Globus wählt; ein Feld und die Probe ziehen es nur auf halbe Höhe, damit die Karte daneben sichtbar bleibt.
@@ -687,11 +695,14 @@ ohne die Zeile zur Werft. Umstecken ist immer frei, auch aus dem Archiv. Ein ang
   muss gewählt werden; [`modell/reise.md`](modell/reise.md#reise)).
   - **Die Auswahl auf der Kugel**: Ein Tipp auf ein **Hafen-Abzeichen** (A–H wie der Highport,
     [`docs/mock/landeplatz-globus.html`](mock/landeplatz-globus.html)) wählt die Stadt; ein Tipp auf
-    ein freies Feld wählt es (mit eigenem Schiff, [`#landung`](modell/reise.md#reise)).
-    Gewählt steht es als **Abzeichen mit fettem Rand** und als **pinnte erste Zeile** der Liste
-    (fetter Rand, fetter Name, `landing-picked`) — die Stadt kommt in der Liste nicht doppelt vor.
-  - **Ein Klick in der Liste landet sofort**, ohne Bestätigung; ein zweiter Klick auf die pinnte Zeile
-    hebt die Wahl nicht auf, es gibt auch keinen Weg zurück.
+    ein freies Feld wählt es (nur mit eigenem Schiff, [`#landung`](modell/reise.md#reise)); ein
+    Feld in einer Stadt mit Hafen wählt die Stadt. Ohne eigenes Schiff bleibt ein Tipp auf ein freies
+    Feld ohne Wirkung, eine schon gewählte Stadt bleibt stehen. Gewählt steht auf der Kugel ein
+    **fetter Ring** um das Abzeichen des Hafens bzw. des Highports, beim freien Feld um das Feld, und
+    in der Liste die **pinnte erste Zeile** (fetter Rand, fetter Name, `landing-picked`) — die Stadt
+    kommt in der Liste nicht doppelt vor. Ein zweiter Tipp auf dasselbe Feld oder dieselbe Stadt
+    hebt die Wahl auf.
+  - **Ein Klick in der Liste landet sofort**, ohne Bestätigung; es gibt keinen Weg zurück.
   - **Jeder Hafen trägt auf der Kugel seinen Namen dabei** (Owner, 6. Dezember 2026): Beim Auswählen
     rät man nicht, welcher Buchstabe welcher Hafen ist. Der Name steht am Abzeichen, nicht am Ort
     selbst, damit er den Städtenamen nicht verdeckt.
@@ -699,7 +710,8 @@ ohne die Zeile zur Werft. Umstecken ist immer frei, auch aus dem Archiv. Ein ang
     Highport („Andocken · Raumhafen C“); die Landeplätze F–H stehen eingeklappt darunter
     („Weitere Landeplätze (20) ▾“). Gibt es keinen Raumhafen, stehen die ersten fünf Landeplätze da,
     der Rest eingeklappt (QoL 2026-11-29).
-  - Hat die Welt **keinen** Globus (Asteroidengürtel), bleibt es beim alten **Dialog Landeplatz**.
+  - Hat die Welt **keinen** Globus (Asteroidengürtel), gibt es nichts zu wählen: Die Gruppe ist
+    einfach auf der Welt, eine Seite oder einen Dialog Landeplatz gibt es dort nicht.
 - **Systemflug**: Der Highport kreist auf der Raumkarte als kleiner Körper auf seiner Bahn. Im Blatt
   steht der Chip **„Am … andocken“** (wie „… andocken“ bei den Beibooten), gesperrt mit Grund
   darunter („Zu weit weg: 5,6 G bis …“); läuft der Andockflug, „Andockflug zum … ✓“, ein Tipp hebt ihn auf.

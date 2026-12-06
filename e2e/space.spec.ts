@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expandTray, foeByHand, schwererLauf, openHomeGlobe, openPeople, openTab, wuerfelgleich } from './layout';
+import { expandTray, foeByHand, schwererLauf, openHomeGlobe, openPeople, openSector, openTab, wuerfelgleich } from './layout';
 
 // Jeder Test lädt die App selbst (2026-11-26): Der letzte von ihnen würfelt fest und muss die
 // Zahlenfolge setzen, bevor die App zum ersten Mal lädt.
@@ -392,4 +392,20 @@ test('Raketen und Sand (2026-11-30): Rack einbauen, Munition kaufen, im Raumkamp
   await expect(rack).toBeDisabled();
   await expect(start.getByRole('button', { name: 'Nachladen' })).toHaveCount(0);
   await expect(card).toContainText('Vorrat: 3 Raketen, 0 Sand');
+});
+
+test('Weltkarte über der offenen Raumkarte: der Knopf „Raum" fehlt, danach steht er wieder (2026-12-06)', async ({ page }) => {
+  await page.goto('/');
+  await openSector(page);
+  await page.getByRole('group', { name: 'Karte des Subsektors' }).getByRole('button', { name: '0405, Kessra: Weltkarte öffnen' }).click();
+  const actions = page.getByRole('region', { name: 'An der Welt' });
+  const raum = actions.getByRole('button', { name: 'Raum', exact: true });
+  await expect(raum).toBeVisible();
+  await raum.click();
+  // Die Weltkarte bleibt stehen; ihre Aktionsleiste bringt „Raum" nicht mehr, man ist schon im Raum.
+  await expect(page.getByRole('region', { name: 'Raumkarte · Kessra' })).toBeVisible();
+  await expect(raum).toHaveCount(0);
+  await page.getByRole('button', { name: 'Raumkarte schließen' }).first().click();
+  await expect(page.getByRole('region', { name: 'Raumkarte · Kessra' })).toHaveCount(0);
+  await expect(raum).toBeVisible();
 });

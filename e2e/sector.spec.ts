@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { schwererLauf, openOracle, openSector, openPeople, openHomeGlobe, land, rollDice } from './layout';
+import { host, openTab, schwererLauf, openOracle, openSector, openPeople, openHomeGlobe, land, rollDice } from './layout';
 
 test.use({ reducedMotion: 'reduce' });
 
@@ -256,6 +256,23 @@ test('Sektor: Eine Welt doppelt antippen öffnet sie; einmal antippen zeigt nur 
   await page.getByRole('region', { name: 'Globus · Kessra' }).getByRole('button', { name: 'Schließen', exact: true }).click();
   await kessra.dblclick();
   await expect(page.getByRole('region', { name: 'Globus · Kessra' })).toBeVisible();
+});
+
+test('Sektor: Ein Tipp in die Navigationsleiste schließt die offene Weltkarte (2026-12-06)', async ({ page }) => {
+  await page.goto('/');
+  await openSector(page);
+  const kessra = page.getByRole('group', { name: 'Karte des Subsektors' }).getByRole('button', { name: /^0405, Kessra: Weltkarte öffnen/ });
+  await kessra.click();
+  const world = page.getByRole('region', { name: 'Kessra · 0405' });
+  await expect(world).toBeVisible();
+  // Sie steht an der Stelle des Bereichs, in beiden Layouts; kein Bereich ist markiert, solange sie da ist.
+  await expect(host(page)).toContainText('Die Gruppe ist hier');
+  await expect(page.locator('.nav button[aria-current="page"]')).toHaveCount(0);
+  // Ein Tipp auf einen Reiter schließt sie wie ✕ und zeigt den Bereich.
+  await openTab(page, 'Charaktere');
+  await expect(world).toHaveCount(0);
+  await expect(page.locator('.nav button[aria-current="page"]')).toContainText('Charaktere');
+  await expect(host(page)).toContainText('Kira Vant');
 });
 
 test('Globus: aus dem Subsektor öffnen, Feld antippen, zurück zum Subsektor', async ({ page }) => {

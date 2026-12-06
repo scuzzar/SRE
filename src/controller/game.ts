@@ -3,6 +3,8 @@ import {
   openMarket as openTradeMarket,
   settleOnLanding,
   needsLanding,
+  portCities,
+  freeLanding,
   rollPurchase,
   buyGoods,
   rollSale,
@@ -1556,10 +1558,15 @@ export class GameController {
   // --- Charakter oben und Proben ---------------------------------------------------------------
 
   showScreen(screen: Screen): void {
+    // Ein Tipp in die Navigationsleiste schließt jede offene Detailseite, damit am Platz des Bereichs
+    // der gewählte Bereich steht und nicht noch das, was dort vorher war (Owner, 6. Dezember 2026).
     // Ein angetipptes Feld des Globus oder ein gewähltes Feld des Subsektors steht an der Stelle des
     // Bereichs; ein Tipp in die Navigationsleiste lässt es los.
+    // Ebenso die offene Weltkarte im Subsektor (2026-12-06): Steht kein Globus dahinter, geht sie zu –
+    // mit offenem Globus gehört sie zu ihm und bleibt. Die Weltkarte im Blatt über dem Globus fällt mit
+    // dem Zurücksetzen von `globe` von selbst weg.
     // Ebenso der Charakter-Editor, eine Detailseite (2026-11-26): wie ✕, ohne zu speichern.
-    const released = { globe: this.state.globe && { picked: undefined }, selected: undefined, worldError: this.state.globe ? this.state.worldError : undefined, editor: undefined, taskPage: false, task: undefined };
+    const released = { globe: this.state.globe && { picked: undefined }, selected: undefined, world: this.state.globe ? this.state.world : undefined, worldError: this.state.globe ? this.state.worldError : undefined, editor: undefined, taskPage: false, task: undefined };
     // Die NSC-Liste zeigt beim Öffnen wieder nur die NSC des Aufenthaltsorts.
     // Ein Tipp in die Navigationsleiste bricht auch NSC platzieren ab und verlässt den Shop.
     // Ein Tipp in die Navigationsleiste bricht auch das Ort wählen einer Mission ab; der Editor bleibt mit seiner Eingabe.
@@ -3418,11 +3425,31 @@ export class GameController {
   /**
    * Wählt den Landeplatz auf dem Globus aus (Seite Landeplatz, 2026-12-06): eine Stadt mit Hafen oder,
    * mit eigenem Schiff, ein beliebiges Feld. Er steht damit oben in der Liste; ein Klick auf eine Zeile
-   * landet sofort, ein zweiter Klick auf die Kugel wechselt die Wahl.
+   * landet sofort, ein Tipp auf einen anderen Ort wechselt die Wahl, `{}` hebt sie auf.
    */
   pickLanding(place: LandingPick): void {
     if (!needsLanding(this.campaign)) return;
-    this.update({ landingPick: place.city === undefined && place.cell === undefined ? undefined : place });
+    // Ein leerer Ort hebt die Wahl auf; ein Ort, an dem man nicht landen darf, lässt sie stehen.
+    if (place.city === undefined && place.cell === undefined) this.update({ landingPick: undefined });
+    else {
+      const to = this.landingPlace(place);
+      if (to) this.update({ landingPick: to });
+    }
+  }
+
+  /**
+   * Wohin ein Tipp auf die Kugel den Landeplatz legt, wie `chooseLanding` es rechnet: Ein Feld in einer
+   * Stadt mit Hafen ist die Stadt, ein anderes Feld geht nur, wenn ein beliebiger Ort erlaubt ist.
+   * `undefined`, wenn man dort nicht landen darf.
+   */
+  private landingPlace(place: LandingPick): LandingPick | undefined {
+    const world = worldById(this.campaign.hexes, this.campaign.location!.world);
+    const ports = portCities(world);
+    if (place.city !== undefined) return ports.some((p) => p.city === place.city) ? { city: place.city } : undefined;
+    if (place.cell === undefined) return undefined;
+    const city = world?.map?.cities?.findIndex((c) => c.cell === place.cell) ?? -1;
+    if (ports.some((p) => p.city === city)) return { city };
+    return freeLanding(this.campaign) ? { cell: place.cell } : undefined;
   }
 
   /** Landet am auf dem Globus angewählten Ort (die erste Zeile der Liste, 2026-12-06). */
@@ -3777,7 +3804,7 @@ export class GameController {
     // Jede Änderung am gespeicherten Stand setzt die Änderungszeit; daran merkt der Abgleich, dass hier etwas neu ist.
     campaign = touched(stampPlaces(this.state.campaign?.log, stampDays(this.state.campaign?.log, campaign)), this.deps.clock);
     const campaigns = this.state.campaigns.map((c) => (c.id === campaign.id ? campaign : c));
-    this.update({ ...rest, ...this.landingGlobe(campaign, this.state.campaign?.location?.world), campaigns, campaign });
+    this.update({ ...rest, ...this.landingGlobe(campaign, this.state.campaign), campaigns, campaign });
     this.persist(() => this.deps.repository.save(campaign), true);
     this.requestSync();
   }
@@ -3786,10 +3813,12 @@ export class GameController {
    * Kommt die Gruppe auf eine Welt an, auf der sie einen Landeplatz wählen muss, steht deren Globus
    * offen: Die Seite Landeplatz (2026-12-06) legt ihre Liste unter die Kugel und wählt auf ihr.
    */
-  private landingGlobe(campaign: Campaign, from: string | undefined): Partial<ControllerState> {
+  private landingGlobe(campaign: Campaign, before: Campaign | undefined): Partial<ControllerState> {
     const at = campaign.location?.world;
-    // Nur bei einer Ankunft: Sonst riss die Seite die Karte jedes Mal zurück, wenn der Owner weitersah.
-    if (at === undefined || at === from || !needsLanding(campaign)) return {};
+    // Nur wenn die Wahl gerade fällig wird (auch nach einer Landung aus dem Systemflug auf derselben
+    // Welt): Sonst riss die Seite die Karte jedes Mal zurück, wenn der Owner weitersah.
+    const due = (c: Campaign | undefined) => c !== undefined && needsLanding(c) && c.flight === undefined;
+    if (at === undefined || !due(campaign) || (due(before) && before!.location?.world === at)) return {};
     const hex = hexById(campaign.hexes, hexIdOfWorld(at));
     if (!hex || !isWorld(hex) || worldById(campaign.hexes, at)?.map === undefined) return {};
     return { world: { column: hex.column, row: hex.row, rolls: [], ...(at === hex.main ? {} : { id: at }) }, worldError: undefined, selected: undefined, globe: { picked: undefined }, globeFocus: undefined };

@@ -935,6 +935,7 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Abzeichen (A–H wie der Highport) wählt die Stadt, ein Tipp aufs Feld wählt es (mit eigenem Schiff);
 > Gewähltes steht als pinnte erste Zeile der **Liste unter dem Globus** mit fettem Rand, und ein Klick
 > auf eine Zeile landet sofort. Die Liste bleibt in ihrer Reihenfolge (Raumhäfen A–E, Highport,
-> Landeplätze F–H eingeklappt, QoL 2026-11-29). Welten **ohne** Globus behalten den Dialog.
+> Landeplätze F–H eingeklappt, QoL 2026-11-29). Welten **ohne** Globus haben weiter keinen
+> Landeplatz (der Dialog *Landeplatz* entfällt ganz).
 > Regeln unverändert in [`reise.md`](reise.md#reise); die Zeichnung steht im
 > [GUI-Handbuch](../gui-handbuch.md) unter *Seite Landeplatz*.

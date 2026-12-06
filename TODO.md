@@ -10,7 +10,9 @@ Code ([AGENTS.md](AGENTS.md)). Die Regeln stehen in den Regeldokus unter [`docs/
 Aus einem Durchlauf der Demo am 29. November 2026 (Fahrt auf dem Globus, Reise im System zum Mond,
 Sprung zu einer neuen Welt). Erst abstimmen, welche Punkte in diese Version kommen.
 
-- [ ] **Raumkarte**: Dort steht *Raum* weiter in der Aktionsleiste, obwohl man schon im Raum ist.
+- [ ] **Städtename unter Abzeichen**: Auf dem Globus verdecken Schiff und Hafenabzeichen den Namen
+  der Stadt, in der die Gruppe steht („hantal Point“). (Die Hafennamen beim Landeplatz stehen seit
+  dem 6. Dezember am Abzeichen; in der normalen Ansicht ist das noch offen.)
 - [ ] **Eigenes Schiff oder Beiboot auf der Fahrt** (Idee, braucht das Modell): Die Fahrt über die
   Oberfläche bietet nur Fußweg und gemietete oder eigene Fahrzeuge, nicht das gelandete Schiff mit
   Stromlinienform oder ein Beiboot.

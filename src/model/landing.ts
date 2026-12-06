@@ -38,12 +38,6 @@ export function cameByShip(campaign: Campaign): boolean {
   return arrivedVessel(campaign) !== undefined;
 }
 
-/** Wie der Hafen einer Stadt heißt: A–E ein Starport, F–H ein Spaceport; am Hochport dockt man an. */
-export function portKind(port: string, highport: boolean): string {
-  if (highport) return `Andocken · Raumhafen ${port}`;
-  return port <= 'E' ? `Raumhafen ${port}` : `Landeplatz ${port}`;
-}
-
 /** Muss die Gruppe einen Landeplatz wählen? Auf einer Welt mit Globus, ohne Feld und ohne Stadt. */
 export function needsLanding(campaign: Campaign): boolean {
   const at = campaign.location;
@@ -51,7 +45,7 @@ export function needsLanding(campaign: Campaign): boolean {
   return worldById(campaign.hexes, at.world)?.map !== undefined;
 }
 
-/** Darf der Dialog „Anderer Ort“ anbieten? Mit eigenem Schiff, oder wenn die Welt keine Stadt mit Hafen hat. */
+/** Darf die Gruppe an einem beliebigen Ort landen? Mit eigenem Schiff, oder wenn die Welt keine Stadt mit Hafen hat. */
 export function freeLanding(campaign: Campaign): boolean {
   const at = campaign.location?.world;
   return at !== undefined && (cameByShip(campaign) || portCities(worldById(campaign.hexes, at)).length === 0);
