@@ -2128,7 +2128,7 @@ describe('Globus (Oberflächenkarte)', () => {
   it('ein Tipp in die Navigationsleiste schließt die offene Detailseite: die Weltkarte im Subsektor geht zu, mit offenem Globus bleibt sie', async () => {
     const { game } = await started();
     // Die Weltkarte im Subsektor steht an der Stelle des Bereichs (Detailseite); ein Tipp in die
-    // Navigationsleiste schließt sie wie ✕ (Owner, 8. Dezember 2026: „offene Detailseiten immer zu“).
+    // Navigationsleiste schließt sie wie ✕ (Owner, 6. Dezember 2026: „offene Detailseiten immer geschlossen“).
     game.openWorld('0405');
     expect(game.snapshot().world).toBeDefined();
     expect(game.snapshot().globe).toBeUndefined();

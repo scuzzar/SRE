@@ -258,7 +258,7 @@ test('Sektor: Eine Welt doppelt antippen öffnet sie; einmal antippen zeigt nur 
   await expect(page.getByRole('region', { name: 'Globus · Kessra' })).toBeVisible();
 });
 
-test('Sektor: Ein Tipp in die Navigationsleiste schließt die offene Weltkarte (2026-12-08)', async ({ page }) => {
+test('Sektor: Ein Tipp in die Navigationsleiste schließt die offene Weltkarte (2026-12-06)', async ({ page }) => {
   await page.goto('/');
   await openSector(page);
   const kessra = page.getByRole('group', { name: 'Karte des Subsektors' }).getByRole('button', { name: /^0405, Kessra: Weltkarte öffnen/ });

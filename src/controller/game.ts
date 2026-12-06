@@ -1559,10 +1559,10 @@ export class GameController {
 
   showScreen(screen: Screen): void {
     // Ein Tipp in die Navigationsleiste schließt jede offene Detailseite, damit am Platz des Bereichs
-    // der gewählte Bereich steht und nicht noch das, was dort vorher war (Owner, 8. Dezember 2026).
+    // der gewählte Bereich steht und nicht noch das, was dort vorher war (Owner, 6. Dezember 2026).
     // Ein angetipptes Feld des Globus oder ein gewähltes Feld des Subsektors steht an der Stelle des
     // Bereichs; ein Tipp in die Navigationsleiste lässt es los.
-    // Ebenso die offene Weltkarte im Subsektor (2026-12-08): Steht kein Globus dahinter, geht sie zu –
+    // Ebenso die offene Weltkarte im Subsektor (2026-12-06): Steht kein Globus dahinter, geht sie zu –
     // mit offenem Globus gehört sie zu ihm und bleibt. Die Weltkarte im Blatt über dem Globus fällt mit
     // dem Zurücksetzen von `globe` von selbst weg.
     // Ebenso der Charakter-Editor, eine Detailseite (2026-11-26): wie ✕, ohne zu speichern.
