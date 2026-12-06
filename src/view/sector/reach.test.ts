@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { HexView } from '../../controller';
+import { S, center, sharedEdge } from './hex-geometry';
 import { neighbours, reachEdges, type Field } from './reach';
 
 /** Ein Feld der Karte, wie die Zeichnung es bekommt. */
@@ -59,15 +60,31 @@ describe('Nachbarn der Karte', () => {
     expect(neighbours({ column: 8, row: 10 })).toHaveLength(6);
   });
 
-  it('liegt an den Mittelpunkten der Karte: jeder Nachbar ist 69 weit weg', () => {
-    // Nachbarn sind die Felder, deren Mittelpunkte √3 · S (= 69,3) weit auseinander liegen; die
-    // Mittelpunkte rechnet die Karte selbst (S = 40, H = √3/2 · S, gerade Spalten H tiefer).
-    const mitte = (column: number, row: number) => ({ x: 42 + 60 * (column - 1), y: 36.6 + 69.3 * (row - 1) + (column % 2 === 0 ? 34.6 : 0) });
+  it('liegt an den Mittelpunkten der Karte: jeder Nachbar ist √3 · S weit weg', () => {
+    // Nachbarn sind die Felder, deren Mittelpunkte auf der Karte (`center`) √3 · S auseinander liegen.
     for (const [column, row] of [[1, 1], [2, 3], [4, 5], [7, 8], [8, 10]] as const) {
-      const own = mitte(column, row);
+      const own = center(column, row);
       for (const next of neighbours({ column, row })) {
-        const spot = mitte(next.column, next.row);
-        expect(Math.hypot(spot.x - own.x, spot.y - own.y)).toBeCloseTo(69.3, 0);
+        const spot = center(next.column, next.row);
+        expect(Math.hypot(spot.x - own.x, spot.y - own.y)).toBeCloseTo(Math.sqrt(3) * S, 6);
+      }
+    }
+  });
+
+  it('zeichnet die gemeinsame Kante genau auf zwei Ecken beider Felder', () => {
+    // Die Ecken eines Feldes mit flacher Oberkante, wie die Karte sie zeichnet.
+    const ecken = (column: number, row: number) => {
+      const { x, y } = center(column, row);
+      return [0, 60, 120, 180, 240, 300].map((deg) => ({ x: x + S * Math.cos((deg * Math.PI) / 180), y: y + S * Math.sin((deg * Math.PI) / 180) }));
+    };
+    const trifft = (punkt: { x: number; y: number }, felder: readonly { x: number; y: number }[]) => felder.some((e) => Math.hypot(e.x - punkt.x, e.y - punkt.y) < 1e-6);
+    for (const [column, row] of [[1, 1], [2, 3], [4, 5], [8, 10]] as const) {
+      for (const next of neighbours({ column, row })) {
+        const { x1, y1, x2, y2 } = sharedEdge({ column, row }, next);
+        for (const punkt of [{ x: x1, y: y1 }, { x: x2, y: y2 }]) {
+          expect(trifft(punkt, ecken(column, row))).toBe(true);
+          expect(trifft(punkt, ecken(next.column, next.row))).toBe(true);
+        }
       }
     }
   });

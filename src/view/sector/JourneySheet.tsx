@@ -43,15 +43,21 @@ export function JourneySheet({ journey, check }: { journey: JourneyView; check?:
         </div>
         {result ? (
           <>
-            {arrived && check !== undefined && (
-              <div className="journey-ship-check">
-                <span className="kicker">{check.kicker}</span>
-                <ShipCheckBody check={check} nextButton={false} />
-              </div>
+            {arrived && check !== undefined ? (
+              <>
+                <JourneyBody item={result} part="facts" />
+                <div className="journey-ship-check">
+                  <span className="kicker">{check.kicker}</span>
+                  <ShipCheckBody check={check} nextButton={false} />
+                </div>
+                {/* Erst nach der Entscheidung steht da, was bei der Ankunft wirkt (GUI-Handbuch, *Ankunftsdialog*). */}
+                {!waiting && <h3 className="section-title">Was bei der Ankunft wirkt</h3>}
+                {!waiting && <JourneyBody item={result} part="effects" />}
+              </>
+            ) : (
+              <JourneyBody item={result} />
             )}
-            {arrived && check !== undefined && <h3 className="section-title">Was bei der Ankunft wirkt</h3>}
-            <JourneyBody item={result} />
-            {journey.income && (
+            {journey.income && !waiting && (
               <section className="trade-income" aria-label="Einnahmen am Ziel">
                 <h3 className="section-title">Einnahmen am Ziel</h3>
                 <ul className="trade-list">

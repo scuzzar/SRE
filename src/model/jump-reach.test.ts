@@ -34,19 +34,19 @@ describe('Sprungbereich (2026-12-05)', () => {
 
   it('zieht mit dem Schaden zusammen: ein Treffer auf den Jump nimmt ihn, ein kritischer alles', () => {
     const scout = entwurf(demo(), 'S');
-    expect(jumpReachOf(schaden(scout, ['jump']))).toHaveLength(0);
-    expect(jumpReachOf(schaden(scout, ['criticalJump']))).toHaveLength(0);
+    expect(jumpReachOf(schaden(scout, ['jump'])).size).toBe(0);
+    expect(jumpReachOf(schaden(scout, ['criticalJump'])).size).toBe(0);
     // Ein Treffer woanders hin lässt den Bereich in Ruhe.
-    expect(jumpReachOf(schaden(scout, ['hull']))).toHaveLength(19);
+    expect(jumpReachOf(schaden(scout, ['hull'])).size).toBe(19);
   });
 
   it('bleibt leer ohne Aufenthaltsort, ohne Schiff und wenn die Gruppe nicht bei ihm ist', () => {
     const c = demo();
-    expect(jumpReachOf(setLocation(c, undefined))).toHaveLength(0);
-    expect(jumpReachOf({ ...c, ships: [] })).toHaveLength(0);
+    expect(jumpReachOf(setLocation(c, undefined)).size).toBe(0);
+    expect(jumpReachOf({ ...c, ships: [] }).size).toBe(0);
     // Das Schiff steht auf einer anderen Welt: von hier aus kann die Gruppe nicht springen.
     const fern = { ...c, ships: c.ships.map((ship) => ({ ...ship, place: { world: '0101-1' } })) };
-    expect(jumpReachOf(fern)).toHaveLength(0);
+    expect(jumpReachOf(fern).size).toBe(0);
   });
 
   it('legt auch leere und nicht erzeugte Felder hinein: die Entfernung entscheidet, nicht die Welten', () => {

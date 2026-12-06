@@ -1,9 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { land, openOracle, openSector } from './layout';
+import { land, openOracle, openSector, wuerfelgleich } from './layout';
 
 // Ohne `reducedMotion` läuft dieser Test: Er prüft gerade die Würfelanimation (2026-12-05).
 test('Ankunftsdialog: Der Wurf rollt, er springt nicht direkt zum Ergebnis (2026-12-05)', async ({ page }) => {
   test.setTimeout(120_000);
+  // Dieselben Würfe in jedem Lauf; mit Anfang 1 kommt bei der Ankunft kein Pirat, der das Blatt der Reise beendet.
+  await wuerfelgleich(page, 1);
   await page.goto('/');
   await openSector(page);
   const kessraHex = page.getByRole('group', { name: 'Karte des Subsektors' }).getByRole('button', { name: /^0405, Kessra: Weltkarte öffnen/ });
@@ -35,9 +37,7 @@ test('Ankunftsdialog: Der Wurf rollt, er springt nicht direkt zum Ergebnis (2026
   // Die Prüfung der Ankunft steht im Blatt der Reise (2026-12-05); ihr Wurf rollt hier hindurch.
   await expect(arrived.getByRole('button', { name: 'Würfeln' })).toBeVisible();
   await arrived.getByRole('button', { name: 'Würfeln' }).click();
-  // Ein Pirat kann auftauchen: Dann fährt die Raumkarte die Begegnung fort und das Blatt der Reise ist
-  // vorbei. Dann gibt es hier nichts zu prüfen.
-  if (!(await arrived.isVisible())) return;
+  await expect(arrived).toBeVisible();
   // Erst die Würfel, dann das Urteil: Der Wurf steht nicht schon am Ergebnis (Zeitleiste neu gestartet).
   await expect(arrived.locator('.dice-stage')).toBeVisible();
   await expect(arrived.locator('.surprise-verdict')).toHaveText('');

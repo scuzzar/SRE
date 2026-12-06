@@ -8,25 +8,17 @@ import { withLoading } from '../loading';
 import { CloseIcon, DiceIcon, LocateIcon, ShipIcon } from '../icons';
 import { trayTop } from '../Tray';
 import { RollStage } from './WorldSheet';
+import { H, PAD, S, center, sharedEdge } from './hex-geometry';
 import { reachEdges } from './reach';
 import { worldImageUrl } from './world-icon';
 
 // Reine Darstellung: die Karte eines Subsektors wie TAS Form 6, mit den Zeichen, die in Classic
 // Traveller üblich sind. Welche Felder es gibt und was in ihnen steht, kommt aus dem Snapshot.
 
-/** Abstand von der Mitte eines Feldes zu seinen Ecken, in Einheiten der Zeichnung. */
-const S = 40;
-const H = (Math.sqrt(3) / 2) * S;
-const PAD = 2;
 const COLUMNS = 8;
 const ROWS = 10;
 const WIDTH = 1.5 * S * (COLUMNS - 1) + 2 * S + 2 * PAD;
 const HEIGHT = 2 * H * ROWS + H + 2 * PAD;
-
-/** Die Mitte eines Feldes: Spalten mit gerader Nummer liegen eine halbe Zeile tiefer. */
-function center(column: number, row: number): { x: number; y: number } {
-  return { x: PAD + S + 1.5 * S * (column - 1), y: PAD + H + 2 * H * (row - 1) + (column % 2 === 0 ? H : 0) };
-}
 
 /** Die Ecken eines Feldes mit flacher Oberkante. */
 function corners(x: number, y: number): string {
@@ -47,15 +39,8 @@ function ReachLines({ sector }: { sector: readonly HexView[] }) {
   return (
     <g className="hex-reach" aria-hidden="true">
       {reachEdges(sector).map((edge, index) => {
-        const a = center(edge.a.column, edge.a.row);
-        const b = center(edge.b.column, edge.b.row);
-        const mx = (a.x + b.x) / 2;
-        const my = (a.y + b.y) / 2;
-        // Die gemeinsame Kante steht senkrecht auf der Linie der beiden Mittelpunkte, ist genau
-        // eine Feldkante lang (S) und liegt um ihre Hälfte zu beiden Seiten des Mittelpunkts.
-        const nx = -(b.y - a.y) / (Math.sqrt(3) * S);
-        const ny = (b.x - a.x) / (Math.sqrt(3) * S);
-        return <line key={index} x1={mx + nx * (S / 2)} y1={my + ny * (S / 2)} x2={mx - nx * (S / 2)} y2={my - ny * (S / 2)} />;
+        const { x1, y1, x2, y2 } = sharedEdge(edge.a, edge.b);
+        return <line key={index} x1={x1} y1={y1} x2={x2} y2={y2} />;
       })}
     </g>
   );

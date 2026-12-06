@@ -40,19 +40,20 @@ export function SystemJourneySheet({ journey, check }: { journey: SystemJourneyV
         </div>
         {result ? (
           <>
-            {arrived && check !== undefined && (
-              <div className="journey-ship-check">
-                <span className="kicker">{check.kicker}</span>
-                <ShipCheckBody check={check} nextButton={false} />
-              </div>
-            )}
-            {arrived && check !== undefined && <h3 className="section-title">Was bei der Ankunft wirkt</h3>}
             <span className="verdict small">
               {result.from} → {result.to}
             </span>
             <p className="journey-facts">
               {result.fromDate} → {result.toDate} · {result.flight} · {result.how}
             </p>
+            {/* Unter den Eckdaten die Prüfung der Ankunft (GUI-Handbuch, *Ankunftsdialog*); was bei einer
+                Ankunft im System wirkt, steht nicht im Dialog, deshalb folgt hier nichts mehr. */}
+            {arrived && check !== undefined && (
+              <div className="journey-ship-check">
+                <span className="kicker">{check.kicker}</span>
+                <ShipCheckBody check={check} nextButton={false} />
+              </div>
+            )}
             {result.arrived ? (
               <button type="button" className="primary" disabled={waiting} onClick={() => game.closeSystemJourney()}>
                 Weiter
