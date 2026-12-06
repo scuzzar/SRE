@@ -340,7 +340,7 @@ import {
   type CheckStep,
   type ShipEncounterCheck,
 } from '../model/draft';
-import { buildSnapshot, openWorldId, type ControllerState, type OpenWorld, type Screen, type Snapshot, type SyncView } from './snapshot';
+import { buildSnapshot, openWorldId, type ControllerState, type LandingPick, type OpenWorld, type Screen, type Snapshot, type SyncView } from './snapshot';
 import { spaceChoices, targetIndex, type OpenSpace } from './space-view';
 import type { JourneyMode } from './time-view';
 
@@ -3382,7 +3382,7 @@ export class GameController {
   /** Tippt ein Oberflächenfeld auf dem Globus an (oder hebt die Wahl auf). */
   // --- Landeplatz (2026-11-21) ----------------------------------------------------------------
 
-  /** Landet in einer Stadt mit Hafen (aus dem Dialog Landeplatz). */
+  /** Landet in einer Stadt mit Hafen (Seite Landeplatz, 2026-12-06: ein Klick in der Liste genügt). */
   landAtPort(city: number): void {
     const before = this.campaign.bookings.length;
     this.change(landAt(this.campaign, { city }, this.deps.clock), { landingPick: undefined, notice: undefined });
@@ -3415,34 +3415,29 @@ export class GameController {
     this.update({ globe: { picked: undefined, card: true }, touchdown: (this.state.touchdown ?? 0) + 1 });
   }
 
-  /** „Anderer Ort“: Der Globus der Welt geht auf; dort tippt man ein Feld an und landet mit „Hier landen“. */
-  startFreeLanding(): void {
-    const at = this.campaign.location?.world;
-    if (at === undefined) return;
-    const hex = hexById(this.campaign.hexes, hexIdOfWorld(at));
-    if (!hex) return;
-    this.openGlobeAt(hex.column, hex.row, at);
-    this.update({ landingPick: true });
+  /**
+   * Wählt den Landeplatz auf dem Globus aus (Seite Landeplatz, 2026-12-06): eine Stadt mit Hafen oder,
+   * mit eigenem Schiff, ein beliebiges Feld. Er steht damit oben in der Liste; ein Klick auf eine Zeile
+   * landet sofort, ein zweiter Klick auf die Kugel wechselt die Wahl.
+   */
+  pickLanding(place: LandingPick): void {
+    if (!needsLanding(this.campaign)) return;
+    this.update({ landingPick: place.city === undefined && place.cell === undefined ? undefined : place });
   }
 
-  /** Landet auf dem angetippten Feld des Globus (nach „Anderer Ort“). */
+  /** Landet am auf dem Globus angewählten Ort (die erste Zeile der Liste, 2026-12-06). */
   landHere(): void {
-    const cell = this.state.globe?.picked;
-    if (cell === undefined) return;
+    const pick = this.state.landingPick;
+    if (!pick || (pick.city === undefined && pick.cell === undefined)) return;
     try {
       const before = this.campaign.bookings.length;
-      this.change(landAt(this.campaign, { cell }, this.deps.clock), { landingPick: undefined, globe: { picked: undefined, card: true } });
+      this.change(landAt(this.campaign, pick.city === undefined ? { cell: pick.cell! } : { city: pick.city }, this.deps.clock), { landingPick: undefined, globe: { picked: undefined, card: true } });
       this.showTouchdown();
       this.showSettlement(before);
     } catch (error) {
       if (!(error instanceof DomainError)) throw error;
       this.update({ worldError: error.message });
     }
-  }
-
-  /** Zurück zum Dialog Landeplatz, ohne auf dem Globus zu landen. */
-  cancelFreeLanding(): void {
-    this.update({ landingPick: undefined });
   }
 
   /** Auf dem Globus: die Weltkarte im Blatt zeigen (ein Tipp auf den Namen oben), wie im Subsektor; noch einmal schließt sie. */
@@ -3782,9 +3777,22 @@ export class GameController {
     // Jede Änderung am gespeicherten Stand setzt die Änderungszeit; daran merkt der Abgleich, dass hier etwas neu ist.
     campaign = touched(stampPlaces(this.state.campaign?.log, stampDays(this.state.campaign?.log, campaign)), this.deps.clock);
     const campaigns = this.state.campaigns.map((c) => (c.id === campaign.id ? campaign : c));
-    this.update({ ...rest, campaigns, campaign });
+    this.update({ ...rest, ...this.landingGlobe(campaign, this.state.campaign?.location?.world), campaigns, campaign });
     this.persist(() => this.deps.repository.save(campaign), true);
     this.requestSync();
+  }
+
+  /**
+   * Kommt die Gruppe auf eine Welt an, auf der sie einen Landeplatz wählen muss, steht deren Globus
+   * offen: Die Seite Landeplatz (2026-12-06) legt ihre Liste unter die Kugel und wählt auf ihr.
+   */
+  private landingGlobe(campaign: Campaign, from: string | undefined): Partial<ControllerState> {
+    const at = campaign.location?.world;
+    // Nur bei einer Ankunft: Sonst riss die Seite die Karte jedes Mal zurück, wenn der Owner weitersah.
+    if (at === undefined || at === from || !needsLanding(campaign)) return {};
+    const hex = hexById(campaign.hexes, hexIdOfWorld(at));
+    if (!hex || !isWorld(hex) || worldById(campaign.hexes, at)?.map === undefined) return {};
+    return { world: { column: hex.column, row: hex.row, rolls: [], ...(at === hex.main ? {} : { id: at }) }, worldError: undefined, selected: undefined, globe: { picked: undefined }, globeFocus: undefined };
   }
 
   /**

@@ -11631,6 +11631,19 @@ button.tile-open {
   padding: 6px 4px;
   font-size: 13px;
 }
+/* Seite Landeplatz (2026-12-06): unter dem Globus, ein Klick auf eine Zeile landet sofort. */
+.landing-page .globe-sheet-sub {
+  margin-bottom: 6px;
+}
+/* Was auf dem Globus angewählt ist: erste Zeile, fetter Rand in der Farbe des eigenen Zeichens. */
+.landing-port.landing-picked {
+  border: 2px solid var(--accent-text);
+  background: var(--surface-raised);
+}
+.landing-port.landing-picked .landing-port-name {
+  font-weight: 700;
+  color: var(--text);
+}
 /* Wie weit das Feld von der Gruppe ist (QoL 2026-11-29), in der Farbe der Gruppe. */
 .globe-sheet-sub.globe-distance {
   margin-top: -2px;

@@ -38,6 +38,12 @@ export function cameByShip(campaign: Campaign): boolean {
   return arrivedVessel(campaign) !== undefined;
 }
 
+/** Wie der Hafen einer Stadt heißt: A–E ein Starport, F–H ein Spaceport; am Hochport dockt man an. */
+export function portKind(port: string, highport: boolean): string {
+  if (highport) return `Andocken · Raumhafen ${port}`;
+  return port <= 'E' ? `Raumhafen ${port}` : `Landeplatz ${port}`;
+}
+
 /** Muss die Gruppe einen Landeplatz wählen? Auf einer Welt mit Globus, ohne Feld und ohne Stadt. */
 export function needsLanding(campaign: Campaign): boolean {
   const at = campaign.location;

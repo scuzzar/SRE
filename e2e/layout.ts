@@ -139,31 +139,36 @@ export async function openHomeGlobe(page: Page) {
   else await landAtFirstPort(page);
 }
 
-/** Fragt die App nach dem Landeplatz (2026-11-21), landet die Gruppe am ersten Hafen. */
+/** Landet die Gruppe, steht die Seite Landeplatz da (2026-11-21, auf dem Globus seit 2026-12-06). */
 export async function landAtFirstPort(page: Page) {
-  const dialog = page.getByRole('dialog', { name: /^Landeplatz auf / });
-  if (await dialog.isVisible()) await land(page);
+  const landing = landingSheet(page);
+  if (await landing.isVisible()) await land(page);
+}
+
+/** Die Seite Landeplatz (2026-12-06): das Blatt unter dem Globus, im Ziehblatt. */
+export function landingSheet(page: Page) {
+  return page.getByRole('region', { name: /^Landeplatz auf / });
 }
 
 /**
- * Wartet auf den Dialog Landeplatz (2026-11-21) und landet am ersten Hafen; hat die Welt keinen, an
- * einem beliebigen Ort (Mitte des Globus, „Hier landen“).
+ * Landet über die Seite Landeplatz: ein Klick auf eine Zeile genügt. Hat die Welt keinen Hafen, tippt
+ * man zuerst ein Feld auf dem Globus an; es steht dann als erste Zeile mit fettem Rand da.
  */
 export async function land(page: Page) {
-  const dialog = page.getByRole('dialog', { name: /^Landeplatz auf / });
-  await dialog.waitFor();
-  const ports = dialog.getByRole('group', { name: 'Häfen' }).getByRole('button');
-  if ((await ports.count()) > 0) {
-    await ports.first().click();
+  const landing = landingSheet(page);
+  await expect(landing).toBeVisible();
+  const rows = landing.getByRole('button');
+  if ((await rows.count()) > 0) {
+    await rows.first().click();
   } else {
-    await dialog.getByRole('button', { name: /Anderer Ort/ }).click();
-    await page.locator('.loading-overlay').waitFor({ state: 'detached', timeout: 30_000 });
     const canvas = page.locator('.globe-full').getByRole('img', { name: /^Globus von / });
     const box = (await canvas.boundingBox())!;
     await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
-    await page.getByRole('region', { name: 'Landeplatz' }).getByRole('button', { name: 'Hier landen' }).click();
+    // Ein Tipp wartet kurz auf ein zweites (Doppeltippen zoomt), dann steht die Auswahl in der Liste.
+    await expect(rows).toHaveCount(1, { timeout: 5_000 });
+    await rows.first().click();
   }
-  await expect(dialog).toHaveCount(0);
+  await expect(landing).toHaveCount(0);
 }
 
 /** Auf dem Globus des Aufenthaltsorts die Hauptstadt antippen (über „Orte“); öffnet erst den Globus, wenn nötig. */

@@ -10,8 +10,6 @@ Code ([AGENTS.md](AGENTS.md)). Die Regeln stehen in den Regeldokus unter [`docs/
 Aus einem Durchlauf der Demo am 29. November 2026 (Fahrt auf dem Globus, Reise im System zum Mond,
 Sprung zu einer neuen Welt). Erst abstimmen, welche Punkte in diese Version kommen.
 
-- [ ] **Landeplatz mit Karte**: Die besten Häfen stehen jetzt oben, der Rest eingeklappt; wo sie
-  liegen, zeigt der Dialog weiter nicht. Idee: gleich auf dem Globus mit markierten Häfen wählen.
 - [ ] **Städtename unter Abzeichen**: Auf dem Globus verdecken Schiff und Hafenabzeichen den Namen
   der Stadt, in der die Gruppe steht („hantal Point“).
 - [ ] **Raumkarte**: Dort steht *Raum* weiter in der Aktionsleiste, obwohl man schon im Raum ist.
