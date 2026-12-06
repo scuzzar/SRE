@@ -32,7 +32,7 @@ import { SectorPicker, SectorScreen } from './sector/SectorScreen';
 import { useWorldDock } from './sector/WorldSheet';
 import { JourneySheet } from './sector/JourneySheet';
 import { SystemJourneySheet } from './sector/SystemJourneySheet';
-import { LandingDock, LandingSheet } from './sector/LandingSheet';
+import { LandingPage } from './sector/LandingPage';
 import { ShipCheckDialog } from './space/ShipCheckDialog';
 import { FieldCard, GlobeScreen } from './sector/GlobeScreen';
 import { FieldDock } from './sector/FieldDock';
@@ -108,8 +108,11 @@ export function App() {
   // `.field-slot` freihält). Für die Heimatwelt- bzw. Welt-eines-Terms-Wahl (`picking`) steht der
   // Subsektor schon selbst in einem Blatt; die neue Welt bekommt dort ein eigenes, obendrauf.
   const globeField = view.globe?.picked ? <FieldCard globe={view.globe} error={view.world?.error} log={view.log} logDays={view.logDays} tripPlan={view.tripPlan} /> : undefined;
+  // Solange die Gruppe einen Landeplatz wählen muss, steht unten die Seite Landeplatz über der Kugel
+  // (2026-12-06): ein Klick auf eine Zeile landet, ein Tipp auf die Kugel wählt den Ort aus.
+  const landingPage = view.landing && !view.journey && !view.systemJourney && !view.shipCheck ? <LandingPage landing={view.landing} /> : undefined;
   // Die Bedienung der Raumkarte steht im Bereich Schiff (Owner, 21. November 2026), nicht mehr an der Stelle des Bereichs.
-  const field = globeField ?? (view.picking ? undefined : worldDock.field) ?? (!view.globe && view.selected ? <div ref={setFieldSlot} className="field-slot" /> : undefined);
+  const field = landingPage ?? globeField ?? (view.picking ? undefined : worldDock.field) ?? (!view.globe && view.selected ? <div ref={setFieldSlot} className="field-slot" /> : undefined);
   const area = (
     <>
       {screen === 'encounter' && <EncounterScreen view={view} options={encounterOptions} onOptions={setEncounterOptions} />}
@@ -186,9 +189,7 @@ export function App() {
   const fieldDock = view.globe?.picked ? <FieldDock globe={view.globe} trip={view.trip} tripPlan={view.tripPlan} npcs={view.npcs} missionPicking={view.missions.picking} marketBlocker={view.marketBlocker} /> : undefined;
   // Im Bereich Begegnung: die Würfe der Begegnungen und die Zeit bzw. Weiterfahren.
   const encounterDock = screen === 'encounter' && field === undefined ? <EncounterDock view={view} options={encounterOptions} /> : undefined;
-  // Beim Landeplatz auf dem Globus steht unten „Hier landen“ (2026-11-21).
-  const landingDock = view.landing?.picking && view.globe ? <LandingDock globe={view.globe} /> : undefined;
-  const own = landingDock ?? fieldDock ?? (view.picking ? undefined : worldDock.foot) ?? encounterDock;
+  const own = landingPage === undefined ? fieldDock ?? (view.picking ? undefined : worldDock.foot) ?? encounterDock : undefined;
   // Die Detailseite Probe (2026-11-27) tritt an die Stelle dessen, was offen ist; ihre Aktionsleiste (2W6 und
   // die drei Stufen) bringt die des Logs mit, damit der Wurf dort weiterrollt, wo er begonnen hat.
   const taskPage = view.taskPage && view.editor === undefined;
@@ -200,7 +201,7 @@ export function App() {
       {view.space ? (
         <SpaceScreen key={`space-${view.space.world.id}`} space={view.space} shot={shot} />
       ) : view.globe ? (
-        <GlobeScreen key={`globe-${view.globe.id}`} globe={view.globe} world={view.world} card={view.worldCard} logDays={view.logDays} trip={view.trip} focus={view.globeFocus} />
+        <GlobeScreen key={`globe-${view.globe.id}`} globe={view.globe} world={view.world} card={view.worldCard} logDays={view.logDays} trip={view.trip} focus={view.globeFocus} pick={view.landing?.picked} />
       ) : (
         <div className="base-sector">
           <SectorScreen view={view} fill dockTo={fieldSlot} />
@@ -252,7 +253,7 @@ export function App() {
           <Tray
             stop={view.trayStop}
             expand={view.editor ? `editor-${view.editor.id ?? 'new'}` : detail && view.missions.editor ? `mission-${view.missions.editor.id ?? 'new'}` : undefined}
-            raise={taskPage ? 'task-page' : view.space ? `space-${view.space.world.id}` : view.globe?.picked?.cell ?? view.selected?.id ?? (view.world && (!view.globe || view.worldCard) ? view.world.id : undefined)}
+            raise={taskPage ? 'task-page' : landingPage !== undefined ? 'landing' : view.space ? `space-${view.space.world.id}` : view.globe?.picked?.cell ?? view.selected?.id ?? (view.world && (!view.globe || view.worldCard) ? view.world.id : undefined)}
             head={banners}
             body={body}
             foot={detail ? undefined : foot}
@@ -277,7 +278,6 @@ export function App() {
       {view.journey && <JourneySheet journey={view.journey} check={arrivalCheck} />}
       {view.settlement && !view.journey && !view.landing && <SettlementDialog settlement={view.settlement} />}
       {view.systemJourney && <SystemJourneySheet journey={view.systemJourney} check={arrivalCheck} />}
-      {view.landing && !view.landing.picking && !view.systemJourney && !view.journey && !view.shipCheck && <LandingSheet landing={view.landing} />}
       {view.card && !view.card.forNote && <CardSheet card={view.card} />}
       {view.encounterChoice && <EncounterChoiceDialog kind={view.encounterChoice} view={view} />}
       {view.encounterRoll && <EncounterRollDialog key={`${view.encounterRoll.kind}-${view.log.length}`} roll={view.encounterRoll} view={view} />}

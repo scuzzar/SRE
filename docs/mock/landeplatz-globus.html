@@ -1,0 +1,449 @@
+<!doctype html>
+<!--
+  UI-Mock: Landeplatz auf dem Globus (Stand 2026-12-06; in der App gebaut, siehe GUI-Handbuch, *Seite Landeplatz*).
+  Vorschlag zum To-do-Punkt „Landeplatz mit Karte". Der Dialog Landeplatz wird zur **Seite Landeplatz**:
+  oben die normale Globuskarte der Welt, auf der die Häfen als Abzeichen stehen (wie das „H" des
+  Highports, nur mit dem Hafenbuchstaben), unten die Liste der Häfen. Ein Klick genügt: in der Liste
+  landet man sofort, und was auf dem Globus gewählt wurde, pinnt als erste Zeile oben in der Liste
+  mit fettem Rand — ein Klick darauf landet auch.
+  Farben, Schrift und Bausteine aus src/view/styles.css; der Globus ist nachgebauter Canvas
+  (Kugeltextur aus dem Geländenokolor von globe-render.ts), kein App-Code. Daten sind Beispielwerte.
+-->
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>UI-Mock · Landeplatz auf dem Globus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #111111; --panel: #161616; --raised: #1a1a1a; --deep: #0b0b0b; --card: #0e0e0e;
+    --rule: #2a2a2a; --line: #3a3a3a; --line-strong: #555555;
+    --text: #eceae4; --muted: #a3a09a; --dim: #8c8a85; --ink: #111111;
+    --accent: #c62f35; --accent-text: #ef5a5f; --disabled: #333333; --on-fill: #ffffff;
+    --welt-gruppe: #6ec8ff; --welt-schiff: #ffe05c; --welt-hauptwelt: #ffd65a; --welt-stadt: #fff0c8;
+    --welt-stadttext: #fff8e1; --welt-highport: #c8d2e6; --welt-kontur: #0f0f0f;
+    --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: #050505; color: var(--text); font-family: var(--sans); font-size: 15px; line-height: 1.45; }
+  body { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 16px 24px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  .scenes { width: min(390px, 100%); display: flex; flex-wrap: wrap; gap: 4px; }
+  .scenes button { flex: 1 1 auto; min-height: 32px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 16px; background: transparent; color: var(--muted); font-size: 12px; }
+  .scenes button[aria-pressed='true'] { background: var(--text); color: var(--ink); border-color: var(--text); font-weight: 700; }
+  .variant { width: min(390px, 100%); display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .variant button { min-height: 30px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 15px; background: transparent; color: var(--muted); font-size: 12px; }
+  .variant button[aria-pressed='true'] { background: var(--text); color: var(--ink); border-color: var(--text); font-weight: 700; }
+  .caption { width: min(390px, 100%); margin: 0; color: var(--dim); font-size: 12px; }
+  .caption b { color: var(--muted); }
+  .legend { width: min(390px, 100%); display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 16px; height: 16px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: var(--ink); background: var(--welt-highport); border: 1px solid var(--welt-kontur); }
+
+  /* Das Telefon */
+  .app { position: relative; width: min(390px, 100%); height: 844px; background: var(--deep); border: 1px solid #262626; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 60px rgba(0, 0, 0, .7); display: flex; flex-direction: column; }
+  .head { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
+  .head .title { flex: 1 1 auto; font-size: 12px; letter-spacing: .12em; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+  .pill { min-height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid var(--line); background: rgba(17, 17, 17, .85); font-size: 12px; color: var(--muted); }
+
+  /* Oben die Globuskarte, wie sie in der App ist. */
+  .stage { position: relative; flex: 0 0 auto; height: 400px; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  #marks { cursor: pointer; }
+
+  /* Unten die Liste der Häfen. */
+  .picker { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 12px 16px; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--rule); background: var(--bg); }
+  .picker[hidden], .dock[hidden] { display: none; }
+  .picker h2 { margin: 2px 0 4px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .row { min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 12px; background: transparent; text-align: left; }
+  .row .name { flex: 1 1 auto; }
+  .row .kind { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .row .ab { width: 22px; height: 22px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--ink); background: var(--welt-highport); border: 1px solid var(--welt-kontur); }
+  /* Die Auswahl pinnt als erste Zeile oben und trägt den fetten Rand. */
+  .row.picked { border: 2px solid var(--accent-text); background: rgba(239, 90, 95, .08); }
+  .row.picked .name { font-weight: 700; }
+  .more { align-self: center; background: transparent; border: 0; color: var(--muted); font-size: 13px; min-height: 36px; }
+
+  /* Nach der Landung: das gewohnte Feld-Dock. */
+  .dock { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--rule); background: var(--bg); }
+  .placing { margin: 0; font-size: 14px; color: var(--accent-text); }
+  .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .action { min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 14px; background: var(--accent); color: var(--on-fill); font-weight: 600; font-size: 14px; }
+  .action.dice { background: transparent; color: var(--text); border: 1px solid var(--text); }
+  .action.note { background: transparent; color: var(--text); border: 1px solid var(--line-strong); }
+
+  /* Der bisherige Dialog, zum Gegenüberstellen. */
+  .overlay { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(4, 6, 11, .72); }
+  .dialog { width: 100%; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--rule); border-radius: 16px; background: var(--panel); }
+  .dialog h3 { margin: 0; font-size: 17px; }
+  .dialog p { margin: 0; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+  <p class="caption"><b>Entwurf · Seite Landeplatz.</b> Oben die normale Globuskarte mit markierten Häfen, unten die Liste. Ein Klick genügt: in der Liste landet man sofort; was auf dem Globus gewählt wurde, steht als erste Zeile mit fettem Rand oben in der Liste, und ein Klick darauf landet auch. Kein App-Code, Beispielwerte.</p>
+  <div class="scenes" id="scenes"></div>
+  <div class="variant">
+    <span>Abzeichen F–H:</span>
+    <button type="button" data-variant='gleich' aria-pressed='true'>wie der Highport</button>
+    <button type="button" data-variant='matter' aria-pressed='false'>etwas matter</button>
+  </div>
+  <div class="legend">
+    <span><i class="dot">A</i> Hafen</span>
+    <span><i class="dot">H</i> Highport über dem Äquator</span>
+    <span><i class="dot" style="background:var(--welt-gruppe)">G</i> die Gruppe</span>
+  </div>
+  <div class="app">
+    <div class="head">
+      <span class="pill">☰</span>
+      <span class="title" id="worldTitle">Kestra · Landeplatz</span>
+      <span class="pill">Karte</span>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="sphere"></canvas>
+      <canvas id="marks"></canvas>
+    </div>
+    <div class="picker" id="picker"></div>
+    <div class="dock" id="dock" hidden></div>
+    <div id="overlay"></div>
+  </div>
+  <p class="caption" id="note"></p>
+
+<script>
+// --- Farben des Canvas, wie src/view/farbtafel.ts -------------------------------------------
+const C = {
+  water: [0.09, 0.27, 0.48], landIce: [0.93, 0.95, 0.97], tundra: [0.55, 0.58, 0.5],
+  mountain: [0.46, 0.41, 0.36], desert: [0.8, 0.68, 0.46], jungle: [0.13, 0.36, 0.16],
+  open: [0.3, 0.47, 0.24], settled: [0.55, 0.55, 0.32], deep: [0.04, 0.13, 0.3],
+  ink: '#111111', kontur: '#0f0f0f', highport: '#c8d2e6', gruppe: '#6ec8ff',
+  schiff: '#ffe05c', hauptwelt: '#ffd65a', stadt: '#fff0c8', stadttext: '#fff8e1',
+  accentText: '#ef5a5f'
+};
+
+// --- Die Beispielwelt ------------------------------------------------------------------------
+const CITY = [
+  { name: 'Talas', lat: 0.36, lon: 0.25, port: 'A', rank: 'primary' },
+  { name: 'Norik', lat: -0.48, lon: 1.45, port: 'C', rank: 'primary' },
+  { name: 'Norik Hochport', lat: 0, lon: 1.45, port: 'C', highport: true, rank: 'town' },
+  { name: 'Hantal Point', lat: 0.14, lon: -1.15, port: 'F', rank: 'town' },
+  { name: 'Ost-Forde', lat: -0.95, lon: 0.42, port: 'G', rank: 'town' },
+  { name: 'Vellek', lat: 0.92, lon: -2.3, port: 'H', rank: 'town' },
+  { name: 'Kessin', lat: -0.2, lon: 2.6, rank: 'town' },
+  { name: 'Dum-Rega', lat: 1.35, lon: 1.0, rank: 'town' },
+  { name: 'Tanith', lat: -1.4, lon: -1.9, rank: 'town' },
+  { name: 'Sennar', lat: 0.6, lon: -0.2, rank: 'town' },
+  { name: 'Bruchfurt', lat: -0.7, lon: -2.9, rank: 'town' }
+];
+const SHIP = { lat: 0.5, lon: -0.05 };    // das gelandete eigene Schiff
+const FREI = { lat: 0.55, lon: -0.55, name: 'Mündung des Sennar' };
+
+// --- Szenen ----------------------------------------------------------------------------------
+// `sel` ist die Auswahl: null, { city: Nr } oder { field }.
+const SCENES = [
+  { id: 'fremd', label: '1 · Ankunft mit fremdem Schiff', free: false, sel: null,
+    note: 'Die Seite geht bei der Ankunft auf. Oben die Karte, unten die Häfen: Talas und Norik (Raumhafen A und C) und der Highport stehen oben, die Landeplätze F–H sind eingeklappt. Ein Klick in der Liste landet sofort.' },
+  { id: 'hafen', label: '2 · Auf dem Globus gewählt', free: false, sel: { city: 2 },
+    note: 'Ein Tipp auf das Abzeichen wählt den Hafen: er pinnt als erste Zeile mit fettem Rand nach oben, auf der Kugel steht ein Ring darum. Ein Klick auf diese Zeile landet.' },
+  { id: 'eigen', label: '3 · Mit eigenem Schiff: auch ein freies Feld', free: true, sel: { field: FREI },
+    note: 'Mit eigenem Schiff wählt ein Tipp auf die Kugel jedes Feld; die Auswahl pinnt mit dem Feldnamen nach oben. „Anderer Ort …" gibt es nicht mehr.' },
+  { id: 'landung', label: '4 · Nach dem Landen', free: false, sel: { city: 2 }, landed: true,
+    note: 'Nach dem Landen ist die Seite zu: der Globus zeigt die Gruppe am Ort, unten das gewohnte Feld-Dock.' },
+  { id: 'alt', label: '5 · Wie bisher: der Dialog', free: false, dialog: true,
+    note: 'Zum Gegenüberstellen der bisherige Dialog Landeplatz: Textliste ohne Lage.' }
+];
+let scene = SCENES[0];
+let variant = 'gleich';
+let more = false;
+
+// --- Der Globus ------------------------------------------------------------------------------
+const stage = document.getElementById('stage');
+const sphere = document.getElementById('sphere');
+const marks = document.getElementById('marks');
+const sctx = sphere.getContext('2d');
+const mctx = marks.getContext('2d');
+let geo = { R: 150, cx: 195, cy: 190, lat0: 0.25, lon0: 0.3 };
+
+function hash3(i, j, k) {
+  let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(k, 1274126177);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+function noise(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  const xf = x - xi, yf = y - yi, zf = z - zi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf);
+  const c = (a, b, t) => {
+    const l = (a1, b1, c1) => hash3(xi + a1, yi + b1, zi + c1);
+    return l(a, b, 0) + (l(a, b, 1) - l(a, b, 0)) * t;
+  };
+  const x1 = c(0, 0, u) + (c(1, 0, u) - c(0, 0, u)) * v;
+  const x2 = c(0, 1, u) + (c(1, 1, u) - c(0, 1, u)) * v;
+  return (x1 + (x2 - x1) * w) * 0.5 + (hash3(xi, yi, zi) + (c(0, 0, 1) - c(0, 0, 0)) * w) * 0.5;
+}
+function fbm(x, y, z, oct) {
+  let a = 0.5, sum = 0, norm = 0;
+  for (let o = 0; o < oct; o++) { sum += a * noise(x, y, z); norm += a; x *= 2.03; y *= 2.03; z *= 2.03; a *= 0.5; }
+  return sum / norm;
+}
+function surface(lat, lon) {
+  const x = Math.cos(lat) * Math.cos(lon), y = Math.sin(lat), z = Math.cos(lat) * Math.sin(lon);
+  const h = fbm(x * 2.2 + 11, y * 2.2 + 5, z * 2.2 + 3, 4);
+  if (Math.abs(lat) > 1.18 + fbm(x * 5, y * 5, z * 5, 2) * 0.25 - 0.12) return C.landIce;
+  if (h < 0.44) return C.deep;
+  if (h < 0.5) return C.water;
+  const moist = fbm(x * 3.1 + 21, y * 3.1, z * 3.1 + 7, 3);
+  if (h > 0.72) return C.mountain;
+  if (moist < 0.42) return C.desert;
+  if (h < 0.58) {
+    const green = fbm(x * 6 + 4, y * 6, z * 6 + 9, 3);
+    return green > 0.62 ? C.settled : green > 0.5 ? C.open : C.tundra;
+  }
+  return C.jungle;
+}
+
+function drawSphere() {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = stage.clientWidth, h = stage.clientHeight;
+  for (const cv of [sphere, marks]) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  geo = { R: Math.min(w, h) * 0.45, cx: w / 2, cy: h / 2, lat0: 0.25, lon0: 0.3 };
+  sctx.clearRect(0, 0, w, h);
+  const { R, cx, cy, lat0, lon0 } = geo;
+  const SS = 2;
+  const side = Math.round(R * 2 * SS);
+  const img = sctx.createImageData(side, side);
+  const d = img.data;
+  for (let py = 0; py < side; py++) {
+    for (let px = 0; px < side; px++) {
+      const nx = (px + 0.5 - side / 2) / (R * SS), ny = (py + 0.5 - side / 2) / (R * SS);
+      const r2 = nx * nx + ny * ny;
+      if (r2 > 1) continue;
+      const nz = Math.sqrt(1 - r2);
+      const lat = Math.asin(Math.max(-1, Math.min(1, -ny * Math.cos(lat0) + nz * Math.sin(lat0))));
+      const lon = lon0 + Math.atan2(nx, ny * Math.sin(lat0) + nz * Math.cos(lat0));
+      const k = 0.35 + 0.75 * Math.max(0, -nx * 0.5 - ny * 0.5 + nz * 0.75);
+      const c = surface(lat, lon);
+      const i = (py * side + px) * 4;
+      d[i] = Math.min(255, c[0] * 255 * k); d[i + 1] = Math.min(255, c[1] * 255 * k);
+      d[i + 2] = Math.min(255, c[2] * 255 * k); d[i + 3] = 255;
+    }
+  }
+  // putImageData ignoriert die Transformation; erst in eine kleine Fläche, dann zeichnen.
+  const off = document.createElement('canvas');
+  off.width = side; off.height = side;
+  off.getContext('2d').putImageData(img, 0, 0);
+  sctx.drawImage(off, cx - R, cy - R, R * 2, R * 2);
+  const glow = sctx.createRadialGradient(cx, cy, R * 0.94, cx, cy, R * 1.12);
+  glow.addColorStop(0, 'rgba(79,209,255,0)');
+  glow.addColorStop(0.5, 'rgba(79,209,255,.18)');
+  glow.addColorStop(1, 'rgba(79,209,255,0)');
+  sctx.fillStyle = glow;
+  sctx.beginPath(); sctx.arc(cx, cy, R * 1.12, 0, Math.PI * 2); sctx.fill();
+}
+
+function project(lat, lon) {
+  const { R, cx, cy, lat0, lon0 } = geo;
+  const dl = lon - lon0;
+  const cosc = Math.sin(lat0) * Math.sin(lat) + Math.cos(lat0) * Math.cos(lat) * Math.cos(dl);
+  if (cosc <= 0.02) return undefined;
+  return { x: cx + R * Math.cos(lat) * Math.sin(dl), y: cy - R * (Math.cos(lat0) * Math.sin(lat) - Math.sin(lat0) * Math.cos(lat) * Math.cos(dl)) };
+}
+const scale = () => Math.max(0.85, Math.min(1.35, stage.clientWidth / 390));
+
+function badge(ctx, p, text, fill, s) {
+  const r = 7 * s;
+  ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+  ctx.fillStyle = fill; ctx.fill();
+  ctx.lineWidth = s; ctx.strokeStyle = C.kontur; ctx.stroke();
+  ctx.fillStyle = C.ink;
+  ctx.font = `bold ${Math.round(9 * s)}px system-ui, sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, p.x, p.y + 0.5 * s);
+}
+
+function drawMarks() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  mctx.clearRect(0, 0, w, h);
+  if (scene.dialog) return;
+  const s = scale();
+
+  for (const c of CITY) {
+    const p = project(c.lat, c.lon);
+    if (!p) continue;
+    mctx.beginPath(); mctx.arc(p.x, p.y, (c.rank === 'primary' ? 4 : 2.6) * s, 0, Math.PI * 2);
+    mctx.fillStyle = c.rank === 'primary' ? C.hauptwelt : C.stadt;
+    mctx.fill(); mctx.lineWidth = s; mctx.strokeStyle = C.kontur; mctx.stroke();
+    mctx.font = `600 ${Math.round(11 * s)}px system-ui, sans-serif`;
+    mctx.textAlign = 'left'; mctx.textBaseline = 'middle';
+    mctx.lineWidth = 3 * s; mctx.strokeStyle = 'rgba(0,0,0,.7)';
+    mctx.strokeText(c.name, p.x + 11 * s, p.y + 10 * s);
+    mctx.fillStyle = C.stadttext;
+    mctx.fillText(c.name, p.x + 11 * s, p.y + 10 * s);
+  }
+
+  if (scene.id === 'eigen') {
+    const p = project(SHIP.lat, SHIP.lon);
+    if (p) badge(mctx, { x: p.x - 12 * s, y: p.y - 7 * s }, '⌃', C.schiff, s);
+  }
+
+  // Die Häfen als Abzeichen mit dem Buchstaben, wie das „H" des Highports.
+  CITY.forEach((c, i) => {
+    if (!c.port) return;
+    const p = project(c.lat, c.lon);
+    if (!p) return;
+    // Der Highport steht über dem Feld am Äquator und heißt „H“, wie in der App.
+    const up = { x: p.x, y: p.y - 16 * s };
+    const matter = variant === 'matter' && c.port > 'E';
+    badge(mctx, up, c.highport ? 'H' : c.port, matter ? 'rgba(200,210,230,.5)' : C.highport, s);
+    if (c.highport) {
+      mctx.beginPath(); mctx.arc(p.x, p.y, 3 * s, 0, Math.PI * 2);
+      mctx.lineWidth = s; mctx.strokeStyle = C.highport; mctx.stroke();
+    }
+    if (scene.sel && scene.sel.city === i) {
+      mctx.beginPath(); mctx.arc(up.x, up.y, 11 * s, 0, Math.PI * 2);
+      mctx.lineWidth = 2.5 * s; mctx.strokeStyle = C.accentText; mctx.stroke();
+    }
+  });
+
+  // Wo die Gruppe steht bzw. landen würde: „G" daneben, auf einem freien Feld ein fetter Ring.
+  if (scene.landed || scene.sel) {
+    const g = scene.landed || scene.sel.city === undefined
+      ? (scene.landed ? project(CITY[scene.sel.city].lat, CITY[scene.sel.city].lon) : project(scene.sel.field.lat, scene.sel.field.lon))
+      : project(CITY[scene.sel.city].lat, CITY[scene.sel.city].lon);
+    if (g) {
+      const free = !scene.landed && scene.sel.field;
+      if (free) {
+        mctx.beginPath(); mctx.arc(g.x, g.y, 10 * s, 0, Math.PI * 2);
+        mctx.lineWidth = 2.5 * s; mctx.strokeStyle = C.accentText; mctx.stroke();
+      }
+      badge(mctx, { x: g.x + 13 * s, y: g.y }, 'G', C.gruppe, s);
+    }
+  }
+}
+
+// --- Die Liste unten -------------------------------------------------------------------------
+const art = (c) => (c.port === undefined ? '' : c.highport ? `Andocken · Raumhafen ${c.port}` : c.port <= 'E' ? `Raumhafen ${c.port}` : `Landeplatz ${c.port}`);
+
+function renderPicker() {
+  const box = document.getElementById('picker');
+  if (scene.dialog || scene.landed) { box.hidden = true; return; }
+  box.hidden = false;
+  const sel = scene.sel;
+  const ports = CITY.map((c, i) => ({ ...c, i })).filter((c) => c.port);
+  const rank = (c) => (c.highport ? 1 : c.port <= 'E' ? 0 : 2);
+  // Was oben pinnt, steht nicht noch einmal in der Liste.
+  const sorted = [...ports].sort((a, b) => rank(a) - rank(b) || a.port.localeCompare(b.port))
+    .filter((c) => !(sel && sel.city !== undefined && sel.city === c.i));
+  const top = sorted.slice(0, 3);
+  const shown = more ? sorted : top;
+  const rest = sorted.length - shown.length;
+
+  let pin = '';  // die Auswahl steht als erste Zeile oben, mit fettem Rand
+  if (sel) {
+    if (sel.city !== undefined) {
+      const c = CITY[sel.city];
+      pin = `<button class="row picked" data-pick="city:${sel.city}"><span class="ab">${c.highport ? 'H' : c.port}</span><span class="name">${c.name}</span><span class="kind">${art(c)}</span></button>`;
+    } else {
+      pin = `<button class="row picked" data-pick="field"><span class="ab" style="background:var(--welt-gruppe)">◎</span><span class="name">${sel.field.name}</span><span class="kind">freies Feld</span></button>`;
+    }
+  }
+  box.innerHTML = `<h2>Wo landet die Gruppe?</h2>${pin}` +
+    shown.map((c) => `<button class="row" data-pick="city:${c.i}"><span class="ab">${c.port}</span><span class="name">${c.name}</span><span class="kind">${art(c)}</span></button>`).join('') +
+    (rest > 0 ? `<button class="more" data-more>Weitere Landeplätze (${rest}) ▾</button>` : (more && rest === 0 && sorted.length > top.length ? `<button class="more" data-more>Weniger zeigen ▴</button>` : '')) +
+    (scene.free ? '' : '');
+  box.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => land(b.dataset.pick)));
+  const m = box.querySelector('[data-more]');
+  if (m) m.addEventListener('click', () => { more = !more; render(); });
+}
+
+function renderDock() {
+  const dock = document.getElementById('dock');
+  if (!scene.landed) { dock.hidden = true; return; }
+  dock.hidden = false;
+  dock.innerHTML = `<p class="placing">Gelandet in ${CITY[scene.sel.city].name} · ${art(CITY[scene.sel.city])}</p>
+    <div class="actions"><button class="action note">Hierhin reisen</button><button class="action dice">Markt</button><button class="action dice">Begegnung</button></div>`;
+}
+
+function renderOverlay() {
+  const box = document.getElementById('overlay');
+  if (!scene.dialog) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="overlay"><div class="dialog"><h3>Landeplatz auf Kestra</h3>
+    <p>Wo landet die Gruppe? Ein fremdes Schiff landet an einem Hafen.</p>
+    ${CITY.filter((c) => c.port).slice(0, 5).map((c) => `<button class="row"><span class="name">${c.name}</span><span class="kind">${art(c)}</span></button>`).join('')}
+    <button class="more">Weitere Landeplätze (5) ▾</button></div></div>`;
+}
+
+function land(which) {
+  if (which.startsWith('city:')) {
+    const i = Number(which.slice(5));
+    scene = { ...scene, sel: { city: i }, landed: true };
+    document.getElementById('note').innerHTML = `<b>Gelandet</b> in ${CITY[i].name}. (Im Mock endet die Seite hier; die App spielt danach die Landeanimation.)`;
+  } else {
+    scene = { ...scene, sel: { field: FREI }, landed: true };
+    document.getElementById('note').innerHTML = `<b>Gelandet</b> auf einem freien Feld — mit eigenem Schiff steht das Schiff dort, Liegegebühr kostet es nichts.`;
+  }
+  render();
+}
+
+// --- Tipps auf dem Globus --------------------------------------------------------------------
+marks.addEventListener('click', (e) => {
+  if (scene.dialog || scene.landed) return;
+  const box = marks.getBoundingClientRect();
+  const x = e.clientX - box.left, y = e.clientY - box.top;
+  const s = scale();
+  let hit = null;
+  CITY.forEach((c, i) => {
+    if (!c.port && !scene.free) return;
+    const p = project(c.lat, c.lon);
+    if (!p) return;
+    const up = { x: p.x, y: p.y - 16 * s };
+    if (Math.hypot(x - up.x, y - up.y) <= 14 || Math.hypot(x - p.x, y - p.y) <= 12) hit = { city: i };
+  });
+  // Mit eigenem Schiff: ein Tipp auf die Kugel wählt das Feld darunter.
+  if (hit === null && scene.free && Math.hypot(x - geo.cx, y - geo.cy) <= geo.R) hit = { field: FREI };
+  if (hit === null) return;
+  scene = { ...scene, sel: hit };
+  render();
+  document.getElementById('note').innerHTML = `<b>Gewählt:</b> ${hit.city !== undefined ? CITY[hit.city].name + ' · ' + art(CITY[hit.city]) : hit.field.name}. Ein Klick auf die pinnte Zeile unten landet.`;
+});
+
+// --- Szenen und Varianten --------------------------------------------------------------------
+const scenes = document.getElementById('scenes');
+SCENES.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = s.label;
+  b.setAttribute('aria-pressed', String(i === 0));
+  b.addEventListener('click', () => {
+    scene = s; more = false;
+    [...scenes.children].forEach((c, j) => c.setAttribute('aria-pressed', String(j === i)));
+    render();
+  });
+  scenes.append(b);
+});
+document.querySelectorAll('.variant button').forEach((b) => {
+  b.addEventListener('click', () => {
+    variant = b.dataset.variant;
+    document.querySelectorAll('.variant button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    render();
+  });
+});
+
+function render() {
+  drawSphere();
+  drawMarks();
+  renderPicker();
+  renderDock();
+  renderOverlay();
+  document.getElementById('worldTitle').textContent = scene.landed ? 'Kestra · Oberfläche' : 'Kestra · Landeplatz';
+  if (scene.note) document.getElementById('note').innerHTML = `<b>Szene:</b> ${scene.note}`;
+}
+new ResizeObserver(render).observe(stage);
+render();
+</script>
+</body>
+</html>

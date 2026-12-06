@@ -281,7 +281,8 @@ Dialog                               Kurzdialog
   oder „Weiter“) hier. Erst **nach der Entscheidung** steht darunter, was bei der Ankunft wirkt:
   Kälteschlaf mit Aufwachwurf und Lotterie, Liegegebühr ab dem Ankunftstag, Einnahmen am Ziel. Bei
   der Reise im System wirkt im Dialog nichts weiter; dort endet er mit der Prüfung.
-  Unten **Weiter**, und danach kommt der Landeplatz als eigener Dialog, wenn einer nötig ist. Solange
+  Unten **Weiter**, und danach kommt die Seite Landeplatz, wenn eine nötig ist (siehe *Seite
+  Landeplatz*). Solange
   die Prüfung offen ist — auch solange zur Sichtung geantwortet werden muss —, hat der Dialog **kein ✕**
   und *Weiter* ist **vergraut** (Owner, 5. Dezember
   2026): erst der Wurf, dann ✕ und *Weiter*; ein Versehen soll den Wurf nicht kosten. Geht die App zu,
@@ -297,8 +298,8 @@ Dialog                               Kurzdialog
   von der Karte, Beute, Wahl der Begegnungsart, Würfelbühne beim Patron.
 - In beiden schließt **Esc** wie ✕ bzw. „Abbrechen“: Der Knopf trägt `data-escape`.
 - Ein Dialog öffnet höchstens einen weiteren (die Karte über dem Editor); tiefer wird nicht gestapelt.
-- Ein Dialog, den man nur entscheiden kann (Wunden verteilen, Landeplatz), hat weder ✕ noch
-  „Abbrechen“; Esc springt dort nur zum Ergebnis.
+- Ein Dialog, den man nur entscheiden kann (Wunden verteilen), hat weder ✕ noch „Abbrechen“; Esc
+  springt dort nur zum Ergebnis.
 
 ### Stift und Handschrift
 
@@ -679,10 +680,23 @@ ohne die Zeile zur Werft. Umstecken ist immer frei, auch aus dem Archiv. Ein ang
 - **Auf dem Globus** steht der Highport als Abzeichen **„H“** über dem Feld am Äquator, über dem er
   geostationär steht (auf der Länge des Downports; ohne Stadt am Boden auf einer festen Länge). Ein
   Tipp darauf öffnet ihn wie die Liste *Orte*; steht die Gruppe dort, daneben „G“.
-- **Dialog Landeplatz**: Der Highport steht wie jede Stadt mit Hafen in der Auswahl, mit
-  „Andocken · Raumhafen A“. Oben stehen die Raumhäfen A–E am Boden, dann der Highport; die
-  Landeplätze F–H stehen eingeklappt darunter („Weitere Landeplätze (20) ▾“). Gibt es keinen
-  Raumhafen, stehen die ersten fünf Landeplätze da, der Rest eingeklappt (QoL 2026-11-29).
+- **Seite Landeplatz** (2026-12-06, kein Dialog mehr): Kommt die Gruppe auf eine Welt mit Globus an
+  und hat sie weder Feld noch Stadt, wählt sie ihren Landeplatz **auf der Kugel**. Der Globus bleibt
+  offen, das Blatt der Weltkarte steht darüber, und **unten im Ziehblatt** steht die Liste der
+  Landeplätze mit dem Hinweis darunter (halbes Ziehblatt, kein ✕, nichts zu verwerfen: ein Landeplatz
+  muss gewählt werden; [`modell/reise.md`](modell/reise.md#reise)).
+  - **Die Auswahl auf der Kugel**: Ein Tipp auf ein **Hafen-Abzeichen** (A–H wie der Highport,
+    [`docs/mock/landeplatz-globus.html`](mock/landeplatz-globus.html)) wählt die Stadt; ein Tipp auf
+    ein freies Feld wählt es (mit eigenem Schiff, [`#landung`](modell/reise.md#reise)).
+    Gewählt steht es als **Abzeichen mit fettem Rand** und als **pinnte erste Zeile** der Liste
+    (fetter Rand, fetter Name, `landing-picked`) — die Stadt kommt in der Liste nicht doppelt vor.
+  - **Ein Klick in der Liste landet sofort**, ohne Bestätigung; ein zweiter Klick auf die pinnte Zeile
+    hebt die Wahl nicht auf, es gibt auch keinen Weg zurück.
+  - **Die Reihenfolge der Liste** bleibt wie am 29.11.: Oben die Raumhäfen A–E am Boden, dann der
+    Highport („Andocken · Raumhafen C“); die Landeplätze F–H stehen eingeklappt darunter
+    („Weitere Landeplätze (20) ▾“). Gibt es keinen Raumhafen, stehen die ersten fünf Landeplätze da,
+    der Rest eingeklappt (QoL 2026-11-29).
+  - Hat die Welt **keinen** Globus (Asteroidengürtel), bleibt es beim alten **Dialog Landeplatz**.
 - **Systemflug**: Der Highport kreist auf der Raumkarte als kleiner Körper auf seiner Bahn. Im Blatt
   steht der Chip **„Am … andocken“** (wie „… andocken“ bei den Beibooten), gesperrt mit Grund
   darunter („Zu weit weg: 5,6 G bis …“); läuft der Andockflug, „Andockflug zum … ✓“, ein Tipp hebt ihn auf.

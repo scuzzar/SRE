@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { landformAt, type GlobeView, type LogItem, type TripPlanView, type TripView, type WorldView } from '../../controller';
+import { landformAt, type GlobeView, type LandingPick, type LogItem, type TripPlanView, type TripView, type WorldView } from '../../controller';
 import { FARBTAFEL, mitDeckkraft } from '../farbtafel';
 import { TripHint, TripPlanCard } from './TripPanels';
 import { resultLine, roleText, writingLine } from '../format';
@@ -57,6 +57,7 @@ export function GlobeScreen({
   logDays,
   trip,
   focus,
+  pick,
 }: {
   globe: GlobeView;
   world: WorldView | undefined;
@@ -66,6 +67,8 @@ export function GlobeScreen({
   trip: TripView | undefined;
   /** Ein angetippter Ortsverweis: zu diesem Feld fliegen und hineinzoomen (`n` wechselt je Verweis). */
   focus?: { readonly cell: number; readonly n: number } | undefined;
+  /** Der auf dem Globus angewählte Landeplatz (2026-12-06): ringt ihn ein und steht oben in der Liste. */
+  pick?: LandingPick | undefined;
 }) {
   const game = useGame();
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -159,13 +162,13 @@ export function GlobeScreen({
       renderGlobe(img, globe, camera, showGrid);
       ctx.putImageData(img, 0, 0);
     }
-    drawMarkers(ctx, globe, camera, { width: w, height: h }, scale, !gl, touch !== undefined);
+    drawMarkers(ctx, globe, camera, { width: w, height: h }, scale, !gl, touch !== undefined, pick);
     if (firstFrame.current) {
       firstFrame.current = false;
       gl?.finish();
       requestAnimationFrame(() => hideLoading('globe'));
     }
-  }, [globe, camera, view, moving, showGrid, glEpoch, touch]);
+  }, [globe, camera, view, moving, showGrid, glEpoch, touch, pick]);
 
   // Drehen, Zoomen, Antippen.
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -305,11 +308,20 @@ export function GlobeScreen({
     if (!tap) return;
     setPanel(undefined);
     const point = pointAt(e);
-    // Das Abzeichen des Highports (2026-11-28b) öffnet ihn wie die Liste *Orte*.
+    // Das Abzeichen des Highports (2026-11-28b) öffnet ihn wie die Liste *Orte*; wird dabei ein
+    // Landeplatz gewählt, dockt man dort (2026-12-06).
     const station = double ? undefined : highportHit(globe, camera, view, 1, point.x, point.y);
     if (station !== undefined) {
       cancelPendingTap();
-      game.pickOrbit(station);
+      if (globe.landing) game.pickLanding({ city: station });
+      else game.pickOrbit(station);
+      return;
+    }
+    // Ein Hafen-Abzeichen (A–H) wählt diese Stadt als Landeplatz aus (2026-12-06).
+    const port = double ? undefined : portHit(globe, camera, view, 1, point.x, point.y);
+    if (port !== undefined) {
+      cancelPendingTap();
+      game.pickLanding({ city: port });
       return;
     }
     const cell = cellAt(globe, camera, view, point.x, point.y);
@@ -327,6 +339,13 @@ export function GlobeScreen({
     cancelPendingTap();
     pendingTap.current = window.setTimeout(() => {
       pendingTap.current = undefined;
+      // Solange ein Landeplatz gewählt wird, tippt man auf der Kugel ihn an, statt ein Feld zu öffnen
+      // (Seite Landeplatz, 2026-12-06); ein zweiter Tipp auf dasselbe Feld hebt die Wahl wieder auf.
+      if (globe.landing) {
+        const spot = cellAt(globe, camera, view, point.x, point.y);
+        game.pickLanding(spot === pick?.cell ? {} : { cell: spot });
+        return;
+      }
       game.pickCell(cell === globe.picked?.cell ? undefined : cell);
     }, DOUBLE_TAP_MS);
   };
@@ -889,6 +908,8 @@ function FieldLog({ log, logDays, only }: { readonly log: readonly LogItem[]; re
  */
 /** Wo das Abzeichen des Highports neben seinem Feld sitzt, in Punkten (über dem Feld). */
 const HIGHPORT_OFFSET = [0, -16] as const;
+/** Wo das Abzeichen eines Hafens (A–H) neben seinem Feld sitzt, in Punkten; wie der Highport. */
+const PORT_OFFSET = HIGHPORT_OFFSET;
 
 /** Trifft ein Tipp das Abzeichen des Highports? Dann die Nummer seiner Stadt. */
 function highportHit(globe: GlobeView, camera: Camera, view: Viewport, scale: number, x: number, y: number): number | undefined {
@@ -900,7 +921,24 @@ function highportHit(globe: GlobeView, camera: Camera, view: Viewport, scale: nu
   return Math.hypot(x - bx, y - by) <= 14 * scale ? globe.highport.city : undefined;
 }
 
-function drawMarkers(ctx: CanvasRenderingContext2D, globe: GlobeView, camera: Camera, view: Viewport, scale: number, ring: boolean, landing = false): void {
+/**
+ * Trifft ein Tipp das Abzeichen eines Hafens (A–H, Seite Landeplatz 2026-12-06)? Dann die Nummer
+ * seiner Stadt. Nur solange ein Landeplatz gewählt wird, hängen diese Abzeichen an der Kugel.
+ */
+function portHit(globe: GlobeView, camera: Camera, view: Viewport, scale: number, x: number, y: number): number | undefined {
+  if (!globe.landing) return undefined;
+  for (const c of globe.cities) {
+    if (c.port === undefined || c.cell === undefined) continue;
+    const p = screenOf(globe, camera, view, c.cell);
+    if (!p) continue;
+    const bx = p.x + PORT_OFFSET[0] * scale;
+    const by = p.y + PORT_OFFSET[1] * scale;
+    if (Math.hypot(x - bx, y - by) <= 14 * scale) return c.index;
+  }
+  return undefined;
+}
+
+function drawMarkers(ctx: CanvasRenderingContext2D, globe: GlobeView, camera: Camera, view: Viewport, scale: number, ring: boolean, landing = false, pick?: LandingPick): void {
   const at = (cell: number) => screenOf(globe, camera, view, cell);
   // Kleinstädte außerhalb des besiedelten Gebiets: ein kleines helles Haus, sobald man etwas
   // hineinzoomt. Im besiedelten Gebiet zeigt schon die Farbe, dass dort Menschen leben.
@@ -1057,6 +1095,27 @@ function drawMarkers(ctx: CanvasRenderingContext2D, globe: GlobeView, camera: Ca
   for (const n of globe.npcs) if (n.cell !== undefined) npcCells.set(n.cell, (npcCells.get(n.cell) ?? 0) + 1);
   for (const [cell, count] of npcCells) badge(cell, -8, -8, mitDeckkraft(FARBTAFEL.weltNsc, 0.95), count > 1 ? String(count) : 'N');
   if (globe.partyCell !== undefined) badge(globe.partyCell, 0, 10, FARBTAFEL.weltGruppe, 'G');
+  // Die Häfen (Seite Landeplatz, 2026-12-06): wie der Highport ein helles Abzeichen, nur mit seinem
+  // Hafenbuchstaben A–H; sie stehen nur, solange ein Landeplatz gewählt wird.
+  if (globe.landing) {
+    const [dx, dy] = PORT_OFFSET;
+    for (const c of globe.cities) {
+      if (c.port === undefined || c.cell === undefined) continue;
+      badge(c.cell, dx, dy, FARBTAFEL.weltHighport, c.port);
+    }
+  }
+  // Der auf dem Globus angewählte Landeplatz (2026-12-06): ein fetter Ring um Stadt oder Feld.
+  if (pick !== undefined) {
+    const cell = pick.cell ?? globe.cities.find((c) => c.index === pick.city)?.cell;
+    const p = cell === undefined ? undefined : at(cell);
+    if (p) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 11 * scale, 0, Math.PI * 2);
+      ctx.strokeStyle = mitDeckkraft(FARBTAFEL.accentText, 0.95);
+      ctx.lineWidth = 3 * scale;
+      ctx.stroke();
+    }
+  }
   // Der Highport (2026-11-28b): ein Abzeichen „H“ über dem Feld am Äquator, über dem er steht; ist
   // die Gruppe dort, daneben „G“. Ein Tipp darauf öffnet ihn (siehe `highportHit`).
   if (globe.highport) {

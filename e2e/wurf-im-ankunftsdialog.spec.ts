@@ -48,7 +48,7 @@ test('Ankunftsdialog: Der Wurf rollt, er springt nicht direkt zum Ergebnis (2026
   if (await answer.count()) await answer.click();
   await expect(arrived.getByRole('button', { name: 'Weiter', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: 'Weiter', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: /Landeplatz auf Tertius/ })).toBeVisible();
+  await expect(page.getByRole('region', { name: /Landeplatz auf Tertius/ })).toBeVisible();
   await land(page);
 });
 

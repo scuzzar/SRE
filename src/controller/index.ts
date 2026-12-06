@@ -11,4 +11,5 @@ export type * from './ship-check-view';
 export type * from './trade-view';
 export type * from './trade-log';
 export { LANDFORM_NAMES } from './globe-view';
+export { portKind } from '../model';
 export { landformAt, nearestCell, TRAY_STOPS } from '../model';

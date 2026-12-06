@@ -256,6 +256,7 @@ import {
   gridSize,
   needsLanding,
   portCities,
+  portKind,
   freeLanding,
   type PortCity,
   worldOf,
@@ -1723,8 +1724,8 @@ export interface ControllerState {
   readonly world: OpenWorld | undefined;
   readonly worldError: string | undefined;
   /** Der Globus der offenen Welt ist die Grundkarte (sonst der Subsektor), mit dem angetippten Oberflächenfeld. */
-  /** Der Landeplatz wird auf dem Globus angetippt (2026-11-21). */
-  readonly landingPick?: boolean | undefined;
+  /** Der Landeplatz wird auf dem Globus angewählt (2026-11-21, seit 2026-12-06 Stadt oder Feld). */
+  readonly landingPick?: LandingPick | undefined;
   /** Zählt jede Landung (2026-11-21); die View spielt bei einem neuen Wert die Landeanimation. */
   readonly touchdown?: number | undefined;
   /** Der offene Globus: das angetippte Feld oder (`card`) die Weltkarte im Blatt statt eines Feldes (Owner, 21. November 2026). */
@@ -1755,20 +1756,64 @@ export interface OpenWorld {
   readonly id?: string;
 }
 
-/** Der Dialog Landeplatz (2026-11-21): die Städte mit Hafen und ob ein beliebiger Ort geht; `picking`, solange man ihn auf dem Globus antippt. */
+/**
+ * Die Seite Landeplatz (2026-11-21, auf dem Globus seit 2026-12-06): die Städte mit Hafen, ob ein
+ * beliebiger Ort geht, und was auf dem Globus angewählt ist (`picked`, die erste Zeile der Liste).
+ */
 export interface LandingView {
   readonly world: string;
   readonly name: string;
   readonly ports: readonly PortCity[];
   readonly free: boolean;
-  readonly picking: boolean;
+  readonly picked: LandingPickedView | undefined;
 }
 
-function landingView(campaign: Campaign, picking: boolean): LandingView | undefined {
+/** Was auf dem Globus angewählt wurde: eine Stadt mit Hafen oder ein freies Feld (2026-12-06). */
+export interface LandingPick {
+  readonly city?: number | undefined;
+  readonly cell?: number | undefined;
+}
+
+/** Der auf dem Globus angewählte Landeplatz: eine Stadt mit Hafen oder ein freies Feld (2026-12-06). */
+export interface LandingPickedView {
+  readonly city: number | undefined;
+  readonly cell: number | undefined;
+  /** Name für die angepinnte Zeile: die Stadt oder das Feld. */
+  readonly name: string;
+  /** Art in Worten: „Raumhafen A“, „Andocken · Raumhafen C“, „Landeplatz F“ oder „freies Feld“. */
+  readonly kind: string;
+}
+
+function landingView(campaign: Campaign, picked: LandingPick | undefined): LandingView | undefined {
   // Bei einer Begegnung bei der Ankunft wartet der Landeplatz, solange der Systemflug läuft (2026-11-22b).
   if (!needsLanding(campaign) || campaign.flight !== undefined) return undefined;
   const world = campaign.location!.world;
-  return { world, name: worldOf(campaign.hexes, world).name, ports: portCities(worldById(campaign.hexes, world)), free: freeLanding(campaign), picking };
+  const target = worldById(campaign.hexes, world)!;
+  const ports = portCities(target);
+  return { world, name: worldOf(campaign.hexes, world).name, ports, free: freeLanding(campaign), picked: pickedLanding(campaign, world, ports, picked) };
+}
+
+/** Was auf dem Globus angewählt ist, in Worten; das Feld bekommt seinen Namen wie auf der Karte. */
+function pickedLanding(
+  campaign: Campaign,
+  world: string,
+  ports: readonly PortCity[],
+  picked: LandingPick | undefined,
+): LandingPickedView | undefined {
+  if (!picked || (picked.city === undefined && picked.cell === undefined)) return undefined;
+  if (picked.city !== undefined) {
+    const port = ports.find((p) => p.city === picked.city);
+    if (!port) return undefined;
+    return { city: port.city, cell: undefined, name: port.name, kind: portKind(port.port, port.highport) };
+  }
+  const cell = picked.cell!;
+  const map = worldById(campaign.hexes, world)?.map;
+  // Liegt das Feld in einer Stadt, ist der Landeplatz die Stadt (wie `chooseLanding` es auch rechnet).
+  const inCity = map?.cities?.findIndex((c) => c.cell === cell) ?? -1;
+  const port = inCity >= 0 ? ports.find((p) => p.city === inCity) : undefined;
+  if (port) return { city: port.city, cell: undefined, name: port.name, kind: portKind(port.port, port.highport) };
+  const name = (map === undefined ? undefined : cellNameOf(map, cell)) ?? `Feld ${cell}`;
+  return { city: undefined, cell, name, kind: 'freies Feld' };
 }
 
 /** Die Welt der offenen Weltkarte: die Nebenwelt oder die Hauptwelt des Feldes. */
@@ -3066,6 +3111,8 @@ export function buildSnapshot(state: ControllerState): Snapshot {
     return { ...base, ready: false, campaign: { id: '', name: '' }, campaigns: [], campaignSheet: undefined, taskPage: false, log: [], logDays: [], time: undefined, checks: undefined, legal: undefined, journey: undefined, systemJourney: undefined, trip: undefined, tripPlan: undefined, tripNote: undefined, encounterRoll: undefined, encounterChoice: undefined, travel: undefined, shipAway: undefined, card: undefined, names: undefined, characters: [], focus: undefined, dead: [], npcRun: undefined,
     npcs: { all: false, here: undefined, worlds: [], dead: [], total: 0, roles: [], services: [], generateBlocker: undefined, termsGoal: [], placing: undefined }, missions: { open: [], done: [], failed: [], retired: [], editor: undefined, picking: undefined, here: undefined, hereBlocker: undefined, persons: [], clients: [] }, retired: [], task: undefined, combat: undefined, patron: undefined, rumor: undefined, shop: undefined, trade: undefined, hold: undefined, settlement: undefined, marketBlocker: undefined, orders: undefined, ship: undefined, stash: { items: [], members: [], load: 0, capacity: 0, burden: 0, error: undefined }, location: undefined, result: undefined, editor: undefined, generation: undefined, generationRunning: false, sector: [], worlds: [], world: undefined, globe: undefined, worldCard: false, landing: undefined, shipCheck: undefined, shipEncounter: undefined, space: undefined, spaceVolley: undefined, globeFocus: undefined, selected: undefined, picking: undefined };
   }
+  // Solange die Gruppe einen Landeplatz wählen muss, hängt die Seite Landeplatz an die Kugel (2026-12-06).
+  const landing = landingView(campaign, state.landingPick);
   const editing = state.editor?.id === undefined ? undefined : characterOf(campaign, state.editor.id);
   const log = campaign.log.map((entry, index) => logItem(campaign, entry, index));
   const resultItem = state.result === undefined ? undefined : log[state.result];
@@ -3142,8 +3189,8 @@ export function buildSnapshot(state: ControllerState): Snapshot {
     worlds: worldList(campaign.hexes),
     world: state.world && { ...worldView(campaign.hexes, state.world.column, state.world.row, state.world.rolls, state.worldError, happenedAt(campaign, openWorldId(state.world)), state.world.id), ...worldPeople(campaign, openWorldId(state.world)) },
     worldCard: state.world !== undefined && state.globe?.card === true,
-    globe: state.world && state.globe ? globeView(campaign, openWorldId(state.world), state.globe.picked, state.tripPlan?.options[state.tripPlan.chosen], state.trace, state.landingPick === true, state.touchdown ?? 0, state.globe.orbit) : undefined,
-    landing: landingView(campaign, state.landingPick === true),
+    globe: state.world && state.globe ? globeView(campaign, openWorldId(state.world), state.globe.picked, state.tripPlan?.options[state.tripPlan.chosen], state.trace, landing !== undefined && openWorldId(state.world) === campaign.location?.world, state.touchdown ?? 0, state.globe.orbit) : undefined,
+    landing,
     shipCheck: state.shipCheck && shipCheckView(campaign, state.shipCheck),
     shipEncounter: shipOf(campaign) === undefined ? undefined : { blocker: manualEncounterBlocker(campaign) ?? (campaign.flight ? encounterBlocker(campaign) : undefined) },
     space: state.space && spaceView(campaign, state.space),

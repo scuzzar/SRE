@@ -928,3 +928,13 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > knapp darum, nicht in Violett), damit die Linie genau dort liegt, wo ein Feld endet. Abgeleitet:
 > nichts Neues im Bild, nichts gespeichert. Regeln in [`reise.md`](reise.md#sprungbereich); die
 > Zeichnung steht im [GUI-Handbuch](../gui-handbuch.md) unter *Sprungbereich*.
+
+> Am 6. Dezember 2026 gebaut (Vorschlag in [`mock/landeplatz-globus.html`](../mock/landeplatz-globus.html),
+> Owner: „bau das mal, ich schau es mir dann in der app an“), ohne Änderung am Bild: **Landeplatz auf
+> dem Globus.** Statt des Dialogs *Landeplatz* wählt man auf der **Kugel**: ein Tipp auf ein Hafen-
+> Abzeichen (A–H wie der Highport) wählt die Stadt, ein Tipp aufs Feld wählt es (mit eigenem Schiff);
+> Gewähltes steht als pinnte erste Zeile der **Liste unter dem Globus** mit fettem Rand, und ein Klick
+> auf eine Zeile landet sofort. Die Liste bleibt in ihrer Reihenfolge (Raumhäfen A–E, Highport,
+> Landeplätze F–H eingeklappt, QoL 2026-11-29). Welten **ohne** Globus behalten den Dialog.
+> Regeln unverändert in [`reise.md`](reise.md#reise); die Zeichnung steht im
+> [GUI-Handbuch](../gui-handbuch.md) unter *Seite Landeplatz*.

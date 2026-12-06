@@ -123,7 +123,9 @@ mit dem **eigenen Schiff** (2026-11-16d, siehe *Eigenes Schiff*), je nachdem, wa
   - *Wann*: Ist die Gruppe auf einer Welt mit Globus, aber ohne Feld und ohne Stadt (nach einer
     Reise, einer Reise im System, einer Landung aus dem Systemflug oder „Gruppe platzieren“), wählt
     sie zuerst ihren **Landeplatz**; vorher geht nichts anderes. Welten ohne Globus
-    (Asteroidengürtel) haben keine Felder: Dort ist die Gruppe einfach auf der Welt.
+    (Asteroidengürtel) haben keine Felder: Dort ist die Gruppe einfach auf der Welt. Wo auf der
+    Oberfläche gewählt wird (seit 2026-12-06 auf der Kugel und in einer Liste darunter), steht im
+    [GUI-Handbuch](../gui-handbuch.md) unter *Seite Landeplatz*; am Modell ändert das nichts.
   - *Was*: Infrage kommt jede Stadt der Welt mit Hafen (A–E Starport, F–H Spaceport, Owner:
     alle Häfen) und, wenn die Gruppe mit dem eigenen Schiff kam, **ein anderer Ort**: ein beliebiges
     Feld des Globus. ⚑ Hat eine Welt keine Stadt mit Hafen (selten, etwa dünn besiedelt), geht ein

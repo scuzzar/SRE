@@ -2494,38 +2494,57 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
     expect(game.snapshot().globe?.id).toBe(body.id);
   });
 
-  it('Landeplatz (2026-11-21): Mit dem Globus fragt der Dialog nach Hafen oder anderem Ort; das Schiff steht danach dort', async () => {
+  it('Landeplatz (2026-11-21, auf dem Globus seit 2026-12-06): Ein Tipp auf die Kugel wählt, ein Klick auf eine Zeile landet; das Schiff steht danach dort', async () => {
     const { game } = await started();
     openWithGlobe(game, 4, 5);
     const landing = game.snapshot().landing!;
-    expect(landing).toMatchObject({ world: '0405', name: 'Kessra', free: true, picking: false });
+    expect(landing).toMatchObject({ world: '0405', name: 'Kessra', free: true });
+    expect(landing.picked).toBeUndefined();
     expect(landing.ports.length).toBeGreaterThan(0);
-    // „Anderer Ort“: auf dem Globus ein Feld antippen, „Zurück“ führt zum Dialog.
-    game.startFreeLanding();
-    expect(game.snapshot().landing?.picking).toBe(true);
+    // Der Globus steht offen, solange gewählt werden muss; ein Tipp auf ein Feld wählt es aus.
+    expect(game.snapshot().globe?.id).toBe('0405');
     expect(game.snapshot().globe?.landing).toBe(true);
-    game.cancelFreeLanding();
-    expect(game.snapshot().landing?.picking).toBe(false);
-    game.startFreeLanding();
     const city = new Set(game.snapshot().globe!.cities.map((c) => c.cell));
     const cell = [...Array(200).keys()].find((i) => !city.has(i))!;
-    game.pickCell(cell);
+    // Ein Tipp auf die Kugel wählt aus (siehe GlobeScreen), ein zweiter auf dasselbe Feld hebt ihn auf.
+    game.pickLanding({ cell });
+    expect(game.snapshot().landing?.picked).toMatchObject({ city: undefined, cell, kind: 'freies Feld' });
+    game.pickLanding({});
+    expect(game.snapshot().landing?.picked).toBeUndefined();
+    game.pickLanding({ city: landing.ports[0]!.city });
+    expect(game.snapshot().landing?.picked).toMatchObject({ city: landing.ports[0]!.city, cell: undefined });
+    // Ein Feld in einer Stadt gilt als ihre Stadt.
+    game.pickLanding({ cell: city.values().next().value! });
+    expect(game.snapshot().landing?.picked?.city).toBe(game.snapshot().globe!.cities.find((c) => c.cell === city.values().next().value)?.index);
+    game.landHere();
+    expect(game.snapshot().landing).toBeUndefined();
+    expect(game.snapshot().globe?.landing).toBe(false);
+    expect(game.snapshot().globe?.partyOrbit).toBe(landing.ports[0]!.city === game.snapshot().globe?.highport?.city ? landing.ports[0]!.city : undefined);
+    // Die Landeanimation spielt einmal je Landung; die Weltkarte steht unten.
+    expect(game.snapshot().globe?.touchdown).toBe(1);
+    expect(game.snapshot().worldCard).toBe(true);
+  });
+
+  it('Landeplatz (2026-12-06): Ein freies Feld wird auf dem Globus angewählt und mit einem Klick in der Liste landet', async () => {
+    const { game } = await started();
+    openWithGlobe(game, 4, 5);
+    const cities = new Set(game.snapshot().globe!.cities.map((c) => c.cell));
+    const cell = [...Array(400).keys()].find((i) => !cities.has(i))!;
+    game.pickLanding({ cell });
+    expect(game.snapshot().landing?.picked).toMatchObject({ cell, kind: 'freies Feld' });
     game.landHere();
     expect(game.snapshot().landing).toBeUndefined();
     expect(game.snapshot().globe?.shipCell).toBe(cell);
-    // Die Landeanimation spielt einmal je Landung; die Weltkarte steht unten.
-    expect(game.snapshot().globe).toMatchObject({ touchdown: 1, partyCell: cell });
-    expect(game.snapshot().worldCard).toBe(true);
+    expect(game.snapshot().globe?.partyCell).toBe(cell);
   });
 
   it('Zum Schiff (QoL 2026-11-29): Wer vom Schiff weg ist, erfährt an der Weltkarte, warum es nicht abfliegt, und kommt mit einem Tipp zurück', async () => {
     const { game } = await started();
     openWithGlobe(game, 4, 5);
-    game.startFreeLanding();
-    const city = new Set(game.snapshot().globe!.cities.map((c) => c.cell));
-    const free = [...Array(400).keys()].filter((i) => !city.has(i));
+    const cities = new Set(game.snapshot().globe!.cities.map((c) => c.cell));
+    const free = [...Array(400).keys()].filter((i) => !cities.has(i));
     const shipCell = free[0]!;
-    game.pickCell(shipCell);
+    game.pickLanding({ cell: shipCell });
     game.landHere();
     // Die Gruppe geht ohne Schiff woanders hin.
     game.pickCell(free[150]!);
@@ -2549,8 +2568,7 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
     openWithGlobe(game, 4, 5);
     const port = game.snapshot().landing!.ports.find((p) => !p.highport)!;
     game.landAtPort(port.city);
-    expect(game.snapshot().shipAway).toBeUndefined();
-    // Mit Ticket zu einer anderen Welt des Systems: Das Schiff bleibt auf Kessra.
+    expect(game.snapshot().shipAway).toBeUndefined();    // Mit Ticket zu einer anderen Welt des Systems: Das Schiff bleibt auf Kessra.
     const body = game.snapshot().world!.system!.orbits.flatMap((o) => [o.body, ...o.moons]).find((b) => b.openable && !b.main && b.label.startsWith('Welt'))!;
     game.openWorld(body.id!);
     game.openJourney();
@@ -2564,8 +2582,7 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
     const landing = game.snapshot().landing;
     if (landing?.ports[0]) game.landAtPort(landing.ports[0].city);
     else if (landing) {
-      game.startFreeLanding();
-      game.pickCell(0);
+      game.pickLanding({ cell: 0 });
       game.landHere();
     }
     expect(game.snapshot().location).toBe(body.id);

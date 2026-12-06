@@ -55,9 +55,9 @@ test('Nebenwelt aus dem Unterreiter System öffnen, benennen und mit dem eigenen
   await skipArrivalCheck(page, arrived);
   await expect(arrived.getByRole('button', { name: 'Weiter', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: 'Weiter', exact: true }).click();
-  // Mit dem eigenen Schiff gelandet: Der Dialog Landeplatz bietet auch einen beliebigen Ort (2026-11-21).
-  const landing = page.getByRole('dialog', { name: 'Landeplatz auf Tertius' });
-  await expect(landing.getByRole('button', { name: /Anderer Ort/ })).toBeVisible();
+  // Mit dem eigenen Schiff: Die Seite Landeplatz (2026-12-06) sagt, ein Tipp auf die Kugel wählt jedes Feld.
+  const landing = page.getByRole('region', { name: 'Landeplatz auf Tertius' });
+  await expect(landing).toContainText('Ein Tipp auf die Kugel wählt ein Feld.');
   await land(page);
   // Ohne Hafen landet die Gruppe auf dem Globus; der bleibt dann offen.
   const tertiusGlobe = page.getByRole('region', { name: 'Globus · Tertius' });

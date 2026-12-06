@@ -56,6 +56,8 @@ export interface GlobeCity {
   readonly rank: 'primary' | 'secondary';
   /** Der Highport der Welt (2026-11-28b). */
   readonly highport: boolean;
+  /** Der Hafenbuchstabe A–H am Boden (2026-12-06, Seite Landeplatz); fehlt ohne Hafen. */
+  readonly port: string | undefined;
   readonly label: string;
   /** z. B. „3 Mrd. Einwohner · Raumhafen A“ */
   readonly detail: string;
@@ -134,7 +136,7 @@ export interface GlobeView {
   readonly shipCell: number | undefined;
   /** Der Name des Schiffs der Gruppe, für die Liste der Orte. */
   readonly shipName: string | undefined;
-  /** Der Landeplatz wird gerade gewählt: ein Feld antippen und „Hier landen“. */
+  /** Der Landeplatz wird gerade gewählt: ein Feld oder ein Hafen auf dem Globus antippen (2026-12-06). */
   readonly landing: boolean;
   /** Zählt die Landungen; ein neuer Wert heißt: Die Gruppe ist gerade auf `partyCell` gelandet (Landeanimation). */
   readonly touchdown: number;
@@ -229,6 +231,7 @@ export function globeView(campaign: Campaign, worldId: string, picked: number | 
       cell: city.cell,
       rank: city.rank,
       highport: index === map.highport,
+      port: city.port,
       label: city.name,
       detail: `${cityKind(city, index, index === map.highport)} · ${city.population === 0 ? 'nur Personal' : `${peopleText(city.multiplier, city.population)} Einwohner`} · ${portText(city.port)}`,
     }),
