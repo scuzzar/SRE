@@ -689,11 +689,14 @@ ohne die Zeile zur Werft. Umstecken ist immer frei, auch aus dem Archiv. Ein ang
   muss gewählt werden; [`modell/reise.md`](modell/reise.md#reise)).
   - **Die Auswahl auf der Kugel**: Ein Tipp auf ein **Hafen-Abzeichen** (A–H wie der Highport,
     [`docs/mock/landeplatz-globus.html`](mock/landeplatz-globus.html)) wählt die Stadt; ein Tipp auf
-    ein freies Feld wählt es (mit eigenem Schiff, [`#landung`](modell/reise.md#reise)).
-    Gewählt steht es als **Abzeichen mit fettem Rand** und als **pinnte erste Zeile** der Liste
-    (fetter Rand, fetter Name, `landing-picked`) — die Stadt kommt in der Liste nicht doppelt vor.
-  - **Ein Klick in der Liste landet sofort**, ohne Bestätigung; ein zweiter Klick auf die pinnte Zeile
-    hebt die Wahl nicht auf, es gibt auch keinen Weg zurück.
+    ein freies Feld wählt es (nur mit eigenem Schiff, [`#landung`](modell/reise.md#reise)); ein
+    Feld in einer Stadt mit Hafen wählt die Stadt. Ohne eigenes Schiff bleibt ein Tipp auf ein freies
+    Feld ohne Wirkung, eine schon gewählte Stadt bleibt stehen. Gewählt steht auf der Kugel ein
+    **fetter Ring** um das Abzeichen des Hafens bzw. des Highports, beim freien Feld um das Feld, und
+    in der Liste die **pinnte erste Zeile** (fetter Rand, fetter Name, `landing-picked`) — die Stadt
+    kommt in der Liste nicht doppelt vor. Ein zweiter Tipp auf dasselbe Feld oder dieselbe Stadt
+    hebt die Wahl auf.
+  - **Ein Klick in der Liste landet sofort**, ohne Bestätigung; es gibt keinen Weg zurück.
   - **Jeder Hafen trägt auf der Kugel seinen Namen dabei** (Owner, 6. Dezember 2026): Beim Auswählen
     rät man nicht, welcher Buchstabe welcher Hafen ist. Der Name steht am Abzeichen, nicht am Ort
     selbst, damit er den Städtenamen nicht verdeckt.
@@ -701,7 +704,8 @@ ohne die Zeile zur Werft. Umstecken ist immer frei, auch aus dem Archiv. Ein ang
     Highport („Andocken · Raumhafen C“); die Landeplätze F–H stehen eingeklappt darunter
     („Weitere Landeplätze (20) ▾“). Gibt es keinen Raumhafen, stehen die ersten fünf Landeplätze da,
     der Rest eingeklappt (QoL 2026-11-29).
-  - Hat die Welt **keinen** Globus (Asteroidengürtel), bleibt es beim alten **Dialog Landeplatz**.
+  - Hat die Welt **keinen** Globus (Asteroidengürtel), gibt es nichts zu wählen: Die Gruppe ist
+    einfach auf der Welt, eine Seite oder einen Dialog Landeplatz gibt es dort nicht.
 - **Systemflug**: Der Highport kreist auf der Raumkarte als kleiner Körper auf seiner Bahn. Im Blatt
   steht der Chip **„Am … andocken“** (wie „… andocken“ bei den Beibooten), gesperrt mit Grund
   darunter („Zu weit weg: 5,6 G bis …“); läuft der Andockflug, „Andockflug zum … ✓“, ein Tipp hebt ihn auf.

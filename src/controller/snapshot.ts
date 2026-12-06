@@ -256,7 +256,6 @@ import {
   gridSize,
   needsLanding,
   portCities,
-  portKind,
   freeLanding,
   type PortCity,
   worldOf,
@@ -1763,9 +1762,15 @@ export interface OpenWorld {
 export interface LandingView {
   readonly world: string;
   readonly name: string;
-  readonly ports: readonly PortCity[];
+  readonly ports: readonly LandingPortView[];
   readonly free: boolean;
   readonly picked: LandingPickedView | undefined;
+}
+
+/** Eine Stadt mit Hafen in der Liste der Seite Landeplatz, mit ihrer Art in Worten. */
+export interface LandingPortView extends PortCity {
+  /** „Raumhafen A“, „Andocken · Raumhafen C“ oder „Landeplatz F“. */
+  readonly kind: string;
 }
 
 /** Was auf dem Globus angewählt wurde: eine Stadt mit Hafen oder ein freies Feld (2026-12-06). */
@@ -1780,40 +1785,47 @@ export interface LandingPickedView {
   readonly cell: number | undefined;
   /** Name für die angepinnte Zeile: die Stadt oder das Feld. */
   readonly name: string;
-  /** Art in Worten: „Raumhafen A“, „Andocken · Raumhafen C“, „Landeplatz F“ oder „freies Feld“. */
+  /** Art in Worten: „Raumhafen A“, „Andocken · Raumhafen C“, „Landeplatz F“, „Stadt ohne Hafen“ oder „freies Feld“. */
   readonly kind: string;
+}
+
+/** Wie der Hafen einer Stadt in der Liste heißt: A–E ein Starport, F–H ein Spaceport; am Highport dockt man an. */
+function portKind(port: string, highport: boolean): string {
+  if (highport) return `Andocken · Raumhafen ${port}`;
+  return port <= 'E' ? `Raumhafen ${port}` : `Landeplatz ${port}`;
 }
 
 function landingView(campaign: Campaign, picked: LandingPick | undefined): LandingView | undefined {
   // Bei einer Begegnung bei der Ankunft wartet der Landeplatz, solange der Systemflug läuft (2026-11-22b).
   if (!needsLanding(campaign) || campaign.flight !== undefined) return undefined;
   const world = campaign.location!.world;
-  const target = worldById(campaign.hexes, world)!;
-  const ports = portCities(target);
-  return { world, name: worldOf(campaign.hexes, world).name, ports, free: freeLanding(campaign), picked: pickedLanding(campaign, world, ports, picked) };
+  const ports = portCities(worldById(campaign.hexes, world)).map((p) => ({ ...p, kind: portKind(p.port, p.highport) }));
+  const free = freeLanding(campaign);
+  return { world, name: worldOf(campaign.hexes, world).name, ports, free, picked: pickedLanding(campaign, world, ports, free, picked) };
 }
 
-/** Was auf dem Globus angewählt ist, in Worten; das Feld bekommt seinen Namen wie auf der Karte. */
+/**
+ * Was auf dem Globus angewählt ist, in Worten; das Feld bekommt seinen Namen wie auf der Karte. Ein
+ * Ort, an dem die Gruppe nicht landen darf (ein freies Feld ohne eigenes Schiff), steht nicht da.
+ */
 function pickedLanding(
   campaign: Campaign,
   world: string,
-  ports: readonly PortCity[],
+  ports: readonly LandingPortView[],
+  free: boolean,
   picked: LandingPick | undefined,
 ): LandingPickedView | undefined {
-  if (!picked || (picked.city === undefined && picked.cell === undefined)) return undefined;
-  if (picked.city !== undefined) {
+  if (picked?.city !== undefined) {
     const port = ports.find((p) => p.city === picked.city);
-    if (!port) return undefined;
-    return { city: port.city, cell: undefined, name: port.name, kind: portKind(port.port, port.highport) };
+    return port && { city: port.city, cell: undefined, name: port.name, kind: port.kind };
   }
-  const cell = picked.cell!;
+  if (picked?.cell === undefined || !free) return undefined;
   const map = worldById(campaign.hexes, world)?.map;
-  // Liegt das Feld in einer Stadt, ist der Landeplatz die Stadt (wie `chooseLanding` es auch rechnet).
-  const inCity = map?.cities?.findIndex((c) => c.cell === cell) ?? -1;
-  const port = inCity >= 0 ? ports.find((p) => p.city === inCity) : undefined;
-  if (port) return { city: port.city, cell: undefined, name: port.name, kind: portKind(port.port, port.highport) };
-  const name = (map === undefined ? undefined : cellNameOf(map, cell)) ?? `Feld ${cell}`;
-  return { city: undefined, cell, name, kind: 'freies Feld' };
+  // Ein Feld in einer Stadt ohne Hafen ist die Stadt (so rechnet es `chooseLanding`), kein freies Feld.
+  const city = map?.cities?.find((c) => c.cell === picked.cell);
+  if (city) return { city: undefined, cell: picked.cell, name: city.name, kind: 'Stadt ohne Hafen' };
+  const name = (map === undefined ? undefined : cellNameOf(map, picked.cell)) ?? `Feld ${picked.cell}`;
+  return { city: undefined, cell: picked.cell, name, kind: 'freies Feld' };
 }
 
 /** Die Welt der offenen Weltkarte: die Nebenwelt oder die Hauptwelt des Feldes. */

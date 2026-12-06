@@ -342,8 +342,9 @@ export function GlobeScreen({
       // Solange ein Landeplatz gewählt wird, tippt man auf der Kugel ihn an, statt ein Feld zu öffnen
       // (Seite Landeplatz, 2026-12-06); ein zweiter Tipp auf dasselbe Feld hebt die Wahl wieder auf.
       if (globe.landing) {
-        const spot = cellAt(globe, camera, view, point.x, point.y);
-        game.pickLanding(spot === pick?.cell ? {} : { cell: spot });
+        // Gewählt ist das Feld selbst oder die Stadt darauf (ein Feld in einer Stadt gilt als ihre Stadt).
+        const chosen = pick?.cell ?? globe.cities.find((c) => c.index === pick?.city)?.cell;
+        game.pickLanding(cell === undefined || cell === chosen ? {} : { cell });
         return;
       }
       game.pickCell(cell === globe.picked?.cell ? undefined : cell);
@@ -1123,24 +1124,27 @@ function drawMarkers(ctx: CanvasRenderingContext2D, globe: GlobeView, camera: Ca
       ctx.fillText(c.label, x, y);
     }
   }
-  // Der auf dem Globus angewählte Landeplatz (2026-12-06): ein fetter Ring um Stadt oder Feld.
-  if (pick !== undefined) {
-    const cell = pick.cell ?? globe.cities.find((c) => c.index === pick.city)?.cell;
-    const p = cell === undefined ? undefined : at(cell);
-    if (p) {
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 11 * scale, 0, Math.PI * 2);
-      ctx.strokeStyle = mitDeckkraft(FARBTAFEL.accentText, 0.95);
-      ctx.lineWidth = 3 * scale;
-      ctx.stroke();
-    }
-  }
   // Der Highport (2026-11-28b): ein Abzeichen „H“ über dem Feld am Äquator, über dem er steht; ist
   // die Gruppe dort, daneben „G“. Ein Tipp darauf öffnet ihn (siehe `highportHit`).
   if (globe.highport) {
     const [dx, dy] = HIGHPORT_OFFSET;
     badge(globe.highport.cell, dx, dy, FARBTAFEL.weltHighport, 'H');
     if (globe.partyOrbit === globe.highport.city) badge(globe.highport.cell, dx + 15, dy, FARBTAFEL.weltGruppe, 'G');
+  }
+  // Der auf dem Globus angewählte Landeplatz (2026-12-06, wie im Entwurf `docs/mock/landeplatz-globus.html`):
+  // ein fetter Ring um das Abzeichen des Hafens bzw. des Highports, beim freien Feld um das Feld.
+  if (pick !== undefined) {
+    const station = globe.highport !== undefined && pick.city === globe.highport.city;
+    const cell = pick.cell ?? (station ? globe.highport!.cell : globe.cities.find((c) => c.index === pick.city)?.cell);
+    const p = cell === undefined ? undefined : at(cell);
+    if (p) {
+      const [dx, dy] = pick.cell !== undefined ? [0, 0] : station ? HIGHPORT_OFFSET : PORT_OFFSET;
+      ctx.beginPath();
+      ctx.arc(p.x + dx * scale, p.y + dy * scale, 11 * scale, 0, Math.PI * 2);
+      ctx.strokeStyle = mitDeckkraft(FARBTAFEL.accentText, 0.95);
+      ctx.lineWidth = 3 * scale;
+      ctx.stroke();
+    }
   }
   // Das Schiff der Gruppe, wo es steht (2026-11-21).
   // Das Schiff der Gruppe: ein gelbes Abzeichen mit dem Keil des Schiffs, etwas größer als die
