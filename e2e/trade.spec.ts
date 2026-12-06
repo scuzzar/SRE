@@ -106,6 +106,9 @@ test('Aufträge: Fracht annehmen, springen, landen – die Abrechnung kommt nach
   await expect(arrived.getByText('Einnahmen am Ziel')).toHaveCount(0);
   // Der Ankunftsdialog (2026-12-05): die Prüfung der Ankunft steht hier im selben Blatt.
   await expect(arrived).toContainText('Ankunft in');
+  // Was bei der Ankunft wirkt, steht erst nach der Entscheidung da (GUI-Handbuch, *Ankunftsdialog*).
+  const wirkt = arrived.getByRole('heading', { name: 'Was bei der Ankunft wirkt' });
+  await expect(wirkt).toHaveCount(0);
   await arrived.getByRole('button', { name: 'Abbrechen' }).hover();
   await page.mouse.down();
   await page.waitForTimeout(1100);

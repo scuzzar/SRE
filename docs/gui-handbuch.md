@@ -56,7 +56,7 @@ Umschalter, Reihe, großes und kleines Blatt, Würfelfenster und Hinweis).
 | Schubkreis | (View) | Der Kreis um eine eigene Einheit, so groß wie ihr höchster Schub; jedes Tippen oder Ziehen darin setzt den Schubvektor vom Schiff zum Finger, ohne die Einheit auszuwählen (2026-11-18c) |
 | Einrasten | (View) | Der Schubvektor springt auf eine Marke am Schubkreis, wenn er ihr auf etwa 5° nahekommt: prograd, retrograd, aufs Ziel, vom Ziel weg, angleichen (2026-11-18c) |
 | Ankunftsdialog | (View; `JourneySheet`, `SystemJourneySheet`) | (2026-12-05) Der Dialog, der eine Ankunft zeigt: oben *Angekommen*, darunter die Begegnungsprüfung der Ankunft und erst danach, was bei der Ankunft wirkt — eine Entscheidung, keine Dialogreihe |
-| Sprungbereich | (View, aus dem Snapshot) | (2026-12-05) Auf der Sektorkarte die goldene Linie um die Felder, die das eigene Schiff von hier aus erreicht (Sprungzahl nach dem Schaden); nur der **Rand**, nicht die Fläche; die Reise mit Passagen (Sprung 2) zeichnet nichts |
+| Rand des Sprungbereichs | (View, aus dem Snapshot) | (2026-12-05) Auf der Sektorkarte die goldene Linie um den *Sprungbereich* (Begriff im Domänenmodell); nur der **Rand** entlang der Feldkanten, nicht die Fläche; die Reise mit Passagen (Sprung 2) zeichnet nichts |
 
 ---
 
@@ -132,8 +132,8 @@ Smartphone                          Desktop-Modus (ab 1024 px)
   2026) um die Felder, die das Schiff von hier aus erreicht – entlang der Kanten der
   Felder, damit sie genau dort liegt, wo ein Feld endet. Die Fläche bleibt frei: Die Felder sind voll
   besetzt, und ein dunkles Feld heißt auf dieser Karte „nicht erzeugt”. Zwei goldene Sechsecke, das
-  kleine *hier* und das große *so weit das Schiff kommt*, gehören zusammen. Zieht ein `jump`-Treffer
-  im Raumkampf die Sprungzahl ein, zieht die Linie ein Feld enger zusammen; steht das Schiff nicht
+  kleine *hier* und das große *so weit das Schiff kommt*, gehören zusammen. Senkt ein `jump`-Treffer
+  im Raumkampf die Sprungzahl, zieht die Linie enger zusammen; steht das Schiff nicht
   mehr an der Gruppe oder kann es nicht springen, fällt sie weg. In der Legende steht ein Satz dazu.
   Eine **Zahl** in der Mitte fehlt absichtlich (Owner, 5. Dezember 2026): die Linie heißt *so weit*,
   nicht *wie weit*; die Sprungzahl steht im Reisedialog, wo gerechnet wird. Sie bleibt **Gold** auch
@@ -279,7 +279,8 @@ Dialog                               Kurzdialog
   Begegnungsprüfung (`ShipCheckBody`): Spalte, DMs und Zielwert mit **Würfeln** und langem Druck zum
   Auslassen, danach Würfel und Urteil im selben Dialog, bei einer Sichtung die Antwort („Zur Raumkarte“
   oder „Weiter“) hier. Erst **nach der Entscheidung** steht darunter, was bei der Ankunft wirkt:
-  Kälteschlaf mit Aufwachwurf und Lotterie, Liegegebühr ab dem Ankunftstag, Einnahmen am Ziel.
+  Kälteschlaf mit Aufwachwurf und Lotterie, Liegegebühr ab dem Ankunftstag, Einnahmen am Ziel. Bei
+  der Reise im System wirkt im Dialog nichts weiter; dort endet er mit der Prüfung.
   Unten **Weiter**, und danach kommt der Landeplatz als eigener Dialog, wenn einer nötig ist. Solange
   die Prüfung offen ist — auch solange zur Sichtung geantwortet werden muss —, hat der Dialog **kein ✕**
   und *Weiter* ist **vergraut** (Owner, 5. Dezember

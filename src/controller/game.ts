@@ -1325,7 +1325,7 @@ export class GameController {
     }
   }
 
-  /** Schließt den Dialog der Reise, vorher oder nach dem Ergebnis; danach kommt die Prüfung der Ankunft, falls sie wartet. */
+  /** Schließt den Dialog der Reise, vorher oder nach dem Ergebnis; eine entschiedene Prüfung der Ankunft fällt mit ihm (2026-12-05). */
   closeJourney(): void {
     this.update({ journey: undefined, ...this.settledArrivalCheck() });
   }
@@ -1358,7 +1358,7 @@ export class GameController {
     }
   }
 
-  /** Schließt den Dialog der Reise im System; die Entscheidung der Ankunft bleibt offen, bis sie gefällt ist. */
+  /** Schließt den Dialog der Reise im System; eine entschiedene Prüfung der Ankunft fällt mit ihm (2026-12-05). */
   closeSystemJourney(): void {
     this.update({ systemJourney: undefined, ...this.settledArrivalCheck() });
   }
@@ -1434,7 +1434,11 @@ export class GameController {
     }
   }
 
-  /** Schließt den Dialog nach dem Wurf; im Ankunftsdialog bleibt der Reise-Dialog offen, dort führt „Weiter“ ihn fort. */
+  /**
+   * „Weiter“ im eigenen Dialog der Begegnungsprüfung nach dem Wurf (Start, von Hand). Im Ankunftsdialog
+   * gibt es diesen Knopf nicht: dort schließt „Weiter“ die Reise, und die Prüfung fällt mit ihr
+   * (`settledArrivalCheck`).
+   */
   closeShipCheck(): void {
     this.update({ shipCheck: undefined });
   }

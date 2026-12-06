@@ -956,7 +956,38 @@ function EntryBody({ item }: { item: LogItem }) {
 }
 
 /** Eine Reise im Log: wohin, wer mit welcher Passage oder das Schiff mit seinem Sprungwurf, der Kälteschlaf und die Lotterie. */
-export function JourneyBody({ item }: { item: JourneyItem }) {
+export function JourneyBody({ item, part = 'all' }: { item: JourneyItem; part?: 'all' | 'facts' | 'effects' }) {
+  const facts = part !== 'effects';
+  const effects = part !== 'facts';
+  return (
+    <>
+      {facts && <JourneyFacts item={item} />}
+      {effects && item.arrived && item.berths.length > 0 && (
+        <ul className="journey-berths">
+          {item.berths.map((b, i) => (
+            <li key={i} className={b.survived ? '' : 'negative'}>
+              {b.name ?? `NSC ${i + 1 - item.berths.filter((x) => x.name !== undefined).length}`}: {b.dice[0]} + {b.dice[1]}
+              {b.dm === 0 ? '' : ` ${b.dm > 0 ? '+' : '−'}${Math.abs(b.dm)}`} = {b.total} ({item.reviveTarget}+) {b.survived ? 'wach' : 'tot'} · Tipp {b.guess}
+              {b.winner ? ' · gewinnt' : ''}
+            </li>
+          ))}
+        </ul>
+      )}
+      {effects && item.arrived && item.winner !== undefined && (
+        <span className="entry-detail">
+          {item.survivors} von {item.berths.length} überlebt · Lotterie Cr {item.pot}
+          {item.lot ? ' (Los)' : ''}: {item.paid ? `${item.winner} gewinnt` : `${item.winner} überlebte nicht, der Kapitän behält den Topf`}
+        </span>
+      )}
+    </>
+  );
+}
+
+/**
+ * Die Eckdaten der Reise: Strecke, Daten, Fahrgäste, Sprungwurf und Begegnungswürfe. Im
+ * Ankunftsdialog stehen sie über der Begegnungsprüfung der Ankunft (GUI-Handbuch, *Ankunftsdialog*).
+ */
+function JourneyFacts({ item }: { item: JourneyItem }) {
   return (
     <>
       <span className="verdict small">
@@ -979,23 +1010,6 @@ export function JourneyBody({ item }: { item: JourneyItem }) {
       )}
       {item.encounterRolls && <span className="entry-detail">{item.encounterRolls}</span>}
       {!item.arrived && <span className="entry-detail">Unterwegs · noch {item.left === 1 ? '1 Tag' : `${item.left} Tage`}: „Weiterreisen“ unter dem Log oder im Bereich Begegnung</span>}
-      {item.arrived && item.berths.length > 0 && (
-        <ul className="journey-berths">
-          {item.berths.map((b, i) => (
-            <li key={i} className={b.survived ? '' : 'negative'}>
-              {b.name ?? `NSC ${i + 1 - item.berths.filter((x) => x.name !== undefined).length}`}: {b.dice[0]} + {b.dice[1]}
-              {b.dm === 0 ? '' : ` ${b.dm > 0 ? '+' : '−'}${Math.abs(b.dm)}`} = {b.total} ({item.reviveTarget}+) {b.survived ? 'wach' : 'tot'} · Tipp {b.guess}
-              {b.winner ? ' · gewinnt' : ''}
-            </li>
-          ))}
-        </ul>
-      )}
-      {item.arrived && item.winner !== undefined && (
-        <span className="entry-detail">
-          {item.survivors} von {item.berths.length} überlebt · Lotterie Cr {item.pot}
-          {item.lot ? ' (Los)' : ''}: {item.paid ? `${item.winner} gewinnt` : `${item.winner} überlebte nicht, der Kapitän behält den Topf`}
-        </span>
-      )}
     </>
   );
 }

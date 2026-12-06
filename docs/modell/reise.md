@@ -162,8 +162,10 @@ gespeichert, das Model rechnet es aus dem, was es schon kennt.
 
 - **Was zählt:** Der **Sprungbereich** eines Feldes sind alle Felder des Subsektors, die von dort
   höchstens so viele Parsec entfernt liegen, wie das Schiff springt: die Sprungzahl nach dem Schaden
-  (`ShipDamage./jump`, `jumpAfter`) und nicht die des Entwurfs. Zieht ein `jump`-Treffer im
-  Raumkampf die Sprungzahl um einen ein, zieht der Bereich ein Feld enger zusammen.
+  (`ShipDamage./jump`, `jumpAfter`) und nicht die des Entwurfs. Ein `jump`-Treffer im Raumkampf
+  senkt den Buchstaben des Sprungantriebs; was davon an Sprungzahl bleibt, hängt von Antrieb und
+  Rumpf ab (beim Scout nimmt schon ein Treffer den Sprung ganz). Der Bereich schrumpft entsprechend
+  oder fällt weg.
 - **Ab wo:** Vom Feld des **Aufenthaltsorts** der Gruppe (`Campaign.location`); dieses Feld gehört
   selbst dazu. Ohne Aufenthaltsort, ohne Schiff oder ohne Sprungzahl – ein Small Craft, ein
   zerstörter Antrieb – gibt es keinen Bereich. Steht das Schiff nicht bei der Gruppe (andere Welt,
