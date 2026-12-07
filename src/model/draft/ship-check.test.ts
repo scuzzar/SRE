@@ -107,7 +107,7 @@ describe('Schiffsbegegnungen bei Abreise und Ankunft (2026-11-22b)', () => {
     if (!moon) expect(own.velocity).toEqual({ x: 0, y: 0 });
   });
 
-  it('Sichtung: Ein Schiff, das ignoriert, fragt; „Weiter“ schreibt nur den Logeintrag, „Zur Raumkarte“ öffnet den Flug', () => {
+  it('Sichtung: Ein Schiff, das ignoriert, fragt; „Weiter“ schreibt nur den Logeintrag, „Zum Flug“ öffnet den Flug', () => {
     const { campaign, to, from } = demo();
     const { dm } = encounterColumnAt(campaign.hexes, from);
     // Begegnung 6 (Scout), Reaktion 3 + 4 = 7: ignoriert.

@@ -2,7 +2,8 @@
 
 *Vom 7. Dezember 2026; die Grundsatzfragen hat der Owner am selben Tag entschieden (siehe
 *Entscheidungen*), alle drei Stufen sind freigegeben und gebaut: 2026-12-07 (A), 2026-12-07b (B, ohne
-Änderung am Bild), 2026-12-07c (C); siehe [Verlauf](modell/verlauf.md). Die Sternmasse ist bis zur
+Änderung am Bild), 2026-12-07c (C); siehe [Verlauf](modell/verlauf.md). Am selben Abend vereinfacht
+(2026-12-07d): linear statt verdichtet, keine eigene Raumkarte mehr (siehe *Maßstab*). Die Sternmasse ist bis zur
 Übertragung aus Book 6 vorläufig ⚑ ([Regeln](regeln-sternsystem.md#bahnen-der-welten-um-den-stern)).* Wunsch des Owners vom selben Tag: die
 Navigation über Sektorkarte, System und Planetenoberfläche vereinfachen und die Liste im Reiter
 *System* der Weltkarte ablösen. Dazu eine klare Struktur aus **drei Zoomstufen**: außen der
@@ -75,6 +76,11 @@ System passt **ganz in einen Bildschirm** (im Hochformat über dem eingeklappten
 - die Weltkarte im Ziehblatt zeigt zu der gewählten Welt, was die Zeile der Liste heute zeigt (Art,
   Bahn, Abstand vom Stern, UWP, Einrichtungen, Temperatur) und dazu „Hierher reisen“ mit Weg und
   Dauer **von heute**.
+
+> **Überholt am 7. Dezember 2026 (2026-12-07d, Owner):** Die Systemkarte ist überall linear, man
+> arbeitet mit Zoom und springt über *Orte* und ⌖ („wie im alten Elite 3, nur in 2D“); einen Wechsel
+> zur Raumkarte gibt es nicht mehr, ein Systemflug steht als Schiff in der Systemkarte. Geltend ist
+> das [GUI-Handbuch](gui-handbuch.md), *Zoomstufen und Systemkarte*. Der Abschnitt bleibt als Verlauf.
 
 **Maßstab: physikalisch sinnvoll, aber auf einen Bildschirm.** Die Bahnen nach Book 6 reichen von
 30 Mio. km (Bahn 0) bis über 1,5 Mrd. km (Bahn 7), jede fast doppelt so weit wie die vorige;

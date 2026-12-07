@@ -328,7 +328,8 @@ zeigt jede Welt an ihrem heutigen Ort. Dafür braucht jede Welt eine Lage auf ih
   mit Bahnnummer als Stern auf ihrer Bahn, ferne (`farAu`) als Pfeil am Rand mit dem Abstand in AU.
   Nur Darstellung; ⚑ Begleiter mit Bahn ruhen auf ihrer Bahn (kein Startwinkel, kein Umlauf), bis
   sie eigene Bahnen und Welten bekommen.
-- **Die Übersicht des Systems als Liste** im Reiter *System* der Weltkarte entfällt (Owner,
-  ersatzlos); was sie zeigte, steht auf der Systemkarte und an der Weltkarte der gewählten Welt.
+- **Die Übersicht des Systems als Liste** im Reiter *System* der Weltkarte entfällt; was sie
+  zeigte, steht auf der Systemkarte und an der Weltkarte der gewählten Welt. Als Liste **Orte**
+  oben auf der Systemkarte kommt sie zurück (Owner, 7. Dezember 2026), nach Bahnen geordnet.
   Am Modell ändert das nichts. Die Regel *Im System der Gruppe steht die Welt, auf der sie ist, an
   erster Stelle* (21. November 2026) entfällt mit der Liste.

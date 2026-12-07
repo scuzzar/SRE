@@ -47,10 +47,10 @@ Umschalter, Reihe, großes und kleines Blatt, Würfelfenster und Hinweis).
 | Wartenscheibe | `NpcRunDisc` | Die kleine Scheibe in der Mitte, solange die App ohne Animation rechnet |
 | Weltsymbol | (View, aus `Hex`) | Das kleine 3D-Bild einer fertigen Welt aus Größe, Atmosphäre, Wasser, Bevölkerung, TL, Temperatur und Leben; auf der Sektorkarte, im Feldkopf und oben auf dem Globus; auf der Weltkarte nicht, dort steht es schon auf der Karte daneben. Nur Darstellung, nichts davon wird gespeichert |
 | Globus | (View, aus `SurfaceMap`) | Die drehbare Kugel mit der Oberflächenkarte; nur Darstellung |
-| Raumkarte | (View, Grundkarte) | Der Raum um eine Welt, von ein paar tausend bis zu Millionen Kilometern, in 2D: die Welt als Himmelskörper, die Einheiten mit Bahnen und die Sprunggrenzen. Seit 2026-12-07b keine eigene Grundkarte mehr: die Systemkarte ganz an eine Welt herangezoomt (vorher über den Knopf „Raum“, 2026-11-18c) |
+| Raumkarte | (View) | (Entfallen am 7. Dezember 2026, 2026-12-07d.) Der Raum um eine Welt in 2D: die Welt als Himmelskörper, die Einheiten mit Bahnen und die Sprunggrenzen (2026-11-18c, über den Knopf „Raum“). Heute zeigt das alles die **Systemkarte** im linearen Maßstab, sobald man nah genug an der Welt ist; eine eigene Karte oder einen Wechsel gibt es nicht mehr |
 | Zoomstufe | (View) | (2026-12-07) Eine der drei Grundkarten **Sektor**, **System**, **Globus**; gewechselt nur mit den Knöpfen der Zoomstufen, nie mit Gesten (Owner). Siehe *Zoomstufen und Systemkarte* |
 | Knöpfe der Zoomstufen | (View) | (2026-12-07) Die drei runden Knöpfe rechts auf der Grundkarte, an der Stelle von + und −; der Knopf der offenen Stufe gold umrandet |
-| Systemkarte | (View, Grundkarte) | (2026-12-07) Ein ganzes Sternsystem in 2D auf einem Bildschirm: Stern, bewohnbare Zone, Bahnen, jede Welt und jeder Mond an ihrem heutigen Ort; Bahnen um den Stern verdichtet, die Umgebung jeder Welt linear. Ganz an eine Welt herangezoomt ist sie die Raumkarte |
+| Systemkarte | (View, Grundkarte) | (2026-12-07) Ein Sternsystem in 2D: Stern, bewohnbare Zone, Bahnen, jede Welt und jeder Mond an ihrem heutigen Ort. Seit 2026-12-07d überall **linear** in km: ganz herausgezoomt das ganze System, stufenlos hineingezoomt bis an eine Welt (Owner: „wie im alten Elite 3, nur in 2D“). Ein Systemflug steht als Schiff darin, mit allem, was er zeigt |
 | Stift-Betrieb | (View, `penSeen`) | Alles, was per Stift geht: erkannt durch irgendeinen Zeigerkontakt mit `pointerType: pen`, je Gerät gemerkt; ohne ihn bleibt alles beim Tippweg (2026-12-03) |
 | Stift-Schalter | (View, `PenToggle`) | Knopf „Stift“ im Kopf von Notiz und Deutung: legt den Stift-Betrieb dauerhaft an oder aus, gleich ob ein Stift erkannt ist (2026-12-04) |
 | Schreibfläche | (View, `InkPad`) | Die linierte Fläche, auf der Notiz und Deutung per Stift geschrieben werden; schreibt nur mit der Stiftspitze, radiert mit Radierer-Ende oder Radierer-Knopf (2026-12-03) |
@@ -90,8 +90,8 @@ Smartphone                          Desktop-Modus (ab 1024 px)
 │ ☰                 Welt ▾ │        │ Navigation │                         │
 │                          │        │────────────│                         │
 │      Grundkarte          │        │ Unterreiter│                         │
-│ (Globus / Subsektor /    │        │ Bereich    │      Grundkarte         │
-│  Raumkarte)              │        │            │                         │
+│ (Subsektor / System /    │        │ Bereich    │      Grundkarte         │
+│  Globus)                 │        │            │                         │
 │                          │        │ (oder Log) │                         │
 │ ╭──────── ▬ ───────────╮ │        │            │                         │
 │ │ Unterreiter          │ │        │────────────│                         │
@@ -105,9 +105,10 @@ Smartphone                          Desktop-Modus (ab 1024 px)
 
 ### Grundkarte
 
-- Drei **Zoomstufen** (2026-12-07): **Subsektor**, **Systemkarte** (darin, ganz an eine Welt
-  herangezoomt, die **Raumkarte**) und **Globus**; gewechselt mit den Knöpfen der Zoomstufen, siehe
-  *Zoomstufen und Systemkarte*. Über der Raumkarte steht im Ziehblatt der Bereich Schiff.
+- Drei **Zoomstufen** (2026-12-07): **Subsektor**, **Systemkarte** und **Globus**; gewechselt mit
+  den Knöpfen der Zoomstufen, siehe *Zoomstufen und Systemkarte*. Eine eigene Raumkarte gibt es nicht
+  mehr (2026-12-07d): Ein Systemflug steht als Schiff in der Systemkarte; solange er läuft, steht im
+  Ziehblatt der Bereich Schiff.
 - Rechts am Globus über den Knöpfen der Zoomstufen untereinander: **Zur Gruppe** (blaues Fadenkreuz) und, solange das Schiff
   der Gruppe auf dieser Welt woanders steht als sie, **Zum Schiff** (gelb wie das Abzeichen des Schiffs).
   „Zum Schiff“ dreht die Karte hin, tippt das Feld des Schiffs an und plant gleich die Fahrt dorthin
@@ -287,7 +288,7 @@ Dialog                               Kurzdialog
   Dialog**, nicht hintereinander in zwei. Oben der Kopf *Angekommen: Regina* mit den Eckdaten der Reise
   (Sprung, Tage, Treibstoff) und den Kabinen; **darunter zuerst die Prüfung**, wie der Dialog der
   Begegnungsprüfung (`ShipCheckBody`): Spalte, DMs und Zielwert mit **Würfeln** und langem Druck zum
-  Auslassen, danach Würfel und Urteil im selben Dialog, bei einer Sichtung die Antwort („Zur Raumkarte“
+  Auslassen, danach Würfel und Urteil im selben Dialog, bei einer Sichtung die Antwort („Zum Flug“
   oder „Weiter“) hier. Erst **nach der Entscheidung** steht darunter, was bei der Ankunft wirkt:
   Kälteschlaf mit Aufwachwurf und Lotterie, Liegegebühr ab dem Ankunftstag, Einnahmen am Ziel. Bei
   der Reise im System wirkt im Dialog nichts weiter; dort endet er mit der Prüfung.
@@ -650,28 +651,28 @@ bleiben *Zur Gruppe* und *Zum Schiff*.
   ihre Weltkarte.
 - **Während eines Systemflugs** sind *Sektor* und *Globus* gesperrt („Erst den Systemflug beenden“).
 
-**Systemkarte.** Das ganze System passt in einen Bildschirm, im Hochformat über dem eingeklappten
-Ziehblatt. Von innen nach außen:
+**Systemkarte.** Beim Öffnen passt das ganze System in einen Bildschirm, im Hochformat über dem
+eingeklappten Ziehblatt. Von innen nach außen:
 
 - der **Hauptstern** in seiner Farbe mit Typ in Mono („G2 V“); nahe Begleiter dicht daneben,
   Begleiter mit Bahn als kleiner Stern auf ihrer Bahn, ferne als Pfeil am Rand mit „1.400 AU“;
 - die **bewohnbare Zone** als zarter grüner Ring (neue Variable, keine feste Farbe);
 - die **Bahnen** dünn in `--welt-orbit` mit geringer Deckkraft, leere gestrichelt; die Bahnnummer
-  klein in Mono erst, wenn Platz ist;
+  klein in Mono, wo die Bahnen weit genug auseinander liegen;
 - jede **Welt** mit dem **Weltsymbol** an ihrem heutigen Ort, Gasriesen gebändert, Gürtel als
   Punktwolke; **Monde** auf ihren Bahnen um ihre Welt, Ringe als Band;
 - **Namen** rechts neben der Welt (am rechten Rand links davon), die Hauptwelt in Großbuchstaben;
-  darunter UWP und Basen in Mono, sobald zwei Bahnen weit genug auseinander liegen. **Bewohnte
+  darunter UWP und Basen in Mono, sobald Platz ist. **Bewohnte
   Welten** (Bevölkerung über 0) schreiben ihren Namen in Gold (`--gold`) und zeigen ihn **immer**
   (Owner, 7. Dezember 2026); überdeckt er sich, weicht er erst auf die andere Seite aus. Sonst gilt
   die Rangfolge *gewählt, Gruppe, Hauptwelt, bewohnte Welt, Gasriese, Welt, Mond*: Die ersten vier
   stehen immer, was sonst nicht passt, erscheint beim Hineinzoomen;
 - die **gewählte Welt** gold umringt, die **Gruppe** als blaues ⌖ (`--welt-gruppe`), das **Schiff**
   gelb (`--welt-schiff`), wenn es woanders steht;
-- eine **Reise im System** gestrichelt in Gelb vom Start zum Ziel, das Schiff mit der Gruppe an
-  seinem heutigen Ort; der Weg ist auf der verdichteten Karte leicht gebogen;
-- oben unter dem Titel („System Kessra · 0304“) in einer Zeile, was der Maßstab heißt: „Bahnen
-  verdichtet · Umgebung von Regina: linear, 58.000 km je 80 px“.
+- eine **Reise im System** als gerade gestrichelte Linie in Gelb vom Start zum Ziel, das Schiff mit
+  der Gruppe an seinem heutigen Ort;
+- oben unter dem Titel („System Kessra · 0304“) der Maßstab in einer Zeile: „80 px ≈ 210 Mio. km“
+  bzw. „80 px ≈ 58.000 km“.
 
 **Orte** (Owner, 7. Dezember 2026: „oben sollte man mit Orte alle Planeten wie damals in der
 Systemsicht sehen können“). Rechts neben dem Titel steht der Knopf **Orte ▾** wie am Globus
@@ -681,27 +682,41 @@ in Mono und die Welt mit Weltsymbol, Name, UWP, Art und Basen; ihre Monde einger
 leere Bahnen und Begleitsterne als blasse Zeile ohne Knopf. Die Gruppe steht als „· Gruppe“, das
 Schiff als „· Schiff“ dabei, ein Punkt sagt „hat einen Globus“, bewohnte Welten stehen in Gold wie
 auf der Karte, die gewählte Welt ist hinterlegt. Ein Tipp
-auf eine Welt schließt die Liste, fährt die Karte zu ihr (so nah, dass ihre Monde getrennt liegen,
-aber noch nicht in die Raumkarte) und öffnet ihre Weltkarte im Ziehblatt.
+auf eine Welt schließt die Liste, fährt die Karte zu ihr (so nah, dass ihre Monde getrennt liegen)
+und öffnet ihre Weltkarte im Ziehblatt.
 
 **Gesten.** Zwei Finger halten den Punkt der Karte unter ihrer Mitte fest: Spreizen zoomt, Ziehen
 schiebt, beides zugleich. Hebt man einen Finger, schiebt der andere weiter. Das Mausrad zoomt um den
 Mauszeiger, je Raste höchstens um einen festen Schritt.
 
-**Maßstab.** Um den Stern liegt jede Bahnnummer gleich weit (Owner); die Umgebung jeder Welt ist
-linear und wächst mit dem Zoom, ganz herausgezoomt füllt die größte Mondbahn des Systems knapp die
-Hälfte eines Bahnabstands. Welten sind mindestens 4 px groß, Gasriesen 6 px. Beim Hineinzoomen
-blenden die Bahnen um den Stern aus, Sprunggrenzen (10 und 100 Durchmesser) und Raumbänder ein;
-dort ist die Systemkarte die **Raumkarte** mit allem, was unter *Systemflug* steht: Misst die
-äußere Sprunggrenze (100 Durchmesser) der Welt, die dem Zoompunkt am nächsten ist, so viel wie die
-kürzere Seite der Karte, geht ihre Raumkarte auf und im Ziehblatt der Bereich Schiff. Herauszoomen,
-bis die Grenze weniger als die halbe Seite misst, oder ✕ führt zurück auf die Systemkarte um diese
-Welt. Während eines Systemflugs geht nur die Raumkarte seiner Welt auf.
+**Maßstab** (Owner, 7. Dezember 2026: „auf die nichtlineare Darstellung verzichten und vor allem mit
+Zoom arbeiten“, wie im alten Elite 3, nur in 2D; ersetzt „jede Bahnnummer gleich weit“, 2026-12-07d).
+Die Karte ist überall **linear** in km. Ganz herausgezoomt steht das ganze System im Bild; hineinzoomen
+geht stufenlos bis etwa 400 km je 80 px. Damit nichts verschwindet, sind Welten mindestens 4 px groß,
+Gasriesen 6 px, Monde 2,5 px; liegt ein Mond auf seiner Welt, steht nur die Welt da, bis man nah genug
+ist. Mondbahnen, Ringe und die Sprunggrenzen (10 und 100 Durchmesser, mit Beschriftung) erscheinen,
+sobald sie groß genug sind; Bahnen um den Stern bleiben, wie groß sie auch werden. **Springen statt
+zoomen**: Ein Tipp in *Orte* fährt zu einer Welt, ⌖ rechts über den Zoomstufen zur Gruppe (im
+Systemflug zum Schiff, so nah wie früher die Raumkarte); die Fahrt ist kurz animiert, mit
+reduzierter Bewegung springt sie.
+
+**Systemflug in der Systemkarte** (Owner, 7. Dezember 2026: „wenn ich einen Systemflug mache, wird
+einfach das Raumschiff auf der Karte platziert, und das war's“, 2026-12-07d). Es gibt keine zweite
+Karte und keinen Wechsel. **Starten** (an der Weltkarte der Welt, auf der Gruppe und Schiff sind, und
+im Bereich Schiff) beginnt den Systemflug: Die Karte fährt an die Welt heran, das Schiff steht auf
+seiner Kreisbahn mit Spur, Bahnvorschau, Zielkreis, Marken und Raumbändern, wie unter *Systemflug*
+beschrieben, und im Ziehblatt steht der Bereich Schiff mit *Flug*, *Kampf* und *Schiff*. Ein Zug im
+Zielkreis setzt den Schub, außerhalb verschiebt er die Karte; zwei Finger zoomen wie immer.
+Herauszoomen geht jederzeit: Wird der Zielkreis zu klein, blenden Zielkreis, Vorschau und Raumbänder
+aus, und das Schiff bleibt als Abzeichen an seiner Welt; ⌖ fährt zurück. Fremde Schiffe, Raketen,
+Sand und Schüsse stehen ebenso in der Karte; taucht ein fremdes Schiff auf, fährt die Karte so, dass
+es mit im Bild ist. Solange der Flug läuft, gehört das Blatt ihm: Ein Tipp auf eine Welt wählt nichts.
 
 **Weltkarte im Ziehblatt.** Ohne Unterreiter. Zur gewählten Welt Art und Lage („Mond von Kaskad ·
 8 Radien“ bzw. „Bahn 2 · 105 Mio. km vom Stern“), UWP, Einrichtungen und Temperatur wie bisher, und
-an einer anderen Welt des Systems „Hierher reisen“ mit Weg und Dauer **von heute**. Unterwegs zeigt
-sie das Ziel mit „noch 3 Tage“ und *Weiterreisen* in der Aktionsleiste.
+an einer anderen Welt des Systems „Hierher reisen“ mit Weg und Dauer **von heute**; an der Welt, auf
+der Gruppe und Schiff sind, **Starten** (der Systemflug, 2026-12-07d). Unterwegs zeigt sie das Ziel
+mit „noch 3 Tage“ und *Weiterreisen* in der Aktionsleiste.
 
 ### Systemflug: Flug, Kampf, Schiff
 
@@ -716,7 +731,7 @@ sie das Ziel mit „noch 3 Tage“ und *Weiterreisen* in der Aktionsleiste.
   Taucht ein fremdes Schiff auf, springt der Unterreiter auf *Kampf*; endet der Raumkampf, zurück auf
   *Flug*. Der Teil muss auf **halber Höhe** zum Feuern reichen: **kein Kopf** (Owner, 30. November
   2026) – Raumrunde und Phase stehen im Reiter („Kampf · R1 Schub“ bzw. „· R1 Feuer“), Ort und Dauer im
-  Teil *Flug*, ✕ oben links auf der Karte; **eingeklappt** zeigt das Blatt Reiter und Schiffskarten.
+  Teil *Flug*; **eingeklappt** zeigt das Blatt Reiter und Schiffskarten.
   Die Schiffskarten sind schlank – Name, eine
   Zeile Kennzahlen (eigenes Schiff: Tempo und G; Ziel: Absicht, Laser, Raumbänder, „verdeckt“ nur wenn),
   Treffer nur, wenn es welche gibt, und erst auf der Stufe **voll** des Ziehblatts (im Desktop-Modus
@@ -735,16 +750,16 @@ sie das Ziel mit „noch 3 Tage“ und *Weiterreisen* in der Aktionsleiste.
     ausgefallen) und die DMs stehen im Tooltip des Knopfs. Dann der Vorrat und eine Zeile mit dem, was
     fliegt („⚠ 3 Raketen im Anflug auf Kestrel · 1 eigene Rakete unterwegs · Sand hält noch 2 Runden“).
 - **Schiff**: der Bereich Schiff wie sonst (Deckplan, Crew, Computer, Beiboote mit seinen Ansichten), damit
-  man im Flug und im Kampf nicht erst die Raumkarte verlassen muss.
+  man im Flug und im Kampf nichts verlassen muss.
 - **Schiffsbegegnungen** (würfeln auf der Starship Encounter Table, „Von Hand …“) stehen nicht mehr im
   Systemflug, sondern im **Bereich Begegnung**, Teil *Begegnung*, als Abschnitt *Raumbegegnung*, solange
-  ein Systemflug auf der offenen Raumkarte läuft.
+  ein Systemflug läuft.
 
 ### Raumkampf: Raketen und Sand
 
 (2026-11-30, umgebaut am selben Tag) Racks und Sandcaster stehen im Kampfblatt nicht mehr in einem
 eigenen Abschnitt, sondern als **Rakete** und **Sand** in der Knopfgruppe ihres Hardpoints unter
-*Waffen* (siehe *Systemflug*). Raketen gehen auf das Ziel der Zielkarte. Auf der Raumkarte ist eine
+*Waffen* (siehe *Systemflug*). Raketen gehen auf das Ziel der Zielkarte. Auf der Karte ist eine
 Rakete eine kleine Raute mit Namen, eine Sandwolke ein
 zarter gestrichelter Kreis in echter Größe; eigene in Gold, fremde in Rot. Ein Raketentreffer rollt
 auf der Würfelbühne wie ein Laserschuss (ECM, Sand oder der 1W der Treffer) und blitzt im Ziel auf,
@@ -793,7 +808,7 @@ ohne die Zeile zur Werft. Umstecken ist immer frei, auch aus dem Archiv. Ein ang
     der Rest eingeklappt (QoL 2026-11-29).
   - Hat die Welt **keinen** Globus (Asteroidengürtel), gibt es nichts zu wählen: Die Gruppe ist
     einfach auf der Welt, eine Seite oder einen Dialog Landeplatz gibt es dort nicht.
-- **Systemflug**: Der Highport kreist auf der Raumkarte als kleiner Körper auf seiner Bahn. Im Blatt
+- **Systemflug**: Der Highport kreist auf der Systemkarte als kleiner Körper auf seiner Bahn. Im Blatt
   steht der Chip **„Am … andocken“** (wie „… andocken“ bei den Beibooten), gesperrt mit Grund
   darunter („Zu weit weg: 5,6 G bis …“); läuft der Andockflug, „Andockflug zum … ✓“, ein Tipp hebt ihn auf.
 

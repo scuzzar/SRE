@@ -154,6 +154,7 @@
   /* Systemkarte (2026-12-07): die bewohnbare Zone, die Sprunggrenze und die Sterne nach Spektraltyp. */
   --welt-lebenszone: #5fbf7a;
   --welt-sprunggrenze: #9678dc;
+  --welt-sprungtext: #aa91eb;
   --stern-heiss: #aac4ff;
   --stern-weiss: #f2f0ff;
   --stern-gelb: #ffe08a;
@@ -601,7 +602,7 @@ button:disabled {
 .system-habitable {
   fill: none;
   stroke: var(--welt-lebenszone);
-  stroke-opacity: 0.1;
+  stroke-opacity: 0.06;
 }
 
 .system-orbit-line {
@@ -682,6 +683,21 @@ button:disabled {
   stroke: var(--welt-sprunggrenze);
   stroke-opacity: 0.6;
   stroke-dasharray: 6 6;
+}
+
+.system-limit-text {
+  fill: var(--welt-sprungtext);
+  fill-opacity: 0.85;
+  font-size: 11px;
+}
+
+/* Der Systemflug als Ebene über der Systemkarte (2026-12-07d): die Gesten nimmt die Karte, nicht die Ebene. */
+.system-flight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .system-route {
@@ -10173,11 +10189,6 @@ button:disabled {
   border-left-color: var(--gold);
 }
 
-/* Die Raumkarte (2026-11-18c): wie der Globus eine Grundkarte; ihr Blatt zeigt Systemflug und Schiff. */
-.space-title {
-  cursor: default;
-}
-
 .landing-ports {
   display: flex;
   flex-direction: column;
@@ -10197,10 +10208,6 @@ button:disabled {
 
 .space-land {
   color: var(--status-landung);
-}
-
-.space-choices {
-  margin: 4px 0 8px;
 }
 
 /* Beiboote aussetzen und andocken (2026-11-21b). */

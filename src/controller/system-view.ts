@@ -10,7 +10,7 @@ import {
   journeyRoute,
   jumpLimitsOf,
   orbitKmOf,
-  orbitNumberOf,
+  orbitMillionKm,
   positionOf,
   radiusOf,
   shipOf,
@@ -28,24 +28,19 @@ import {
 import { bodyName } from './space-view';
 import { codeOf, orbitWords, placeOf, systemLook, type WorldLook } from './world-view';
 
-// Die Systemkarte (Domänenmodell 2026-12-07, GUI-Handbuch *Zoomstufen und Systemkarte*): das ganze
-// System auf einem Bildschirm. Um den Stern verdichtet nach Bahnnummer, um jede Welt linear. Orte um
-// den Stern stehen deshalb als Bahnnummer und Winkel da (`SystemPoint`); wie weit eine Bahnnummer auf
-// dem Bildschirm ist und wie der Zoom wirkt, entscheidet die View.
-
-/** Ein Ort um den Stern auf der verdichteten Karte: die Bahnnummer seines Abstands (vor Bahn 0 bis −1) und der Winkel gegen den Uhrzeigersinn im Bogenmaß. */
-export interface SystemPoint {
-  readonly orbit: number;
-  readonly angle: number;
-}
+// Die Systemkarte (Domänenmodell 2026-12-07, GUI-Handbuch *Zoomstufen und Systemkarte*): ein
+// Sternsystem in 2D, seit 2026-12-07d überall linear. Alle Orte stehen in km vom Hauptstern (y nach
+// oben, gegen den Uhrzeigersinn); wie weit man hineinzoomt, entscheidet die View.
 
 /** Ein Stern der Systemkarte: der Hauptstern in der Mitte, nahe Begleiter daneben, Begleiter mit Bahn auf ihr, ferne als Pfeil am Rand. */
 export interface SystemStarView {
   readonly name: string;
   readonly type: string;
   readonly place: 'primary' | 'close' | 'orbit' | 'far';
-  /** Auf seiner Bahn: wo er steht; fern: die Richtung des Pfeils. */
-  readonly at: SystemPoint | undefined;
+  /** Auf seiner Bahn: wo er steht, in km. */
+  readonly at: Vec | undefined;
+  /** Fern: die Richtung des Pfeils am Rand, im Bogenmaß. */
+  readonly direction: number | undefined;
   /** Fern: der Abstand in AU. */
   readonly au: number | undefined;
 }
@@ -58,24 +53,23 @@ export interface SystemMapBody {
   readonly main: boolean;
   /** Ein Mond oder Ring: die Welt, um die er kreist. */
   readonly moonOf: string | undefined;
-  /** Wo die Welt um den Stern steht; ein Mond oder Ring: wo seine Welt steht. */
-  readonly at: SystemPoint;
-  /** Ein Mond: sein Ort um seine Welt in km (linear), sein Bahnradius in km. */
-  readonly local: Vec | undefined;
+  /** Wo der Körper steht, in km vom Hauptstern; ein Ring: wo seine Welt steht. */
+  readonly at: Vec;
+  /** Ein Mond oder Ring: wo seine Welt steht, in km. */
+  readonly around: Vec | undefined;
+  /** Ein Mond: sein Bahnradius um seine Welt in km. */
   readonly localOrbit: number | undefined;
   /** Ein Ring: das Band um seine Welt in km. */
   readonly band: { readonly inner: number; readonly outer: number } | undefined;
   /** Radius in km, wo es einen gibt. */
   readonly radius: number | undefined;
-  /** 100 Durchmesser in km (die äußere Sprunggrenze); ohne Körper keine. Ab dieser Größe auf dem Bildschirm wird die Systemkarte zur Raumkarte. */
-  readonly limit: number | undefined;
+  /** Die Sprunggrenzen in km: 10 und 100 Durchmesser; ohne Körper keine. */
+  readonly limits: readonly number[];
   readonly look: WorldLook | undefined;
   /** UWP bzw. Code der Welt, Gasriesen und Ringe keinen. */
   readonly code: string | undefined;
   /** Basen und Einrichtungen in Kürzeln („N S“). */
   readonly bases: string | undefined;
-  /** Die Welt hat eine Raumkarte (alle außer Ringen). */
-  readonly space: boolean;
   /** Art, Schwerkraft, Basen und Einrichtungen in Worten, für die Liste *Orte*. */
   readonly detail: string | undefined;
   /** Die Welt hat schon einen Globus. */
@@ -88,10 +82,11 @@ export interface SystemMapBody {
 export interface SystemRouteView {
   readonly from: string;
   readonly to: string;
-  /** Der gerade Weg, als Punkte auf der verdichteten Karte (dort leicht gebogen). */
-  readonly points: readonly SystemPoint[];
-  /** Wo das Schiff steht. */
-  readonly ship: SystemPoint;
+  /** Der gerade Weg vom Start zum Ziel, in km. */
+  readonly start: Vec;
+  readonly end: Vec;
+  /** Wo das Schiff steht, in km. */
+  readonly ship: Vec;
   /** Wie viele Tage es noch dauert; angekommen 0. */
   readonly daysLeft: number;
 }
@@ -111,15 +106,12 @@ export interface SystemMapView {
   readonly hex: string;
   readonly title: string;
   readonly stars: readonly SystemStarView[];
-  /** Die erste verfügbare Bahn und die bewohnbare Bahn (Table of Zones), wo es sie gibt. */
-  readonly firstOrbit: number;
-  readonly habitableOrbit: number | undefined;
-  /** Die Bahnen um den Hauptstern, von innen nach außen; leere gestrichelt. */
-  readonly orbits: readonly { readonly orbit: number; readonly empty: boolean }[];
-  /** Die äußerste Bahn (für den Maßstab ganz herausgezoomt). */
-  readonly outer: number;
-  /** Die größte Mondbahn des Systems in km (für den linearen Maßstab um jede Welt). */
-  readonly maxMoonKm: number;
+  /** Die bewohnbare Zone (Table of Zones) als Band in km, wo es sie gibt: von halbwegs zur Bahn davor bis halbwegs zur nächsten. */
+  readonly habitable: { readonly inner: number; readonly outer: number } | undefined;
+  /** Die Bahnen um den Hauptstern, von innen nach außen, mit Abstand in km; leere gestrichelt. */
+  readonly orbits: readonly { readonly orbit: number; readonly km: number; readonly empty: boolean }[];
+  /** Wie weit das System vom Stern reicht, in km (ganz herausgezoomt passt so viel in den Bildschirm). */
+  readonly extent: number;
   readonly bodies: readonly SystemMapBody[];
   /** Die gewählte Welt (deren Weltkarte im Blatt steht). */
   readonly selected: string | undefined;
@@ -139,11 +131,6 @@ export interface SystemMapView {
 
 const FACILITY_SHORT: Record<string, string> = { naval: 'N', scout: 'S', farming: 'F', mining: 'B', colony: 'K', research: 'L', military: 'M' };
 
-/** Der Winkel eines Ortes um den Stern. */
-function pointOf(p: Vec): SystemPoint {
-  return { orbit: orbitNumberOf(Math.hypot(p.x, p.y)), angle: Math.atan2(p.y, p.x) };
-}
-
 /** UWP einer Welt der Systemkarte: die Hauptwelt wie im Subsektor, Nebenwelten wie auf der Weltkarte. */
 function systemCode(hex: Hex, world: World): string | undefined {
   return world.id === hex.main ? uwpCode(world.uwp) : codeOf(world);
@@ -156,6 +143,7 @@ function bodyOfMap(hex: Hex, world: World, t: number): SystemMapBody | undefined
   if (!hostAt) return undefined;
   const moon = world.moonOf !== undefined;
   const own = moon && world.kind !== 'ring' ? positionOf(hex, world, t) : undefined;
+  const limits = jumpLimitsOf(world).filter((l) => l !== undefined);
   const unit = radiusOf(host) ?? 0;
   const mainBases = [...(hex.navalBase ? ['naval'] : []), ...(hex.scoutBase ? ['scout'] : [])];
   const bases = [...(world.id === hex.main ? mainBases : (world.bases ?? [])), ...(world.facilities ?? [])].map((b) => FACILITY_SHORT[b] ?? '').filter((s) => s !== '');
@@ -165,16 +153,15 @@ function bodyOfMap(hex: Hex, world: World, t: number): SystemMapBody | undefined
     kind: world.kind,
     main: world.id === hex.main,
     moonOf: world.moonOf,
-    at: pointOf(hostAt),
-    local: own ? { x: own.x - hostAt.x, y: own.y - hostAt.y } : undefined,
+    at: own ?? hostAt,
+    around: moon ? hostAt : undefined,
     localOrbit: moon && world.kind !== 'ring' ? orbitKmOf(hex, world) : undefined,
     band: world.kind === 'ring' ? { inner: ((world.orbit ?? 0) + 0.2) * unit, outer: ((world.orbit ?? 0) + 0.8) * unit } : undefined,
     radius: radiusOf(world),
-    limit: jumpLimitsOf(world)[1],
+    limits,
     look: systemLook(hex, world),
     code: systemCode(hex, world),
     bases: bases.length > 0 ? bases.join(' ') : undefined,
-    space: world.kind !== 'ring',
     detail: placeOf(hex, world, false),
     globe: world.map !== undefined,
     populated: (world.uwp.population ?? 0) > 0,
@@ -197,27 +184,26 @@ export function systemMapView(campaign: Campaign, hexId: string, selected: strin
 
   const stars: SystemStarView[] = system.stars.map((star, i) => {
     const place = i === 0 ? 'primary' : star.close ? 'close' : star.farAu !== undefined ? 'far' : 'orbit';
-    const at = place === 'orbit' && star.orbit !== undefined ? { orbit: star.orbit, angle: starAngle(i) } : place === 'far' ? { orbit: 0, angle: starAngle(i) } : undefined;
-    return { name: starName(star), type: star.type, place, at, au: star.farAu };
+    const km = place === 'orbit' && star.orbit !== undefined ? orbitMillionKm(star.orbit) * 1_000_000 : undefined;
+    const at = km === undefined ? undefined : { x: km * Math.cos(starAngle(i)), y: km * Math.sin(starAngle(i)) };
+    return { name: starName(star), type: star.type, place, at, direction: place === 'far' ? starAngle(i) : undefined, au: star.farAu };
   });
 
   const orbits = new Map<number, boolean>();
   for (const w of hex.worlds) if (w.moonOf === undefined && w.orbit !== undefined) orbits.set(w.orbit, false);
   for (const o of system.emptyOrbits) if (!orbits.has(o)) orbits.set(o, true);
   for (const s of system.stars.slice(1)) if (s.orbit !== undefined && !orbits.has(s.orbit)) orbits.set(s.orbit, false);
-  const sorted = [...orbits.entries()].sort((a, b) => a[0] - b[0]).map(([orbit, empty]) => ({ orbit, empty }));
-
-  const moonKm = bodies.map((b) => b.localOrbit ?? b.band?.outer ?? 0);
+  const sorted = [...orbits.entries()].sort((a, b) => a[0] - b[0]).map(([orbit, empty]) => ({ orbit, km: orbitMillionKm(orbit) * 1_000_000, empty }));
+  const h = zones.habitableOrbit !== undefined && zones.habitableOrbit >= zones.firstOrbit ? zones.habitableOrbit : undefined;
+  const habitable = h === undefined ? undefined : { inner: (h > 0 ? orbitMillionKm(h - 0.5) : 0.5 * orbitMillionKm(0)) * 1_000_000, outer: orbitMillionKm(h + 0.5) * 1_000_000 };
   const voyage = campaign.voyage === undefined ? undefined : voyageEntry(campaign, activeVoyage(campaign));
   const inSystem = voyage?.kind === 'systemJourney' && hexIdOfWorld(voyage.from) === hexId ? voyage : undefined;
   let route: SystemRouteView | undefined;
   if (inSystem) {
     const way = journeyRoute(campaign.hexes, inSystem);
     const days = activeVoyage(campaign).days;
-    const points: SystemPoint[] = [];
-    for (let k = 0; k <= 32; k++) points.push(pointOf({ x: way.from.x + ((way.to.x - way.from.x) * k) / 32, y: way.from.y + ((way.to.y - way.from.y) * k) / 32 }));
     const total = Math.max(1, Math.ceil(inSystem.hours / 24));
-    route = { from: inSystem.from, to: inSystem.to, points, ship: pointOf(journeyPositionAt(way, inSystem.hours, days)), daysLeft: Math.max(0, total - days) };
+    route = { from: inSystem.from, to: inSystem.to, start: way.from, end: way.to, ship: journeyPositionAt(way, inSystem.hours, days), daysLeft: Math.max(0, total - days) };
   }
 
   const partyWorld = campaign.location?.world;
@@ -244,11 +230,9 @@ export function systemMapView(campaign: Campaign, hexId: string, selected: strin
     hex: hexId,
     title: `System ${mainName} · ${hexId}`,
     stars,
-    firstOrbit: zones.firstOrbit,
-    habitableOrbit: zones.habitableOrbit,
+    habitable,
     orbits: sorted,
-    outer: Math.max(zones.habitableOrbit ?? 0, ...sorted.map((o) => o.orbit), ...bodies.map((b) => b.at.orbit), 1),
-    maxMoonKm: Math.max(1, ...moonKm),
+    extent: Math.max(habitable?.outer ?? 0, ...sorted.map((o) => o.km), ...bodies.map((b) => Math.hypot(b.at.x, b.at.y) + (b.localOrbit ?? 0)), 1_000_000),
     bodies,
     selected,
     party,

@@ -961,7 +961,7 @@ describe('Begegnung und Kampfsimulation', () => {
     // Spalte C, 10 ist ein Patrol Cruiser als Pirat; Abstand 1 + 1 Raumbänder, Richtung 1 × 60°.
     random.queue.push(5, 5 - dm, 1, 1, 1);
     game.rollShipCheck();
-    expect(game.snapshot().shipCheck).toMatchObject({ phase: 'rolled', next: 'Zur Raumkarte', text: expect.stringContaining('Pirat') });
+    expect(game.snapshot().shipCheck).toMatchObject({ phase: 'rolled', next: 'Zum Flug', text: expect.stringContaining('Pirat') });
     expect(game.snapshot().journey).toBeUndefined();
     expect(game.snapshot().space?.departure).toMatchObject({ label: 'Springen nach Außenposten', jumpDm: 15, blocker: undefined });
     game.closeShipCheck();
@@ -2666,7 +2666,6 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
     game.openGlobeAt(4, 5);
     game.openSpace();
     expect(game.snapshot().space?.world.id).toBe('0405');
-    game.closeSpace();
     const body = systemWorlds(game).find((w) => w.kind === 'world' && w.moonOf === undefined)!;
     game.openWorld(body.id!);
     game.openSpace();

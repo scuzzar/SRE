@@ -43,9 +43,8 @@ describe('Raumkarte und Systemflug', () => {
     expect(view.space?.world.id).toBe(view.location);
     expect(view.space?.flight?.round).toBe(1);
     expect(view.ship?.flying).toBe(true);
-    // Raumkarte zu: „Zum Flug“ holt sie wieder.
-    game.closeSpace();
-    expect(game.snapshot().space).toBeUndefined();
+    // Die Systemkarte zeigt den Flug (2026-12-07d); „Zum Flug“ holt ihn aus jeder Zoomstufe zurück.
+    expect(view.systemMap?.flight).toBe(view.location);
     game.showFlight();
     expect(game.snapshot().space?.flight?.round).toBe(1);
     game.endFlight();
@@ -118,10 +117,10 @@ describe('Raumkarte und Systemflug', () => {
     game.startFlight();
     game.endFlight();
     await game.whenSaved();
-    expect(game.snapshot().space!.flight).toBeUndefined();
     expect(repository.saved!.flight).toBeUndefined();
-    game.closeSpace();
+    // Ohne Flug bleibt die Systemkarte, keine Raumkarte (2026-12-07d).
     expect(game.snapshot().space).toBeUndefined();
+    expect(game.snapshot().zoom.level).toBe('system');
   });
 
   it('beginnt nicht auf einer fremden Welt', async () => {

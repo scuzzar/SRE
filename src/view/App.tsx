@@ -36,7 +36,7 @@ import { LandingPage } from './sector/LandingPage';
 import { ShipCheckDialog } from './space/ShipCheckDialog';
 import { FieldCard, GlobeScreen } from './sector/GlobeScreen';
 import { FieldDock } from './sector/FieldDock';
-import { SpaceScreen, type ShotEffect } from './space/SpaceScreen';
+import type { ShotEffect } from './space/SpaceLayer';
 import { SystemScreen } from './sector/SystemScreen';
 import { ZoomLevels } from './sector/ZoomLevels';
 import { LoadingOverlay } from './loading';
@@ -90,7 +90,7 @@ export function App() {
   // Beim NSC wählen (auch an der Weltkarte, 2026-11-27) tritt die Weltkarte zurück, damit die NSC-Liste zu sehen ist.
   // Über der offenen Raumkarte fehlt der Knopf „Raum“ (2026-12-06): man steht schon im Raum.
   // Über der Raumkarte steht der Bereich Schiff mit dem Systemflug, nicht die Weltkarte (2026-12-07b).
-  const worldShown = view.world && !view.space && (!view.globe || view.worldCard) && !view.npcs.placing ? view.world : undefined;
+  const worldShown = view.world && !view.space?.flight && (!view.globe || view.worldCard) && !view.npcs.placing ? view.world : undefined;
   const worldDock = useWorldDock(worldShown, view.world !== undefined && view.location === view.world.id, view.travel, view.log, view.logDays, view.globe !== undefined, view.orders, { npcTotal: view.npcs.total, missionPicking: view.missions.picking });
 
   // Der Schuss, dessen Würfe gerade liegen: Die Raumkarte zeigt dazu Laserstrahl und Trefferzonen (2026-11-21i).
@@ -199,14 +199,12 @@ export function App() {
   const taskPage = view.taskPage && view.editor === undefined;
   const foot = taskPage ? dock : (own ?? ((desktop || screen === 'oracle') && field === undefined && screen !== 'combat' ? dock : undefined));
 
-  // Die Grundkarte (2026-12-07): Raumkarte in der Systemkarte, sonst die Systemkarte, der Globus der offenen Welt oder der Subsektor.
+  // Die Grundkarte (2026-12-07): die Systemkarte (im Systemflug mit dem Flug darin, 2026-12-07d), der Globus der offenen Welt oder der Subsektor.
   // Rechts die Knöpfe der Zoomstufen, oben rechts das Menü.
   const base = (
     <div className="base">
-      {view.space ? (
-        <SpaceScreen key={`space-${view.space.world.id}`} space={view.space} shot={shot} />
-      ) : view.systemMap ? (
-        <SystemScreen key={`system-${view.systemMap.hex}`} map={view.systemMap} />
+      {view.systemMap ? (
+        <SystemScreen key={`system-${view.systemMap.hex}`} map={view.systemMap} space={view.space} shot={shot} />
       ) : view.globe ? (
         <GlobeScreen key={`globe-${view.globe.id}`} globe={view.globe} world={view.world} card={view.worldCard} logDays={view.logDays} trip={view.trip} focus={view.globeFocus} pick={view.landing?.picked} />
       ) : (
@@ -261,7 +259,7 @@ export function App() {
           <Tray
             stop={view.trayStop}
             expand={view.editor ? `editor-${view.editor.id ?? 'new'}` : detail && view.missions.editor ? `mission-${view.missions.editor.id ?? 'new'}` : undefined}
-            raise={taskPage ? 'task-page' : landingPage !== undefined ? 'landing' : view.space ? `space-${view.space.world.id}` : view.globe?.picked?.cell ?? view.selected?.id ?? (view.world && (!view.globe || view.worldCard) ? view.world.id : undefined)}
+            raise={taskPage ? 'task-page' : landingPage !== undefined ? 'landing' : view.space?.flight ? `space-${view.space.world.id}` : view.globe?.picked?.cell ?? view.selected?.id ?? (view.world && (!view.globe || view.worldCard) ? view.world.id : undefined)}
             head={banners}
             body={body}
             foot={detail ? undefined : foot}

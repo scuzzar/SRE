@@ -70,18 +70,3 @@ export function positionOfWorld(hexes: readonly Hex[], worldId: string, t: numbe
 export function secondsAtDay(day: number): number {
   return (day - START_DAY) * 86_400;
 }
-
-/**
- * Die Bahnnummer zu einem Abstand vom Stern in km, die Umkehrung der Orbit-Tabelle (B6 28): zwischen
- * zwei Zeilen geometrisch, vor Bahn 0 linear bis zum Stern (dort −1). Für die verdichtete Systemkarte.
- */
-export function orbitNumberOf(km: number): number {
-  const m = km / 1_000_000;
-  const zero = orbitMillionKm(0);
-  if (m < zero) return m / zero - 1;
-  let low = 0;
-  while (orbitMillionKm(low + 1) <= m && low < 40) low++;
-  const a = orbitMillionKm(low);
-  const b = orbitMillionKm(low + 1);
-  return low + Math.log(m / a) / Math.log(b / a);
-}

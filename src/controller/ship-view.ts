@@ -477,6 +477,8 @@ export interface ShipView {
   /** Der Systemflug aus dem Bereich Schiff: warum „Starten“ nicht geht (`undefined`: es geht) und ob gerade einer läuft. */
   readonly launchBlocker: string | undefined;
   readonly flying: boolean;
+  /** Die Welt, an der „Starten“ den Systemflug beginnt (die des Schiffs); dort steht „Starten“ auch an der Weltkarte (2026-12-07d). */
+  readonly launchFrom: string | undefined;
 }
 
 /** Der Postenname, beim Gunner mit der Stelle des Turrets (SR 33). */
@@ -695,6 +697,7 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
       return flightStartBlocker(campaign, world);
     })(),
     flying: campaign.flight !== undefined,
+    launchFrom: launchWorld(campaign),
   };
 }
 

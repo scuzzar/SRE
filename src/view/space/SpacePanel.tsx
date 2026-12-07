@@ -29,28 +29,14 @@ export function SpaceCard({ space, part = 'flight' }: { space: SpaceView; part?:
   return (
     <section className={`field-card scroll space-card${fight ? ' space-card-fight' : ''}`} aria-label="Systemflug">
       {/* Im Teil Kampf kein Kopf (Owner, 30. November 2026): Raumrunde und Phase stehen im Reiter, Ort und
-          Dauer im Teil Flug, ✕ oben links auf der Karte; eingeklappt zeigt das Blatt die Schiffskarten. */}
-      {!fight && (
+          Dauer im Teil Flug; eingeklappt zeigt das Blatt die Schiffskarten. Ein ✕ gibt es nicht mehr: Der Flug
+          steht in der Systemkarte (2026-12-07d) und endet mit „Systemflug beenden“. */}
+      {!fight && flight && (
         <div className="globe-sheet-head" data-tray-peek>
-          <h3>{!flight ? 'Raumkarte' : `Systemflug · Raumrunde ${flight.round}${space.battle && flight.phase === 'fire' ? ' · Feuer' : ''}`}</h3>
-          <button type="button" className="icon-button" aria-label="Raumkarte schließen" onClick={() => game.closeSpace()}>
-            <CloseIcon />
-          </button>
+          <h3>{`Systemflug · Raumrunde ${flight.round}${space.battle && flight.phase === 'fire' ? ' · Feuer' : ''}`}</h3>
         </div>
       )}
-      {!fight && <p className="globe-sheet-sub">{flight ? `${space.world.name} · seit ${flight.elapsed}` : space.world.name}</p>}
-      {!flight && space.choices.length > 1 && (
-        <div className="chips space-choices" role="group" aria-label="Raumkarte von">
-          {space.choices.map((c) => (
-            <button key={c.id} type="button" aria-pressed={c.id === space.world.id} onClick={() => game.openSpace(c.id)}>
-              {c.name}
-            </button>
-          ))}
-        </div>
-      )}
-      {!flight && space.elsewhere && <p className="combat-hint">Ein Systemflug läuft an einer anderen Welt ({space.elsewhere}).</p>}
-      {!flight && !space.elsewhere && space.startBlocker && <p className="combat-hint">{space.startBlocker}</p>}
-      {!flight && !space.startBlocker && <p className="combat-hint">Das Schiff startet auf einer Kreisbahn mit doppeltem Radius um {space.world.name}.</p>}
+      {!fight && flight && <p className="globe-sheet-sub">{`${space.world.name} · seit ${flight.elapsed}`}</p>}
       {unit && part === 'battle' && flight && <SpaceBattlePanel space={space} />}
       {unit && part === 'flight' && (
         <>
@@ -488,15 +474,8 @@ const gLabel = (g: number): string => (Math.round(g * 10) / 10).toLocaleString('
 export function SpaceDock({ space }: { space: SpaceView }) {
   const game = useGame();
   const flight = space.flight;
-  if (!flight) {
-    return (
-      <div className="actions oracle-actions space-actions">
-        <button type="button" className="action draw" disabled={space.startBlocker !== undefined} title={space.startBlocker} onClick={() => game.startFlight()}>
-          Systemflug beginnen
-        </button>
-      </div>
-    );
-  }
+  // Ohne Systemflug keine Aktionsleiste: Begonnen wird er mit „Starten“ (2026-12-07d).
+  if (!flight) return undefined;
   const thrust = flight.phase === 'thrust';
   const launchable = flight.launchable;
   const dock = flight.dock;

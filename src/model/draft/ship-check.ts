@@ -22,7 +22,7 @@ export interface ShipEncounterCheck {
   readonly travelTo?: string;
   /** Nach „Würfeln“: der Wurf. */
   readonly result?: ShipEncounterRoll;
-  /** Ein Schiff, das die Gruppe ignoriert, noch nicht im Log: Der Dialog fragt „Zur Raumkarte“ oder „Weiter“. */
+  /** Ein Schiff, das die Gruppe ignoriert, noch nicht im Log: Der Dialog fragt „Zum Flug“ oder „Weiter“. */
   readonly sighting?: SpaceBattle;
 }
 
@@ -93,7 +93,7 @@ export function rollShipCheck(campaign: Campaign, check: ShipEncounterCheck, ran
 }
 
 /**
- * Die Antwort auf eine Sichtung: „Zur Raumkarte“ (`toMap`) öffnet den Systemflug mit dem Schiff, das
+ * Die Antwort auf eine Sichtung: „Zum Flug“ (`toMap`) öffnet den Systemflug mit dem Schiff, das
  * ignoriert; „Weiter“ schreibt nur den Logeintrag, und die Reise geht weiter.
  */
 export function answerSighting(campaign: Campaign, check: ShipEncounterCheck, toMap: boolean, random: Random, clock: Clock): CheckStep {

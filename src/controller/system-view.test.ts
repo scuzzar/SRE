@@ -29,8 +29,11 @@ describe('Zoomstufen', () => {
     expect(kessra).toMatchObject({ main: true, name: 'Kessra', populated: true });
     // Bewohnt heißt Bevölkerung über 0; Gasriesen und Ringe nie.
     for (const b of map.bodies) if (b.kind === 'giant' || b.kind === 'ring') expect(b.populated).toBe(false);
-    expect(kessra.moonOf === undefined || kessra.local !== undefined).toBe(true);
-    for (const b of map.bodies) expect(Number.isFinite(b.at.orbit) && Number.isFinite(b.at.angle)).toBe(true);
+    // Linear in km (2026-12-07d): ein Mond steht so weit von seiner Welt wie seine Bahn.
+    expect(kessra.moonOf === undefined || kessra.around !== undefined).toBe(true);
+    for (const b of map.bodies) expect(Number.isFinite(b.at.x) && Number.isFinite(b.at.y)).toBe(true);
+    for (const b of map.bodies) if (b.around && b.localOrbit !== undefined) expect(Math.hypot(b.at.x - b.around.x, b.at.y - b.around.y)).toBeCloseTo(b.localOrbit, -2);
+    expect(map.extent).toBeGreaterThanOrEqual(Math.max(...map.orbits.map((o) => o.km)));
     // Die Liste Orte: oben der Stern, dann je Bahn aufsteigend die Welt oder „leere Bahn“, Monde bei ihrer Welt.
     expect(map.starLine).toMatch(/^F0 V/);
     const orbits = map.rows.map((r) => Number(r.orbit));
@@ -74,33 +77,28 @@ describe('Zoomstufen', () => {
     expect(game.snapshot().zoom.level).toBe('sector');
   });
 
-  it('Hineinzoomen öffnet die Raumkarte in der Systemkarte; Herauszoomen führt zurück; während des Flugs sind Sektor und Globus gesperrt', async () => {
+  it('„Starten“ setzt das Schiff in die Systemkarte, keine eigene Raumkarte; während des Flugs sind Sektor und Globus gesperrt (2026-12-07d)', async () => {
     const game = await started();
     game.openGlobeAt(4, 5);
     game.showSystem();
-    game.zoomToSpace('0405');
+    game.launch();
     let view = game.snapshot();
     expect(view.space?.world.id).toBe('0405');
+    expect(view.space?.flight?.round).toBe(1);
+    // Die Systemkarte bleibt offen und zeigt den Flug.
+    expect(view.systemMap?.flight).toBe('0405');
     expect(view.zoom.level).toBe('system');
     expect(view.screen).toBe('ship');
-    game.startFlight();
-    view = game.snapshot();
     expect(view.zoom.sector).toBe('Erst den Systemflug beenden');
     expect(view.zoom.globe).toBe('Erst den Systemflug beenden');
-    // Eine andere Welt bleibt während des Flugs zu.
-    const other = view.space!.choices.find((c) => c.id !== '0405');
-    if (other) {
-      game.zoomToSpace(other.id);
-      expect(game.snapshot().space?.world.id).toBe('0405');
-    }
-    game.closeSpace();
-    view = game.snapshot();
-    expect(view.space).toBeUndefined();
-    expect(view.systemMap?.flight).toBe('0405');
     game.showSector();
     expect(game.snapshot().zoom.level).toBe('system');
-    // „Zum Flug“ holt die Raumkarte zurück.
     game.showFlight();
     expect(game.snapshot().space?.world.id).toBe('0405');
+    game.endFlight();
+    view = game.snapshot();
+    expect(view.space).toBeUndefined();
+    expect(view.systemMap?.flight).toBeUndefined();
+    expect(view.zoom.level).toBe('system');
   });
 });

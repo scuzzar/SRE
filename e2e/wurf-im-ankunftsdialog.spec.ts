@@ -42,7 +42,7 @@ test('Ankunftsdialog: Der Wurf rollt, er springt nicht direkt zum Ergebnis (2026
   await expect(arrived.locator('.dice-stage')).toBeVisible();
   await expect(arrived.locator('.surprise-verdict')).toHaveText('');
   await expect(arrived.locator('.surprise-verdict')).toHaveText(/\d+( ·| \(mit DM)/, { timeout: 10_000 });
-  // Kommt ein Schiff und wird gesichtet, steht die Antwort („Weiter“ oder „Zur Raumkarte“) im selben Blatt;
+  // Kommt ein Schiff und wird gesichtet, steht die Antwort („Weiter“ oder „Zum Flug“) im selben Blatt;
   // „Weiter“ lässt das Schiff ziehen, dann führt der Knopf unten zum Landeplatz.
   const answer = arrived.locator('.ship-check-body').getByRole('button', { name: 'Weiter', exact: true });
   if (await answer.count()) await answer.click();

@@ -956,3 +956,10 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 >
 > Die Oberfläche (drei Knöpfe statt + und −, Systemkarte, Reiter *System* der Weltkarte entfällt)
 > steht im [GUI-Handbuch](../gui-handbuch.md) unter *Zoomstufen und Systemkarte*.
+
+> Am 7. Dezember 2026 abends vom Owner vorgegeben, ohne Änderung am Bild: **2026-12-07d Eine
+> lineare Systemkarte** („auf die nichtlineare Darstellung verzichten und vor allem mit Zoom arbeiten“,
+> „wenn ich einen Systemflug mache, wird einfach das Raumschiff auf der Karte platziert“). Die
+> Systemkarte ist überall linear in km, der Wechsel zur Raumkarte beim Hineinzoomen entfällt; ein
+> Systemflug steht als Schiff in der Systemkarte. Regeln in [`raum.md`](raum.md#raumkarte-in-der-systemkarte),
+> die Oberfläche im [GUI-Handbuch](../gui-handbuch.md) unter *Zoomstufen und Systemkarte*.

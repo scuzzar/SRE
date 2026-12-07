@@ -1,14 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { SpaceUnitView, SpaceView, WorldLook } from '../../controller';
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type Ref, type RefObject } from 'react';
+import type { SpaceUnitView, SpaceView } from '../../controller';
 import { FARBTAFEL, mitDeckkraft } from '../farbtafel';
 import { useGame } from '../game-context';
-import { CloseIcon } from '../icons';
-import { leaveSpaceTo } from '../sector/SystemScreen';
-import { worldCanvas, worldRadiusShare } from '../sector/world-icon';
 
-// Die Raumkarte (Domänenmodell 2026-11-18c): der Raum um eine Welt in 2D. Alles, was eine Regel ist
-// (Bahnen, Vorschau, Marken, Einrasten), kommt aus dem Snapshot; hier steht nur, wie es gezeichnet
-// wird, wo die Kamera steht und wie ein Fingerzug zu einem Ziel und damit zu einem Schubvektor wird.
+// Der Systemflug in der Systemkarte (2026-12-07d; vorher die Raumkarte, 2026-11-18c): eine Zeichenebene
+// über der Systemkarte, im selben linearen Maßstab. Welt, Monde, Ringe und Sprunggrenzen zeichnet die
+// Systemkarte; hier stehen die Einheiten mit Spur, Vorschau, Zielkreis und Raumbändern, Raketen, Sand und
+// Schüsse. Alles, was eine Regel ist (Bahnen, Vorschau, Marken, Einrasten), kommt aus dem Snapshot; hier
+// steht nur, wie es gezeichnet wird und wie ein Fingerzug zu einem Ziel und damit zu einem Schubvektor wird.
 
 /** Ein Finger näher an der Mitte als das heißt kein Schub. */
 const DEAD = 14;
@@ -21,13 +20,25 @@ const WARN = FARBTAFEL.statusWarnung;
 /** Fremde Schiffe im Raumkampf (2026-11-21h). */
 const FOE = FARBTAFEL.statusFeind;
 
-interface Camera {
-  /** Mitte des Bildes in km. */
-  cx: number;
-  cy: number;
-  /** px je km. */
-  scale: number;
+/** Wo die Welt des Flugs auf dem Bildschirm steht und wie viele px ein km ist; setzt die Systemkarte. */
+export interface LayerCamera {
+  readonly ox: number;
+  readonly oy: number;
+  readonly scale: number;
 }
+
+/** Was die Systemkarte die Ebene fragt: Gehört ein Finger dem Schub? */
+export interface SpaceLayerHandle {
+  /** Ein Finger setzt auf: true, wenn er den Schub zieht (dann verschiebt er die Karte nicht). Ein Tipp auf ein fremdes Schiff wählt es als Ziel. */
+  down(p: Point): boolean;
+  /** Der Finger zieht: true, solange er den Schub zieht. */
+  move(p: Point): boolean;
+  /** Der Finger hebt ab: ein gezogener Schub wird gesetzt. */
+  up(): void;
+}
+
+/** Unter dieser Größe in px blenden Zielkreis, Vorschau und Raumbänder aus; das Schiff bleibt als Abzeichen. */
+const TINY = 10;
 
 type Point = { readonly x: number; readonly y: number };
 
@@ -56,51 +67,7 @@ function trailOf(unit: SpaceUnitView): Point[] {
   return points;
 }
 
-/** Welcher Anteil des Symbols die Kugel ist: Gasriesen füllen es fast, kleine Welten wenig. */
-function shareOf(look: WorldLook): number {
-  return look.kind === 'giant' ? 0.9 : look.kind === 'small' ? 0.24 : worldRadiusShare(look.size);
-}
-
-/** Zeichnet einen Körper im Weltsymbol in echter Größe (mindestens `min` px Halbmesser) mit Namen. */
-function drawBody(ctx: CanvasRenderingContext2D, dpr: number, look: WorldLook | undefined, radiusPx: number, x: number, y: number, name: string, min = 5): void {
-  const rPx = Math.max(min, radiusPx);
-  if (look) {
-    const size = (2 * rPx) / shareOf(look);
-    let px = 64;
-    while (px < size * dpr && px < 1024) px *= 2;
-    ctx.drawImage(worldCanvas(look, px, { orbits: false }), x - size / 2, y - size / 2, size, size);
-  } else {
-    ctx.beginPath();
-    ctx.arc(x, y, rPx, 0, 2 * Math.PI);
-    ctx.fillStyle = mitDeckkraft(FARBTAFEL.weltKoerper, 0.6);
-    ctx.fill();
-  }
-  ctx.fillStyle = mitDeckkraft(FARBTAFEL.weltName, 0.8);
-  ctx.fillText(name, x + rPx + 6, y + 4);
-}
-
-/** Der Ort eines Körpers während der Wiedergabe (zwischen zwei Bildern) oder jetzt. */
-function bodyAt(frames: readonly Point[] | undefined, position: Point, progress: number, playing: boolean): Point {
-  if (!playing || !frames || frames.length === 0) return position;
-  const k = progress * (frames.length - 1);
-  const i = Math.min(frames.length - 1, Math.floor(k));
-  const j = Math.min(frames.length - 1, i + 1);
-  const a = frames[i]!;
-  const b = frames[j]!;
-  return { x: a.x + (b.x - a.x) * (k - i), y: a.y + (b.y - a.y) * (k - i) };
-}
-
-/**
- * Wo die Kamera zu Beginn steht: Welt und Einheiten mit Rand, die Welt etwas über der Mitte, weil
- * unten das Ziehblatt liegt.
- */
-function startCamera(space: SpaceView, width: number, height: number): Camera {
-  const reach = Math.max(4 * (space.world.radius ?? 5000), ...(space.flight?.units.map((u) => 1.3 * Math.hypot(u.position.x, u.position.y)) ?? []), 30_000);
-  const scale = Math.min(width, 0.6 * height) / (2 * reach);
-  return { cx: 0, cy: -(0.17 * height) / scale, scale };
-}
-
-/** Ein Laserschuss, den die Raumkarte zeigt (2026-11-21i): wer auf wen, Treffer oder nicht, die Trefferzonen. */
+/** Ein Laserschuss, den die Karte zeigt (2026-11-21i): wer auf wen, Treffer oder nicht, die Trefferzonen. */
 export interface ShotEffect {
   readonly id: string;
   readonly attacker: string;
@@ -119,10 +86,9 @@ function targetRadius(unit: SpaceUnitView, scale: number): number {
   return Math.max(MIN_TARGET, unit.reach * scale);
 }
 
-export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffect | undefined }) {
+export function SpaceLayer({ space, shot, camera, ref }: { space: SpaceView; shot?: ShotEffect | undefined; camera: RefObject<LayerCamera>; ref?: Ref<SpaceLayerHandle> }) {
   const game = useGame();
   const canvas = useRef<HTMLCanvasElement>(null);
-  const camera = useRef<Camera | undefined>(undefined);
   const latest = useRef(space);
   // Schüsse auf der Karte (reine Darstellung) und wo jede Einheit zuletzt gezeichnet wurde, nach Namen.
   const shots = useRef<{ readonly effect: ShotEffect; readonly start: number }[]>([]);
@@ -136,17 +102,7 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
   // Die Wiedergabe der letzten Raumrunde: ab wann und welche Runde; reine Darstellung.
   const play = useRef<{ round: number; start: number } | undefined>(undefined);
   const seenRound = useRef(space.flight?.run?.round);
-  const drag = useRef<{ kind: 'thrust'; unit: number } | { kind: 'pan'; x: number; y: number; cx: number; cy: number } | { kind: 'pinch'; d: number; scale: number } | undefined>(undefined);
-  const pointers = useRef(new Map<number, Point>());
-  const [, redraw] = useState(0);
-
-  // Taucht ein fremdes Schiff auf, rückt die Kamera so, dass es mit im Bild ist (2026-11-21h).
-  const foes = space.flight?.units.filter((u) => u.foe).length ?? 0;
-  const seenFoes = useRef(foes);
-  useEffect(() => {
-    if (foes > seenFoes.current) camera.current = undefined;
-    seenFoes.current = foes;
-  }, [foes]);
+  const drag = useRef<{ unit: number } | undefined>(undefined);
 
   // Eine neue Raumrunde abspielen, sobald der Snapshot sie bringt.
   const runRound = space.flight?.run?.round;
@@ -172,71 +128,18 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
         el.width = Math.round(w * dpr);
         el.height = Math.round(h * dpr);
       }
-      const cam = (camera.current ??= startCamera(view, w, h));
-      const sx = (x: number) => w / 2 + (x - cam.cx) * cam.scale;
-      const sy = (y: number) => h / 2 - (y - cam.cy) * cam.scale;
+      const cam = camera.current;
+      const sx = (x: number) => cam.ox + x * cam.scale;
+      const sy = (y: number) => cam.oy - y * cam.scale;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = FARBTAFEL.void;
-      ctx.fillRect(0, 0, w, h);
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = '11px system-ui, sans-serif';
 
       const flight = view.flight;
       const playing = play.current && flight?.run && play.current.round === flight.run.round ? play.current : undefined;
       // Der Zeitstempel des Bildes kann knapp vor dem Start liegen: nie unter 0.
       const progress = playing ? Math.max(0, Math.min(1, (now - playing.start) / PLAY_MS)) : 1;
       if (playing && progress >= 1) play.current = undefined;
-
-      // Der Körper in der Mitte der Szene (ein Gasriese, wenn die Welt sein Mond ist) und die Monde.
-      const bodies = view.bodies.map((b) => ({ ...b, at: bodyAt(b.frames, b.position, progress, playing !== undefined) }));
-      const center = bodies.find((b) => b.orbit === undefined)?.at ?? { x: 0, y: 0 };
-      const shift = { x: center.x - (bodies.find((b) => b.orbit === undefined)?.position.x ?? 0), y: center.y - (bodies.find((b) => b.orbit === undefined)?.position.y ?? 0) };
-
-      // Sprunggrenzen
-      ctx.font = '11px system-ui, sans-serif';
-      for (const limit of view.jumpLimits) {
-        const r = limit.km * cam.scale;
-        if (r < 8 || r > 4 * Math.max(w, h)) continue;
-        ctx.beginPath();
-        ctx.arc(sx(center.x), sy(center.y), r, 0, 2 * Math.PI);
-        ctx.setLineDash([6, 6]);
-        ctx.strokeStyle = mitDeckkraft(FARBTAFEL.weltSprunggrenze, 0.55);
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = mitDeckkraft(FARBTAFEL.weltSprungtext, 0.85);
-        ctx.fillText(`Sprunggrenze ${limit.km === view.jumpLimits[0]?.km ? 10 : 100} D (DM +${limit.dm})`, sx(center.x) + 6, sy(center.y) - r - 6);
-      }
-
-      // Ringe: flache Bänder, durch die man hindurchfliegt
-      for (const ring of view.rings) {
-        const x = sx(ring.around.x + shift.x);
-        const y = sy(ring.around.y + shift.y);
-        ctx.beginPath();
-        ctx.arc(x, y, ring.outer * cam.scale, 0, 2 * Math.PI);
-        ctx.arc(x, y, ring.inner * cam.scale, 0, 2 * Math.PI, true);
-        ctx.fillStyle = mitDeckkraft(FARBTAFEL.weltRing, 0.22);
-        ctx.fill('evenodd');
-      }
-      // Bahnen der Monde und die Körper selbst
-      for (const body of bodies) {
-        if (body.orbit) {
-          ctx.beginPath();
-          ctx.arc(sx(body.orbit.around.x + shift.x), sy(body.orbit.around.y + shift.y), body.orbit.distance * cam.scale, 0, 2 * Math.PI);
-          ctx.strokeStyle = mitDeckkraft(FARBTAFEL.weltBahn, 0.18);
-          ctx.lineWidth = 1;
-          ctx.stroke();
-        }
-      }
-      for (const body of bodies) drawBody(ctx, dpr, body.look, body.radius * cam.scale, sx(body.at.x), sy(body.at.y), body.name, body.orbit ? 3 : 5);
-
-      // Die Welt im Weltsymbol, in echter Größe (mindestens ein paar Pixel); sie steht immer in der Mitte.
-      const look = view.world.look;
-      if (view.world.radius !== undefined) {
-        drawBody(ctx, dpr, look, view.world.radius * cam.scale, sx(0), sy(0), view.world.name);
-      } else {
-        ctx.drawImage(worldCanvas(look, 128, { orbits: false }), sx(0) - 40, sy(0) - 40, 80, 80);
-        ctx.fillStyle = mitDeckkraft(FARBTAFEL.weltName, 0.8);
-        ctx.fillText(view.world.name, sx(0) + 46, sy(0) + 4);
-      }
 
       const path = (pts: readonly Point[], color: string, width: number, dash: number[] = []) => {
         if (pts.length < 2) return;
@@ -266,7 +169,9 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
         path(trail, unit.foe ? mitDeckkraft(FARBTAFEL.statusFeind, 0.35) : mitDeckkraft(FARBTAFEL.weltGlobus, 0.35), 1.2);
         // Raumkampf (2026-11-21i, Ziel 2026-11-23): die Sichtlinie zum gewählten Ziel, rot gestrichelt, wenn frei.
         if (!playing && unit.foe && !unit.wreck && unit.sight && flight?.units[flight.party] && flight.target === unit.index) path([flight.units[flight.party]!.position, unit.position], mitDeckkraft(FARBTAFEL.statusFeind, 0.45), 1, [4, 6]);
-        if (!playing && !unit.crashed && !unit.foe) {
+        // Zu klein (herausgezoomt): nur das Schiff als Abzeichen (2026-12-07d).
+        const big = unit.reach * cam.scale >= TINY;
+        if (!playing && !unit.crashed && !unit.foe && big) {
           path(unit.preview.after, mitDeckkraft(FARBTAFEL.weltGlobus, 0.75), 1.4, [6, 5]);
           path(unit.preview.now, OWN, 2.4);
           const end = unit.preview.now.at(-1);
@@ -296,7 +201,7 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
             }
           }
           // Raumbänder um die Einheit
-          if (view.band * cam.scale > 26) {
+          if (view.band * cam.scale > 26 && view.band * cam.scale < 2 * Math.max(w, h)) {
             for (let b = 1; b <= 5; b++) {
               ctx.beginPath();
               ctx.arc(sx(at.x), sy(at.y), b * view.band * cam.scale, 0, 2 * Math.PI);
@@ -312,7 +217,7 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
           const X = sx(unit.coast.x);
           const Y = sy(unit.coast.y);
           const R = targetRadius(unit, cam.scale);
-          const active = drag.current?.kind === 'thrust' && drag.current.unit === unit.index;
+          const active = drag.current?.unit === unit.index;
           ctx.save();
           ctx.setLineDash([5, 5]);
           ctx.beginPath();
@@ -364,8 +269,14 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
               ctx.font = '11px system-ui, sans-serif';
             }
           }
-          // Für die GUI-Tests: wo der Punkt „ohne Schub“ der Einheit der Gruppe auf dem Bildschirm liegt.
-          if (unit.party) el.dataset['coast'] = `${Math.round(X)},${Math.round(Y)},${Math.round(R)}`;
+          // Für die GUI-Tests: wo der Punkt „ohne Schub“ der Einheit der Gruppe und die Welt des Flugs
+          // auf dem Bildschirm liegen.
+          if (unit.party) {
+            el.dataset['coast'] = `${Math.round(X)},${Math.round(Y)},${Math.round(R)}`;
+            el.dataset['world'] = `${Math.round(cam.ox)},${Math.round(cam.oy)}`;
+          }
+        } else if (unit.party) {
+          delete el.dataset['coast'];
         }
         // Das Schiff, zur Flugrichtung gedreht
         const angle = Math.atan2(unit.velocity.y, unit.velocity.x);
@@ -525,20 +436,17 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
     };
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [camera]);
 
-  /** Welche eigene Einheit hat ihren Zielkreis unter dem Finger? Die nächste gewinnt. */
+  /** Welche eigene Einheit hat ihren Zielkreis unter dem Finger? Die nächste gewinnt; zu klein gezeichnete zählen nicht. */
   const unitAt = (x: number, y: number): SpaceUnitView | undefined => {
-    const el = canvas.current;
     const cam = camera.current;
     const flight = latest.current.flight;
-    if (!el || !cam || !flight || play.current) return undefined;
-    const w = el.clientWidth;
-    const h = el.clientHeight;
+    if (!flight || play.current) return undefined;
     let best: { unit: SpaceUnitView; d: number } | undefined;
     for (const unit of flight.units) {
-      if (unit.crashed || unit.foe) continue;
-      const d = Math.hypot(x - (w / 2 + (unit.coast.x - cam.cx) * cam.scale), y - (h / 2 - (unit.coast.y - cam.cy) * cam.scale));
+      if (unit.crashed || unit.foe || unit.reach * cam.scale < TINY) continue;
+      const d = Math.hypot(x - (cam.ox + unit.coast.x * cam.scale), y - (cam.oy - unit.coast.y * cam.scale));
       // Liegen zwei Einheiten übereinander (ein Beiboot gerade ausgesetzt), zieht der Finger an der Einheit der Gruppe (2026-11-21b).
       if (d <= targetRadius(unit, cam.scale) + 16 && (!best || d < best.d - 1 || (Math.abs(d - best.d) <= 1 && unit.party))) best = { unit, d };
     }
@@ -547,10 +455,9 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
 
   /** Das Ziel für einen Finger an (x, y), von der Welt aus gesehen; auf dem Punkt „ohne Schub“ keins (kein Schub). */
   const pointAt = (unit: SpaceUnitView, x: number, y: number) => {
-    const el = canvas.current!;
-    const cam = camera.current!;
-    const dx = x - (el.clientWidth / 2 + (unit.coast.x - cam.cx) * cam.scale);
-    const dy = -(y - (el.clientHeight / 2 - (unit.coast.y - cam.cy) * cam.scale));
+    const cam = camera.current;
+    const dx = x - (cam.ox + unit.coast.x * cam.scale);
+    const dy = -(y - (cam.oy - unit.coast.y * cam.scale));
     const len = Math.hypot(dx, dy);
     if (len < DEAD) return undefined;
     // Ist der echte Zielkreis kleiner als der gezeichnete, rechnet der Finger auf ihn herunter.
@@ -558,23 +465,15 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
     return { x: unit.coast.x + (dx / cam.scale) * k, y: unit.coast.y + (dy / cam.scale) * k };
   };
 
-  const local = (e: React.PointerEvent) => {
-    const r = canvas.current!.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
-  };
-
   /** Das fremde Schiff unter dem Finger (2026-11-23): ein Tipp darauf wählt es als Ziel der Hardpoints. */
   const foeAt = (x: number, y: number): number | undefined => {
-    const el = canvas.current;
     const cam = camera.current;
     const flight = latest.current.flight;
-    if (!el || !cam || !flight || play.current) return undefined;
-    const w = el.clientWidth;
-    const h = el.clientHeight;
+    if (!flight || play.current) return undefined;
     let best: { unit: SpaceUnitView; d: number } | undefined;
     for (const unit of flight.units) {
       if (!unit.foe) continue;
-      const d = Math.hypot(x - (w / 2 + (unit.position.x - cam.cx) * cam.scale), y - (h / 2 - (unit.position.y - cam.cy) * cam.scale));
+      const d = Math.hypot(x - (cam.ox + unit.position.x * cam.scale), y - (cam.oy - unit.position.y * cam.scale));
       if (d <= 22 && (!best || d < best.d)) best = { unit, d };
     }
     if (best) return best.unit.index;
@@ -582,132 +481,39 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
     let missile: { index: number; d: number } | undefined;
     for (const o of flight.ordnance) {
       if (o.kind !== 'missile' || o.own) continue;
-      const d = Math.hypot(x - (w / 2 + (o.position.x - cam.cx) * cam.scale), y - (h / 2 - (o.position.y - cam.cy) * cam.scale));
+      const d = Math.hypot(x - (cam.ox + o.position.x * cam.scale), y - (cam.oy - o.position.y * cam.scale));
       if (d <= 18 && (!missile || d < missile.d)) missile = { index: o.index, d };
     }
     return missile?.index;
   };
 
-  const onPointerDown = (e: React.PointerEvent) => {
-    canvas.current?.setPointerCapture(e.pointerId);
-    const p = local(e);
-    pointers.current.set(e.pointerId, p);
-    const cam = camera.current;
-    if (!cam) return;
-    if (pointers.current.size === 1) {
+  useImperativeHandle(ref, () => ({
+    down(p) {
       const foe = foeAt(p.x, p.y);
-      const unit = unitAt(p.x, p.y);
       if (foe !== undefined) {
         game.spaceTarget(foe);
-        drag.current = { kind: 'pan', x: p.x, y: p.y, cx: cam.cx, cy: cam.cy };
-      } else if (unit && latest.current.flight?.phase !== 'fire') {
-        drag.current = { kind: 'thrust', unit: unit.index };
-        game.aimAt(unit.index, pointAt(unit, p.x, p.y));
-      } else drag.current = { kind: 'pan', x: p.x, y: p.y, cx: cam.cx, cy: cam.cy };
-    } else if (pointers.current.size === 2) {
-      const [a, b] = [...pointers.current.values()];
-      drag.current = { kind: 'pinch', d: Math.hypot(a!.x - b!.x, a!.y - b!.y), scale: cam.scale };
-    }
-  };
-
-  const onPointerMove = (e: React.PointerEvent) => {
-    if (!pointers.current.has(e.pointerId)) return;
-    const p = local(e);
-    pointers.current.set(e.pointerId, p);
-    const d = drag.current;
-    const cam = camera.current;
-    if (!d || !cam) return;
-    if (d.kind === 'thrust') {
+        return false;
+      }
+      const unit = unitAt(p.x, p.y);
+      if (!unit || latest.current.flight?.phase === 'fire') return false;
+      drag.current = { unit: unit.index };
+      game.aimAt(unit.index, pointAt(unit, p.x, p.y));
+      return true;
+    },
+    move(p) {
+      const d = drag.current;
+      if (!d) return false;
       const unit = latest.current.flight?.units[d.unit];
       if (unit) game.aimAt(d.unit, pointAt(unit, p.x, p.y));
-    } else if (d.kind === 'pan') {
-      cam.cx = d.cx - (p.x - d.x) / cam.scale;
-      cam.cy = d.cy + (p.y - d.y) / cam.scale;
-    } else if (pointers.current.size === 2) {
-      const [a, b] = [...pointers.current.values()];
-      const before = cam.scale;
-      cam.scale = clampScale((d.scale * Math.hypot(a!.x - b!.x, a!.y - b!.y)) / d.d);
-      if (cam.scale < before) leaveIfSmall();
-    }
-  };
+      return true;
+    },
+    up() {
+      const d = drag.current;
+      drag.current = undefined;
+      const unit = d === undefined ? undefined : latest.current.flight?.units[d.unit];
+      if (d && unit) game.setThrust(d.unit, unit.thrust);
+    },
+  }));
 
-  const onPointerUp = (e: React.PointerEvent) => {
-    const d = drag.current;
-    if (d?.kind === 'thrust' && pointers.current.size === 1) {
-      const unit = latest.current.flight?.units[d.unit];
-      if (unit) game.setThrust(d.unit, unit.thrust);
-    }
-    pointers.current.delete(e.pointerId);
-    if (pointers.current.size === 0) drag.current = undefined;
-    redraw((n) => n + 1);
-  };
-
-  const zoom = (factor: number) => {
-    const cam = camera.current;
-    if (cam) cam.scale = clampScale(cam.scale * factor);
-    if (factor < 1) leaveIfSmall();
-  };
-
-  /** Zurück auf die Systemkarte (2026-12-07b), um diese Welt. */
-  const leave = () => {
-    leaveSpaceTo(latest.current.world.id);
-    game.closeSpace();
-  };
-
-  /** Herausgezoomt, bis die 100-D-Grenze weniger als die halbe kürzere Seite misst: Die Raumkarte wird wieder zur Systemkarte. */
-  const leaveIfSmall = () => {
-    const cam = camera.current;
-    const el = canvas.current;
-    if (!cam || !el) return;
-    const limit = latest.current.jumpLimits.at(-1)?.km ?? 100_000;
-    if (2 * limit * cam.scale < 0.5 * Math.min(el.clientWidth, el.clientHeight) || cam.scale <= clampScale(0)) leave();
-  };
-
-  const center = () => {
-    const cam = camera.current;
-    const el = canvas.current;
-    if (!cam || !el) return;
-    const flight = latest.current.flight;
-    const unit = flight?.units[flight.party];
-    if (unit && (cam.cx !== unit.position.x || cam.cy !== unit.position.y)) {
-      cam.cx = unit.position.x;
-      cam.cy = unit.position.y;
-    } else {
-      Object.assign(cam, startCamera(latest.current, el.clientWidth, el.clientHeight));
-    }
-  };
-
-  return (
-    <div className="globe-full space-full" role="region" aria-label={`Raumkarte · ${space.world.name}`}>
-      <div className="globe-stage">
-        <canvas
-          ref={canvas}
-          className="globe-canvas"
-          aria-label={`Raumkarte von ${space.world.name}; im Schubkreis tippen oder ziehen setzt den Schub, außerhalb verschiebt ein Zug die Karte`}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-          onWheel={(e) => zoom(Math.exp(-e.deltaY * 0.0015))}
-        />
-      </div>
-      <div className="globe-top">
-        <div className="globe-bar">
-          <button type="button" className="globe-round" aria-label="Raumkarte schließen" title="Zur Systemkarte" onClick={leave}>
-            <CloseIcon />
-          </button>
-          <div className="globe-title space-title">
-            <span className="globe-title-name">Raum · {space.world.name}</span>
-          </div>
-        </div>
-      </div>
-      <div className="globe-zoom space-zoom">
-        <button type="button" className="globe-round globe-locate" aria-label="Zum Schiff oder zur Welt" title="Zum Schiff oder zur Welt" onClick={center}>
-          ⌖
-        </button>
-      </div>
-    </div>
-  );
+  return <canvas ref={canvas} className="system-flight" aria-hidden="true" />;
 }
-
-const clampScale = (s: number) => Math.min(0.2, Math.max(0.000_002, s));

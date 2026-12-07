@@ -33,7 +33,7 @@ export const FARBTAFEL = {
   weltKoerper: '#c8c8d2', // Scheibe eines Körpers ohne Weltsymbol, nur im Canvas
   weltName: '#c8d2e6', // Name eines Körpers im Kampfstand, nur im Canvas
   weltSprunggrenze: '#9678dc', // der gestrichelte Ring der Sprunggrenze (--welt-sprunggrenze)
-  weltSprungtext: '#aa91eb', // die Schrift an der Sprunggrenze, nur im Canvas
+  weltSprungtext: '#aa91eb', // die Schrift an der Sprunggrenze („10 D“, „100 D“; --welt-sprungtext)
   weltRing: '#d6c8aa', // das Band eines Planetenrings, nur im Canvas
   weltBahn: '#a0afc8', // die Bahn eines Mondes, nur im Canvas
   weltKleinstadt: '#e8e2d2', // das kleine Haus einer Kleinstadt, nur im Canvas

@@ -3214,7 +3214,7 @@ export function buildSnapshot(state: ControllerState): Snapshot {
     shipCheck: state.shipCheck && shipCheckView(campaign, state.shipCheck),
     shipEncounter: shipOf(campaign) === undefined ? undefined : { blocker: manualEncounterBlocker(campaign) ?? (campaign.flight ? encounterBlocker(campaign) : undefined) },
     space: state.space && spaceView(campaign, state.space),
-    systemMap: state.system && !state.space ? systemMapView(campaign, state.system.hex, state.world && hexIdOfWorld(openWorldId(state.world)) === state.system.hex ? openWorldId(state.world) : undefined) : undefined,
+    systemMap: state.system ? systemMapView(campaign, state.system.hex, state.world && hexIdOfWorld(openWorldId(state.world)) === state.system.hex ? openWorldId(state.world) : undefined) : undefined,
     zoom: zoomView(campaign, state),
     spaceVolley: volleyView(campaign, state.volley),
     globeFocus: state.world && state.globe ? state.globeFocus : undefined,

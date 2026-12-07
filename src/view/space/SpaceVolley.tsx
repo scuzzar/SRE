@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Snapshot } from '../../controller';
-import type { ShotEffect } from './SpaceScreen';
+import type { ShotEffect } from './SpaceLayer';
 import { DiceView, THROW_MS } from '../Dice';
 import { animated, haptic, stopHaptics } from '../haptics';
 

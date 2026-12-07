@@ -4,7 +4,7 @@ import type { LogItem, WorldAction, WorldLine, WorldView } from '../../controlle
 import { HappenedList } from './HappenedList';
 import { DiceView, THROW_MS, useTimeline } from '../Dice';
 import { roleText, signed } from '../format';
-import { useGame } from '../game-context';
+import { useGame, useSnapshot } from '../game-context';
 import { WorldIcon } from './WorldIcon';
 import { animated, haptic, stopHaptics } from '../haptics';
 import { HoldButton } from '../HoldButton';
@@ -417,8 +417,12 @@ export function SurfaceSection({ lines }: { lines: readonly string[] }) {
  */
 export function WorldActions({ world, here, travel, onGlobe = false, orders, npcTotal = 0 }: { world: WorldView; here: boolean; travel: { readonly blocker: string | undefined; readonly inSystem?: boolean; readonly toShip?: boolean } | undefined; onGlobe?: boolean; /** Aufträge zu dieser Welt (2026-11-27); fehlt ohne Schiff. */ orders?: { readonly blocker: string | undefined } | undefined; /** Wie viele lebende NSC es gibt (2026-11-27). */ npcTotal?: number }) {
   const game = useGame();
+  const ship = useSnapshot().ship;
   // Den Globus gibt es erst auf ausdrücklichen Knopfdruck (2026-11-20d): „Globus erzeugen“, danach „Öffnen“.
   const showGlobe = !onGlobe && world.canGlobe;
+  // An der Welt des Schiffs, wo die Gruppe ist, steht „Starten“ statt „Hierher reisen“ (2026-12-07d): Der
+  // Systemflug setzt das Schiff in die Systemkarte.
+  const launch = here && ship !== undefined && !ship.flying && ship.launchFrom === world.id;
   if (!showGlobe && !world.canNote) return null;
   const travelBlocker = here ? 'Die Gruppe ist schon hier' : travel?.blocker;
   // NSC platzieren auf die ganze Welt (2026-11-27); geholt wird von jeder Welt.
@@ -459,7 +463,13 @@ export function WorldActions({ world, here, travel, onGlobe = false, orders, npc
         </div>
       )}
       <div className="actions oracle-actions world-actions">
-        {world.canNote && travel && (
+        {world.canNote && launch && (
+          <button type="button" className="action draw" title={ship.launchBlocker ?? 'Systemflug: das Schiff in die Systemkarte setzen'} disabled={ship.launchBlocker !== undefined} onClick={() => game.launch()}>
+            <ShipIcon />
+            Starten
+          </button>
+        )}
+        {world.canNote && travel && !launch && (
           <button type="button" className="action draw" title={travelBlocker ?? (travel.inSystem ? 'Reise im System, mit Ticket oder eigenem Schiff' : 'Eine Woche im Sprung')} disabled={travelBlocker !== undefined} onClick={() => game.openJourney()}>
             <RouteIcon />
             Hierher reisen

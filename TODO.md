@@ -7,10 +7,15 @@ Code ([AGENTS.md](AGENTS.md)). Die Regeln stehen in den Regeldokus unter [`docs/
 
 ## Zoomstufen: Sektor, System, Globus
 
-Gebaut am 7. Dezember 2026 (Stufen A bis C, [`docs/konzept-zoomstufen.md`](docs/konzept-zoomstufen.md)). Offen:
+Gebaut am 7. Dezember 2026 (Stufen A bis C, [`docs/konzept-zoomstufen.md`](docs/konzept-zoomstufen.md)); am
+selben Abend vereinfacht: eine lineare Systemkarte, der Systemflug steht darin (2026-12-07d). Offen:
 
 - [ ] **Sternmasse aus Book 6 übertragen** (B6 42–46) nach `regeln-sternsystem.md` und
   `src/data/stars.json`; bis dahin steht dort eine vorläufige Tabelle ⚑ (das PDF fehlte beim Bau).
+- [ ] **Systemflug am Gasriesen beginnen**: Mit der Wahl „Raumkarte von“ ist auch der Start am
+  Gasriesen weggefallen (vorher: von der Welt der Gruppe aus, wie man hinkommt, blieb offen, 2026-11-18d).
+  Vom Flug an der Welt aus erreicht man ihn weiter und schöpft dort. Mit dem Owner klären, ob „Starten“
+  an der Weltkarte des Gasriesen wiederkommen soll.
 - [ ] Später, eigene Änderung: Raumbegegnungen **unterwegs** im leeren Raum, als Systemflug ohne Welt
   in der Mitte am Ort des Schiffs (Konzept, Abschnitt 4).
 

@@ -358,13 +358,16 @@ Zoomstufe B aus dem [Konzept Zoomstufen](../konzept-zoomstufen.md); Owner, 7. De
   Welt in der Mitte und ruhend, Raumrunde 1.000 Sekunden, Schubvektor, Monde, Landen, Schöpfen,
   Raumkampf. Ein freier Flug durchs System in Raumrunden kommt nicht (Owner: 1 AU bei 1 G sind
   gut 245 Raumrunden); zwischen Welten reist man mit der *Reise im System*.
-- **Gezeigt wird er in der Systemkarte**, an der Stelle seiner Welt im linearen Maßstab ihrer
-  Umgebung; die **Raumkarte** ist kein eigener Ort mehr, sondern die Systemkarte ganz an eine Welt
-  herangezoomt. Die Physik rechnet weiter im Bezugssystem der Welt; dass die Welt um den Stern
+- **Gezeigt wird er in der Systemkarte**, an der Stelle seiner Welt; die **Raumkarte** ist kein
+  eigener Ort mehr. Die Physik rechnet weiter im Bezugssystem der Welt; dass die Welt um den Stern
   läuft, zählt im Systemflug nicht (⚑, wie bisher). Der Knopf „Raum“ entfällt.
-- **Raumkarte um jede Welt**: Wie bisher gibt es sie um jede Welt des Systems außer Ringen; sie ist
-  jetzt einfach der Ausschnitt der Systemkarte an dieser Welt.
+- **Nur noch eine Karte** (Owner, 7. Dezember 2026, Kennzeichen 2026-12-07d, ersetzt den Wechsel
+  beim Hineinzoomen): Die Systemkarte ist überall linear in km; die Einheiten stehen am Ort ihrer
+  Welt plus ihrem Ort im Bezugssystem der Welt, im selben Maßstab. Hineinzoomen wechselt nichts;
+  ohne Systemflug gibt es um eine Welt nichts zu steuern. Den Systemflug beginnt **Starten** an der
+  Weltkarte der Welt, auf der Gruppe und Schiff sind, oder im Bereich Schiff; die Antwort auf eine
+  Sichtung heißt „Zum Flug“. Am Modell ändert das nichts.
 - ⚑ **Während eines Systemflugs** ist die Systemkarte an seine Welt gebunden: herauszoomen geht,
-  die Zoomstufen *Sektor* und *Globus* sind gesperrt, bis er endet. Beginnt ein Raumkampf, fährt die
-  Systemkarte von selbst an die Welt heran (wie bisher die Raumkarte aufging).
+  die Zoomstufen *Sektor* und *Globus* sind gesperrt, bis er endet. Beginnt er oder ein Raumkampf,
+  fährt die Systemkarte von selbst an die Welt heran.
 - Gespeichert wird nichts Neues; `SystemFlight` bleibt, wie er ist.

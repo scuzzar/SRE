@@ -1426,7 +1426,7 @@ export class GameController {
     }
   }
 
-  /** Die Antwort auf eine Sichtung: „Zur Raumkarte“ (`toMap`) oder „Weiter“. */
+  /** Die Antwort auf eine Sichtung: „Zum Flug“ (`toMap`) oder „Weiter“. */
   answerSighting(toMap: boolean): void {
     const check = this.state.shipCheck;
     if (!check) return;
@@ -3103,8 +3103,9 @@ export class GameController {
   // --- Raumkarte und Systemflug (siehe modell/raum.md, *Systemflug*) -----------------------------
 
   /**
-   * Öffnet die Raumkarte der offenen Welt (seit 2026-12-07b in der Systemkarte: beim Hineinzoomen auf eine Welt,
-   * „Starten“ und „Zum Flug“) und den Bereich Schiff, wo die Bedienung des Systemflugs steht.
+   * Richtet den Systemflug an der Welt der offenen Weltkarte ein (`space`: die Welt, an der er läuft, Ziel und
+   * Wiedergabe) und öffnet ihre Systemkarte und den Bereich Schiff, wo seine Bedienung steht. Eine eigene
+   * Raumkarte gibt es seit 2026-12-07d nicht mehr: Die Systemkarte zeigt den Flug („Starten“, „Zum Flug“).
    */
   openSpace(world?: string): void {
     const at = this.state.world;
@@ -3143,21 +3144,6 @@ export class GameController {
     this.update({ system: { hex: hexId(hex.column, hex.row) }, globe: undefined, globeFocus: undefined });
     if (!this.state.world || openWorldId(this.state.world) !== world) this.openWorld(world);
     this.openSpace(world);
-  }
-
-  /** Hineinzoomen auf eine Welt der Systemkarte (2026-12-07b): Die Systemkarte wird zu ihrer Raumkarte; im Blatt steht der Bereich Schiff mit dem Systemflug. */
-  zoomToSpace(world: string): void {
-    if (this.campaign.flight && this.campaign.flight.world !== world) return;
-    if (!this.state.world || openWorldId(this.state.world) !== world) this.openWorld(world);
-    this.openSpace(world);
-  }
-
-  /** Herauszoomen aus der Raumkarte: zurück auf die Systemkarte ihres Systems. Ein Systemflug läuft weiter. */
-  closeSpace(): void {
-    const world = this.state.space?.world;
-    // Läuft der Flug weiter, bleibt der Bereich Schiff im Blatt („Zum Flug“), nicht die Weltkarte.
-    const flying = this.campaign.flight !== undefined;
-    this.update({ space: undefined, ...(world === undefined ? {} : { system: { hex: hexIdOfWorld(world) } }), ...(flying ? { world: undefined, worldError: undefined } : {}) });
   }
 
   // --- Zoomstufen (2026-12-07, GUI-Handbuch *Zoomstufen und Systemkarte*) ------------------------
@@ -3317,7 +3303,8 @@ export class GameController {
   /** Beendet den Systemflug; die Raumkarte bleibt offen. */
   endFlight(): void {
     const space = this.openSpaceState();
-    this.change(endFlight(this.campaign, this.deps.clock), { space: { world: space.world } });
+    // Seit 2026-12-07d gibt es keine eigene Raumkarte: Endet der Flug, bleibt die Systemkarte um seine Welt.
+    this.change(endFlight(this.campaign, this.deps.clock), { space: undefined, system: { hex: hexIdOfWorld(space.world) } });
   }
 
   /** „Schiffsbegegnung würfeln“ im Systemflug: öffnet den Dialog der Begegnungsprüfung (2026-11-22b). */
