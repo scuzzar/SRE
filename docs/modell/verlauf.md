@@ -980,3 +980,8 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > auf jeder Welt um den Flug**. Die Nähe zum Landen zählt in Raumrunden der laufenden Länge; gelandet
 > wird auf jeder Welt der Szene mit Oberfläche; ein Tipp auf eine Welt im Schubkreis öffnet sie. Regeln
 > in [`raum.md`](raum.md#landen-auf-jeder-welt-um-den-flug).
+
+> Am 7. Dezember 2026 abends vom Owner gewünscht und **freigegeben**: **2026-12-07i Schnelle Raumrunde
+> umschalten**. `SystemFlight.slow` speichert, ob ohne Begegnung die normale Raumrunde (1.000 s) statt der
+> schnellen (10.000 s) gilt. Regeln in [`raum.md`](raum.md#schnelle-raumrunde-umschalten); Ausschnitt
+> [`changes/2026-12-07i-schnelle-runde-umschalten.png`](../changes/2026-12-07i-schnelle-runde-umschalten.png).

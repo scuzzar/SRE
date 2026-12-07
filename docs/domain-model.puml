@@ -423,6 +423,7 @@ hide <<browser>> stereotype
     round: number
     phase: BattlePhase
     elapsed: number
+    slow: boolean [0..1]
   }
   class StarSystem $raum {
     maxOrbits: number

@@ -928,6 +928,15 @@
         "SpaceUnit",
         "World"
       ]
+    },
+    {
+      "id": "2026-12-07i",
+      "file": "2026-12-07i-schnelle-runde-umschalten",
+      "title": "Die schnelle Raumrunde lässt sich ohne Begegnung abschalten: slow gespeichert am Systemflug (fehlt: schnell, 10.000 s; true: 1.000 s); in einer Begegnung immer 1.000 s",
+      "approved": true,
+      "show": [
+        "SpaceUnit"
+      ]
     }
   ]
 }

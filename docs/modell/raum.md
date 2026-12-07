@@ -459,3 +459,17 @@ je G; allein das Abbremsen dauerte dann mehr als 10 Raumrunden zu 1.000 s.
 - **„Landen“ im Bereich Schiff** landet auf der Welt der Szene, die am schnellsten erreichbar ist,
   und nennt sie („Landen auf Kessra“); an der Weltkarte einer Welt der Szene landet es auf dieser.
 - **Aufgeschlagen** liegt die Einheit auf der Welt, die ihr am nächsten ist; nur dort kann sie landen.
+
+## Schnelle Raumrunde umschalten
+
+*Vom Owner am 7. Dezember 2026 gewünscht und **freigegeben**, Kennzeichen 2026-12-07i: „Zweite
+Sache, die man da gut umschalten könnte: zwischen der 10-fach- und der Einfach-Variante.“* Ausschnitt
+[`changes/2026-12-07i-schnelle-runde-umschalten.png`](../changes/2026-12-07i-schnelle-runde-umschalten.png).
+
+- **`SystemFlight.slow`** (neu, gespeichert): fehlt es, gilt ohne Begegnung die schnelle Raumrunde zu
+  10.000 s wie bisher (*Starten und Landen*); ist es gesetzt, dauert auch ohne Begegnung jede Raumrunde
+  1.000 s. Man schaltet es im Flug um, es bleibt über das Speichern hinaus.
+- **In einer Begegnung** dauert die Raumrunde immer 1.000 s, gleich was gewählt ist; ist sie vorbei,
+  gilt wieder die Wahl.
+- Alles, was an der Länge der Raumrunde hängt, folgt ihr: Zielkreis, Vorschau, die Nähe zum Landen
+  (*Landen auf jeder Welt um den Flug*).
