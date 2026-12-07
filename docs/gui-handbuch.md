@@ -661,9 +661,11 @@ Ziehblatt. Von innen nach außen:
 - jede **Welt** mit dem **Weltsymbol** an ihrem heutigen Ort, Gasriesen gebändert, Gürtel als
   Punktwolke; **Monde** auf ihren Bahnen um ihre Welt, Ringe als Band;
 - **Namen** rechts neben der Welt (am rechten Rand links davon), die Hauptwelt in Großbuchstaben;
-  darunter UWP und Basen in Mono, sobald zwei Bahnen weit genug auseinander liegen. Überdeckt sich
-  etwas, gilt die Rangfolge *gewählt, Gruppe, Hauptwelt, Gasriese, Welt, Mond*; was nicht passt,
-  erscheint beim Hineinzoomen;
+  darunter UWP und Basen in Mono, sobald zwei Bahnen weit genug auseinander liegen. **Bewohnte
+  Welten** (Bevölkerung über 0) schreiben ihren Namen in Gold (`--gold`) und zeigen ihn **immer**
+  (Owner, 7. Dezember 2026); überdeckt er sich, weicht er erst auf die andere Seite aus. Sonst gilt
+  die Rangfolge *gewählt, Gruppe, Hauptwelt, bewohnte Welt, Gasriese, Welt, Mond*: Die ersten vier
+  stehen immer, was sonst nicht passt, erscheint beim Hineinzoomen;
 - die **gewählte Welt** gold umringt, die **Gruppe** als blaues ⌖ (`--welt-gruppe`), das **Schiff**
   gelb (`--welt-schiff`), wenn es woanders steht;
 - eine **Reise im System** gestrichelt in Gelb vom Start zum Ziel, das Schiff mit der Gruppe an
@@ -677,7 +679,8 @@ Systemsicht sehen können“). Rechts neben dem Titel steht der Knopf **Orte ▾
 *System*: oben der Hauptstern und seine Begleiter, dann je Bahn die Bahnnummer mit Abstand und Zone
 in Mono und die Welt mit Weltsymbol, Name, UWP, Art und Basen; ihre Monde eingerückt darunter;
 leere Bahnen und Begleitsterne als blasse Zeile ohne Knopf. Die Gruppe steht als „· Gruppe“, das
-Schiff als „· Schiff“ dabei, ein Punkt sagt „hat einen Globus“, die gewählte Welt ist gold. Ein Tipp
+Schiff als „· Schiff“ dabei, ein Punkt sagt „hat einen Globus“, bewohnte Welten stehen in Gold wie
+auf der Karte, die gewählte Welt ist hinterlegt. Ein Tipp
 auf eine Welt schließt die Liste, fährt die Karte zu ihr (so nah, dass ihre Monde getrennt liegen,
 aber noch nicht in die Raumkarte) und öffnet ihre Weltkarte im Ziehblatt.
 

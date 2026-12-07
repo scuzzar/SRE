@@ -734,6 +734,10 @@ button:disabled {
   stroke-linejoin: round;
 }
 
+.system-label.populated {
+  fill: var(--gold);
+}
+
 .system-label.main {
   fill: var(--welt-hauptwelt);
   font-weight: 600;
@@ -790,6 +794,10 @@ button:disabled {
   padding-left: 30px;
   min-height: 38px;
   font-size: 13px;
+}
+
+.system-place.populated .globe-row-text > span:first-child {
+  color: var(--gold);
 }
 
 .system-place.main .globe-row-text > span:first-child {

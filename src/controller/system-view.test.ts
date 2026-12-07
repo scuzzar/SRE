@@ -26,7 +26,9 @@ describe('Zoomstufen', () => {
     // Jede Welt außer Ringen hat einen Ort um den Stern; Monde dazu einen Ort um ihre Welt.
     expect(map.bodies.length).toBeGreaterThan(2);
     const kessra = map.bodies.find((b) => b.id === '0405')!;
-    expect(kessra).toMatchObject({ main: true, name: 'Kessra' });
+    expect(kessra).toMatchObject({ main: true, name: 'Kessra', populated: true });
+    // Bewohnt heißt Bevölkerung über 0; Gasriesen und Ringe nie.
+    for (const b of map.bodies) if (b.kind === 'giant' || b.kind === 'ring') expect(b.populated).toBe(false);
     expect(kessra.moonOf === undefined || kessra.local !== undefined).toBe(true);
     for (const b of map.bodies) expect(Number.isFinite(b.at.orbit) && Number.isFinite(b.at.angle)).toBe(true);
     // Die Liste Orte: oben der Stern, dann je Bahn aufsteigend die Welt oder „leere Bahn“, Monde bei ihrer Welt.

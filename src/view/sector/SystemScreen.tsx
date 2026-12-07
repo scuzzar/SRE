@@ -45,14 +45,21 @@ interface Camera {
 
 type Point = { readonly x: number; readonly y: number };
 
-/** Die Rangfolge der Namen, wenn sie sich überdecken: gewählt, Gruppe, Hauptwelt, Gasriese, Welt, Mond. */
+/**
+ * Die Rangfolge der Namen, wenn sie sich überdecken: gewählt, Gruppe, Hauptwelt, bewohnte Welt, Gasriese, Welt, Mond.
+ * Bis zur bewohnten Welt (Rang 3) stehen die Namen immer da (Owner 2026-12-07: bewohnte Welten immer sichtbar).
+ */
 function rank(body: SystemMapBody, map: SystemMapView): number {
   if (body.id === map.selected) return 0;
   if (body.id === map.party) return 1;
   if (body.main) return 2;
-  if (body.moonOf !== undefined) return 5;
-  return body.kind === 'giant' ? 3 : 4;
+  if (body.populated) return 3;
+  if (body.moonOf !== undefined) return 6;
+  return body.kind === 'giant' ? 4 : 5;
 }
+
+/** Rang, bis zu dem ein Name immer steht, auch wo er sich mit anderem überdeckt. */
+const ALWAYS = 3;
 
 /** Welcher Anteil des Symbols die Kugel ist (wie auf der Raumkarte). */
 function shareOf(look: WorldLook): number {
@@ -369,13 +376,19 @@ export function SystemScreen({ map }: { map: SystemMapView }) {
     const name = p.body.main ? p.body.name.toUpperCase() : p.body.name;
     const code = showCode && p.body.code !== undefined && p.body.moonOf === undefined;
     const width = Math.max(name.length * 7, code ? (p.body.code!.length + (p.body.bases ? p.body.bases.length + 1 : 0)) * 6.2 : 0);
-    const right = p.at.x + p.r + 6 + width < rightEdge;
-    const x = right ? p.at.x + p.r + 5 : p.at.x - p.r - 5;
-    const box = { x0: right ? x : x - width, y0: p.at.y - 8, x1: right ? x + width : x, y1: p.at.y + (code ? 16 : 5) };
-    if (boxes.some((b) => b.x0 < box.x1 && box.x0 < b.x1 && b.y0 < box.y1 && box.y0 < b.y1)) continue;
-    if (placed.some((q) => q !== p && q.at.x + q.r > box.x0 && q.at.x - q.r < box.x1 && q.at.y + q.r > box.y0 && q.at.y - q.r < box.y1) && rank(p.body, map) > 2) continue;
-    boxes.push(box);
-    labels.set(p.body.id, { x, y: p.at.y + 4, anchor: right ? 'start' : 'end', code });
+    const side = (right: boolean) => {
+      const x = right ? p.at.x + p.r + 5 : p.at.x - p.r - 5;
+      const box = { x0: right ? x : x - width, y0: p.at.y - 8, x1: right ? x + width : x, y1: p.at.y + (code ? 16 : 5) };
+      const free = !boxes.some((b) => b.x0 < box.x1 && box.x0 < b.x1 && b.y0 < box.y1 && box.y0 < b.y1) && !placed.some((q) => q !== p && q.at.x + q.r > box.x0 && q.at.x - q.r < box.x1 && q.at.y + q.r > box.y0 && q.at.y - q.r < box.y1);
+      return { right, x, box, free };
+    };
+    const preferred = side(p.at.x + p.r + 6 + width < rightEdge);
+    // Ein Name, der immer steht, weicht erst auf die andere Seite aus, bevor er sich überdeckt (nicht über den rechten Rand).
+    const alt = preferred.free ? preferred : side(!preferred.right);
+    const pick = alt.free && (alt.right ? alt.box.x1 < rightEdge : alt.box.x0 > 0) ? alt : preferred;
+    if (!pick.free && rank(p.body, map) > ALWAYS) continue;
+    boxes.push(pick.box);
+    labels.set(p.body.id, { x: pick.x, y: p.at.y + 4, anchor: pick.right ? 'start' : 'end', code });
   }
 
   for (const { body, at, r } of placed) {
@@ -393,7 +406,7 @@ export function SystemScreen({ map }: { map: SystemMapView }) {
         {body.id === map.party && <circle className="system-party" cx={at.x} cy={at.y} r={r + (selected ? 9 : 5)} />}
         {body.id === map.ship && <path className="system-ship" d={`M${at.x + r + 4} ${at.y - r - 4} l5 -3 l0 6 z`} />}
         {label && (
-          <text className={body.main ? 'system-label main' : 'system-label'} x={label.x} y={label.y} textAnchor={label.anchor}>
+          <text className={`system-label${body.main ? ' main' : ''}${body.populated ? ' populated' : ''}`} x={label.x} y={label.y} textAnchor={label.anchor}>
             {body.main ? body.name.toUpperCase() : body.name}
             {label.code && (
               <tspan className="system-label-code" x={label.x} dy={12}>
@@ -475,7 +488,7 @@ function nearest(bodies: readonly SystemMapBody[], at: (b: SystemMapBody) => Poi
 function SystemPlaces({ map, onPick }: { map: SystemMapView; onPick: (body: SystemMapBody) => void }) {
   const byId = new Map(map.bodies.map((b) => [b.id, b]));
   const row = (body: SystemMapBody, moon: boolean) => (
-    <button key={body.id} type="button" className={`globe-row system-place${moon ? ' moon' : ''}${body.main ? ' main' : ''}${body.id === map.selected ? ' on' : ''}`} onClick={() => onPick(body)}>
+    <button key={body.id} type="button" className={`globe-row system-place${moon ? ' moon' : ''}${body.populated ? ' populated' : ''}${body.main ? ' main' : ''}${body.id === map.selected ? ' on' : ''}`} onClick={() => onPick(body)}>
       {body.look ? <WorldIcon look={body.look} size={24} className="system-place-icon" /> : <span className="system-place-icon system-place-dot" aria-hidden="true" />}
       <span className="globe-row-text">
         <span>

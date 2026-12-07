@@ -80,6 +80,8 @@ export interface SystemMapBody {
   readonly detail: string | undefined;
   /** Die Welt hat schon einen Globus. */
   readonly globe: boolean;
+  /** Auf der Welt leben Menschen (Bevölkerung über 0): ihr Name steht immer da, in Gold (Owner 2026-12-07). */
+  readonly populated: boolean;
 }
 
 /** Eine Reise im System auf der Karte (2026-12-07c): der Weg als Punkte und das Schiff mit der Gruppe, wo es nach den Reisetagen steht. */
@@ -175,6 +177,7 @@ function bodyOfMap(hex: Hex, world: World, t: number): SystemMapBody | undefined
     space: world.kind !== 'ring',
     detail: placeOf(hex, world, false),
     globe: world.map !== undefined,
+    populated: (world.uwp.population ?? 0) > 0,
   };
 }
 
