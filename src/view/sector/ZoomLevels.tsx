@@ -6,7 +6,8 @@ import { withLoading } from '../loading';
 /**
  * Die Knöpfe der Zoomstufen (GUI-Handbuch *Zoomstufen und Systemkarte*, 2026-12-07): Sektor, System,
  * Globus untereinander rechts auf der Grundkarte, an der Stelle von + und −. Der Knopf der offenen
- * Stufe ist gold umrandet; was gerade nicht geht, ist ausgegraut, der Grund steht im Tooltip. Nur
+ * Stufe ist gold umrandet; was gerade nicht geht, ist ausgegraut, der Grund steht im Tooltip, und ein Tipp
+ * sagt ihn oben als Meldung (auf dem Handy gibt es keinen Tooltip). Nur
  * diese Knöpfe wechseln die Stufe; Gesten zoomen innerhalb einer Stufe.
  */
 export function ZoomLevels({ zoom }: { zoom: ZoomView }) {
@@ -28,9 +29,10 @@ export function ZoomLevels({ zoom }: { zoom: ZoomView }) {
             aria-label={label}
             aria-pressed={on}
             title={blocker ?? label}
-            disabled={!on && blocker !== undefined}
+            // Gesperrt, aber antippbar: Der Tipp sagt oben, warum (GUI-Handbuch, Grundsatz 4 „Nichts passiert still“).
+            aria-disabled={!on && blocker !== undefined}
             onClick={() => {
-              if (!on || id === 'system') run();
+              if (!on || id === 'system' || blocker !== undefined) run();
             }}
           >
             <Icon />

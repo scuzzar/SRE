@@ -584,7 +584,8 @@ button:disabled {
   color: var(--gold);
 }
 
-.zoom-level:disabled {
+.zoom-level:disabled,
+.zoom-level[aria-disabled='true'] {
   opacity: 0.4;
 }
 

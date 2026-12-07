@@ -77,6 +77,20 @@ describe('Zoomstufen', () => {
     expect(game.snapshot().zoom.level).toBe('sector');
   });
 
+  it('mit laufendem Systemflug öffnet die Kampagne bei ihm, im Bereich Schiff (2026-12-07e)', async () => {
+    const repository = memoryRepository();
+    const game = new GameController({ repository, random: fixedRandom(), clock: fixedClock(), download: memoryDownload(), keys: countingKeys() });
+    await game.init();
+    game.launch();
+    await game.whenSaved();
+    const again = new GameController({ repository, random: fixedRandom(), clock: fixedClock(), download: memoryDownload(), keys: countingKeys() });
+    await again.init();
+    const view = again.snapshot();
+    expect(view.screen).toBe('ship');
+    expect(view.space?.flight?.round).toBe(1);
+    expect(view.zoom.level).toBe('system');
+  });
+
   it('„Starten“ setzt das Schiff in die Systemkarte, keine eigene Raumkarte; während des Flugs sind Sektor und Globus gesperrt (2026-12-07d)', async () => {
     const game = await started();
     game.openGlobeAt(4, 5);
@@ -93,6 +107,11 @@ describe('Zoomstufen', () => {
     expect(view.zoom.globe).toBe('Erst landen');
     game.showSector();
     expect(game.snapshot().zoom.level).toBe('system');
+    // Der gesperrte Knopf sagt, warum, und wo man landet (2026-12-07e).
+    expect(game.snapshot().notice).toMatch(/^Erst landen: .* fliegt noch um Kessra\. „Landen“ steht im Bereich Schiff unter Flug\.$/);
+    // „System“ blendet den Flug nicht aus.
+    game.showSystem();
+    expect(game.snapshot().space?.flight?.round).toBe(1);
     game.showFlight();
     expect(game.snapshot().space?.world.id).toBe('0405');
     game.land();

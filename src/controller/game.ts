@@ -3162,12 +3162,21 @@ export class GameController {
   /** Knopf „Sektor“: der Subsektor; die Weltkarte bleibt im Blatt. Während eines Systemflugs gesperrt. */
   showSector(): void {
     const blocker = zoomBlockers(this.campaign, this.state).sector;
-    if (blocker) return this.update({ notice: blocker });
+    if (blocker) return this.update({ notice: this.zoomNotice(blocker) });
     this.update({ system: undefined, space: undefined, globe: undefined, globeFocus: undefined, landingPick: undefined });
+  }
+
+  /** Die Meldung zu einem gesperrten Knopf der Zoomstufen; im Systemflug mit dem Weg zum Landen (2026-12-07e). */
+  private zoomNotice(blocker: string): string {
+    const flight = this.campaign.flight;
+    if (!flight) return blocker;
+    return `${blocker}: ${shipById(this.campaign, flight.party).name} fliegt noch um ${worldOf(this.campaign.hexes, flight.world).name}. „Landen“ steht im Bereich Schiff unter Flug.`;
   }
 
   /** Knopf „System“: die Systemkarte des gewählten Systems, sonst der Gruppe; während eines Systemflugs die des Flugs. */
   showSystem(): void {
+    // Im Systemflug bleibt der Flug in der Karte (2026-12-07e); „System“ führt zu ihm zurück, statt ihn auszublenden.
+    if (this.campaign.flight) return this.showFlight();
     const blocker = zoomBlockers(this.campaign, this.state).system;
     const target = systemTarget(this.campaign, this.state);
     if (blocker || target === undefined) return this.update({ notice: blocker });
@@ -3191,7 +3200,7 @@ export class GameController {
   showGlobe(): void {
     const blocker = zoomBlockers(this.campaign, this.state).globe;
     const id = globeTarget(this.campaign, this.state);
-    if (blocker || id === undefined) return this.update({ notice: blocker });
+    if (blocker || id === undefined) return this.update({ notice: blocker === undefined ? undefined : this.zoomNotice(blocker) });
     const hex = hexById(this.campaign.hexes, hexIdOfWorld(id));
     if (!hex) return;
     if (!worldById(this.campaign.hexes, id)?.map) {
@@ -3910,7 +3919,10 @@ export class GameController {
   }
 
   /** Läuft eine Fahrt, öffnet die Kampagne im Bereich Begegnung, wo es weitergeht. */
-  private landing(campaign: Campaign): Pick<ControllerState, 'screen'> | Record<string, never> {
+  private landing(campaign: Campaign): Partial<ControllerState> {
+    // Läuft ein Systemflug, öffnet die Kampagne bei ihm (2026-12-07e): Systemkarte an seiner Welt, Bereich
+    // Schiff mit „Landen“. Sonst läge er unsichtbar im Hintergrund, und Sektor und Globus wären gesperrt.
+    if (campaign.flight) return { screen: 'ship', system: { hex: hexIdOfWorld(campaign.flight.world) }, space: { world: campaign.flight.world }, globe: undefined };
     return campaign.trip ? { screen: 'encounter' } : {};
   }
 

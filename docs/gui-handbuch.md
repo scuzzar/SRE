@@ -649,7 +649,10 @@ bleiben *Zur Gruppe* und *Zum Schiff*.
   nur innerhalb einer Stufe und halten an ihren Grenzen an. Im Sektor öffnet ein Tipp auf ein System
   die Weltkarte seiner Hauptwelt im Ziehblatt (wie heute), in der Systemkarte ein Tipp auf eine Welt
   ihre Weltkarte.
-- **Während eines Systemflugs** sind *Sektor* und *Globus* gesperrt („Erst landen“, 2026-12-07e).
+- **Während eines Systemflugs** sind *Sektor* und *Globus* gesperrt („Erst landen“, 2026-12-07e). Ein
+  Tipp auf einen gesperrten Knopf sagt oben, warum („Erst landen: Kestrel fliegt noch um Kessra.
+  „Landen“ steht im Bereich Schiff unter Flug.“); *System* führt zum Flug zurück. Öffnet man eine
+  Kampagne mit laufendem Flug, steht sie bei ihm: Systemkarte an seiner Welt, Bereich Schiff.
 
 **Systemkarte.** Beim Öffnen passt das ganze System in einen Bildschirm, im Hochformat über dem
 eingeklappten Ziehblatt. Von innen nach außen:
