@@ -918,6 +918,16 @@
         "Vec",
         "Journey"
       ]
+    },
+    {
+      "id": "2026-12-07e",
+      "file": "2026-12-07e-starten-und-landen",
+      "title": "Starten und Landen statt Systemflug beginnen und beenden; ohne Begegnung dauert eine Raumrunde 10.000 statt 1.000 Sekunden, daher wird die Dauer des Systemflugs (elapsed) gespeichert statt aus der Raumrunde abgeleitet",
+      "approved": false,
+      "show": [
+        "SpaceUnit",
+        "World"
+      ]
     }
   ]
 }

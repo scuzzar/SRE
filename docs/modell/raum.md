@@ -16,13 +16,15 @@ des Owners vom 18. November 2026 sind als solche genannt; die übrigen Hausregel
 Tag angenommen.
 - **Raumkarte.** Der Raum um eine Welt, in 2D (Owner): die Welt in echter Größe, die
   Sprunggrenzen und die Einheiten mit Spur und Bahnvorschau.
-- **Beginnen und beenden** (Owner). „Systemflug beginnen“ geht nur auf der Raumkarte der Welt, auf
+- **Beginnen und beenden** (Owner; seit 2026-12-07e heißt es **Starten** und **Landen**, siehe
+  [*Starten und Landen*](#starten-und-landen)). „Systemflug beginnen“ geht nur auf der Raumkarte der Welt, auf
   der die Gruppe ist, und nur mit dem eigenen Schiff (`Campaign./ship`); es legt einen
   `SystemFlight` mit Raumrunde 1 und einer Einheit für das Schiff an. Liegegebühr und Ort des
   Schiffs ändern sich dadurch nicht. Das Schiff startet auf einer Kreisbahn mit dem doppelten
   Weltradius, gegen den Uhrzeigersinn (Owner); bei Größe 0 (Asteroidengürtel) ruhend in 20.000 km
   Abstand. „Systemflug beenden“ entfernt ihn wieder. Es gibt höchstens einen.
-- **Die Raumrunde** dauert 1.000 Sekunden (SR 39). Jede Runde: Schubvektoren setzen, „Runde
+- **Die Raumrunde** dauert 1.000 Sekunden (SR 39); ohne Begegnung zehnmal so lang (seit 2026-12-07e,
+  siehe [*Starten und Landen*](#starten-und-landen)). Jede Runde: Schubvektoren setzen, „Runde
   ausführen“, die Simulation rechnet die 1.000 Sekunden für alle Einheiten zugleich (Owner:
   gleichzeitig), die Karte spielt sie in etwa zwei Sekunden ab. Danach wird für jede Einheit der
   alte Ort mit Geschwindigkeit an die Spur gehängt, der Schubvektor geleert und die Raumrunde um
@@ -371,3 +373,44 @@ Zoomstufe B aus dem [Konzept Zoomstufen](../konzept-zoomstufen.md); Owner, 7. De
   die Zoomstufen *Sektor* und *Globus* sind gesperrt, bis er endet. Beginnt er oder ein Raumkampf,
   fährt die Systemkarte von selbst an die Welt heran.
 - Gespeichert wird nichts Neues; `SystemFlight` bleibt, wie er ist.
+
+## Starten und Landen
+
+*Kennzeichen 2026-12-07e, wartet auf Freigabe; Owner, 7. Dezember 2026: „Wir beginnen keinen
+Systemflug mehr oder beenden ihn, wir starten und landen. Das kann vom Schiff oder von der Welt
+getriggert werden. Landen erfordert, dass das Schiff in der Nähe ist. Dazu eine 10× schnellere
+Runde, wenn keine Begegnung herrscht.“* Ausschnitt
+[`changes/2026-12-07e-starten-und-landen.png`](../changes/2026-12-07e-starten-und-landen.png).
+
+- **Starten** legt den Systemflug an wie bisher „Systemflug beginnen“ (Welt der Gruppe, eigenes
+  Schiff, Kreisbahn mit doppeltem Weltradius). Auslösen kann man es an der Weltkarte der Welt, auf
+  der Gruppe und Schiff sind, und im Bereich Schiff.
+- **Landen** ersetzt „Systemflug beenden“: Die Einheit der Gruppe setzt auf der Welt des
+  Systemflugs auf, genau wie beim Aufsetzen mit höchstens 5 km/s (*Landen* oben): Der Systemflug
+  endet, die Gruppe ist auf dieser Welt wie mit „Gruppe platzieren“, ihr Schiff liegt dort (mit
+  Wahl des Landeplatzes, wo die Welt eine braucht); was ohne die Gruppe noch fliegt, ist danach in
+  der Umlaufbahn, wie bisher beim Beenden. Auslösen kann man es im Bereich Schiff und an der
+  Weltkarte der Welt des Systemflugs. Angebrochene Tage verfallen wie bisher.
+- **Nähe** (Owner: „wenn es auf ihr mit 10 Kampfrunden Schub landen könnte“). Landen ist frei,
+  wenn die Einheit der Gruppe mit ihrem höchsten Schub binnen 10 Raumrunden zu 1.000 Sekunden
+  (10.000 s) auf der Oberfläche zur Ruhe kommen könnte. ⚑ Gerechnet wird vereinfacht, ohne
+  Schwerkraft und auf gerader Linie: erst die ganze Geschwindigkeit gegenüber der Welt mit vollem
+  Schub abbauen (Dauer v ÷ a, dabei treibt sie um v² ÷ 2a weiter), dann vom Stillstand aus den
+  übrigen Abstand bis zur Oberfläche mit halbem Weg Schub und halbem Weg Bremsen (Dauer 2·√(s ÷ a));
+  beides zusammen höchstens 10.000 s. Eine aufgeschlagene Einheit liegt schon auf der Welt und darf
+  immer landen. Ist es zu weit, sagt der Knopf, wie viele Raumrunden es bräuchte.
+- **Lange drücken auf Landen geht immer** (Owner): auch zu weit weg, auch im Raumkampf (der dann
+  abgebrochen ist, wie bisher beim Beenden). Das ist das frühere „Systemflug beenden“, nur dass die
+  Gruppe danach auf der Welt des Systemflugs ist.
+- **Die schnelle Raumrunde** (Owner: echte Physik). Ist kein fremdes Schiff im Systemflug (keine
+  Begegnung, kein Raumkampf), dauert eine Raumrunde 10.000 statt 1.000 Sekunden. Alles rechnet
+  damit wie sonst: Der Schub wirkt die ganze Runde, die Zieleingabe verschiebt den Endpunkt um
+  500.000 km je G (½ · 10 m/s² · (10.000 s)²), die Geschwindigkeit ändert sich um 100 km/s je G;
+  Landeautomatik, Schöpfen (⚑ weiter 22 Raumrunden, nun zu 1.000 s gerechnet: gut 6 Stunden) und
+  Andocken gelten wie bisher. Taucht ein fremdes Schiff auf, ist die nächste Raumrunde wieder
+  1.000 Sekunden lang. Die Raumrunde zählt in beiden Fällen um eins weiter.
+- **Dauer gespeichert** (`SystemFlight.elapsed`, ersetzt das abgeleitete `/elapsed`): Sekunden seit
+  dem Start; jede Bewegung zählt die Länge ihrer Raumrunde dazu, das Schöpfen seine 22.000 s.
+  Weil die Runden verschieden lang sind, lässt sie sich nicht mehr aus der Raumrunde rechnen.
+  Ältere Spielstände bekommen beim Laden den alten Wert ((Raumrunde − 1) × 1.000, in der
+  Feuerphase plus 1.000). Je volle 24 Stunden vergeht ein Tag wie bisher.

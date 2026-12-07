@@ -422,7 +422,8 @@ hide <<browser>> stereotype
     startedAt: datetime
     round: number
     phase: BattlePhase
-    /elapsed: number
+    $gone("2026-12-07e", "/elapsed: number")
+    $new("2026-12-07e", "elapsed: number")
   }
   class StarSystem $raum {
     maxOrbits: number

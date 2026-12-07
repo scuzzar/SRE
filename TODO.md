@@ -12,6 +12,10 @@ selben Abend vereinfacht: eine lineare Systemkarte, der Systemflug steht darin (
 
 - [ ] **Sternmasse aus Book 6 übertragen** (B6 42–46) nach `regeln-sternsystem.md` und
   `src/data/stars.json`; bis dahin steht dort eine vorläufige Tabelle ⚑ (das PDF fehlte beim Bau).
+- [ ] **Starten und Landen** (2026-12-07e, wartet auf Freigabe): Modell, Regeln und Handbuch stehen;
+  zu bauen sind `SystemFlight.elapsed` gespeichert (mit Übernahme alter Spielstände), die schnelle
+  Raumrunde von 10.000 s ohne fremdes Schiff, die Nähe zum Landen und „Landen“ (lange drücken immer)
+  im Teil *Flug* und an der Weltkarte der Welt des Flugs statt „Systemflug beenden“.
 - [ ] **Systemflug am Gasriesen beginnen**: Mit der Wahl „Raumkarte von“ ist auch der Start am
   Gasriesen weggefallen (vorher: von der Welt der Gruppe aus, wie man hinkommt, blieb offen, 2026-11-18d).
   Vom Flug an der Welt aus erreicht man ihn weiter und schöpft dort. Mit dem Owner klären, ob „Starten“

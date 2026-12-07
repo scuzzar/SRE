@@ -649,7 +649,7 @@ bleiben *Zur Gruppe* und *Zum Schiff*.
   nur innerhalb einer Stufe und halten an ihren Grenzen an. Im Sektor öffnet ein Tipp auf ein System
   die Weltkarte seiner Hauptwelt im Ziehblatt (wie heute), in der Systemkarte ein Tipp auf eine Welt
   ihre Weltkarte.
-- **Während eines Systemflugs** sind *Sektor* und *Globus* gesperrt („Erst den Systemflug beenden“).
+- **Während eines Systemflugs** sind *Sektor* und *Globus* gesperrt („Erst landen“, 2026-12-07e).
 
 **Systemkarte.** Beim Öffnen passt das ganze System in einen Bildschirm, im Hochformat über dem
 eingeklappten Ziehblatt. Von innen nach außen:
@@ -710,12 +710,28 @@ Zielkreis setzt den Schub, außerhalb verschiebt er die Karte; zwei Finger zoome
 Herauszoomen geht jederzeit: Wird der Zielkreis zu klein, blenden Zielkreis, Vorschau und Raumbänder
 aus, und das Schiff bleibt als Abzeichen an seiner Welt; ⌖ fährt zurück. Fremde Schiffe, Raketen,
 Sand und Schüsse stehen ebenso in der Karte; taucht ein fremdes Schiff auf, fährt die Karte so, dass
-es mit im Bild ist. Solange der Flug läuft, gehört das Blatt ihm: Ein Tipp auf eine Welt wählt nichts.
+es mit im Bild ist. Solange der Flug läuft, gehört das Blatt ihm: Ein Tipp auf eine andere Welt wählt
+nichts; ein Tipp auf die Welt des Flugs öffnet ihre Weltkarte mit **Landen** (✕ führt zurück zum Flug).
+
+**Starten und Landen** (Owner, 7. Dezember 2026, 2026-12-07e: „Wir beginnen keinen Systemflug mehr
+oder beenden ihn, wir starten und landen“). Es gibt kein „Systemflug beginnen“ und kein „beenden“
+mehr. **Landen** steht an der Weltkarte der Welt des Flugs und im Teil *Flug* des Bereichs Schiff,
+dort, wo „Systemflug beenden“ stand, als Knopf mit langem Druck (`HoldButton`): Ein Tipp landet, wenn
+das Schiff nah genug ist (binnen 10 Raumrunden Schub, siehe Modell); sonst sagt der Tipp, wie viele
+Raumrunden es bräuchte und dass lange drücken trotzdem landet. **Lange drücken landet immer**, auch
+im Raumkampf. Danach steht die Systemkarte an der Welt, die Gruppe ist dort, und wo die Welt einen
+Landeplatz braucht, fragt das Blatt danach wie beim Aufsetzen.
+
+**Schnelle Raumrunde.** Ohne fremdes Schiff dauert eine Raumrunde 10.000 Sekunden statt 1.000; der
+Kopf des Flugs sagt es („Raumrunde 4 · schnell, 10.000 s“), und der Zielkreis ist entsprechend
+100-mal so groß, die Karte fährt beim Start so weit heraus, dass er hineinpasst. Taucht ein fremdes
+Schiff auf, ist die Runde wieder 1.000 Sekunden lang und der Kopf sagt nichts mehr dazu.
 
 **Weltkarte im Ziehblatt.** Ohne Unterreiter. Zur gewählten Welt Art und Lage („Mond von Kaskad ·
 8 Radien“ bzw. „Bahn 2 · 105 Mio. km vom Stern“), UWP, Einrichtungen und Temperatur wie bisher, und
 an einer anderen Welt des Systems „Hierher reisen“ mit Weg und Dauer **von heute**; an der Welt, auf
-der Gruppe und Schiff sind, **Starten** (der Systemflug, 2026-12-07d). Unterwegs zeigt sie das Ziel
+der Gruppe und Schiff sind, **Starten** (der Systemflug, 2026-12-07d); während des Flugs an
+dessen Welt **Landen** (2026-12-07e). Unterwegs zeigt sie das Ziel
 mit „noch 3 Tage“ und *Weiterreisen* in der Aktionsleiste.
 
 ### Systemflug: Flug, Kampf, Schiff
@@ -726,7 +742,7 @@ mit „noch 3 Tage“ und *Weiterreisen* in der Aktionsleiste.
 
 - **Flug**: Kopf mit Raumrunde und Dauer, die Warnungen (Aufschlag, Landung, Schöpfen), das Schiff mit
   seinen Kennzahlen, „Kein Schub“, Beiboote aussetzen und andocken, Highport, die Weiterreise und
-  „Systemflug beenden“. Die Erklärung zur Zieleingabe steht als **Hinweis mit ✕** am Ende.
+  **Landen** (lange drücken landet immer, 2026-12-07e). Die Erklärung zur Zieleingabe steht als **Hinweis mit ✕** am Ende.
 - **Kampf**: Schiffskarten, Waffen, Schadenskontrolle und der Computer.
   Taucht ein fremdes Schiff auf, springt der Unterreiter auf *Kampf*; endet der Raumkampf, zurück auf
   *Flug*. Der Teil muss auf **halber Höhe** zum Feuern reichen: **kein Kopf** (Owner, 30. November
@@ -832,7 +848,7 @@ läuft. Regel für die Nummer: [`ARCHITECTURE.md`](../ARCHITECTURE.md), *Version
 | Geste | Bedeutung |
 |---|---|
 | **Tippen** | Das Übliche: wählen, auslösen, öffnen |
-| **Lange drücken** | Die zweite Absicht (`HoldButton`, 0,9 s): Der Knopf füllt sich von links, erst wenn er voll ist, löst es aus. Beispiele: 2W6 im Log gleich würfeln statt die Probe zu öffnen (das Tippen öffnet sie hier, statt den langen Druck zu erklären); trotzdem würfeln, obwohl der Test schon gemacht ist; die Erschaffung durchlaufen lassen; nach dem Vorkommen „Welt erschaffen“ bis zum Namen durchwürfeln (der Name ist dann schon vorgeschlagen, 2026-11-30); ohne Begegnung weiter; NSC hier platzieren; eine ganze Garbe löschen; aussetzen statt ausweichen; die Begegnung beenden; Rakete oder Sand im Raumkampf nachladen. Ein kurzes Tippen sagt, dass es einen langen Druck gibt |
+| **Lange drücken** | Die zweite Absicht (`HoldButton`, 0,9 s): Der Knopf füllt sich von links, erst wenn er voll ist, löst es aus. Beispiele: 2W6 im Log gleich würfeln statt die Probe zu öffnen (das Tippen öffnet sie hier, statt den langen Druck zu erklären); trotzdem würfeln, obwohl der Test schon gemacht ist; die Erschaffung durchlaufen lassen; nach dem Vorkommen „Welt erschaffen“ bis zum Namen durchwürfeln (der Name ist dann schon vorgeschlagen, 2026-11-30); ohne Begegnung weiter; NSC hier platzieren; eine ganze Garbe löschen; aussetzen statt ausweichen; die Begegnung beenden; Rakete oder Sand im Raumkampf nachladen; Landen, auch wenn das Schiff zu weit weg ist (2026-12-07e). Ein kurzes Tippen sagt, dass es einen langen Druck gibt |
 | **Wischen** | In der Charakterleiste zum nächsten Charakter; das Ziehblatt eine Stufe weiter |
 | **Ziehen** | Das Ziehblatt; Gegenstände im Gepäck, Personen auf Posten und Programme im Computer (mit dem Finger kurz halten – 250 ms, es vibriert –, dann ziehen; gleich wischen scrollt; solange gezogen wird, scrollt nichts und das Ziehblatt bleibt stehen; mit der Maus gleich ziehen) |
 | **Zwei Finger / Mausrad** | Zoomen auf der Karte |
