@@ -1,10 +1,10 @@
 import type { Campaign } from './campaign';
 import { DomainError } from './errors';
-import { activeFlight, endFlight, flightStartBlocker, flightTime, jumpLimitDm, launchWorld, partyIndexOf, sceneOf } from './flight';
+import { activeFlight, endFlight, flightStartBlocker, flightTime, launchWorld, partyIndexOf, sceneOf, sphereLeft } from './flight';
 import type { Journey, SystemJourney } from './log';
 import type { Clock, Random } from './ports';
 import type { Dice } from './rules';
-import { activeFoe, nameOfUnit } from './space-combat';
+import { activeFoe, battleRunning, nameOfUnit } from './space-combat';
 import type { SpaceBattleEnd } from './log';
 import { shipJourneyBlocker, travelShip } from './travel';
 import { systemJourneyBlocker, travelInSystem } from './system-journey';
@@ -39,11 +39,37 @@ export function departureOf(campaign: Campaign): { readonly kind: 'jump' | 'syst
   return undefined;
 }
 
-/** Der DM auf den Fehlsprung beim Sprung aus dem Systemflug jetzt: +5 bzw. +15 nahe an einem Körper (SR 28). */
-export function flightJumpDm(campaign: Campaign): number {
+/**
+ * Warum die Gruppe aus dem Systemflug jetzt nicht nach `to` springen kann; `undefined`, wenn sie kann
+ * (2026-12-07f). Ohne Begegnung springt sie von überall, ohne DM auf den Fehlsprung: Man nimmt an, sie
+ * fliegt vorher aus der Einflusssphäre. Ist ein fremdes Schiff da, muss sie erst wirklich hinaus,
+ * über 100 Durchmesser jedes Körpers. Sonst gilt alles, was beim Sprung von der Welt gilt.
+ */
+export function flightJumpBlocker(campaign: Campaign, to: string): string | undefined {
   const flight = activeFlight(campaign);
-  const own = flight.units[partyIndexOf(flight)]!;
-  return jumpLimitDm(sceneOf(campaign.hexes, flight.world), own.position, flightTime(campaign, flight));
+  const own = flight.units[partyIndexOf(flight)];
+  if (own === undefined) return 'Das Schiff der Gruppe fliegt nicht mit.';
+  if (own.crashed) return 'Das Schiff der Gruppe ist aufgeschlagen.';
+  if (battleRunning(campaign)) {
+    const left = sphereLeft(sceneOf(campaign.hexes, flight.world), own.position, flightTime(campaign, flight));
+    if (left > 0) return `In der Begegnung erst aus der Einflusssphäre: noch ${Math.ceil(left).toLocaleString('de-DE')} km bis 100 Durchmesser.`;
+  }
+  return shipJourneyBlocker(endFlight(campaign), to);
+}
+
+/** Warum das eigene Schiff jetzt nicht nach `to` springen kann: aus dem Systemflug oder von der Welt. */
+export function shipJumpBlocker(campaign: Campaign, to: string): string | undefined {
+  return campaign.flight === undefined ? shipJourneyBlocker(campaign, to) : flightJumpBlocker(campaign, to);
+}
+
+/**
+ * Die Gruppe springt aus dem Systemflug nach `to` (2026-12-07f), ohne Wurf beim Start und ohne DM
+ * der Sprunggrenzen. Der Systemflug endet; ein fremdes Schiff bleibt zurück.
+ */
+export function jumpFromFlight(campaign: Campaign, to: string, random: Random, clock: Clock): Campaign {
+  const blocker = flightJumpBlocker(campaign, to);
+  if (blocker) throw new DomainError(blocker);
+  return travelShip(leaveFlight(campaign, clock), to, random, clock);
 }
 
 /** Der Systemflug endet für die Weiterreise: Ein fremdes Schiff, das noch da ist, bleibt zurück (Ausgang *abgereist*). */
@@ -61,22 +87,22 @@ function leaveFlight(campaign: Campaign, clock: Clock): Campaign {
 export function departureBlocker(campaign: Campaign): string | undefined {
   const departure = departureOf(campaign);
   if (departure === undefined) return 'Dieser Systemflug unterbrach keine Reise.';
+  if (departure.kind === 'jump') return flightJumpBlocker(campaign, departure.to);
   const own = activeFlight(campaign).units[partyIndexOf(activeFlight(campaign))];
   if (own?.crashed) return 'Das Schiff der Gruppe ist aufgeschlagen.';
-  const ended = endFlight(campaign);
-  return departure.kind === 'jump' ? shipJourneyBlocker(ended, departure.to) : systemJourneyBlocker(ended, departure.to, 'ship');
+  return systemJourneyBlocker(endFlight(campaign), departure.to, 'ship');
 }
 
 /**
  * Die unterbrochene Reise geht aus dem Systemflug weiter (2026-11-22b): „Springen nach …“ bzw.
- * „Reisen nach …“, ohne neuen Wurf beim Start. Beim Sprung zählt der DM der Nähe zu einem Körper.
- * Der Systemflug endet; ein fremdes Schiff bleibt zurück.
+ * „Reisen nach …“, ohne neuen Wurf beim Start. Der Sprung folgt `jumpFromFlight` (2026-12-07f):
+ * ohne DM, in einer Begegnung erst außerhalb der Einflusssphäre. Der Systemflug endet; ein fremdes
+ * Schiff bleibt zurück.
  */
 export function departFromFlight(campaign: Campaign, random: Random, clock: Clock): Campaign {
   const blocker = departureBlocker(campaign);
   if (blocker) throw new DomainError(blocker);
   const departure = departureOf(campaign)!;
-  const extraDm = departure.kind === 'jump' ? flightJumpDm(campaign) : 0;
-  const left = leaveFlight(campaign, clock);
-  return departure.kind === 'jump' ? travelShip(left, departure.to, random, clock, { extraDm }) : travelInSystem(left, departure.to, 'ship', clock);
+  if (departure.kind === 'jump') return jumpFromFlight(campaign, departure.to, random, clock);
+  return travelInSystem(leaveFlight(campaign, clock), departure.to, 'ship', clock);
 }

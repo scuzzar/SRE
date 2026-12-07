@@ -137,7 +137,7 @@ export function SpaceCard({ space, part = 'flight' }: { space: SpaceView; part?:
               </button>
               <p className="muted small">
                 {space.departure.blocker ??
-                  (space.departure.jumpDm === undefined ? 'Ohne neuen Wurf beim Start; bei der Ankunft wird gewürfelt.' : `Fehlsprung bei 13+ auf 2W6${space.departure.jumpDm ? `, hier DM +${space.departure.jumpDm} (innerhalb ${space.departure.jumpDm === 15 ? '10' : '100'} Durchmessern)` : ', außerhalb der Sprunggrenzen ohne DM'}.`)}
+                  (space.departure.jump ? 'Ohne neuen Wurf beim Start; Fehlsprung bei 13+ auf 2W6, ohne DM der Sprunggrenzen.' : 'Ohne neuen Wurf beim Start; bei der Ankunft wird gewürfelt.')}
               </p>
             </div>
           )}

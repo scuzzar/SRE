@@ -637,15 +637,17 @@ export function startArrivalFlight(campaign: Campaign, world: string, angle: num
   return { ...campaign, flight: { world, startedAt: clock.now(), round: 1, elapsed: 0, party: ship.id, units: [unit] } };
 }
 
-/** DM auf den Fehlsprung nahe an einem Körper der Raumkarte (SR 28, 2026-11-22b): innerhalb 10 Durchmesser +15, innerhalb 100 +5; der höchste zählt. */
-export function jumpLimitDm(scene: Scene, p: Vec, t: number): number {
-  let dm = 0;
-  for (const { body, at } of bodiesAt(scene, t)) {
-    const diameters = lengthOf(sub(p, at)) / (2 * body.radius);
-    if (diameters < 10) dm = Math.max(dm, 15);
-    else if (diameters < 100) dm = Math.max(dm, 5);
-  }
-  return dm;
+/** Die Einflusssphäre eines Körpers reicht bis 100 Durchmesser (SR 28, Owner 2026-12-07f). */
+export const SPHERE_DIAMETERS = 100;
+
+/**
+ * Wie viele km die Einheit bei `p` noch fliegen muss, bis sie außerhalb der Einflusssphäre jedes
+ * Körpers der Raumkarte ist (2026-12-07f): der größte Rest bis 100 Durchmesser; 0, wenn sie draußen ist.
+ */
+export function sphereLeft(scene: Scene, p: Vec, t: number): number {
+  let left = 0;
+  for (const { body, at } of bodiesAt(scene, t)) left = Math.max(left, SPHERE_DIAMETERS * 2 * body.radius - lengthOf(sub(p, at)));
+  return left;
 }
 
 /** Setzt den Schubvektor einer Einheit für die laufende Raumrunde (undefined: kein Schub). */

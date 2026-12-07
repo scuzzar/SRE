@@ -67,7 +67,6 @@ import {
   shipWeaponOf,
   departureBlocker,
   departureOf,
-  flightJumpDm,
   isVessel,
   launchBlocker,
   reloadBlocker,
@@ -331,7 +330,7 @@ export interface SpaceView {
    * Die Weiterreise (2026-11-22b): Unterbrach eine Begegnung beim Start eine Reise, der Knopf „Springen
    * nach …“ bzw. „Reisen nach …“, mit dem DM auf den Fehlsprung jetzt und warum es gerade nicht geht.
    */
-  readonly departure: { readonly label: string; readonly jumpDm: number | undefined; readonly blocker: string | undefined } | undefined;
+  readonly departure: { readonly label: string; readonly jump: boolean; readonly blocker: string | undefined } | undefined;
 }
 
 function duration(seconds: number): string {
@@ -458,7 +457,7 @@ export function spaceView(campaign: Campaign, space: OpenSpace): SpaceView | und
       const departure = flight ? departureOf(campaign) : undefined;
       if (departure === undefined) return undefined;
       const name = worldName(campaign.hexes, departure.to);
-      return { label: departure.kind === 'jump' ? `Springen nach ${name}` : `Reisen nach ${name}`, jumpDm: departure.kind === 'jump' ? flightJumpDm(campaign) : undefined, blocker: departureBlocker(campaign) };
+      return { label: departure.kind === 'jump' ? `Springen nach ${name}` : `Reisen nach ${name}`, jump: departure.kind === 'jump', blocker: departureBlocker(campaign) };
     })(),
     flight: flight && {
       round: flight.round,

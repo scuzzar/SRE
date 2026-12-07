@@ -29,7 +29,7 @@ import {
   potOf,
   reactionText,
   reviveDm,
-  shipJourneyBlocker,
+  shipJumpBlocker,
   shipDesignOf,
   shipOf,
   survived,
@@ -887,7 +887,7 @@ export function journeyView(campaign: Campaign, draft: JourneyDraft): JourneyVie
   const fromHex = from && hexById(campaign.hexes, hexIdOfWorld(from.id));
   if (!from || !fromHex || !target) return undefined;
   const passageBlocker = journeyBlocker(campaign, draft.to);
-  const shipBlocker = shipJourneyBlocker(campaign, draft.to);
+  const shipBlocker = shipJumpBlocker(campaign, draft.to);
   const ship = shipForJourney(campaign, shipBlocker);
   const base = {
     to: draft.to,

@@ -970,3 +970,8 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > landet immer. Ohne Begegnung dauert eine Raumrunde 10.000 Sekunden; dafür wird
 > `SystemFlight.elapsed` gespeichert. Regeln in [`raum.md`](raum.md#starten-und-landen); Ausschnitt
 > [`changes/2026-12-07e-starten-und-landen.png`](../changes/2026-12-07e-starten-und-landen.png).
+
+> Am 7. Dezember 2026 abends vom Owner vorgegeben, ohne Änderung am Bild: **2026-12-07f Springen aus
+> dem Systemflug**. Der Sektor ist im Flug offen; aus dem Flug springt das eigene Schiff ohne DM der
+> Sprunggrenzen, in einer Begegnung erst außerhalb der Einflusssphäre (100 Durchmesser). Regeln in
+> [`raum.md`](raum.md#springen-aus-dem-systemflug).

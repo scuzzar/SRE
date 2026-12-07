@@ -298,6 +298,7 @@ const NO_SURFACE: Partial<Record<WorldKind, string>> = {
 
 /** Warum ein Knopf der Zoomstufen gerade nicht geht. */
 export function zoomBlockers(campaign: Campaign, state: ZoomState): Omit<ZoomView, 'level'> {
+  // Der Sektor ist immer offen, auch im Systemflug: Von dort springt das Schiff (2026-12-07f). Nur der Globus wartet aufs Landen.
   const flying = campaign.flight ? 'Erst landen' : undefined;
   const systemHex = systemTarget(campaign, state);
   const hex = systemHex === undefined ? undefined : hexById(campaign.hexes, systemHex);
@@ -305,7 +306,7 @@ export function zoomBlockers(campaign: Campaign, state: ZoomState): Omit<ZoomVie
   const globeId = globeTarget(campaign, state);
   const world = globeId === undefined ? undefined : campaign.hexes.find((h) => h.worlds.some((w) => w.id === globeId))?.worlds.find((w) => w.id === globeId);
   const globe = flying ?? (world === undefined ? 'Erst eine Welt wählen' : NO_SURFACE[world.kind]);
-  return { sector: flying, system, globe };
+  return { sector: undefined, system, globe };
 }
 
 export function zoomView(campaign: Campaign, state: ZoomState): ZoomView {

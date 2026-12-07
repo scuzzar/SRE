@@ -104,6 +104,7 @@ import {
   encounterBlocker,
   manualEncounterBlocker,
   departFromFlight,
+  jumpFromFlight,
   placeFoe,
   endFirePhase,
   fireHardpoint,
@@ -208,7 +209,7 @@ import {
   setStartDate,
   travel,
   journeyBlocker,
-  shipJourneyBlocker,
+  shipJumpBlocker,
   rollNpcLow,
   travellersOf,
   hasAnimals,
@@ -1280,7 +1281,7 @@ export class GameController {
       return;
     }
     const passageBlocker = journeyBlocker(this.campaign, to);
-    const shipBlocker = shipJourneyBlocker(this.campaign, to);
+    const shipBlocker = shipJumpBlocker(this.campaign, to);
     if (passageBlocker !== undefined && shipBlocker !== undefined) throw new DomainError(passageBlocker);
     // Das eigene Schiff ist vorgewählt, wenn es springen kann (Owner, 29. November 2026); sonst die Passage.
     this.update({ journey: { to, mode: shipBlocker === undefined ? 'ship' : 'passage', npcDie: rollNpcLow(this.deps.random), choice: {}, guesses: {}, error: undefined, done: undefined }, world: undefined, worldError: undefined });
@@ -1316,8 +1317,14 @@ export class GameController {
       const cleanup = { combatNote: undefined, animalNote: undefined, patronNote: undefined, rumorNote: undefined, legalNote: undefined, timeNote: undefined, shopError: undefined };
       if (journey.mode === 'ship') {
         // Erst die Begegnungsprüfung beim Start von der Welt (2026-11-22b); die Reise folgt aus ihr.
-        const blocker = shipJourneyBlocker(this.campaign, journey.to);
+        const blocker = shipJumpBlocker(this.campaign, journey.to);
         if (blocker) throw new DomainError(blocker);
+        // Aus dem Systemflug springt das Schiff ohne Wurf beim Start (2026-12-07f); der Flug endet.
+        if (this.campaign.flight !== undefined) {
+          const after = jumpFromFlight(this.campaign, journey.to, this.deps.random, this.deps.clock);
+          this.change(after, { journey: { ...journey, done: after.log.findLastIndex((e) => e.kind === 'journey'), error: undefined }, space: undefined, ...cleanup });
+          return;
+        }
         this.update({ journey: { ...journey, error: undefined }, shipCheck: openShipCheck(this.campaign.location!.world, { occasion: 'departure', jumpTo: journey.to }), ...cleanup });
         return;
       }

@@ -414,3 +414,28 @@ Runde, wenn keine Begegnung herrscht.“* Ausschnitt
   Weil die Runden verschieden lang sind, lässt sie sich nicht mehr aus der Raumrunde rechnen.
   Ältere Spielstände bekommen beim Laden den alten Wert ((Raumrunde − 1) × 1.000, in der
   Feuerphase plus 1.000). Je volle 24 Stunden vergeht ein Tag wie bisher.
+
+## Springen aus dem Systemflug
+
+*Vom Owner vorgegeben am 7. Dezember 2026, Kennzeichen 2026-12-07f, ohne Änderung am Bild: „Die
+Sektorkarte sollte immer offen sein. Auch springen sollte möglich sein, außer in einer Begegnung muss
+man die Einflusssphäre verlassen, um springen zu können.“*
+
+- **Der Sektor ist im Systemflug offen.** Man kann zum Sektor wechseln, ohne zu landen; der Flug
+  läuft weiter und *System* führt zu ihm zurück. Der Globus bleibt gesperrt, bis das Schiff gelandet
+  ist.
+- **Springen** geht aus dem Systemflug mit dem eigenen Schiff: im Sektor das Ziel wählen, „Hierher
+  reisen“, dann reisen. Es gilt alles, was beim Sprung von der Welt gilt (Reichweite, Treibstoff,
+  Beiboote an Bord, Kabinen, Lebenserhaltung), aber es gibt keinen Wurf auf eine Begegnung beim
+  Start, und der Systemflug endet. Passagen gibt es im Systemflug nicht (erst landen).
+- **Ohne Begegnung kein DM** (Owner: „wir gehen davon aus, dass man vorher aus dem Bereich fliegt“):
+  Der Sprung zählt keinen DM der Sprunggrenzen, gleich wo das Schiff ist. Der DM +1 für
+  unraffinierten Treibstoff bleibt.
+- **In einer Begegnung** (ein fremdes Schiff im Flug, das nicht kampfunfähig ist) springt das Schiff
+  erst, wenn es die **Einflusssphäre** verlassen hat: weiter als **100 Durchmesser** von jedem
+  Körper der Szene (Welt in der Mitte und ihre Monde). Bis dahin sagt die Sperre, wie viele km noch
+  fehlen. Auch dann zählt kein DM der Sprunggrenzen. Ein fremdes Schiff bleibt zurück (Ausgang
+  *abgereist*), wie bisher bei der Weiterreise.
+- **Die unterbrochene Reise** („Springen nach …“ nach einer Begegnung beim Start) folgt denselben
+  Regeln; der frühere DM +5/+15 nahe an einem Körper entfällt.
+- Die Reise im System bleibt im Flug gesperrt („Erst landen, dann reisen.“).

@@ -81,6 +81,8 @@ export function travellersOf(campaign: Campaign): readonly Character[] {
 
 /** Warum die Gruppe nicht dorthin reisen kann; `undefined`, wenn sie kann. */
 export function journeyBlocker(campaign: Campaign, to: string): string | undefined {
+  // Aus dem Systemflug springt nur das eigene Schiff (2026-12-07f).
+  if (campaign.flight !== undefined) return 'Im Systemflug gibt es keine Passage; erst landen.';
   const from = locationOf(campaign);
   if (!from || campaign.location?.world === undefined) return 'Die Gruppe ist auf keiner Welt; erst den Aufenthaltsort wählen.';
   if (campaign.location?.world === to) return 'Die Gruppe ist schon hier.';
@@ -248,7 +250,7 @@ export function lifeSupportOf(campaign: Campaign): number {
  * die App die Lebenserhaltung (2026-11-17b). Eine Woche später ist die Gruppe am Ziel, das Schiff
  * liegt dort im Hafen.
  */
-export function travelShip(campaign: Campaign, to: string, random: Random, clock: Clock, options: { readonly departureRoll?: Dice; readonly extraDm?: number } = {}): Campaign {
+export function travelShip(campaign: Campaign, to: string, random: Random, clock: Clock, options: { readonly departureRoll?: Dice } = {}): Campaign {
   const blocker = shipJourneyBlocker(campaign, to);
   if (blocker) throw new DomainError(blocker);
   // Eigene Fahrzeuge bleiben am Aufenthaltsort, eine Fahrt fällt weg (siehe modell/logistik.md, *Fahrt*).
@@ -259,7 +261,7 @@ export function travelShip(campaign: Campaign, to: string, random: Random, clock
   const jump: Dice = [d6(random), d6(random)];
   const today = dayOf(campaign);
   // Beim Sprung aus dem Systemflug kommt der DM der Nähe zu einem Körper dazu (SR 28, 2026-11-22b).
-  const jumpDm = jumpDmOf(ship) + (options.extraDm ?? 0);
+  const jumpDm = jumpDmOf(ship);
   // Handel (2026-11-27c): Fahrgäste an Bord, Kojen der Low-Fahrgäste, die hier aussteigen, Postvertrag.
   const trade = journeyTrade(campaign, ship, to, random, closest);
   const journey: Journey = { kind: 'journey', at: clock.now(), day: today, from, to, days: JOURNEY_DAYS, passengers: [], ship: ship.id, jump, jumpDm, ...(options.departureRoll ? { departureRoll: options.departureRoll } : {}), ...trade };

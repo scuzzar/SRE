@@ -27,7 +27,7 @@ import {
   dateLabel,
   journeyBlocker,
   jumpReachOf,
-  shipJourneyBlocker,
+  shipJumpBlocker,
   activeSkills,
   ammoOf,
   fundsOf,
@@ -484,7 +484,7 @@ function travelBlocker(campaign: Campaign, to: string): string | undefined {
   }
   const passage = blocked(() => journeyBlocker(campaign, to));
   if (passage === undefined) return undefined;
-  const ship = blocked(() => shipJourneyBlocker(campaign, to));
+  const ship = blocked(() => shipJumpBlocker(campaign, to));
   if (ship === undefined) return undefined;
   // Wo beide nicht gehen: der Treibstoff ist die handfestere Warnung als die Parsec-Grenze der Passage,
   // und wer von seinem Schiff weg ist, erfährt zuerst, wo es steht.

@@ -91,7 +91,7 @@ describe('Zoomstufen', () => {
     expect(view.zoom.level).toBe('system');
   });
 
-  it('„Starten“ setzt das Schiff in die Systemkarte, keine eigene Raumkarte; während des Flugs sind Sektor und Globus gesperrt (2026-12-07d)', async () => {
+  it('„Starten“ setzt das Schiff in die Systemkarte, keine eigene Raumkarte; während des Flugs ist der Globus gesperrt, der Sektor offen (2026-12-07d, 2026-12-07f)', async () => {
     const game = await started();
     game.openGlobeAt(4, 5);
     game.showSystem();
@@ -103,12 +103,16 @@ describe('Zoomstufen', () => {
     expect(view.systemMap?.flight).toBe('0405');
     expect(view.zoom.level).toBe('system');
     expect(view.screen).toBe('ship');
-    expect(view.zoom.sector).toBe('Erst landen');
+    expect(view.zoom.sector).toBeUndefined();
     expect(view.zoom.globe).toBe('Erst landen');
-    game.showSector();
+    game.showGlobe();
     expect(game.snapshot().zoom.level).toBe('system');
     // Der gesperrte Knopf sagt, warum, und wo man landet (2026-12-07e).
     expect(game.snapshot().notice).toMatch(/^Erst landen: .* fliegt noch um Kessra\. „Landen“ steht im Bereich Schiff unter Flug\.$/);
+    // Der Sektor ist offen; der Flug läuft weiter (2026-12-07f).
+    game.showSector();
+    expect(game.snapshot().zoom.level).toBe('sector');
+    expect(game.snapshot().systemMap).toBeUndefined();
     // „System“ blendet den Flug nicht aus.
     game.showSystem();
     expect(game.snapshot().space?.flight?.round).toBe(1);

@@ -649,9 +649,11 @@ bleiben *Zur Gruppe* und *Zum Schiff*.
   nur innerhalb einer Stufe und halten an ihren Grenzen an. Im Sektor öffnet ein Tipp auf ein System
   die Weltkarte seiner Hauptwelt im Ziehblatt (wie heute), in der Systemkarte ein Tipp auf eine Welt
   ihre Weltkarte.
-- **Während eines Systemflugs** sind *Sektor* und *Globus* gesperrt („Erst landen“, 2026-12-07e). Ein
-  Tipp auf einen gesperrten Knopf sagt oben, warum („Erst landen: Kestrel fliegt noch um Kessra.
-  „Landen“ steht im Bereich Schiff unter Flug.“); *System* führt zum Flug zurück. Öffnet man eine
+- **Während eines Systemflugs** ist *Globus* gesperrt („Erst landen“, 2026-12-07e). Ein Tipp auf den
+  gesperrten Knopf sagt oben, warum („Erst landen: Kestrel fliegt noch um Kessra. „Landen“ steht im
+  Bereich Schiff unter Flug.“). *Sektor* bleibt offen (2026-12-07f): Der Flug läuft weiter, im Sektor
+  wählt man das Ziel eines Sprungs und springt mit „Hierher reisen“ aus dem Flug (im Reisedialog ist
+  nur das eigene Schiff wählbar, ohne Wurf beim Start); *System* führt zum Flug zurück. Öffnet man eine
   Kampagne mit laufendem Flug, steht sie bei ihm: Systemkarte an seiner Welt, Bereich Schiff.
 
 **Systemkarte.** Beim Öffnen passt das ganze System in einen Bildschirm, im Hochformat über dem
@@ -710,8 +712,11 @@ im Bereich Schiff) beginnt den Systemflug: Die Karte fährt an die Welt heran, d
 seiner Kreisbahn mit Spur, Bahnvorschau, Zielkreis, Marken und Raumbändern, wie unter *Systemflug*
 beschrieben, und im Ziehblatt steht der Bereich Schiff mit *Flug*, *Kampf* und *Schiff*. Ein Zug im
 Zielkreis setzt den Schub, außerhalb verschiebt er die Karte; zwei Finger zoomen wie immer.
-Herauszoomen geht jederzeit: Wird der Zielkreis zu klein, blenden Zielkreis, Vorschau und Raumbänder
-aus, und das Schiff bleibt als Abzeichen an seiner Welt; ⌖ fährt zurück. Fremde Schiffe, Raketen,
+Herauszoomen geht jederzeit: Der Zielkreis steht immer in **echter Größe** (2026-12-07f), so weit wie
+der höchste Schub den Endpunkt verschiebt; nur der Finger trifft ihn auch knapp daneben (34 px um die
+Mitte). Wird er zu klein (unter 10 px), blenden Zielkreis, Vorschau und Raumbänder aus, und das Schiff
+bleibt als Abzeichen an seiner Welt; ⌖ fährt zurück. Ragt der Zielkreis nach einer Raumrunde aus dem
+Bild, fährt die Karte so, dass Schiff und Zielkreis hineinpassen (hineingezoomt wird dabei nie). Fremde Schiffe, Raketen,
 Sand und Schüsse stehen ebenso in der Karte; taucht ein fremdes Schiff auf, fährt die Karte so, dass
 es mit im Bild ist. Solange der Flug läuft, gehört das Blatt ihm: Ein Tipp auf eine andere Welt wählt
 nichts; ein Tipp auf die Welt des Flugs (oder ihre Zeile unter *Orte*) öffnet ihre Weltkarte, die dann

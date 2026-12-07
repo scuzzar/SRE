@@ -11,7 +11,7 @@ import { useGame } from '../game-context';
 
 /** Ein Finger näher an der Mitte als das heißt kein Schub. */
 const DEAD = 14;
-/** Kleinster Zielkreis in Bildpunkten; ist der echte kleiner, zählt der Abstand trotzdem in km. */
+/** So nah um die Mitte eines kleinen Zielkreises trifft der Finger ihn trotzdem, in Bildpunkten. */
 const MIN_TARGET = 34;
 /** So lange spielt die Karte eine Raumrunde ab, in ms. */
 const PLAY_MS = 1800;
@@ -81,9 +81,9 @@ export interface ShotEffect {
 /** Wie lange ein Schuss auf der Karte zu sehen ist, in ms: Strahl, Blitz, aufsteigender Text. */
 const SHOT_MS = 2200;
 
-/** Der Zielkreis auf dem Bildschirm: so weit wie der höchste Schub den Endpunkt verschiebt, mindestens so groß, dass der Finger ihn trifft. */
+/** Der Zielkreis auf dem Bildschirm: in echter Größe, so weit wie der höchste Schub den Endpunkt verschiebt (2026-12-07f). */
 function targetRadius(unit: SpaceUnitView, scale: number): number {
-  return Math.max(MIN_TARGET, unit.reach * scale);
+  return unit.reach * scale;
 }
 
 export function SpaceLayer({ space, shot, camera, ref }: { space: SpaceView; shot?: ShotEffect | undefined; camera: RefObject<LayerCamera>; ref?: Ref<SpaceLayerHandle> }) {
@@ -448,7 +448,8 @@ export function SpaceLayer({ space, shot, camera, ref }: { space: SpaceView; sho
       if (unit.crashed || unit.foe || unit.reach * cam.scale < TINY) continue;
       const d = Math.hypot(x - (cam.ox + unit.coast.x * cam.scale), y - (cam.oy - unit.coast.y * cam.scale));
       // Liegen zwei Einheiten übereinander (ein Beiboot gerade ausgesetzt), zieht der Finger an der Einheit der Gruppe (2026-11-21b).
-      if (d <= targetRadius(unit, cam.scale) + 16 && (!best || d < best.d - 1 || (Math.abs(d - best.d) <= 1 && unit.party))) best = { unit, d };
+      // Der Finger trifft auch einen kleinen Kreis: mindestens `MIN_TARGET` um seine Mitte.
+      if (d <= Math.max(MIN_TARGET, targetRadius(unit, cam.scale)) + 16 && (!best || d < best.d - 1 || (Math.abs(d - best.d) <= 1 && unit.party))) best = { unit, d };
     }
     return best?.unit;
   };
@@ -460,9 +461,7 @@ export function SpaceLayer({ space, shot, camera, ref }: { space: SpaceView; sho
     const dy = -(y - (cam.oy - unit.coast.y * cam.scale));
     const len = Math.hypot(dx, dy);
     if (len < DEAD) return undefined;
-    // Ist der echte Zielkreis kleiner als der gezeichnete, rechnet der Finger auf ihn herunter.
-    const k = unit.reach * cam.scale < MIN_TARGET ? unit.reach / (MIN_TARGET / cam.scale) : 1;
-    return { x: unit.coast.x + (dx / cam.scale) * k, y: unit.coast.y + (dy / cam.scale) * k };
+    return { x: unit.coast.x + dx / cam.scale, y: unit.coast.y + dy / cam.scale };
   };
 
   /** Das fremde Schiff unter dem Finger (2026-11-23): ein Tipp darauf wählt es als Ziel der Hardpoints. */

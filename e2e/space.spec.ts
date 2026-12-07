@@ -107,7 +107,7 @@ test('Beiboot im Systemflug aussetzen und mit „Andocken“ wieder an Bord (202
   // (500.000 km je G, 2026-12-07e) die Unit-Tests mit 40 Mio. km; so weit fliegt hier keiner.
 });
 
-test('Systemflug aus dem Bereich Schiff: „Starten“ setzt das Schiff in die Systemkarte, die Bedienung steht im Bereich Schiff (Owner, 21. November 2026; 2026-12-07d)', async ({ page }) => {
+test('Systemflug aus dem Bereich Schiff: „Starten“ setzt das Schiff in die Systemkarte, die Bedienung steht im Bereich Schiff; der Sektor bleibt offen (Owner, 21. November 2026; 2026-12-07d, 2026-12-07f)', async ({ page }) => {
   await page.goto('/');
   await openHomeGlobe(page);
   await openTab(page, 'Schiff');
@@ -119,8 +119,16 @@ test('Systemflug aus dem Bereich Schiff: „Starten“ setzt das Schiff in die S
   await expect(page.getByRole('navigation', { name: 'Bereiche' }).getByRole('button', { name: 'Schiff' })).toHaveAttribute('aria-current', 'page');
   await page.getByRole('button', { name: 'Bewegen' }).click();
   await expect(card).toContainText('Raumrunde 2');
-  // Während des Flugs sind Sektor und Globus gesperrt.
-  await expect(page.getByRole('group', { name: 'Zoomstufen' }).getByRole('button', { name: 'Sektor' })).toBeDisabled();
+  // Während des Flugs ist der Globus gesperrt, der Sektor offen (2026-12-07f): Der Flug läuft weiter, „System“ führt zurück.
+  const levels = page.getByRole('group', { name: 'Zoomstufen' });
+  await expect(levels.getByRole('button', { name: 'Globus' })).toBeDisabled();
+  await expect(levels.getByRole('button', { name: 'Sektor' })).toBeEnabled();
+  await levels.getByRole('button', { name: 'Sektor' }).click();
+  await expect(levels.getByRole('button', { name: 'Sektor' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('canvas.system-flight')).toHaveCount(0);
+  await levels.getByRole('button', { name: 'System' }).click();
+  await expect(page.locator('canvas.system-flight')).toBeVisible();
+  await expect(card).toContainText('Raumrunde 2');
 });
 
 test('Werft und Raumkampf: der Beam Laser der Demo-Yacht, ein fremdes Schiff von Hand, Feuer auf es (2026-11-21g/h)', async ({ page }) => {

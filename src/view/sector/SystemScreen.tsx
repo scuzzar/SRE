@@ -209,6 +209,37 @@ export function SystemScreen({ map, space, shot }: { map: SystemMapView; space?:
     if (target) flyRef.current(target);
   }, [flightOn, foes, w]);
 
+  // Nach jeder Raumrunde (und wenn sich der Zielkreis ändert) muss er ganz im Bild sein (2026-12-07f): Ragt er
+  // hinaus, fährt die Karte so, dass Schiff und Zielkreis hineinpassen; hineingezoomt wird dabei nie.
+  const round = flight?.flight?.round;
+  const party = flight?.flight?.party;
+  const seenRound = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    const own = flight?.flight?.units[party ?? -1];
+    const key = round === undefined ? undefined : `${round}/${party}`;
+    const before = seenRound.current;
+    seenRound.current = key;
+    // Beim Beginn des Flugs fährt die Karte schon auf den ganzen Flug (oben).
+    if (before === undefined || key === before) return;
+    if (w === 0 || !flightWorld || !own || own.crashed || own.foe) return;
+    const c = camRef.current;
+    const { x: ox, y: oy } = flightWorld.at;
+    const box = {
+      x0: ox + Math.min(own.position.x, own.coast.x - own.reach),
+      x1: ox + Math.max(own.position.x, own.coast.x + own.reach),
+      y0: oy + Math.min(own.position.y, own.coast.y - own.reach),
+      y1: oy + Math.max(own.position.y, own.coast.y + own.reach),
+    };
+    const pad = 12;
+    const inside = (cam: Camera) =>
+      w / 2 + (box.x0 - cam.x) * cam.s >= pad && w / 2 + (box.x1 - cam.x) * cam.s <= w - pad && midY - (box.y1 - cam.y) * cam.s >= TOP + pad && midY - (box.y0 - cam.y) * cam.s <= TOP + free - pad;
+    if (inside(c)) return;
+    const span = Math.max((box.x1 - box.x0) / (w - 2 * pad), (box.y1 - box.y0) / (free - 2 * pad), 1e-12);
+    flyRef.current(clamp({ x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2, s: Math.min(c.s, 1 / (span * 1.1)) }));
+    // Nur bei neuer Runde oder anderer Einheit der Gruppe, nicht bei jeder Bewegung der Karte.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [round, party, w]);
+
   /** Der Punkt der Karte (km) unter einem Punkt des Bildschirms. */
   const mapPoint = (c: Camera, p: Point): Point => ({ x: c.x + (p.x - geo.current.w / 2) / c.s, y: c.y - (p.y - geo.current.midY) / c.s });
   /** Die Kamera mit `ns` px je km, bei der der Kartenpunkt `m` unter dem Bildschirmpunkt `p` liegt. */

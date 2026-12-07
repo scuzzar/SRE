@@ -945,7 +945,30 @@ describe('Begegnung und Kampfsimulation', () => {
     expect(game.snapshot().journey).toBeUndefined();
   });
 
-  it('Reise: Ein Pirat beim Start öffnet die Raumkarte; „Springen nach …“ springt von dort mit DM +15 (2026-11-22b)', async () => {
+  it('Im Systemflug: Der Sektor ist offen, „Hierher reisen“ springt mit dem eigenen Schiff, ohne Passage und ohne Wurf beim Start (2026-12-07f)', async () => {
+    const random = queued();
+    const outpost = { ...regina, column: 1, row: 3, name: 'Außenposten', uwp: { ...regina.uwp, starport: 31 } };
+    const withShip = addShip(book(setHexes(createCampaign(), [regina, outpost].map(hexFromFlat)), 'income', 10_000, fixedClock()), 'S', undefined).campaign;
+    const { game } = await started(random, memoryRepository(withShip));
+    game.chooseHex(1, 1);
+    game.stayHere();
+    game.closeWorld();
+    game.launch();
+    expect(game.snapshot().space?.flight).toBeDefined();
+    game.showSector();
+    expect(game.snapshot().zoom.level).toBe('sector');
+    game.chooseHex(1, 3);
+    game.openJourney();
+    expect(game.snapshot().journey).toMatchObject({ mode: 'ship', passageBlocker: 'Im Systemflug gibt es keine Passage; erst landen.' });
+    random.queue.push(3, 3);
+    game.travel();
+    expect(game.snapshot().shipCheck).toBeUndefined();
+    expect(game.snapshot().space).toBeUndefined();
+    expect(game.snapshot().log.at(-1)).toMatchObject({ kind: 'journey', to: 'Außenposten', jumpDm: 0 });
+    expect(game.snapshot().journey?.result).toBeDefined();
+  });
+
+  it('Reise: Ein Pirat beim Start öffnet die Raumkarte; „Springen nach …“ wartet, bis das Schiff aus der Einflusssphäre ist, dann ohne DM (2026-11-22b, 2026-12-07f)', async () => {
     const random = queued();
     const outpost = { ...regina, column: 1, row: 3, name: 'Außenposten', uwp: { ...regina.uwp, starport: 31 } };
     const withShip = addShip(book(setHexes(createCampaign(), [regina, outpost].map(hexFromFlat)), 'income', 10_000, fixedClock()), 'S', undefined).campaign;
@@ -963,11 +986,17 @@ describe('Begegnung und Kampfsimulation', () => {
     game.rollShipCheck();
     expect(game.snapshot().shipCheck).toMatchObject({ phase: 'rolled', next: 'Zum Flug', text: expect.stringContaining('Pirat') });
     expect(game.snapshot().journey).toBeUndefined();
-    expect(game.snapshot().space?.departure).toMatchObject({ label: 'Springen nach Außenposten', jumpDm: 15, blocker: undefined });
+    expect(game.snapshot().space?.departure).toMatchObject({ label: 'Springen nach Außenposten', jump: true, blocker: expect.stringMatching(/^In der Begegnung erst aus der Einflusssphäre: noch [\d.]+ km bis 100 Durchmesser\.$/) });
     game.closeShipCheck();
+    game.departFlight();
+    expect(game.snapshot().notice).toMatch(/Einflusssphäre/);
+    // Weit draußen (hier hingesetzt) springt es; das fremde Schiff bleibt zurück.
+    const c = (game as unknown as { campaign: Campaign }).campaign;
+    const flight = c.flight!;
+    (game as unknown as { change(next: Campaign): void }).change({ ...c, flight: { ...flight, units: flight.units.map((u) => (u.ship === flight.party ? { ...u, position: { x: 1e10, y: 0 } } : u)) } });
     random.queue.push(3, 3);
     game.departFlight();
-    expect(game.snapshot().log.at(-1)).toMatchObject({ kind: 'journey', to: 'Außenposten', jumpDm: 15 });
+    expect(game.snapshot().log.at(-1)).toMatchObject({ kind: 'journey', to: 'Außenposten', jumpDm: 0 });
     expect(game.snapshot().log.at(-2)).toMatchObject({ kind: 'spaceBattleEnd', outcome: 'abgereist' });
     // Unterwegs; die Prüfung der Ankunft nach sieben Tagen.
     expect(game.snapshot().shipCheck).toBeUndefined();

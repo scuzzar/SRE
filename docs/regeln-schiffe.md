@@ -220,9 +220,10 @@ Schiffe verdienen an **Fracht**, **Passagieren** und **Post**.
   sechs; 1W die Wochen im Jump Space, bevor das Schiff wieder auftaucht). **Stand in der App:**
   der Wurf 2W6 je Sprung mit eigenem Schiff ist umgesetzt (`Journey.jump`, `/misjump` bei 13+);
   DM +1 bei unraffiniertem Treibstoff ✔ seit 2026-11-21f (`Journey.jumpDm`, der Sprung
-  verbraucht unraffinierten Treibstoff zuerst); +5/+15 für die Nähe zu Himmelskörpern ✔ seit
-  2026-11-22b beim Sprung aus dem Systemflug (Weiterreise nach einer Begegnung beim Start); beim
-  Sprung aus dem Reisedialog fliegt das Schiff gedanklich bis zur Sprunggrenze (ohne DM). Die Folgen – zufälliger Zielort, Wochen im Jump Space, Schiff vernichtet
+  verbraucht unraffinierten Treibstoff zuerst); +5/+15 für die Nähe zu Himmelskörpern ✱ nicht
+  gewürfelt (Owner, 2026-12-07f): Das Schiff fliegt gedanklich bis zur Sprunggrenze, beim Sprung
+  aus dem Reisedialog wie aus dem Systemflug; in einer Begegnung springt es aus dem Systemflug erst
+  außerhalb von 100 Durchmessern. Die Folgen – zufälliger Zielort, Wochen im Jump Space, Schiff vernichtet
   bei 16+ – entscheidet der Owner im Spiel, die App würfelt sie nicht.
 
 ---
@@ -827,7 +828,8 @@ Engineering 1, zuerst Maneuver und Power Plant, dann Turret.
 Schiffsbegegnungen im System ✔ als Knopf im Systemflug (SE 13 mit Reaktion nach SE 21), ✔ seit
 2026-11-22b beim Start von der Welt und bei der Ankunft jeder Reise mit eigenem Schiff (Sprung und
 Reise im System) und von Hand im Bereich Begegnung, je mit Dialog (Zielwert, Würfeln, Abbrechen lang
-gedrückt). Flucht per Sprung aus dem Systemflug ✔ mit DM +5/+15 nahe an einem Körper (SR 28).
+gedrückt). Flucht per Sprung aus dem Systemflug ✔, seit 2026-12-07f erst außerhalb von 100 Durchmessern
+jedes Körpers und ohne DM (SR 28 sähe +5/+15 nahe an einem Körper vor).
 
 **Hit Locations** (SE 12), 2W6 je Treffer:
 
