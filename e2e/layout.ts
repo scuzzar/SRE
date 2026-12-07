@@ -212,3 +212,23 @@ export async function wuerfelgleich(page: Page, anfang = 20261126): Promise<void
     });
   }, anfang);
 }
+
+/** Die Systemkarte (2026-12-07): Knopf „System“ der Zoomstufen, dann ein Tipp auf eine Welt öffnet ihre Weltkarte. */
+export async function openSystemWorld(page: Page, name: string) {
+  await page.getByRole('group', { name: 'Zoomstufen' }).getByRole('button', { name: 'System' }).click();
+  await page.getByRole('group', { name: /^Systemkarte von / }).getByRole('button', { name, exact: true }).click();
+}
+
+/**
+ * Die Raumkarte einer Welt (2026-12-07b): Knopf „System“, dann auf der Systemkarte mit dem Mausrad auf die
+ * Welt hineinzoomen, bis die Systemkarte zur Raumkarte wird.
+ */
+export async function openSpaceOf(page: Page, name: string) {
+  await page.getByRole('group', { name: 'Zoomstufen' }).getByRole('button', { name: 'System' }).click();
+  const body = page.getByRole('group', { name: /^Systemkarte von / }).getByRole('button', { name, exact: true });
+  const hit = (await body.locator('.system-hit').boundingBox())!;
+  await page.mouse.move(hit.x + hit.width / 2, hit.y + hit.height / 2);
+  const space = page.getByRole('region', { name: `Raumkarte · ${name}` });
+  for (let i = 0; i < 80 && !(await space.isVisible()); i++) await page.mouse.wheel(0, -300);
+  await expect(space).toBeVisible();
+}

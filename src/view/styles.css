@@ -151,6 +151,14 @@
   --welt-kante: #1a1a1a;
   --welt-offen: #262626;
   --welt-offen-text: #4a4844;
+  /* Systemkarte (2026-12-07): die bewohnbare Zone, die Sprunggrenze und die Sterne nach Spektraltyp. */
+  --welt-lebenszone: #5fbf7a;
+  --welt-sprunggrenze: #9678dc;
+  --stern-heiss: #aac4ff;
+  --stern-weiss: #f2f0ff;
+  --stern-gelb: #ffe08a;
+  --stern-orange: #ffb36b;
+  --stern-rot: #ff7a5c;
   /* Status: Absicht, Gefahr und Schaden auf Welt-, Karten- und Kampfbildschirm. */
   --status-feind: #ff6b6b;
   --status-feind-45: rgba(255, 107, 107, 0.45);
@@ -497,6 +505,7 @@ button:disabled {
 }
 
 [data-tray-high] .base .sector-zoom,
+[data-tray-high] .base .zoom-levels,
 [data-tray-high] .base .globe-zoom {
   opacity: 0;
   pointer-events: none;
@@ -542,8 +551,213 @@ button:disabled {
   box-shadow: none;
 }
 
+/* Über den Knöpfen der Zoomstufen: Zur Gruppe, Zum Schiff, auf der Raumkarte ⌖. */
 .base .globe-zoom {
+  bottom: calc(var(--tray-h, 0px) + 16px + 3 * 52px + 2 * 8px + 10px);
+}
+
+/* Die Knöpfe der Zoomstufen (2026-12-07): rechts untereinander über dem Ziehblatt, auf allen drei Karten an derselben Stelle. */
+.base .zoom-levels {
+  position: absolute;
+  right: 12px;
   bottom: calc(var(--tray-h, 0px) + 16px);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: bottom var(--tray-glide), opacity 0.15s ease;
+}
+
+.tray-dragging .base .zoom-levels {
+  transition: opacity 0.15s ease;
+}
+
+.zoom-level {
+  width: 52px;
+  height: 52px;
+  min-height: 52px;
+}
+
+.zoom-level.on {
+  border: 2px solid var(--gold);
+  color: var(--gold);
+}
+
+.zoom-level:disabled {
+  opacity: 0.4;
+}
+
+/* --- Systemkarte (2026-12-07) ------------------------------------------------------------- */
+.system-stage {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.system-map {
+  display: block;
+}
+
+.system-habitable {
+  fill: none;
+  stroke: var(--welt-lebenszone);
+  stroke-opacity: 0.1;
+}
+
+.system-orbit-line {
+  fill: none;
+  stroke: var(--welt-orbit);
+  stroke-opacity: 0.32;
+  stroke-width: 1;
+}
+
+.system-orbit-line.empty {
+  stroke-dasharray: 3 5;
+  stroke-opacity: 0.22;
+}
+
+.system-orbit-line.belt {
+  stroke: var(--muted);
+  stroke-opacity: 0.7;
+  stroke-width: 3;
+  stroke-dasharray: 1 4;
+  stroke-linecap: round;
+}
+
+.system-orbit-no {
+  fill: var(--welt-orbit);
+  fill-opacity: 0.6;
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.system-star {
+  stroke: var(--void);
+  stroke-width: 1;
+}
+
+.star-o,
+.star-b {
+  fill: var(--stern-heiss);
+}
+
+.star-a,
+.star-f {
+  fill: var(--stern-weiss);
+}
+
+.star-g {
+  fill: var(--stern-gelb);
+}
+
+.star-k {
+  fill: var(--stern-orange);
+}
+
+.star-m {
+  fill: var(--stern-rot);
+}
+
+.system-star-name,
+.system-far text {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.system-moon-orbit {
+  fill: none;
+  stroke: var(--welt-orbit);
+  stroke-opacity: 0.25;
+}
+
+.system-ring {
+  fill: none;
+  stroke: var(--muted);
+  stroke-opacity: 0.45;
+}
+
+.system-limit {
+  fill: none;
+  stroke: var(--welt-sprunggrenze);
+  stroke-opacity: 0.6;
+  stroke-dasharray: 6 6;
+}
+
+.system-route {
+  fill: none;
+  stroke: var(--welt-schiff);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+}
+
+.system-body {
+  cursor: pointer;
+  outline: none;
+}
+
+.system-hit {
+  fill: transparent;
+}
+
+.system-dot {
+  fill: var(--muted);
+}
+
+.system-selected {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+
+.system-body:focus-visible .system-hit {
+  stroke: var(--gold);
+  stroke-dasharray: 2 3;
+}
+
+.system-party {
+  fill: none;
+  stroke: var(--welt-gruppe);
+  stroke-width: 2;
+}
+
+.system-ship {
+  fill: var(--welt-schiff);
+}
+
+.system-label {
+  fill: var(--text);
+  font-size: 12px;
+  paint-order: stroke;
+  stroke: var(--void);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.system-label.main {
+  fill: var(--welt-hauptwelt);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.system-label-code {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.system-scale {
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+/* Art und Lage der Welt im System, oben auf der Weltkarte. */
+.world-place {
+  margin: 2px 0 8px;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 /* Das Ziehblatt: unten über der Grundkarte, rastet auf vier Stufen ein. Es gleitet mit einer Kurve,
@@ -5284,13 +5498,6 @@ button:disabled {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-/* Welt | System auf der Weltkarte: dieselben Unterreiter wie Begegnung | Kampf, nur ohne eigenen Rand im Blatt. */
-.world-tabs {
-  margin: 4px 0 8px;
-  padding: 0;
-  background: transparent;
-}
-
 .segmented button[aria-checked='true'],
 /* Die Unterreiter von Werft, Crew und Computer zeichnen den offenen mit `aria-selected` aus (2026-11-28). */
 .segmented button[aria-selected='true'] {
@@ -8772,134 +8979,6 @@ button:disabled {
   justify-content: space-between;
   gap: 8px;
 }
-
-/* Das Sternsystem auf der Weltkarte (2026-11-20b): je Bahn eine Zeile, Monde eingerückt darunter. */
-.system-stars {
-  margin: 0 0 8px;
-  color: var(--muted);
-}
-
-.system-stars strong {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.system-orbits {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.career-term li.system-orbit {
-  display: block;
-  padding: 4px 0;
-}
-
-.career-term .system-moons li {
-  display: block;
-  border-bottom: 0;
-  padding: 2px 0;
-}
-
-.system-row {
-  display: grid;
-  grid-template-columns: 2.2em minmax(0, 1fr) auto;
-  font-size: 13px;
-  align-items: center;
-  gap: 8px;
-}
-
-.system-no {
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-.system-where {
-  color: var(--muted);
-  font-size: 0.8em;
-  text-align: right;
-  line-height: 1.25;
-}
-
-.system-body {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-/* Die feste Kantenlänge des Weltsymbols in der Liste; WorldIcon rechnet in demselben Maß. */
-.system-icon {
-  flex: none;
-  width: 24px;
-  height: 24px;
-}
-
-.system-dot {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-}
-
-.system-dot::after {
-  content: '';
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--sheen-30);
-}
-
-.system-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.system-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: var(--muted);
-}
-
-.system-detail {
-  color: var(--muted);
-  font-size: 0.8em;
-}
-
-.career-term .system-moons {
-  margin: 2px 0 0 calc(2.2em + 8px + 12px);
-  gap: 0;
-}
-
-
-.system-open {
-  background: none;
-  border: 0;
-  padding: 0;
-  min-height: 0;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.system-open:hover .system-label,
-.system-open:focus-visible .system-label {
-  text-decoration: underline;
-}
-
-.system-globe {
-  color: var(--welt-globus);
-  font-size: 0.8em;
-}
-
-.system-main .system-label {
-  color: var(--welt-system);
-  font-weight: 600;
-}
-
 
 .happened ul {
   margin: 0;

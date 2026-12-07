@@ -1,17 +1,17 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { land, openOracle, openSector } from './layout';
+import { land, openOracle, openSector, openSystemWorld } from './layout';
 
 test.use({ reducedMotion: 'reduce' });
 
-test('Nebenwelt aus dem Unterreiter System öffnen, benennen und mit dem eigenen Schiff hinreisen; dort entsteht der Globus, die Karte zeigt sie zuerst (2026-11-20d, 2026-11-21)', async ({ page }) => {
+test('Nebenwelt auf der Systemkarte öffnen, benennen und mit dem eigenen Schiff hinreisen; dort entsteht der Globus, die Karte zeigt sie zuerst (2026-11-20d, 2026-11-21)', async ({ page }) => {
   await page.goto('/');
   await openSector(page);
   const kessraHex = page.getByRole('group', { name: 'Karte des Subsektors' }).getByRole('button', { name: /^0405, Kessra: Weltkarte öffnen/ });
   await kessraHex.click();
   const kessra = page.getByRole('region', { name: 'Kessra · 0405' });
-  // Das System ist ein eigener Unterreiter der Weltkarte; ein Tipp auf eine Welt öffnet ihre Weltkarte.
-  await kessra.getByRole('tab', { name: 'System' }).click();
-  await kessra.getByRole('region', { name: 'Sternsystem' }).locator('.system-open').filter({ hasText: /^Welt / }).first().click();
+  // Der Knopf „System“ zeigt die Systemkarte (2026-12-07); ein Tipp auf eine Welt öffnet ihre Weltkarte.
+  await expect(kessra).toBeVisible();
+  await openSystemWorld(page, 'Kessra 3');
   const name = page.getByLabel('Name der Welt');
   await name.fill('Tertius');
   await name.blur();
@@ -67,8 +67,9 @@ test('Nebenwelt aus dem Unterreiter System öffnen, benennen und mit dem eigenen
   await kessraHex.click();
   await expect(tertius.getByRole('region', { name: 'Oberfläche' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Öffnen', exact: true })).toBeVisible();
-  await tertius.getByRole('tab', { name: 'System' }).click();
-  await expect(tertius.getByRole('region', { name: 'Sternsystem' }).locator('.system-open').filter({ hasText: 'Tertius' }).getByLabel('hat einen Globus')).toBeVisible();
+  // Auf der Systemkarte steht Tertius mit der Gruppe; „Öffnen“ führt auf den Globus.
+  await page.getByRole('group', { name: 'Zoomstufen' }).getByRole('button', { name: 'System' }).click();
+  await expect(page.getByRole('group', { name: /^Systemkarte von / }).getByRole('button', { name: 'Tertius', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Öffnen', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Globus · Tertius' })).toBeVisible();
 });

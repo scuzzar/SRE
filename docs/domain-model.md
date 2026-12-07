@@ -584,6 +584,13 @@ Diagramm mit diesen Ausnahmen:
   Zustand des Controllers (`OpenSpace.aim`) und wird erst beim Loslassen gesetzt; ebenso die Orte
   der letzten Raumrunde für die Wiedergabe. Das Schiff startet oberhalb der Welt, damit das
   Ziehblatt es nicht verdeckt.
+- **Systemkarte und Reise im System in der Ebene** (2026-12-07, 2026-12-07b, 2026-12-07c) sind gebaut
+  (`model/orbits.ts`, `model/system-journey.ts`, Systemkarte in `view/sector/SystemScreen.tsx`).
+  Abweichungen: Die Sterndaten (`StarData.mass`) sind vorläufig ⚑, bis die Massen aus Book 6
+  übertragen sind ([Regeln](regeln-sternsystem.md#bahnen-der-welten-um-den-stern)). Startwinkel
+  fehlender Welten entstehen beim Öffnen der Kampagne aus dem Schlüssel der Kampagne und dem Feld
+  (wie das Sternsystem), damit jedes Gerät dieselben hat. Begleitsterne mit Bahn stehen an einem
+  festen Winkel, weil Sterne keinen Startwinkel haben.
 - **Welten getrennt vom Hexfeld** (2026-11-20b) ist gebaut (`World` in `model/sector.ts`). Die
   Hauptwelt hat im Code die Id ihres Feldes (0405), weitere Welten die Id des Feldes mit Nummer
   (0405-3); so zeigen alle bestehenden Verweise ohne Umschreiben auf die Hauptwelt. Spielstände und

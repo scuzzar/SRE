@@ -3,6 +3,7 @@ import type { SpaceUnitView, SpaceView, WorldLook } from '../../controller';
 import { FARBTAFEL, mitDeckkraft } from '../farbtafel';
 import { useGame } from '../game-context';
 import { CloseIcon } from '../icons';
+import { leaveSpaceTo } from '../sector/SystemScreen';
 import { worldCanvas, worldRadiusShare } from '../sector/world-icon';
 
 // Die Raumkarte (Domänenmodell 2026-11-18c): der Raum um eine Welt in 2D. Alles, was eine Regel ist
@@ -624,7 +625,9 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
       cam.cy = d.cy + (p.y - d.y) / cam.scale;
     } else if (pointers.current.size === 2) {
       const [a, b] = [...pointers.current.values()];
+      const before = cam.scale;
       cam.scale = clampScale((d.scale * Math.hypot(a!.x - b!.x, a!.y - b!.y)) / d.d);
+      if (cam.scale < before) leaveIfSmall();
     }
   };
 
@@ -642,6 +645,22 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
   const zoom = (factor: number) => {
     const cam = camera.current;
     if (cam) cam.scale = clampScale(cam.scale * factor);
+    if (factor < 1) leaveIfSmall();
+  };
+
+  /** Zurück auf die Systemkarte (2026-12-07b), um diese Welt. */
+  const leave = () => {
+    leaveSpaceTo(latest.current.world.id);
+    game.closeSpace();
+  };
+
+  /** Herausgezoomt, bis die 100-D-Grenze weniger als die halbe kürzere Seite misst: Die Raumkarte wird wieder zur Systemkarte. */
+  const leaveIfSmall = () => {
+    const cam = camera.current;
+    const el = canvas.current;
+    if (!cam || !el) return;
+    const limit = latest.current.jumpLimits.at(-1)?.km ?? 100_000;
+    if (2 * limit * cam.scale < 0.5 * Math.min(el.clientWidth, el.clientHeight) || cam.scale <= clampScale(0)) leave();
   };
 
   const center = () => {
@@ -674,7 +693,7 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
       </div>
       <div className="globe-top">
         <div className="globe-bar">
-          <button type="button" className="globe-round" aria-label="Raumkarte schließen" title="Zurück" onClick={() => game.closeSpace()}>
+          <button type="button" className="globe-round" aria-label="Raumkarte schließen" title="Zur Systemkarte" onClick={leave}>
             <CloseIcon />
           </button>
           <div className="globe-title space-title">
@@ -686,14 +705,6 @@ export function SpaceScreen({ space, shot }: { space: SpaceView; shot?: ShotEffe
         <button type="button" className="globe-round globe-locate" aria-label="Zum Schiff oder zur Welt" title="Zum Schiff oder zur Welt" onClick={center}>
           ⌖
         </button>
-        <div className="globe-zoom-buttons">
-          <button type="button" className="globe-round" aria-label="Hineinzoomen" onClick={() => zoom(1.6)}>
-            +
-          </button>
-          <button type="button" className="globe-round" aria-label="Herauszoomen" onClick={() => zoom(1 / 1.6)}>
-            −
-          </button>
-        </div>
       </div>
     </div>
   );

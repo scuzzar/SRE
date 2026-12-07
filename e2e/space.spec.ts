@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expandTray, foeByHand, schwererLauf, openHomeGlobe, openPeople, openSector, openTab, wuerfelgleich } from './layout';
+import { expandTray, foeByHand, schwererLauf, openHomeGlobe, openPeople, openSector, openSpaceOf, openTab, wuerfelgleich } from './layout';
 
 // Jeder Test lädt die App selbst (2026-11-26): Der letzte von ihnen würfelt fest und muss die
 // Zahlenfolge setzen, bevor die App zum ersten Mal lädt.
@@ -15,7 +15,7 @@ test('Systemflug: Raumkarte öffnen, Schub im Schubkreis setzen, bewegen, beende
   await page.goto('/');
   // Die Demo-Kampagne hat eine Yacht im Hafen von Kessra (2026-11-21b; vorher ein Scout).
   await openHomeGlobe(page);
-  await page.getByRole('button', { name: 'Raumkarte' }).click();
+  await openSpaceOf(page, 'Kessra');
   await expect(page.getByRole('region', { name: 'Raumkarte · Kessra' })).toBeVisible();
   await page.getByRole('button', { name: 'Systemflug beginnen' }).click();
   const card = page.getByRole('region', { name: 'Systemflug' });
@@ -45,7 +45,7 @@ test('Systemflug: Raumkarte öffnen, Schub im Schubkreis setzen, bewegen, beende
 test('Beiboot im Systemflug aussetzen und mit „Andocken“ wieder an Bord (2026-11-21b, der Andockflug 2026-11-23c)', async ({ page }) => {
   await page.goto('/');
   await openHomeGlobe(page);
-  await page.getByRole('button', { name: 'Raumkarte' }).click();
+  await openSpaceOf(page, 'Kessra');
   await page.getByRole('button', { name: 'Systemflug beginnen' }).click();
   const card = page.getByRole('region', { name: 'Systemflug' });
   const boot = (name: string | RegExp) => page.getByRole('button', { name });
@@ -113,7 +113,7 @@ test('Systemflug aus dem Bereich Schiff: „Starten“ öffnet die Raumkarte, di
 test('Raumkarte am Gasriesen: Kessra ist Mond eines Gasriesen; seine Raumkarte hat eigene Monde (2026-11-18d)', async ({ page }) => {
   await page.goto('/');
   await openHomeGlobe(page);
-  await page.getByRole('button', { name: 'Raumkarte' }).click();
+  await openSpaceOf(page, 'Kessra');
   const choices = page.getByRole('group', { name: 'Raumkarte von' });
   await expect(choices.getByRole('button', { name: 'Kessra' })).toHaveAttribute('aria-pressed', 'true');
   await choices.getByRole('button', { name: 'Kleiner Gasriese' }).click();
@@ -257,7 +257,7 @@ test('Highport (2026-11-28b): in der Liste Orte antippen, Route mit dem Shuttle,
 test('Highport im Systemflug (2026-11-28b): die Station kreist auf der Raumkarte, andocken geht erst aus der Nähe', async ({ page }) => {
   await page.goto('/');
   await openHomeGlobe(page);
-  await page.getByRole('button', { name: 'Raumkarte' }).click();
+  await openSpaceOf(page, 'Kessra');
   await page.getByRole('button', { name: 'Systemflug beginnen' }).click();
   const chip = page.getByRole('group', { name: 'Highport' }).getByRole('button', { name: 'Am Kessra Highport andocken' });
   await expect(chip).toBeDisabled();
@@ -394,18 +394,24 @@ test('Raketen und Sand (2026-11-30): Rack einbauen, Munition kaufen, im Raumkamp
   await expect(card).toContainText('Vorrat: 3 Raketen, 0 Sand');
 });
 
-test('Weltkarte über der offenen Raumkarte: der Knopf „Raum" fehlt, danach steht er wieder (2026-12-06)', async ({ page }) => {
+test('Raumkarte in der Systemkarte (2026-12-07b): Hineinzoomen auf eine Welt öffnet sie, Herauszoomen führt zurück; der Knopf „Raum" ist weg', async ({ page }) => {
   await page.goto('/');
   await openSector(page);
   await page.getByRole('group', { name: 'Karte des Subsektors' }).getByRole('button', { name: '0405, Kessra: Weltkarte öffnen' }).click();
-  const actions = page.getByRole('region', { name: 'An der Welt' });
-  const raum = actions.getByRole('button', { name: 'Raum', exact: true });
-  await expect(raum).toBeVisible();
-  await raum.click();
-  // Die Weltkarte bleibt stehen; ihre Aktionsleiste bringt „Raum" nicht mehr, man ist schon im Raum.
-  await expect(page.getByRole('region', { name: 'Raumkarte · Kessra' })).toBeVisible();
-  await expect(raum).toHaveCount(0);
-  await page.getByRole('button', { name: 'Raumkarte schließen' }).first().click();
-  await expect(page.getByRole('region', { name: 'Raumkarte · Kessra' })).toHaveCount(0);
-  await expect(raum).toBeVisible();
+  await expect(page.getByRole('region', { name: 'An der Welt' }).getByRole('button', { name: 'Raum', exact: true })).toHaveCount(0);
+  await openSpaceOf(page, 'Kessra');
+  // Über der Raumkarte steht der Bereich Schiff mit dem Systemflug.
+  await expect(page.getByRole('button', { name: 'Systemflug beginnen' })).toBeVisible();
+  // Herauszoomen, bis die Sprunggrenze klein ist: wieder die Systemkarte, mit Kessra im Blatt.
+  const canvas = page.locator('canvas.globe-canvas');
+  const box = (await canvas.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 3);
+  const map = page.getByRole('region', { name: /^Systemkarte · System Kessra/ });
+  for (let i = 0; i < 120 && !(await map.isVisible()); i++) await page.mouse.wheel(0, 300);
+  await expect(map).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Kessra · 0405', exact: true })).toBeVisible();
+  // ✕ auf der Raumkarte führt ebenso zurück.
+  await openSpaceOf(page, 'Kessra');
+  await page.locator('.space-full').getByRole('button', { name: 'Raumkarte schließen' }).click();
+  await expect(map).toBeVisible();
 });

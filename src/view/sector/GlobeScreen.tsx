@@ -175,20 +175,8 @@ export function GlobeScreen({
   const gesture = useRef<{ moved: number; pinch?: number; zoom?: number; double?: boolean; startY?: number }>({ moved: 0 });
   const clampZoom = useCallback((z: number) => (Number.isFinite(z) ? Math.min(maxZoom(globe), Math.max(1, z)) : 1), [globe]);
   const zoomBy = useCallback((factor: number) => setCamera((c) => ({ ...c, zoom: clampZoom(c.zoom * factor) })), [clampZoom]);
-  // Ganz herausgezoomt geht es weiter hinaus zum Subsektor, wie in einer Karten-App: mit −, mit dem
-  // Mausrad (ein paar Rasten am Anschlag) oder mit zwei Fingern (deutlich weiter zusammen als am Anschlag).
-  const leaving = useRef(false);
-  const leave = useCallback(() => {
-    if (leaving.current) return;
-    leaving.current = true;
-    game.closeWorld();
-  }, [game]);
-  const zoomNow = useRef(camera.zoom);
-  useEffect(() => {
-    zoomNow.current = camera.zoom;
-  }, [camera.zoom]);
-  const wheelOut = useRef({ count: 0, at: 0 });
-  const pinchFloor = useRef<number | undefined>(undefined);
+  // Gesten und Mausrad zoomen nur innerhalb des Globus und halten an seinen Grenzen an; die Stufe wechseln
+  // die Knöpfe der Zoomstufen (Owner, 7. Dezember 2026).
   // Die Knöpfe gleiten: Ziel merken und in wenigen Bildern hinzoomen, solange in grober Auflösung.
   const zoomTarget = useRef<number | undefined>(undefined);
   const zoomFrame = useRef(0);
@@ -227,7 +215,6 @@ export function GlobeScreen({
   };
   /** Zwei Finger: Kneifen beginnt beim jetzigen Abstand und Zoom (auch wenn ein dritter Finger gerade abhebt). */
   const startPinch = () => {
-    pinchFloor.current = undefined;
     const [a, b] = [...pointers.current.values()] as [{ x: number; y: number }, { x: number; y: number }];
     gesture.current = { moved: 99, pinch: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), zoom: camera.zoom };
   };
@@ -271,10 +258,6 @@ export function GlobeScreen({
       const distance = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
       const wanted = (gesture.current.zoom ?? camera.zoom) * (distance / gesture.current.pinch);
       const zoom = clampZoom(wanted);
-      if (zoom <= 1 && wanted < 1) {
-        if (pinchFloor.current === undefined) pinchFloor.current = distance;
-        else if (distance < pinchFloor.current * 0.7) leave();
-      } else pinchFloor.current = undefined;
       // Am Anschlag neu ansetzen: Wer weiter spreizt und dann zurückkneift, zoomt sofort wieder heraus.
       if (zoom !== wanted) gesture.current = { ...gesture.current, pinch: distance, zoom };
       setCamera((c) => ({ ...c, zoom }));
@@ -355,19 +338,11 @@ export function GlobeScreen({
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      if (e.deltaY > 0 && zoomNow.current <= 1) {
-        const out = wheelOut.current;
-        out.count = e.timeStamp - out.at < 500 ? out.count + 1 : 1;
-        out.at = e.timeStamp;
-        if (out.count >= 4) leave();
-        return;
-      }
-      wheelOut.current.count = 0;
       zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15);
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
-  }, [zoomBy, leave]);
+  }, [zoomBy]);
 
   /** Wie im Navi: gleitet zur Gruppe zurück und zoomt so weit hinein, dass man die Umgebung sieht. */
   const flyFrame = useRef(0);
@@ -692,9 +667,6 @@ export function GlobeScreen({
       </div>
 
       <div className="globe-zoom">
-        <button type="button" className="globe-round" aria-label="Raumkarte" title="Raum: die Raumkarte um die Welt" onClick={() => game.openSpace()}>
-          <ShipIcon />
-        </button>
         {globe.partyCell !== undefined && (
           <button type="button" className="globe-round globe-locate" aria-label="Zur Gruppe" title="Zur Gruppe" onClick={flyToParty}>
             <LocateIcon />
@@ -706,14 +678,6 @@ export function GlobeScreen({
             <ShipIcon />
           </button>
         )}
-        <div className="globe-zoom-buttons">
-          <button type="button" className="globe-round" aria-label="Hineinzoomen" onClick={() => glideZoom(1.6)}>
-            +
-          </button>
-          <button type="button" className="globe-round" aria-label="Herauszoomen" title={camera.zoom <= 1 ? 'Zum Subsektor' : 'Herauszoomen'} onClick={() => (camera.zoom <= 1 ? leave() : glideZoom(1 / 1.6))}>
-            −
-          </button>
-        </div>
       </div>
 
     </div>

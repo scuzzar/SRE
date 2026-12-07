@@ -644,12 +644,12 @@ export function worldRadiusShare(size: number): number {
 }
 
 /** Das Symbol als Bild-URL, etwa für ein `<image>` in der Sektorkarte. */
-export function worldImageUrl(look: WorldLook, px: number): string {
-  const key = keyOf(look, Math.round(px));
+export function worldImageUrl(look: WorldLook, px: number, drawing: WorldDrawing = {}): string {
+  const key = `${keyOf(look, Math.round(px))}|${drawing.orbits === false ? 'no-orbits' : ''}`;
   let url = urls.get(key);
   if (url === undefined) {
     try {
-      url = worldCanvas(look, px).toDataURL('image/png');
+      url = worldCanvas(look, px, drawing).toDataURL('image/png');
     } catch {
       url = '';
     }

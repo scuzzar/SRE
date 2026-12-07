@@ -302,6 +302,7 @@ import { globeView, LANDFORM_NAMES, position, type GlobeView } from './globe-vie
 import { activeTripView, tripDayItem, tripPlanOf, type TripDayItem, type TripPlanView, type TripView } from './trip-view';
 import { tradeView, holdView, settlementView, type TradePage, type TradeView, type HoldView, type SettlementView } from './trade-view';
 import { tradeLogItem, type TradeLogItem } from './trade-log';
+import { systemMapView, zoomView, type SystemMapView, type ZoomView } from './system-view';
 import { skimmingItem, type SkimmingItem, spaceBattleItem, spaceAttackItem, spaceBattleEndItem, damageControlItem, ordnanceLaunchItem, missileStrikeItem, type OrdnanceLaunchItem, type MissileStrikeItem, type DamageControlItem, shipRepairItem, type ShipRepairItem, type SpaceBattleItem, type SpaceAttackItem, type SpaceBattleEndItem, checkItem, checksView, journeyItem, journeyView, legalView, monthEndItem, systemJourneyItem, systemJourneyView, timeItem, timeView, type SystemJourneyDraft, type SystemJourneyView, type SystemJourneyItem, type CheckItem, type ChecksView, type JourneyDraft, type JourneyItem, type JourneyView, type LegalView, type MonthEndItem, type TimeItem, type TimeView } from './time-view';
 
 /**
@@ -439,6 +440,10 @@ export interface Snapshot {
   readonly shipEncounter: { readonly blocker: string | undefined } | undefined;
   /** Die Raumkarte einer Welt ist die Grundkarte (vor Globus und Subsektor), mit dem Systemflug, wenn er dort läuft (2026-11-18c). */
   readonly space: SpaceView | undefined;
+  /** Die Systemkarte als Grundkarte (2026-12-07); unter einer offenen Raumkarte keine. */
+  readonly systemMap: SystemMapView | undefined;
+  /** Die Knöpfe der Zoomstufen (2026-12-07). */
+  readonly zoom: ZoomView;
   /** Raumkampf (2026-11-21i): die Schüsse, deren Würfe gerade im Vordergrund rollen, und wie es danach steht. */
   /** Die Würfe im Vordergrund: Laserschüsse und Schadenskontrollen in der Reihenfolge des Logs (2026-11-21i, 2026-11-22d). */
   readonly spaceVolley: { readonly key: number; readonly delay: number; readonly shots: readonly (SpaceAttackItem | DamageControlItem | MissileStrikeItem)[]; readonly endings: readonly string[] } | undefined;
@@ -1731,6 +1736,8 @@ export interface ControllerState {
   readonly globe: { readonly picked: number | undefined; readonly card?: boolean; /** Eine angetippte Orbitalstadt statt eines Felds (2026-11-28b). */ readonly orbit?: number } | undefined;
   /** Die offene Raumkarte (2026-11-18c). */
   readonly space: OpenSpace | undefined;
+  /** Die offene Systemkarte (2026-12-07): das Feld. Die Raumkarte liegt in ihr (2026-12-07b); sie geht vor Globus und Subsektor. */
+  readonly system?: { readonly hex: string } | undefined;
   /** Salven, deren Würfe gerade im Vordergrund rollen (2026-11-21i): ab dieser Stelle im Log; `delay` ms warten (die Bewegung spielt erst ab). */
   readonly volley?: { readonly from: number; readonly delay: number } | undefined;
   /** Die offene Begegnungsprüfung (2026-11-22b, `model/draft/ship-check.ts`); bei der Ankunft steht sie im Ankunftsdialog der Reise (2026-12-05). */
@@ -3122,7 +3129,7 @@ export function buildSnapshot(state: ControllerState): Snapshot {
   const base = { sync: state.sync, conflicts: state.conflicts.map((c) => conflictView(c, state.campaigns)), persistent: state.persistent, durable: state.durable, storageError: state.storageError, elsewhere: state.elsewhere, notice: state.notice, screen: state.screen, stripCollapsed: state.stripCollapsed, hiddenHints: state.hiddenHints, trayStop: state.trayStop, difficulties, skills, items };
   if (!campaign) {
     return { ...base, ready: false, campaign: { id: '', name: '' }, campaigns: [], campaignSheet: undefined, taskPage: false, log: [], logDays: [], time: undefined, checks: undefined, legal: undefined, journey: undefined, systemJourney: undefined, trip: undefined, tripPlan: undefined, tripNote: undefined, encounterRoll: undefined, encounterChoice: undefined, travel: undefined, shipAway: undefined, card: undefined, names: undefined, characters: [], focus: undefined, dead: [], npcRun: undefined,
-    npcs: { all: false, here: undefined, worlds: [], dead: [], total: 0, roles: [], services: [], generateBlocker: undefined, termsGoal: [], placing: undefined }, missions: { open: [], done: [], failed: [], retired: [], editor: undefined, picking: undefined, here: undefined, hereBlocker: undefined, persons: [], clients: [] }, retired: [], task: undefined, combat: undefined, patron: undefined, rumor: undefined, shop: undefined, trade: undefined, hold: undefined, settlement: undefined, marketBlocker: undefined, orders: undefined, ship: undefined, stash: { items: [], members: [], load: 0, capacity: 0, burden: 0, error: undefined }, location: undefined, result: undefined, editor: undefined, generation: undefined, generationRunning: false, sector: [], worlds: [], world: undefined, globe: undefined, worldCard: false, landing: undefined, shipCheck: undefined, shipEncounter: undefined, space: undefined, spaceVolley: undefined, globeFocus: undefined, selected: undefined, picking: undefined };
+    npcs: { all: false, here: undefined, worlds: [], dead: [], total: 0, roles: [], services: [], generateBlocker: undefined, termsGoal: [], placing: undefined }, missions: { open: [], done: [], failed: [], retired: [], editor: undefined, picking: undefined, here: undefined, hereBlocker: undefined, persons: [], clients: [] }, retired: [], task: undefined, combat: undefined, patron: undefined, rumor: undefined, shop: undefined, trade: undefined, hold: undefined, settlement: undefined, marketBlocker: undefined, orders: undefined, ship: undefined, stash: { items: [], members: [], load: 0, capacity: 0, burden: 0, error: undefined }, location: undefined, result: undefined, editor: undefined, generation: undefined, generationRunning: false, sector: [], worlds: [], world: undefined, globe: undefined, worldCard: false, landing: undefined, shipCheck: undefined, shipEncounter: undefined, space: undefined, systemMap: undefined, zoom: { level: 'sector', sector: undefined, system: 'Erst ein System wählen', globe: 'Erst eine Welt wählen' }, spaceVolley: undefined, globeFocus: undefined, selected: undefined, picking: undefined };
   }
   // Solange die Gruppe einen Landeplatz wählen muss, hängt die Seite Landeplatz an die Kugel (2026-12-06).
   const landing = landingView(campaign, state.landingPick);
@@ -3207,6 +3214,8 @@ export function buildSnapshot(state: ControllerState): Snapshot {
     shipCheck: state.shipCheck && shipCheckView(campaign, state.shipCheck),
     shipEncounter: shipOf(campaign) === undefined ? undefined : { blocker: manualEncounterBlocker(campaign) ?? (campaign.flight ? encounterBlocker(campaign) : undefined) },
     space: state.space && spaceView(campaign, state.space),
+    systemMap: state.system && !state.space ? systemMapView(campaign, state.system.hex, state.world && hexIdOfWorld(openWorldId(state.world)) === state.system.hex ? openWorldId(state.world) : undefined) : undefined,
+    zoom: zoomView(campaign, state),
     spaceVolley: volleyView(campaign, state.volley),
     globeFocus: state.world && state.globe ? state.globeFocus : undefined,
     picking: pickingView(state, campaign),

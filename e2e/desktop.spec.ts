@@ -192,13 +192,14 @@ test('Globus als Grundkarte: ein angetipptes Feld steht in der Seitenspalte, ✕
   await expect(page.locator('.sector-viewport')).toBeVisible();
   await page.reload();
   await expect(page.getByRole('region', { name: 'Globus · Kessra' })).toBeVisible();
-  // Ganz herausgezoomt geht es mit − weiter zum Subsektor: erst bis zum Anschlag, dann hinaus.
+  // Die Stufe wechseln die Knöpfe der Zoomstufen (2026-12-07): Sektor führt zum Subsektor, System zur Systemkarte.
   await expect(page.locator('.loading-overlay')).toHaveCount(0, { timeout: 30_000 });
-  const out = page.getByRole('button', { name: 'Herauszoomen' });
-  await expect(async () => {
-    if ((await out.count()) > 0) await out.click();
-    await expect(page.locator('.sector-viewport')).toBeVisible({ timeout: 5000 });
-  }).toPass({ timeout: 45_000 });
+  const levels = page.getByRole('group', { name: 'Zoomstufen' });
+  await expect(levels.getByRole('button', { name: 'Globus' })).toHaveAttribute('aria-pressed', 'true');
+  await levels.getByRole('button', { name: 'System' }).click();
+  await expect(page.getByRole('region', { name: /^Systemkarte · System Kessra/ })).toBeVisible();
+  await levels.getByRole('button', { name: 'Sektor' }).click();
+  await expect(page.locator('.sector-viewport')).toBeVisible();
 });
 
 test('Ausrüstung und Gepäck: per Ziehen von SC zu SC und zurück ins Gepäck', async ({ page }, testInfo) => {

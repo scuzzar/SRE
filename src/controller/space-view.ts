@@ -332,7 +332,7 @@ function duration(seconds: number): string {
 const sub = (a: Vec, b: Vec): Vec => ({ x: a.x - b.x, y: a.y - b.y });
 
 /** Der Name einer Welt des Systems auf der Raumkarte: die Hauptwelt mit ihrem Namen, sonst nach ihrer Art. */
-function bodyName(hex: Hex, world: World): string {
+export function bodyName(hex: Hex, world: World): string {
   if (world.name !== undefined) return world.name;
   if (world.id === hex.main) return world.id;
   if (world.kind === 'giant') return world.large ? 'Großer Gasriese' : 'Kleiner Gasriese';

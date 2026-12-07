@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { land, openOracle, openSector, wuerfelgleich } from './layout';
+import { land, openOracle, openSector, openSystemWorld, wuerfelgleich } from './layout';
 
 // Ohne `reducedMotion` läuft dieser Test: Er prüft gerade die Würfelanimation (2026-12-05).
 test('Ankunftsdialog: Der Wurf rollt, er springt nicht direkt zum Ergebnis (2026-12-05)', async ({ page }) => {
@@ -11,8 +11,8 @@ test('Ankunftsdialog: Der Wurf rollt, er springt nicht direkt zum Ergebnis (2026
   const kessraHex = page.getByRole('group', { name: 'Karte des Subsektors' }).getByRole('button', { name: /^0405, Kessra: Weltkarte öffnen/ });
   await kessraHex.click();
   const kessra = page.getByRole('region', { name: 'Kessra · 0405' });
-  await kessra.getByRole('tab', { name: 'System' }).click();
-  await kessra.getByRole('region', { name: 'Sternsystem' }).locator('.system-open').filter({ hasText: /^Welt / }).first().click();
+  await expect(kessra).toBeVisible();
+  await openSystemWorld(page, 'Kessra 3');
   const name = page.getByLabel('Name der Welt');
   await name.fill('Tertius');
   await name.blur();

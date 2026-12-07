@@ -165,6 +165,19 @@ export function GlobeIcon() {
   );
 }
 
+/** Ein Stern mit zwei Bahnen: die Systemkarte (Knopf der Zoomstufe, 2026-12-07). */
+export function SystemIcon() {
+  return (
+    <svg {...base} width={22} height={22} strokeLinecap="round">
+      <circle cx="12" cy="12" r="2.6" fill="currentColor" />
+      <ellipse cx="12" cy="12" rx="6" ry="6" opacity="0.8" />
+      <ellipse cx="12" cy="12" rx="10" ry="10" opacity="0.55" />
+      <circle cx="18" cy="12" r="1.4" fill="currentColor" />
+      <circle cx="5" cy="17" r="1.2" fill="currentColor" />
+    </svg>
+  );
+}
+
 /** Zur Gruppe: ein Fadenkreuz wie der Knopf „Mein Standort“ im Navi. */
 export function LocateIcon() {
   return (

@@ -7,18 +7,12 @@ Code ([AGENTS.md](AGENTS.md)). Die Regeln stehen in den Regeldokus unter [`docs/
 
 ## Zoomstufen: Sektor, System, Globus
 
-Wunsch des Owners vom 7. Dezember 2026; Entwurf in
-[`docs/konzept-zoomstufen.md`](docs/konzept-zoomstufen.md), Prototyp in
-[`docs/mock/zoomstufen.html`](docs/mock/zoomstufen.html). Die Grundsatzfragen sind entschieden; alle Stufen stehen
-als Entwurf in Modell und GUI-Handbuch (7. Dezember 2026) und warten auf Freigabe, dann Code.
+Gebaut am 7. Dezember 2026 (Stufen A bis C, [`docs/konzept-zoomstufen.md`](docs/konzept-zoomstufen.md)). Offen:
 
 - [ ] **Sternmasse aus Book 6 übertragen** (B6 42–46) nach `regeln-sternsystem.md` und
-  `src/data/stars.json`; vorher lässt sich Stufe A nicht bauen (das PDF fehlte in der Sitzung).
-
-- [ ] **Stufe A**: drei Knöpfe der Zoomstufen statt + und −, Systemkarte mit Welten an ihrem Ort,
-  Reiter *System* der Weltkarte entfällt (Modell: Startwinkel aller Welten, Sternmasse).
-- [ ] **Stufe B**: Systemflug und Raumkampf in der Systemkarte, Knopf „Raum“ entfällt.
-- [ ] **Stufe C**: Reise im System in der Ebene (Entfernung nach Lage, Verfolgen auf der Karte).
+  `src/data/stars.json`; bis dahin steht dort eine vorläufige Tabelle ⚑ (das PDF fehlte beim Bau).
+- [ ] Später, eigene Änderung: Raumbegegnungen **unterwegs** im leeren Raum, als Systemflug ohne Welt
+  in der Mitte am Ort des Schiffs (Konzept, Abschnitt 4).
 
 ## Reisen: Globus, System und Sektor im Zusammenspiel
 

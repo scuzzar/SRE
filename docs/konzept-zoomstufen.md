@@ -1,9 +1,9 @@
 # Konzept: Sektor, System, Globus – drei Zoomstufen
 
-*Entwurf vom 7. Dezember 2026; die Grundsatzfragen hat der Owner am selben Tag entschieden (siehe
-*Entscheidungen*), alle drei Stufen stehen als Entwurf in Modell und GUI-Handbuch und warten auf
-Freigabe: 2026-12-07 (A), 2026-12-07b (B, ohne Änderung am Bild), 2026-12-07c (C); siehe
-[Verlauf](modell/verlauf.md).* Wunsch des Owners vom selben Tag: die
+*Vom 7. Dezember 2026; die Grundsatzfragen hat der Owner am selben Tag entschieden (siehe
+*Entscheidungen*), alle drei Stufen sind freigegeben und gebaut: 2026-12-07 (A), 2026-12-07b (B, ohne
+Änderung am Bild), 2026-12-07c (C); siehe [Verlauf](modell/verlauf.md). Die Sternmasse ist bis zur
+Übertragung aus Book 6 vorläufig ⚑ ([Regeln](regeln-sternsystem.md#bahnen-der-welten-um-den-stern)).* Wunsch des Owners vom selben Tag: die
 Navigation über Sektorkarte, System und Planetenoberfläche vereinfachen und die Liste im Reiter
 *System* der Weltkarte ablösen. Dazu eine klare Struktur aus **drei Zoomstufen**: außen der
 **Sektor**, in der Mitte das **System**, innen der **Globus**. Die Systemansicht ist vollständig,
