@@ -753,6 +753,93 @@ button:disabled {
   font-size: 11px;
 }
 
+/* Die Liste Orte der Systemkarte (Owner, 7. Dezember 2026): je Bahn links Nummer, Abstand und Zone, rechts die Welt und ihre Monde. */
+.system-places-stars {
+  margin: 4px 14px 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-family: var(--mono);
+}
+
+.system-place-orbit {
+  display: grid;
+  grid-template-columns: 6.2em minmax(0, 1fr);
+  align-items: start;
+  border-top: 1px solid var(--sheen-6);
+}
+
+.system-place-no {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 0 6px 14px;
+  font-size: 13px;
+  color: var(--welt-orbit);
+}
+
+.system-place-no small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+.system-place-bodies {
+  min-width: 0;
+}
+
+.system-place.moon {
+  padding-left: 30px;
+  min-height: 38px;
+  font-size: 13px;
+}
+
+.system-place.main .globe-row-text > span:first-child {
+  color: var(--welt-hauptwelt);
+  font-weight: 600;
+}
+
+.system-place.on {
+  background: var(--sheen-6);
+}
+
+.system-place-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.system-place-dot {
+  display: grid;
+  place-items: center;
+}
+
+.system-place-dot::after {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--sheen-30);
+}
+
+.system-place-code {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.system-place-party {
+  color: var(--welt-gruppe);
+  font-size: 12px;
+}
+
+.system-place-ship {
+  color: var(--welt-schiff);
+  font-size: 12px;
+}
+
+.system-place-globe {
+  color: var(--welt-globus);
+  font-size: 10px;
+}
+
 /* Art und Lage der Welt im System, oben auf der Weltkarte. */
 .world-place {
   margin: 2px 0 8px;

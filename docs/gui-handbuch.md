@@ -671,6 +671,20 @@ Ziehblatt. Von innen nach außen:
 - oben unter dem Titel („System Kessra · 0304“) in einer Zeile, was der Maßstab heißt: „Bahnen
   verdichtet · Umgebung von Regina: linear, 58.000 km je 80 px“.
 
+**Orte** (Owner, 7. Dezember 2026: „oben sollte man mit Orte alle Planeten wie damals in der
+Systemsicht sehen können“). Rechts neben dem Titel steht der Knopf **Orte ▾** wie am Globus
+(`globe-chip`); er klappt darunter die Liste aller Welten des Systems auf, wie der frühere Reiter
+*System*: oben der Hauptstern und seine Begleiter, dann je Bahn die Bahnnummer mit Abstand und Zone
+in Mono und die Welt mit Weltsymbol, Name, UWP, Art und Basen; ihre Monde eingerückt darunter;
+leere Bahnen und Begleitsterne als blasse Zeile ohne Knopf. Die Gruppe steht als „· Gruppe“, das
+Schiff als „· Schiff“ dabei, ein Punkt sagt „hat einen Globus“, die gewählte Welt ist gold. Ein Tipp
+auf eine Welt schließt die Liste, fährt die Karte zu ihr (so nah, dass ihre Monde getrennt liegen,
+aber noch nicht in die Raumkarte) und öffnet ihre Weltkarte im Ziehblatt.
+
+**Gesten.** Zwei Finger halten den Punkt der Karte unter ihrer Mitte fest: Spreizen zoomt, Ziehen
+schiebt, beides zugleich. Hebt man einen Finger, schiebt der andere weiter. Das Mausrad zoomt um den
+Mauszeiger, je Raste höchstens um einen festen Schritt.
+
 **Maßstab.** Um den Stern liegt jede Bahnnummer gleich weit (Owner); die Umgebung jeder Welt ist
 linear und wächst mit dem Zoom, ganz herausgezoomt füllt die größte Mondbahn des Systems knapp die
 Hälfte eines Bahnabstands. Welten sind mindestens 4 px groß, Gasriesen 6 px. Beim Hineinzoomen

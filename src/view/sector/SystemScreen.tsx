@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import type { SystemMapBody, SystemMapView, SystemPoint, WorldLook } from '../../controller';
 import { useGame } from '../game-context';
+import { WorldIcon } from './WorldIcon';
 import { worldImageUrl, worldRadiusShare } from './world-icon';
 
 // Die Systemkarte (GUI-Handbuch *Zoomstufen und Systemkarte*, 2026-12-07): das ganze System auf einem
@@ -72,8 +73,10 @@ export function SystemScreen({ map }: { map: SystemMapView }) {
   const [size, setSize] = useState({ w: 0, h: 0, tray: 0 });
   const [camera, setCamera] = useState<Camera | undefined>(undefined);
   const [back] = useState(takeComingBack);
+  /** Die Liste *Orte* oben (wie auf dem Globus): alle Welten des Systems nach Bahnen. */
+  const [places, setPlaces] = useState(false);
   const drag = useRef<{ x: number; y: number; cx: number; cy: number; moved: boolean } | undefined>(undefined);
-  const pinch = useRef<{ d: number; z: number } | undefined>(undefined);
+  const pinch = useRef<{ d: number; z: number; p: Point } | undefined>(undefined);
   const pointers = useRef(new Map<number, Point>());
   const swallow = useRef(false);
   const latest = useRef(map);
@@ -122,32 +125,52 @@ export function SystemScreen({ map }: { map: SystemMapView }) {
   const toScreen = (p: Point): Point => ({ x: w / 2 + (p.x - cam.x) * z, y: midY - (p.y - cam.y) * z });
   const pxPerKm = kmUnit * z;
 
+  // Die Kamera und die Maße des letzten Bildes, für die Gesten sofort greifbar: Mehrere Fingerbewegungen
+  // zwischen zwei Bildern rechnen so immer vom wirklichen Stand aus, nicht von einem veralteten.
+  const camRef = useRef<Camera>(cam);
+  const geo = useRef({ w, midY, kmUnit, short });
+  useLayoutEffect(() => {
+    camRef.current = cam;
+    geo.current = { w, midY, kmUnit, short };
+  });
+  const place = (next: Camera) => {
+    camRef.current = next;
+    setCamera(next);
+  };
+  /** Der Punkt der Karte (Einheiten bei Zoom 1) unter einem Punkt des Bildschirms. */
+  const mapPoint = (c: Camera, s: Point): Point => ({ x: c.x + (s.x - geo.current.w / 2) / c.z, y: c.y - (s.y - geo.current.midY) / c.z });
+  /** Die Kamera mit Zoom `nz`, bei der der Kartenpunkt `p` unter dem Bildschirmpunkt `s` liegt; ganz heraus steht das System in der Mitte. */
+  const cameraAt = (nz: number, p: Point, s: Point): Camera => {
+    const zoom = Math.min(MAX_ZOOM, Math.max(1, nz));
+    if (zoom <= 1) return { x: 0, y: 0, z: 1 };
+    return { x: p.x - (s.x - geo.current.w / 2) / zoom, y: p.y + (s.y - geo.current.midY) / zoom, z: zoom };
+  };
+
   /** Zoomt um `factor` mit festem Punkt unter `anchor` (Bildschirm); ganz nah an einer Welt geht ihre Raumkarte auf. */
   const zoomAt = (factor: number, anchor: Point) => {
-    setCamera((c) => {
-      const from = c ?? { x: 0, y: 0, z: 1 };
-      const nz = Math.min(MAX_ZOOM, Math.max(1, from.z * factor));
-      const ax = from.x + (anchor.x - w / 2) / from.z;
-      const ay = from.y - (anchor.y - midY) / from.z;
-      const next = nz <= 1 ? { x: 0, y: 0, z: 1 } : { x: ax - (anchor.x - w / 2) / nz, y: ay + (anchor.y - midY) / nz, z: nz };
-      if (factor > 1) queueMicrotask(() => toSpace(next, anchor));
-      return next;
-    });
+    const from = camRef.current;
+    const next = cameraAt(from.z * factor, mapPoint(from, anchor), anchor);
+    place(next);
+    if (next.z > from.z) toSpace(next, anchor);
   };
 
   /** Ist die nächste Welt am Ankerpunkt so groß, dass ihre 100-D-Grenze den Bildschirm füllt, wird die Systemkarte zur Raumkarte. */
   const toSpace = (next: Camera, anchor: Point) => {
     const view = latest.current;
-    const k = kmUnit * next.z;
+    const { w: gw, midY: gy, kmUnit: gk, short: gs } = geo.current;
     let best: { body: SystemMapBody; d: number } | undefined;
     for (const body of view.bodies) {
       if (!body.space || (view.flight !== undefined && body.id !== view.flight)) continue;
       const p = atOf(body);
-      const s = { x: w / 2 + (p.x - next.x) * next.z, y: midY - (p.y - next.y) * next.z };
+      const s = { x: gw / 2 + (p.x - next.x) * next.z, y: gy - (p.y - next.y) * next.z };
       const d = Math.hypot(s.x - anchor.x, s.y - anchor.y);
       if (!best || d < best.d) best = { body, d };
     }
-    if (best && 2 * (best.body.limit ?? LIMIT_FALLBACK) * k >= TO_SPACE * short) game.zoomToSpace(best.body.id);
+    if (best && 2 * (best.body.limit ?? LIMIT_FALLBACK) * gk * next.z >= TO_SPACE * gs) {
+      pointers.current.clear();
+      pinch.current = undefined;
+      game.zoomToSpace(best.body.id);
+    }
   };
 
   /** Der Ort eines Zeigers auf der Bühne (auch über einem Symbol). */
@@ -155,17 +178,32 @@ export function SystemScreen({ map }: { map: SystemMapView }) {
     const rect = stage.current?.getBoundingClientRect();
     return { x: e.clientX - (rect?.left ?? 0), y: e.clientY - (rect?.top ?? 0) };
   };
+  /** Fängt einen Zeiger; ist er schon losgelassen, wirft der Browser, dann eben nicht. */
+  const capture = (id: number) => {
+    try {
+      stage.current?.setPointerCapture(id);
+    } catch {
+      // Der Zeiger ist schon weg.
+    }
+  };
+  /** Zwei Finger: Abstand, Zoom und der Kartenpunkt unter ihrer Mitte zu Beginn; der Punkt bleibt unter der Mitte. */
+  const startPinch = () => {
+    const [a, b] = [...pointers.current.values()];
+    const mid = { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 };
+    pinch.current = { d: Math.max(1, Math.hypot(a!.x - b!.x, a!.y - b!.y)), z: camRef.current.z, p: mapPoint(camRef.current, mid) };
+    drag.current = undefined;
+    swallow.current = true;
+  };
   const onPointerDown = (e: React.PointerEvent) => {
     const p = local(e);
     pointers.current.set(e.pointerId, p);
     if (pointers.current.size === 1) {
-      drag.current = { x: p.x, y: p.y, cx: cam.x, cy: cam.y, moved: false };
+      drag.current = { x: p.x, y: p.y, cx: camRef.current.x, cy: camRef.current.y, moved: false };
       swallow.current = false;
     } else if (pointers.current.size === 2) {
-      const [a, b] = [...pointers.current.values()];
-      pinch.current = { d: Math.hypot(a!.x - b!.x, a!.y - b!.y), z };
-      drag.current = undefined;
-      swallow.current = true;
+      // Beide Finger fangen, damit die Geste nicht abreißt, wenn einer über den Rand oder ein Symbol gleitet.
+      for (const id of pointers.current.keys()) capture(id);
+      startPinch();
     }
   };
   const onPointerMove = (e: React.PointerEvent) => {
@@ -176,22 +214,27 @@ export function SystemScreen({ map }: { map: SystemMapView }) {
     if (d && pointers.current.size === 1) {
       if (!d.moved && Math.hypot(p.x - d.x, p.y - d.y) < 6) return;
       // Erst ein Zug fängt den Zeiger; ein Tipp bleibt ein Klick auf die Welt darunter.
-      if (!d.moved) stage.current?.setPointerCapture?.(e.pointerId);
+      if (!d.moved) capture(e.pointerId);
       d.moved = true;
       swallow.current = true;
-      if (z <= 1) return;
-      setCamera({ x: d.cx - (p.x - d.x) / z, y: d.cy + (p.y - d.y) / z, z });
+      const c = camRef.current;
+      if (c.z <= 1) return;
+      place({ x: d.cx - (p.x - d.x) / c.z, y: d.cy + (p.y - d.y) / c.z, z: c.z });
     } else if (pinch.current && pointers.current.size === 2) {
       const [a, b] = [...pointers.current.values()];
-      const dist = Math.hypot(a!.x - b!.x, a!.y - b!.y);
-      const target = (pinch.current.z * dist) / pinch.current.d;
-      zoomAt(target / z, { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 });
+      const mid = { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 };
+      const from = camRef.current;
+      const next = cameraAt((pinch.current.z * Math.hypot(a!.x - b!.x, a!.y - b!.y)) / pinch.current.d, pinch.current.p, mid);
+      place(next);
+      if (next.z > from.z) toSpace(next, mid);
     }
   };
   const onPointerUp = (e: React.PointerEvent) => {
     pointers.current.delete(e.pointerId);
     if (pointers.current.size < 2) pinch.current = undefined;
-    if (pointers.current.size === 0) drag.current = undefined;
+    // Bleibt ein Finger liegen, verschiebt er von hier aus weiter.
+    const rest = [...pointers.current.values()][0];
+    drag.current = rest && pointers.current.size === 1 ? { x: rest.x, y: rest.y, cx: camRef.current.x, cy: camRef.current.y, moved: true } : undefined;
   };
 
   // Das Mausrad zoomt um den Zeiger; React hängt `onWheel` passiv an, darum hier von Hand.
@@ -205,11 +248,25 @@ export function SystemScreen({ map }: { map: SystemMapView }) {
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       const rect = el.getBoundingClientRect();
-      zoomRef.current(Math.exp(-e.deltaY * 0.0015), { x: e.clientX - rect.left, y: e.clientY - rect.top });
+      // Touchpads schicken viele kleine Schritte, Mausräder wenige große: beides gleich weich.
+      zoomRef.current(Math.exp(-Math.max(-300, Math.min(300, e.deltaY)) * 0.0015), { x: e.clientX - rect.left, y: e.clientY - rect.top });
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
   }, []);
+
+  /** Aus der Liste *Orte*: die Welt wählen und die Karte zu ihr fliegen lassen, nah genug, dass man ihre Monde sieht, nicht so nah, dass die Raumkarte aufgeht. */
+  const flyTo = (body: SystemMapBody) => {
+    const p = atOf(body);
+    const host = body.moonOf === undefined ? body : bodies.find((b) => b.id === body.moonOf);
+    const moonKm = Math.max(body.localOrbit ?? 0, ...bodies.filter((b) => b.moonOf === host?.id).map((b) => b.localOrbit ?? b.band?.outer ?? 0));
+    const want = moonKm > 0 ? (0.6 * short) / (2 * moonKm * kmUnit) : 3;
+    const cap = (0.6 * TO_SPACE * short) / (2 * ((host ?? body).limit ?? LIMIT_FALLBACK) * kmUnit);
+    const zoom = Math.min(Math.max(z, want, 2), cap);
+    place(zoom <= 1 ? { x: 0, y: 0, z: 1 } : { x: p.x, y: p.y, z: zoom });
+    setPlaces(false);
+    game.openWorld(body.id);
+  };
 
   const open = (body: SystemMapBody) => {
     if (swallow.current) return;
@@ -389,7 +446,11 @@ export function SystemScreen({ map }: { map: SystemMapView }) {
             <span className="globe-title-name">{map.title}</span>
             <span className="globe-title-uwp system-scale">{scale}</span>
           </div>
+          <button type="button" className={places ? 'globe-chip on' : 'globe-chip'} aria-expanded={places} onClick={() => setPlaces(!places)}>
+            Orte ▾
+          </button>
         </div>
+        {places && <SystemPlaces map={map} onPick={flyTo} />}
       </div>
     </div>
   );
@@ -404,4 +465,52 @@ function nearest(bodies: readonly SystemMapBody[], at: (b: SystemMapBody) => Poi
     if (!best || d < best.d) best = { b, d };
   }
   return best?.b;
+}
+
+/**
+ * Die Liste *Orte* der Systemkarte (wie früher der Reiter System der Weltkarte, Owner 7. Dezember 2026):
+ * die Sterne, dann jede Bahn um den Hauptstern von innen nach außen mit Abstand und Zone, darunter die
+ * Monde. Ein Tipp wählt die Welt und fliegt hin.
+ */
+function SystemPlaces({ map, onPick }: { map: SystemMapView; onPick: (body: SystemMapBody) => void }) {
+  const byId = new Map(map.bodies.map((b) => [b.id, b]));
+  const row = (body: SystemMapBody, moon: boolean) => (
+    <button key={body.id} type="button" className={`globe-row system-place${moon ? ' moon' : ''}${body.main ? ' main' : ''}${body.id === map.selected ? ' on' : ''}`} onClick={() => onPick(body)}>
+      {body.look ? <WorldIcon look={body.look} size={24} className="system-place-icon" /> : <span className="system-place-icon system-place-dot" aria-hidden="true" />}
+      <span className="globe-row-text">
+        <span>
+          {body.name}
+          {body.code && <span className="mono system-place-code"> {body.code}</span>}
+          {body.id === map.party && <span className="system-place-party"> · Gruppe</span>}
+          {body.id === map.ship && <span className="system-place-ship"> · Schiff</span>}
+          {body.globe && <span className="system-place-globe" aria-label="hat einen Globus"> ●</span>}
+        </span>
+        {body.detail && <small>{body.detail}</small>}
+      </span>
+    </button>
+  );
+  return (
+    <div className="globe-panel system-places" role="region" aria-label="Orte">
+      <p className="system-places-stars">{map.starLine}</p>
+      {map.rows.map((r) => {
+        const body = r.body === undefined ? undefined : byId.get(r.body);
+        return (
+          <div key={`${r.orbit}-${r.body ?? r.label}`} className="system-place-orbit">
+            <span className="system-place-no mono" title={`Bahn ${r.orbit} · ${r.distance} · ${r.zone}`}>
+              {r.orbit}
+              <small>
+                {r.distance}
+                <br />
+                {r.zone}
+              </small>
+            </span>
+            <div className="system-place-bodies">
+              {body ? row(body, false) : <span className="globe-row static">{r.label}</span>}
+              {r.moons.map((id) => byId.get(id)).filter((m) => m !== undefined).map((m) => row(m, true))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
 }

@@ -91,3 +91,21 @@ async function skipArrivalCheck(page: Page, dialog: Locator): Promise<void> {
   await page.mouse.up();
   await expect(dialog.getByRole('button', { name: 'Abbrechen' })).toHaveCount(0);
 }
+
+test('Orte auf der Systemkarte: alle Welten nach Bahnen, ein Tipp fährt hin und öffnet die Weltkarte (2026-12-07)', async ({ page }) => {
+  await page.goto('/');
+  await openSector(page);
+  await page.getByRole('group', { name: 'Karte des Subsektors' }).getByRole('button', { name: /^0405, Kessra: Weltkarte öffnen/ }).click();
+  await page.getByRole('group', { name: 'Zoomstufen' }).getByRole('button', { name: 'System' }).click();
+  const chip = page.getByRole('button', { name: 'Orte ▾' });
+  await expect(chip).toHaveAttribute('aria-expanded', 'false');
+  await chip.click();
+  const places = page.getByRole('region', { name: 'Orte' });
+  await expect(places).toContainText('F0 V');
+  await expect(places).toContainText('leere Bahn');
+  await expect(places.getByRole('button', { name: /^Kessra · Gruppe|^KESSRA|^Kessra / }).first()).toBeVisible();
+  await places.getByRole('button', { name: /^Kessra 3 / }).click();
+  await expect(places).toHaveCount(0);
+  await expect(page.getByRole('region', { name: /^Kessra 3 · 0405-/ })).toBeVisible();
+  await expect(page.getByRole('group', { name: /^Systemkarte von / }).getByRole('button', { name: 'Kessra 3', exact: true })).toHaveClass(/selected/);
+});

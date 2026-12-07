@@ -26,7 +26,7 @@ import {
   uwpCode,
 } from '../model';
 import { bodyName } from './space-view';
-import { codeOf, systemLook, type WorldLook } from './world-view';
+import { codeOf, orbitWords, placeOf, systemLook, type WorldLook } from './world-view';
 
 // Die Systemkarte (Domänenmodell 2026-12-07, GUI-Handbuch *Zoomstufen und Systemkarte*): das ganze
 // System auf einem Bildschirm. Um den Stern verdichtet nach Bahnnummer, um jede Welt linear. Orte um
@@ -76,6 +76,10 @@ export interface SystemMapBody {
   readonly bases: string | undefined;
   /** Die Welt hat eine Raumkarte (alle außer Ringen). */
   readonly space: boolean;
+  /** Art, Schwerkraft, Basen und Einrichtungen in Worten, für die Liste *Orte*. */
+  readonly detail: string | undefined;
+  /** Die Welt hat schon einen Globus. */
+  readonly globe: boolean;
 }
 
 /** Eine Reise im System auf der Karte (2026-12-07c): der Weg als Punkte und das Schiff mit der Gruppe, wo es nach den Reisetagen steht. */
@@ -88,6 +92,17 @@ export interface SystemRouteView {
   readonly ship: SystemPoint;
   /** Wie viele Tage es noch dauert; angekommen 0. */
   readonly daysLeft: number;
+}
+
+/** Eine Zeile der Liste *Orte* (wie früher der Reiter System der Weltkarte): eine Bahn um den Hauptstern mit ihrer Welt und deren Monden. */
+export interface SystemPlaceRow {
+  readonly orbit: string;
+  readonly distance: string;
+  readonly zone: string;
+  /** Die Welt auf der Bahn; fehlt bei einer leeren Bahn oder einem Begleitstern (dann steht `label` da). */
+  readonly body: string | undefined;
+  readonly label: string | undefined;
+  readonly moons: readonly string[];
 }
 
 export interface SystemMapView {
@@ -114,6 +129,10 @@ export interface SystemMapView {
   readonly route: SystemRouteView | undefined;
   /** Der laufende Systemflug: seine Welt. Solange er läuft, bleibt die Systemkarte bei ihr. */
   readonly flight: string | undefined;
+  /** Die Sterne in Worten: „F0 V Hauptstern · M5 V fern, 1.400 AU“. */
+  readonly starLine: string;
+  /** Die Liste *Orte*: jede Bahn um den Hauptstern von innen nach außen. */
+  readonly rows: readonly SystemPlaceRow[];
 }
 
 const FACILITY_SHORT: Record<string, string> = { naval: 'N', scout: 'S', farming: 'F', mining: 'B', colony: 'K', research: 'L', military: 'M' };
@@ -154,6 +173,8 @@ function bodyOfMap(hex: Hex, world: World, t: number): SystemMapBody | undefined
     code: systemCode(hex, world),
     bases: bases.length > 0 ? bases.join(' ') : undefined,
     space: world.kind !== 'ring',
+    detail: placeOf(hex, world, false),
+    globe: world.map !== undefined,
   };
 }
 
@@ -202,6 +223,19 @@ export function systemMapView(campaign: Campaign, hexId: string, selected: strin
   const shipWorld = own ? whereIs(campaign, own)?.place?.world : undefined;
   const ship = shipWorld !== undefined && hexIdOfWorld(shipWorld) === hexId && shipWorld !== party && route === undefined ? shipWorld : undefined;
 
+  const rows: { orbit: number; row: SystemPlaceRow }[] = [];
+  for (const w of hex.worlds) {
+    if (w.moonOf !== undefined || w.orbit === undefined) continue;
+    const moons = hex.worlds.filter((m) => m.moonOf === w.id).sort((a, b) => (a.orbit ?? 0) - (b.orbit ?? 0)).map((m) => m.id);
+    rows.push({ orbit: w.orbit, row: { ...orbitWords(hex, w.orbit), body: w.id, label: undefined, moons } });
+  }
+  for (const o of system.emptyOrbits) rows.push({ orbit: o, row: { ...orbitWords(hex, o), body: undefined, label: 'leere Bahn', moons: [] } });
+  for (const star of system.stars.slice(1)) if (star.orbit !== undefined) rows.push({ orbit: star.orbit, row: { ...orbitWords(hex, star.orbit), body: undefined, label: `Begleitstern ${starName(star)}`, moons: [] } });
+  const au = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
+  const starLine = system.stars
+    .map((star, i) => `${starName(star)} ${i === 0 ? 'Hauptstern' : star.close ? 'nah am Hauptstern' : star.farAu !== undefined ? `fern, ${au.format(star.farAu)} AU` : `Bahn ${star.orbit}`}`)
+    .join(' · ');
+
   const mainName = bodies.find((b) => b.main)?.name ?? hex.main;
   return {
     hex: hexId,
@@ -218,6 +252,8 @@ export function systemMapView(campaign: Campaign, hexId: string, selected: strin
     ship,
     route,
     flight: flightHere?.world,
+    starLine,
+    rows: rows.sort((a, b) => a.orbit - b.orbit).map((r) => r.row),
   };
 }
 

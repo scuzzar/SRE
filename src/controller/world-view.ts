@@ -593,8 +593,14 @@ export function codeOf(world: World): string | undefined {
 const FACILITY_NAMES: Record<Facility, string> = { farming: 'Landwirtschaft', mining: 'Bergbau', colony: 'Kolonie', research: 'Forschungslabor', military: 'Militärbasis' };
 const BASE_NAMES: Record<BaseKind, string> = { naval: 'Marinestützpunkt', scout: 'Scoutbasis' };
 
-/** Art und Lage einer Welt im System, mit Schwerkraft, Basen und Einrichtungen; ohne System keine. */
-function placeOf(hex: Hex, world: World | undefined): string | undefined {
+/** Eine Bahn um den Hauptstern in Worten (für die Liste *Orte* der Systemkarte): Nummer, Abstand, Zone. */
+export function orbitWords(hex: Hex, orbit: number): { readonly orbit: string; readonly distance: string; readonly zone: string } {
+  const zone = hex.system ? zoneOfOrbit(zonesOf(hex.system.stars[0]!), orbit) : undefined;
+  return { orbit: orbitText(orbit), distance: distanceText(orbit), zone: ZONE_NAMES[zone ?? 'inner'] };
+}
+
+/** Art und Lage einer Welt im System, mit Schwerkraft, Basen und Einrichtungen; ohne System keine. Ohne `orbit` fehlt die Bahn (die Liste *Orte* nennt sie selbst). */
+export function placeOf(hex: Hex, world: World | undefined, orbit = true): string | undefined {
   const system = hex.system;
   if (!system || !world || world.orbit === undefined) return undefined;
   const kind =
@@ -617,7 +623,7 @@ function placeOf(hex: Hex, world: World | undefined): string | undefined {
     const hostName = host?.id === hex.main ? mainWorld(hex).name : host?.name;
     parts[0] = hostName !== undefined ? `${kind} von ${hostName}` : host?.kind === 'giant' ? `${kind} eines ${host.large ? 'großen' : 'kleinen'} Gasriesen` : kind;
     parts.push(`${num(world.orbit)} Radien`);
-  } else {
+  } else if (orbit) {
     parts.push(`Bahn ${orbitText(world.orbit)}`, `${distanceText(world.orbit)} vom Stern`, ZONE_NAMES[zoneOfOrbit(zonesOf(system.stars[0]!), world.orbit) ?? 'inner']);
   }
   const g = gravityOf(world);

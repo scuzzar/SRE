@@ -29,6 +29,14 @@ describe('Zoomstufen', () => {
     expect(kessra).toMatchObject({ main: true, name: 'Kessra' });
     expect(kessra.moonOf === undefined || kessra.local !== undefined).toBe(true);
     for (const b of map.bodies) expect(Number.isFinite(b.at.orbit) && Number.isFinite(b.at.angle)).toBe(true);
+    // Die Liste Orte: oben der Stern, dann je Bahn aufsteigend die Welt oder „leere Bahn“, Monde bei ihrer Welt.
+    expect(map.starLine).toMatch(/^F0 V/);
+    const orbits = map.rows.map((r) => Number(r.orbit));
+    expect(orbits).toEqual([...orbits].sort((a, b) => a - b));
+    const row = map.rows.find((r) => r.body === '0405' || r.moons.includes('0405'))!;
+    expect(row.distance).toMatch(/km|AU/);
+    const byId = new Map(map.bodies.map((b) => [b.id, b]));
+    for (const r of map.rows) for (const m of r.moons) expect(byId.get(m)?.moonOf).toBe(r.body);
 
     const other = map.bodies.find((b) => !b.main && b.kind === 'world' && b.moonOf === undefined)!;
     game.openWorld(other.id);
