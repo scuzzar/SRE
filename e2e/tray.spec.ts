@@ -63,16 +63,16 @@ test('Losgelassen zwischen zwei Stufen rastet es ein, nie dazwischen', async ({ 
   await expect(page.getByRole('button', { name: 'Blatt einklappen' })).toBeVisible();
 });
 
-test('Mit dem Griff im Fokus wechseln Pfeil hoch und runter die Stufe; voll gehen die Zoom-Knöpfe weg', async ({ page }) => {
+test('Mit dem Griff im Fokus wechseln Pfeil hoch und runter die Stufe; voll gehen die Knöpfe der Zoomstufen weg', async ({ page }) => {
   await grip(page).focus();
   await expect(grip(page)).toHaveAttribute('aria-expanded', 'true');
   await page.keyboard.press('ArrowUp');
   await expect(page.getByRole('button', { name: 'Blatt verkleinern' })).toBeVisible();
-  await expect(page.locator('.sector-zoom')).toHaveCSS('opacity', '0');
+  await expect(page.locator('.zoom-levels')).toHaveCSS('opacity', '0');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('button', { name: 'Blatt hochziehen' })).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('.sector-zoom')).toHaveCSS('opacity', '1');
+  await expect(page.locator('.zoom-levels')).toHaveCSS('opacity', '1');
   // Ein Tippen auf den Griff geht von voll eine Stufe zurück auf halb.
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('ArrowUp');
