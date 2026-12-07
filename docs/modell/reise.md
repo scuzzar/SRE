@@ -104,7 +104,7 @@ mit dem **eigenen Schiff** (2026-11-16d, siehe *Eigenes Schiff*), je nachdem, wa
     für einen Mond zählt dabei die Bahn der Welt, um die er kreist. Zwischen einem Mond und seiner
     Welt sein Bahnabstand (Radien × Radius der Welt), zwischen zwei Monden derselben Welt der
     Unterschied ihrer Bahnabstände. Die Lage auf der Bahn spielt keine Rolle.
-    *Geändert im Entwurf 2026-12-07c (wartet auf Freigabe):* nach der Lage auf den Bahnen, siehe
+    *Geändert am 7. Dezember 2026 (2026-12-07c):* nach der Lage auf den Bahnen, siehe
     [Reise im System in der Ebene](#reise-im-system-in-der-ebene).
   - *Dauer* (`hours`): T = 2 · √(D ÷ A) (Charts S. 8: beschleunigen bis zur Mitte, dann abbremsen),
     D in m, A in m/s² (1 G = 10 m/s²), in Stunden aufgerundet. A ist mit Ticket 1 G, mit eigenem
@@ -243,7 +243,7 @@ weiter. Entscheidungen des Owners vom 22. November 2026 sind als solche genannt;
 
 ## Reise im System in der Ebene
 
-*Entwurf vom 7. Dezember 2026, Kennzeichen 2026-12-07c, wartet auf Freigabe
+*Freigegeben am 7. Dezember 2026, Kennzeichen 2026-12-07c
 ([Ausschnitt](../changes/2026-12-07c-reise-im-system-in-der-ebene.png)). Zoomstufe C aus dem
 [Konzept Zoomstufen](../konzept-zoomstufen.md); Entscheidungen des Owners vom 7. Dezember 2026.*
 Ändert *Entfernung* unter *Reise im System*; alles andere dort (Ziele, Ticket, Wer, Unterwegs,

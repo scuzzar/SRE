@@ -300,7 +300,7 @@ einer anderen Welt hängen. Eine Welt ist die Hauptwelt.“).
 
 ## Systemkarte: Lage der Welten im System
 
-*Entwurf vom 7. Dezember 2026, Kennzeichen 2026-12-07, wartet auf Freigabe
+*Freigegeben am 7. Dezember 2026, Kennzeichen 2026-12-07
 ([Ausschnitt](../changes/2026-12-07-systemkarte.png)). Zoomstufe A aus dem
 [Konzept Zoomstufen](../konzept-zoomstufen.md); Entscheidungen des Owners vom 7. Dezember 2026.*
 Die **Systemkarte** (Oberfläche: [GUI-Handbuch](../gui-handbuch.md), *Zoomstufen und Systemkarte*)

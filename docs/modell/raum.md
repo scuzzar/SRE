@@ -351,7 +351,7 @@ würfeln mit 10+ = hat das System“; freigegeben am selben Tag.) Ein fremdes Sc
 
 ## Raumkarte in der Systemkarte
 
-*Entwurf vom 7. Dezember 2026, Kennzeichen 2026-12-07b, wartet auf Freigabe; ohne Änderung am Bild.
+*Freigegeben am 7. Dezember 2026, Kennzeichen 2026-12-07b; ohne Änderung am Bild.
 Zoomstufe B aus dem [Konzept Zoomstufen](../konzept-zoomstufen.md); Owner, 7. Dezember 2026.*
 
 - **Der Systemflug bleibt der Raum um eine Welt** (`SystemFlight.world`) mit allem, was oben steht:

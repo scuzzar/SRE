@@ -143,16 +143,15 @@ hide <<browser>> stereotype
   class Voyage $reise {
     days: number
     /left: number
-    $new("2026-12-07c", "/position: Vec [0..1]")
+    /position: Vec [0..1]
   }
   class Arrival $reise {
   }
   class SystemJourney $reise {
     hours: number
     /days: number
-    $gone("2026-12-07c", "/distance: number")
-    $new("2026-12-07c", "/distance: number")
-    $new("2026-12-07c", "/route: Vec[2]")
+    /distance: number
+    /route: Vec[2]
     departureRoll: number[2] [0..1]
     arrivalRoll: number[2] [0..1]
   }
@@ -236,7 +235,4 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
-class World #line:d0021b;line.bold
-class Voyage #line:d0021b;line.bold
-class SystemJourney #line:d0021b;line.bold
 @enduml

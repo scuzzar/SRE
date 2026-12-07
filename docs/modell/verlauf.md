@@ -940,7 +940,7 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Regeln unverändert in [`reise.md`](reise.md#reise); die Zeichnung steht im
 > [GUI-Handbuch](../gui-handbuch.md) unter *Seite Landeplatz*.
 
-> Entwurf vom 7. Dezember 2026, **wartet auf Freigabe**: **Zoomstufen Sektor, System, Globus**
+> Am 7. Dezember 2026 freigegeben (Owner: „Freigegeben. Bau alles.“): **Zoomstufen Sektor, System, Globus**
 > ([Konzept](../konzept-zoomstufen.md), Prototyp [`mock/zoomstufen.html`](../mock/zoomstufen.html);
 > die Grundsatzfragen hat der Owner am selben Tag entschieden). In drei Änderungen:
 > - **2026-12-07 Systemkarte** (Stufe A): jede Welt um den Stern bekommt einen Startwinkel, Umlaufzeit
