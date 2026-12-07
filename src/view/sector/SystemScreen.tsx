@@ -143,8 +143,13 @@ export function SystemScreen({ map, space, shot }: { map: SystemMapView; space?:
   };
 
   // Wo die Kamera beginnt: das ganze System, im Systemflug der Flug.
-  if (camera === undefined && w > 0) setCamera(flightCamera() ?? { x: 0, y: 0, s: fit });
-  const cam = camera ?? { x: 0, y: 0, s: fit };
+  // Ist ein Wert keine Zahl (etwa ein Flug aus einem alten Spielstand), zeigt sie das ganze System statt Schwarz.
+  const finite = (c: Camera | undefined): c is Camera => c !== undefined && Number.isFinite(c.x) && Number.isFinite(c.y) && Number.isFinite(c.s) && c.s > 0;
+  if (camera === undefined && w > 0) {
+    const start = flightCamera();
+    setCamera(finite(start) ? start : { x: 0, y: 0, s: fit });
+  }
+  const cam = finite(camera) ? camera : { x: 0, y: 0, s: fit };
   const s = cam.s;
   const toScreen = (p: Point): Point => ({ x: w / 2 + (p.x - cam.x) * s, y: midY - (p.y - cam.y) * s });
 
