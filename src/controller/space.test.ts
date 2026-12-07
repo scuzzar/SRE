@@ -118,11 +118,36 @@ describe('Raumkarte und Systemflug', () => {
     const { game, repository } = await started();
     game.openSpace();
     game.startFlight();
-    expect(game.snapshot().space!.flight!.landBlocker).toBeUndefined();
+    expect(game.snapshot().space!.flight!.land.blocker).toBeUndefined();
     game.land();
     await game.whenSaved();
     expect(repository.saved!.flight).toBeUndefined();
     expect(repository.saved!.location?.world).toBe(game.snapshot().space?.world.id);
+  });
+
+  it('Ein Tipp auf einen anderen Mond öffnet seine Weltkarte mit „Landen“; dort landet die Gruppe (2026-12-07g)', async () => {
+    const { game, repository } = await started();
+    game.openSpace();
+    game.startFlight();
+    const home = game.snapshot().space!.world.id;
+    expect(game.snapshot().space!.flight!.land).toMatchObject({ world: home, blocker: undefined, force: true });
+    const moon = game.snapshot().systemMap!.bodies.find((b) => b.moonOf !== undefined && b.id !== home && b.kind !== 'ring')!;
+    game.showFlightWorld(moon.id);
+    let view = game.snapshot();
+    expect(view.world?.id).toBe(moon.id);
+    expect(view.space!.flight!.card).toBe(moon.id);
+    expect(view.space!.flight!.cardLand).toMatchObject({ world: moon.id, force: true });
+    // Der Gasriese in der Mitte hat eine Karte, aber landen geht dort nicht.
+    const giant = moon.moonOf!;
+    game.showFlightWorld(giant);
+    expect(game.snapshot().space!.flight!.cardLand).toMatchObject({ world: giant, blocker: 'Auf einem Gasriesen landet niemand.', force: false });
+    game.showFlightWorld(moon.id);
+    game.land(true, moon.id);
+    await game.whenSaved();
+    view = game.snapshot();
+    expect(repository.saved!.flight).toBeUndefined();
+    expect(repository.saved!.location?.world).toBe(moon.id);
+    expect(view.notice).toMatch(new RegExp(`ist auf ${moon.name} gelandet`));
   });
 
   it('beginnt nicht auf einer fremden Welt', async () => {

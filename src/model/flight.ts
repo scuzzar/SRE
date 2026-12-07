@@ -875,52 +875,96 @@ export function endFlight(campaign: Campaign, clock?: Clock): Campaign {
   return after;
 }
 
-/** Höchstens so viele Raumrunden zu 1.000 s Schub darf die Landung brauchen, damit „Landen“ frei ist (2026-12-07e, Owner: wie im Kampf). */
+/**
+ * Höchstens so viele Raumrunden Schub darf die Landung brauchen, damit „Landen“ frei ist (2026-12-07e,
+ * Owner: wie im Kampf). Gezählt in Raumrunden der laufenden Länge (2026-12-07g, Owner: „landen ist quasi
+ * unmöglich“): ohne Begegnung zu 10.000 s, in einer Begegnung zu 1.000 s.
+ */
 export const LANDING_ROUNDS = 10;
 
-/**
- * Wie viele Raumrunden zu 1.000 s die Einheit der Gruppe mit ihrem höchsten Schub bräuchte, um auf der
- * Welt des Systemflugs zur Ruhe zu kommen (2026-12-07e). ⚑ Vereinfacht, ohne Schwerkraft und auf
- * gerader Linie: erst die Geschwindigkeit gegenüber der Welt abbauen (v ÷ a, sie treibt dabei um
- * v² ÷ 2a weiter), dann den übrigen Abstand zur Oberfläche halb mit Schub, halb bremsend (2·√(s ÷ a)).
- * Aufgeschlagen liegt sie schon auf der Welt: 0. Ohne Schub: unendlich.
- */
-export function landingRounds(campaign: Campaign): number {
+/** Die Welten der Szene des Systemflugs, auf denen man landen kann (2026-12-07g): die Mitte und ihre Monde, ohne Gasriesen, Gürtel und Ringe. */
+export function landableWorlds(campaign: Campaign): readonly string[] {
   const flight = activeFlight(campaign);
-  const unit = flight.units[partyIndexOf(flight)];
-  if (unit === undefined || unit.crashed) return 0;
   const scene = sceneOf(campaign.hexes, flight.world);
-  const origin = originAt(scene, flight.world, flightTime(campaign, flight));
-  const radius = scene.moons.find((m) => m.world === flight.world)?.body?.radius ?? scene.body?.radius ?? 0;
-  const a = maxGOf(campaign, unit) * G_KMS2;
-  if (a <= 0) return Infinity;
-  const position = sub(unit.position, origin.position);
-  const velocity = sub(unit.velocity, origin.velocity);
-  const brake = lengthOf(velocity) / a;
-  const drift = lengthOf(add(position, scale(velocity, brake / 2)));
-  const rest = Math.max(0, drift - radius);
-  return (brake + 2 * Math.sqrt(rest / a)) / ROUND_SECONDS;
+  return [scene.center, ...scene.moons.map((m) => m.world)].filter((id) => {
+    const kind = worldById(campaign.hexes, id)?.kind;
+    return kind !== undefined && kind !== 'giant' && kind !== 'belt' && kind !== 'ring';
+  });
 }
 
-/** Warum „Landen“ (der kurze Tipp) nicht geht; `undefined`: es geht (2026-12-07e). Lange drücken landet trotzdem. */
-export function landBlocker(campaign: Campaign): string | undefined {
+/** Wo eine Welt der Szene jetzt steht, wie schnell sie läuft und wie groß sie ist. */
+function bodyNow(campaign: Campaign, flight: SystemFlight, world: string): { readonly position: Vec; readonly velocity: Vec; readonly radius: number } {
+  const scene = sceneOf(campaign.hexes, flight.world);
+  const origin = originAt(scene, world, flightTime(campaign, flight));
+  const radius = world === scene.center ? (scene.body?.radius ?? 0) : (scene.moons.find((m) => m.world === world)?.body?.radius ?? 0);
+  return { ...origin, radius };
+}
+
+/**
+ * Wie viele Raumrunden (der laufenden Länge, 2026-12-07g) die Einheit der Gruppe mit ihrem höchsten
+ * Schub bräuchte, um auf der Welt `world` der Szene zur Ruhe zu kommen (2026-12-07e). ⚑ Vereinfacht,
+ * ohne Schwerkraft und auf gerader Linie: erst die Geschwindigkeit gegenüber der Welt abbauen (v ÷ a,
+ * sie treibt dabei um v² ÷ 2a weiter), dann den übrigen Abstand zur Oberfläche halb mit Schub, halb
+ * bremsend (2·√(s ÷ a)). Aufgeschlagen liegt sie auf der Welt, die ihr am nächsten ist: dort 0, sonst
+ * unendlich. Ohne Schub: unendlich.
+ */
+export function landingRounds(campaign: Campaign, world: string = activeFlight(campaign).world): number {
   const flight = activeFlight(campaign);
-  if (worldOf(campaign.hexes, flight.world).kind === 'giant') return 'Auf einem Gasriesen landet niemand.';
-  const rounds = landingRounds(campaign);
+  const unit = flight.units[partyIndexOf(flight)];
+  if (unit === undefined) return 0;
+  const gap = (id: string) => {
+    const body = bodyNow(campaign, flight, id);
+    return lengthOf(sub(unit.position, body.position)) - body.radius;
+  };
+  if (unit.crashed) {
+    const here = [...landableWorlds(campaign)].sort((a, b) => gap(a) - gap(b))[0] ?? flight.world;
+    return here === world ? 0 : Infinity;
+  }
+  const body = bodyNow(campaign, flight, world);
+  const a = maxGOf(campaign, unit) * G_KMS2;
+  if (a <= 0) return Infinity;
+  const position = sub(unit.position, body.position);
+  const velocity = sub(unit.velocity, body.velocity);
+  const brake = lengthOf(velocity) / a;
+  const drift = lengthOf(add(position, scale(velocity, brake / 2)));
+  const rest = Math.max(0, drift - body.radius);
+  return (brake + 2 * Math.sqrt(rest / a)) / roundSecondsOf(flight);
+}
+
+/** Die Welt der Szene, auf der die Einheit der Gruppe am schnellsten landen könnte (2026-12-07g); ohne solche Welt die des Flugs. */
+export function nearestLanding(campaign: Campaign): string {
+  const worlds = landableWorlds(campaign);
+  if (worlds.length === 0) return activeFlight(campaign).world;
+  return [...worlds].sort((a, b) => landingRounds(campaign, a) - landingRounds(campaign, b))[0]!;
+}
+
+/** Warum „Landen“ auf `world` (der kurze Tipp) nicht geht; `undefined`: es geht (2026-12-07e). Lange drücken landet trotzdem. */
+export function landBlocker(campaign: Campaign, world: string = activeFlight(campaign).world): string | undefined {
+  const kind = worldById(campaign.hexes, world)?.kind;
+  if (kind === 'giant') return 'Auf einem Gasriesen landet niemand.';
+  if (kind === 'belt' || kind === 'ring') return 'Hier gibt es nichts zum Landen.';
+  if (!landableWorlds(campaign).includes(world)) return 'Diese Welt liegt nicht beim Systemflug; erst landen, dann reisen.';
+  const rounds = landingRounds(campaign, world);
   if (rounds <= LANDING_ROUNDS) return undefined;
   return Number.isFinite(rounds) ? `Zu weit weg: ${Math.ceil(rounds)} Raumrunden Schub bis zur Landung, höchstens ${LANDING_ROUNDS}.` : 'Ohne Schub landet die Einheit nicht.';
 }
 
+/** Ob lange drücken auf `world` landet: auf jeder Welt der Szene mit Oberfläche (2026-12-07g). */
+export function landForced(campaign: Campaign, world: string): boolean {
+  return landableWorlds(campaign).includes(world);
+}
+
 /**
- * „Landen“ (2026-12-07e, ersetzt „Systemflug beenden“): Die Einheit der Gruppe setzt auf der Welt des
- * Systemflugs auf wie beim langsamen Aufsetzen – der Systemflug endet, die Gruppe ist dort, ihr Schiff
- * liegt dort. `force` (lange drücken) landet auch zu weit weg; auf einem Gasriesen nie.
+ * „Landen“ (2026-12-07e, ersetzt „Systemflug beenden“): Die Einheit der Gruppe setzt auf der Welt
+ * `world` der Szene auf (2026-12-07g; ohne Angabe die des Flugs) wie beim langsamen Aufsetzen – der
+ * Systemflug endet, die Gruppe ist dort, ihr Schiff liegt dort. `force` (lange drücken) landet auch zu
+ * weit weg; auf einem Gasriesen nie.
  */
-export function landFlight(campaign: Campaign, clock: Clock, force = false): Campaign {
+export function landFlight(campaign: Campaign, clock: Clock, force = false, world: string = activeFlight(campaign).world): Campaign {
   const flight = activeFlight(campaign);
-  const blocker = landBlocker(campaign);
-  if (blocker !== undefined && (!force || worldOf(campaign.hexes, flight.world).kind === 'giant')) throw new DomainError(blocker);
-  return placeGroup(shipArrives(endFlight(campaign, clock), flight.world, flight.party), flight.world, clock, flight.party);
+  const blocker = landBlocker(campaign, world);
+  if (blocker !== undefined && (!force || !landForced(campaign, world))) throw new DomainError(blocker);
+  return placeGroup(shipArrives(endFlight(campaign, clock), world, flight.party), world, clock, flight.party);
 }
 
 /** Wie nah ein Small Craft seinem Mutterschiff zum Andocken kommen muss, in km (Hausregel aus dem Konzept). */

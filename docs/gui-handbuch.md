@@ -718,15 +718,20 @@ Mitte). Wird er zu klein (unter 10 px), blenden Zielkreis, Vorschau und Raumbän
 bleibt als Abzeichen an seiner Welt; ⌖ fährt zurück. Ragt der Zielkreis nach einer Raumrunde aus dem
 Bild, fährt die Karte so, dass Schiff und Zielkreis hineinpassen (hineingezoomt wird dabei nie). Fremde Schiffe, Raketen,
 Sand und Schüsse stehen ebenso in der Karte; taucht ein fremdes Schiff auf, fährt die Karte so, dass
-es mit im Bild ist. Solange der Flug läuft, gehört das Blatt ihm: Ein Tipp auf eine andere Welt wählt
-nichts; ein Tipp auf die Welt des Flugs (oder ihre Zeile unter *Orte*) öffnet ihre Weltkarte, die dann
-nur **Landen** zeigt (✕ führt zurück zum Flug).
+es mit im Bild ist. Solange der Flug läuft, gehört das Blatt ihm: Ein Tipp auf eine Welt (oder ihre
+Zeile unter *Orte*) öffnet ihre Weltkarte über dem Flug (✕ führt zurück zum Flug, 2026-12-07g). An den
+Welten um den Flug, der Welt in der Mitte und ihren Monden, zeigt sie nur **Landen** (am Gasriesen
+gesperrt); weiter entfernte Welten zeigen im Flug keine Aktionen. Liegt die Welt im Zielkreis, zählt
+ein Tipp ohne Zug (weniger als 6 px) als Tipp auf die Welt, nicht als Schub; wer zieht, setzt den Schub
+wie immer. Setzt ein zweiter Finger auf, zoomen beide, auch im Zielkreis: Der angefangene Schub fällt, der
+alte bleibt (2026-12-07g).
 
 **Starten und Landen** (Owner, 7. Dezember 2026, 2026-12-07e: „Wir beginnen keinen Systemflug mehr
 oder beenden ihn, wir starten und landen“). Es gibt kein „Systemflug beginnen“ und kein „beenden“
-mehr. **Landen** steht an der Weltkarte der Welt des Flugs und im Teil *Flug* des Bereichs Schiff,
-dort, wo „Systemflug beenden“ stand, als Knopf mit langem Druck (`HoldButton`): Ein Tipp landet, wenn
-das Schiff nah genug ist (binnen 10 Raumrunden Schub, siehe Modell); sonst sagt der Tipp, wie viele
+mehr. **Landen** steht an der Weltkarte jeder Welt um den Flug und im Teil *Flug* des Bereichs Schiff,
+dort, wo „Systemflug beenden“ stand, als Knopf mit langem Druck (`HoldButton`); im Bereich Schiff mit
+der Welt, auf der er landet („Landen auf Kessra“: die am schnellsten erreichbare, 2026-12-07g). Ein Tipp
+landet, wenn das Schiff nah genug ist (binnen 10 Raumrunden Schub der laufenden Länge, siehe Modell); sonst sagt der Tipp, wie viele
 Raumrunden es bräuchte und dass lange drücken trotzdem landet. **Lange drücken landet immer**, auch
 im Raumkampf. Danach ist die Gruppe auf der Welt wie beim Aufsetzen: der Globus der Welt, und wo sie
 einen Landeplatz braucht, fragt die Seite *Landeplatz* danach.

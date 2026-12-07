@@ -419,11 +419,13 @@ export function SurfaceSection({ lines }: { lines: readonly string[] }) {
 export function WorldActions({ world, here, travel, onGlobe = false, orders, npcTotal = 0 }: { world: WorldView; here: boolean; travel: { readonly blocker: string | undefined; readonly inSystem?: boolean; readonly toShip?: boolean } | undefined; onGlobe?: boolean; /** Aufträge zu dieser Welt (2026-11-27); fehlt ohne Schiff. */ orders?: { readonly blocker: string | undefined } | undefined; /** Wie viele lebende NSC es gibt (2026-11-27). */ npcTotal?: number }) {
   const game = useGame();
   const { ship, space } = useSnapshot();
-  // Über dem Flug zeigt die Weltkarte seiner Welt nur „Landen“ (2026-12-07e); alles andere wartet, bis die Gruppe unten ist.
-  if (space?.flight?.card && space.world.id === world.id) {
+  // Über dem Flug zeigt die Weltkarte nur „Landen“ (2026-12-07e), an jeder Welt der Szene (2026-12-07g); alles andere
+  // wartet, bis die Gruppe unten ist. Welten weiter weg zeigen im Flug keine Aktionen.
+  if (space?.flight?.card === world.id) {
+    if (!space.flight.cardLand) return null;
     return (
       <div className="actions oracle-actions world-actions">
-        <LandButton flight={space.flight} className="action draw" />
+        <LandButton land={space.flight.cardLand} className="action draw" />
       </div>
     );
   }

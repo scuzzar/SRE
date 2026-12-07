@@ -398,7 +398,9 @@ Runde, wenn keine Begegnung herrscht.“* Ausschnitt
   Schub abbauen (Dauer v ÷ a, dabei treibt sie um v² ÷ 2a weiter), dann vom Stillstand aus den
   übrigen Abstand bis zur Oberfläche mit halbem Weg Schub und halbem Weg Bremsen (Dauer 2·√(s ÷ a));
   beides zusammen höchstens 10.000 s. Eine aufgeschlagene Einheit liegt schon auf der Welt und darf
-  immer landen. Ist es zu weit, sagt der Knopf, wie viele Raumrunden es bräuchte.
+  immer landen. Ist es zu weit, sagt der Knopf, wie viele Raumrunden es bräuchte. Seit 2026-12-07g
+  zählen Raumrunden der laufenden Länge, und gelandet wird auf jeder Welt der Szene (*Landen auf jeder
+  Welt um den Flug*).
 - **Lange drücken auf Landen geht immer** (Owner): auch zu weit weg, auch im Raumkampf (der dann
   abgebrochen ist, wie bisher beim Beenden). Das ist das frühere „Systemflug beenden“, nur dass die
   Gruppe danach auf der Welt des Systemflugs ist.
@@ -439,3 +441,21 @@ man die Einflusssphäre verlassen, um springen zu können.“*
 - **Die unterbrochene Reise** („Springen nach …“ nach einer Begegnung beim Start) folgt denselben
   Regeln; der frühere DM +5/+15 nahe an einem Körper entfällt.
 - Die Reise im System bleibt im Flug gesperrt („Erst landen, dann reisen.“).
+
+## Landen auf jeder Welt um den Flug
+
+*Vom Owner am 7. Dezember 2026 als Fehler gemeldet, Kennzeichen 2026-12-07g, ohne Änderung am Bild: „Im
+Systemflug ist landen quasi unmöglich. Außerdem kann ich keine Welten auswählen, die im Schubkreis
+sind.“* Nach einer einzigen schnellen Raumrunde mit vollem Schub fliegt das Schiff mit rund 80 km/s
+je G; allein das Abbremsen dauerte dann mehr als 10 Raumrunden zu 1.000 s.
+
+- **Die Nähe zählt in Raumrunden der laufenden Länge.** Ohne Begegnung ist „Landen“ frei, wenn das
+  Schiff binnen 10 Raumrunden zu 10.000 s landen könnte, in einer Begegnung wie bisher binnen 10 zu
+  1.000 s (die Rechnung wie unter *Starten und Landen*). Ohne Begegnung kann man damit praktisch von
+  überall in der Szene landen, so wie man von überall springt (*Springen aus dem Systemflug*).
+- **Gelandet wird auf jeder Welt der Szene** mit Oberfläche: der Welt in der Mitte und ihren Monden,
+  nicht auf Gasriesen, Gürteln und Ringen. Die Gruppe ist danach auf dieser Welt, ihr Schiff liegt
+  dort, wie beim Landen auf der Welt des Flugs.
+- **„Landen“ im Bereich Schiff** landet auf der Welt der Szene, die am schnellsten erreichbar ist,
+  und nennt sie („Landen auf Kessra“); an der Weltkarte einer Welt der Szene landet es auf dieser.
+- **Aufgeschlagen** liegt die Einheit auf der Welt, die ihr am nächsten ist; nur dort kann sie landen.

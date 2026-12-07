@@ -22,6 +22,8 @@ import {
   FAST_ROUND_SECONDS,
   landingRounds,
   landBlocker,
+  landableWorlds,
+  nearestLanding,
   landFlight,
   LANDING_ROUNDS,
   roundSecondsOf,
@@ -346,15 +348,41 @@ describe('Landen (Owner, 21. November 2026)', () => {
     const landed = landFlight(c, clock);
     expect(landed.flight).toBeUndefined();
     expect(landed.location?.world).toBe(world(demo()));
-    // 40 Mio. km draußen: zu weit für den kurzen Tipp, der Grund nennt die Raumrunden.
+    // 10 Mrd. km draußen: zu weit für den kurzen Tipp, der Grund nennt die Raumrunden.
     const u = c.flight!.units[0]!;
-    const far: Campaign = { ...c, flight: { ...c.flight!, units: [{ ...u, position: { x: 40_000_000, y: 0 } }] } };
+    const far: Campaign = { ...c, flight: { ...c.flight!, units: [{ ...u, position: { x: 10_000_000_000, y: 0 } }] } };
     expect(landBlocker(far)).toMatch(/Zu weit weg: \d+ Raumrunden Schub bis zur Landung, höchstens 10/);
     expect(() => landFlight(far, clock)).toThrow(/Zu weit weg/);
     expect(landFlight(far, clock, true).location?.world).toBe(world(demo()));
-    // Aufgeschlagen liegt sie schon auf der Welt.
-    const crashed: Campaign = { ...far, flight: { ...far.flight!, units: [{ ...far.flight!.units[0]!, crashed: true }] } };
+    // Aufgeschlagen liegt sie schon auf der Welt, die ihr am nächsten ist; andere erreicht sie nicht mehr (2026-12-07g).
+    const crashed: Campaign = { ...c, flight: { ...c.flight!, units: [{ ...u, crashed: true }] } };
     expect(landingRounds(crashed)).toBe(0);
+    expect(landableWorlds(crashed).filter((w) => w !== world(demo())).every((w) => landingRounds(crashed, w) === Infinity)).toBe(true);
+  });
+
+  it('Landen (2026-12-07g): Raumrunden der laufenden Länge, nach einer schnellen Runde mit vollem Schub noch frei; auf jeder Welt der Szene', () => {
+    let c = startFlight(demo(), world(demo()), clock);
+    // Ohne Begegnung zählen Runden zu 10.000 s: Der Weg ist zehnmal so kurz in Runden wie zu 1.000 s.
+    expect(roundSecondsOf(c.flight!)).toBe(10_000);
+    // Eine schnelle Runde mit vollem Schub (rund 80 km/s): Mit Runden zu 1.000 s wären es über 20.
+    c = runRound(setThrust(c, 0, { x: 1, y: 0 }), clock).campaign;
+    expect(landingRounds(c)).toBeLessThan(LANDING_ROUNDS);
+    expect(landBlocker(c)).toBeUndefined();
+    // Die Monde der Szene sind Landeziele, der Gasriese in der Mitte nicht.
+    const scene = sceneOf(c.hexes, c.flight!.world);
+    const worlds = landableWorlds(c);
+    expect(worlds).toContain(world(demo()));
+    expect(worlds).not.toContain(scene.center);
+    expect(landBlocker(c, scene.center)).toBe('Auf einem Gasriesen landet niemand.');
+    const other = worlds.find((w) => w !== world(demo()))!;
+    expect(other).toBeDefined();
+    expect(landBlocker(c, other)).toBeUndefined();
+    const landed = landFlight(c, clock, false, other);
+    expect(landed.flight).toBeUndefined();
+    expect(landed.location?.world).toBe(other);
+    expect(nearestLanding(c)).toBe([...worlds].sort((a, b) => landingRounds(c, a) - landingRounds(c, b))[0]);
+    // Eine Welt eines anderen Systems liegt nicht beim Flug.
+    expect(() => landFlight(c, clock, true, '9999')).toThrow();
   });
 
   it('schnell auftreffen bleibt ein Aufschlag', () => {

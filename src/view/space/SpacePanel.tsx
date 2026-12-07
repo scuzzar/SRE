@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { SpaceLauncherView, SpaceUnitView, SpaceView } from '../../controller';
+import type { LandView, SpaceLauncherView, SpaceUnitView, SpaceView } from '../../controller';
 import { useGame, useSnapshot } from '../game-context';
 import { HoldButton } from '../HoldButton';
 import { CloseIcon } from '../icons';
@@ -141,7 +141,7 @@ export function SpaceCard({ space, part = 'flight' }: { space: SpaceView; part?:
               </p>
             </div>
           )}
-          {flight && <LandButton flight={flight} />}
+          {flight && <LandButton land={flight.land} named />}
           {/* Die Erklärung der Zieleingabe als Hinweis mit ✕ (GUI-Handbuch *Systemflug*, 2026-11-30). */}
           {!hidden.includes('spaceAim') && (
             <div className="shop-hint-box">
@@ -470,24 +470,27 @@ export function EncounterChoice({ space }: { space: SpaceView }) {
 /**
  * „Landen“ (2026-12-07e, ersetzt „Systemflug beenden“): Ein Tipp landet, wenn die Welt nah genug ist,
  * sonst sagt er, warum nicht und dass lange drücken trotzdem landet. Am Gasriesen landet niemand.
+ * Gelandet wird auf der Welt von `land` (2026-12-07g): im Bereich Schiff die nächste der Szene, an einer
+ * Weltkarte diese; `named` schreibt sie auf den Knopf.
  */
-export function LandButton({ flight, className = 'ghost compact' }: { flight: NonNullable<SpaceView['flight']>; className?: string }) {
+export function LandButton({ land, named = false, className = 'ghost compact' }: { land: LandView; named?: boolean; className?: string }) {
   const game = useGame();
   const [nudged, setNudged] = useState(false);
-  const blocker = flight.landBlocker;
-  const far = blocker === undefined ? undefined : flight.landForce ? `${blocker} Lange drücken landet trotzdem.` : blocker;
+  const blocker = land.blocker;
+  const far = blocker === undefined ? undefined : land.force ? `${blocker} Lange drücken landet trotzdem.` : blocker;
+  const label = named ? `Landen auf ${land.name}` : 'Landen';
   return (
     <>
       <HoldButton
         className={className}
-        label="Landen"
+        label={label}
         hint="Lange drücken: auch von weit weg landen"
-        title={far ?? 'Auf der Welt des Flugs landen; lange drücken landet auch von weit weg'}
-        disabled={!flight.landForce}
-        onPress={() => (blocker === undefined ? game.land() : setNudged(true))}
-        onHold={() => game.land(true)}
+        title={far ?? `Auf ${land.name} landen; lange drücken landet auch von weit weg`}
+        disabled={!land.force}
+        onPress={() => (blocker === undefined ? game.land(false, land.world) : setNudged(true))}
+        onHold={() => game.land(true, land.world)}
       >
-        Landen
+        {label}
       </HoldButton>
       {nudged && far && (
         <p className="small-label fight-nudge" role="status">

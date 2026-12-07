@@ -87,7 +87,9 @@ export function SystemScreen({ map, space, shot }: { map: SystemMapView; space?:
   const [camera, setCamera] = useState<Camera | undefined>(undefined);
   /** Die Liste *Orte* oben (wie auf dem Globus): alle Welten des Systems nach Bahnen. */
   const [places, setPlaces] = useState(false);
-  const drag = useRef<{ kind: 'pan'; x: number; y: number; cx: number; cy: number; moved: boolean } | { kind: 'thrust' } | undefined>(undefined);
+  const drag = useRef<{ kind: 'pan'; x: number; y: number; cx: number; cy: number; moved: boolean } | { kind: 'thrust'; x: number; y: number; moved: boolean; body: SystemMapBody | undefined } | undefined>(undefined);
+  // Die gezeichneten Welten mit Ort und Halbmesser auf dem Bildschirm, für einen Tipp im Zielkreis (2026-12-07g).
+  const placedRef = useRef<readonly { body: SystemMapBody; at: Point; r: number }[]>([]);
   const pinch = useRef<{ d: number; s: number; p: Point } | undefined>(undefined);
   const pointers = useRef(new Map<number, Point>());
   const swallow = useRef(false);
@@ -280,13 +282,15 @@ export function SystemScreen({ map, space, shot }: { map: SystemMapView; space?:
     if (pointers.current.size === 1) {
       swallow.current = false;
       // Im Systemflug gehört ein Finger im Zielkreis dem Schub (2026-12-07d), sonst verschiebt er die Karte.
+      // Liegt eine Welt unter ihm und bleibt es ein Tipp ohne Zug, öffnet sie stattdessen ihre Weltkarte (2026-12-07g).
       if (layer.current?.down(p)) {
-        drag.current = { kind: 'thrust' };
+        drag.current = { kind: 'thrust', x: p.x, y: p.y, moved: false, body: bodyAt(p) };
         swallow.current = true;
         capture(e.pointerId);
       } else drag.current = { kind: 'pan', x: p.x, y: p.y, cx: camRef.current.x, cy: camRef.current.y, moved: false };
     } else if (pointers.current.size === 2) {
-      if (drag.current?.kind === 'thrust') layer.current?.up();
+      // Zwei Finger zoomen, auch im Zielkreis (2026-12-07g): Der angefangene Schub fällt, der alte bleibt.
+      if (drag.current?.kind === 'thrust') layer.current?.cancel();
       // Beide Finger fangen, damit die Geste nicht abreißt, wenn einer über den Rand oder ein Symbol gleitet.
       for (const id of pointers.current.keys()) capture(id);
       startPinch();
@@ -298,6 +302,7 @@ export function SystemScreen({ map, space, shot }: { map: SystemMapView; space?:
     pointers.current.set(e.pointerId, p);
     const d = drag.current;
     if (d?.kind === 'thrust') {
+      if (!d.moved && Math.hypot(p.x - d.x, p.y - d.y) >= 6) d.moved = true;
       layer.current?.move(p);
     } else if (d && pointers.current.size === 1) {
       if (!d.moved && Math.hypot(p.x - d.x, p.y - d.y) < 6) return;
@@ -314,7 +319,13 @@ export function SystemScreen({ map, space, shot }: { map: SystemMapView; space?:
     }
   };
   const onPointerUp = (e: React.PointerEvent) => {
-    if (drag.current?.kind === 'thrust' && pointers.current.size === 1) layer.current?.up();
+    const d = drag.current;
+    if (d?.kind === 'thrust' && pointers.current.size === 1) {
+      if (!d.moved && d.body) {
+        layer.current?.cancel();
+        openInFlight(d.body);
+      } else layer.current?.up();
+    }
     pointers.current.delete(e.pointerId);
     if (pointers.current.size < 2) pinch.current = undefined;
     // Bleibt ein Finger liegen, verschiebt er von hier aus weiter.
@@ -340,13 +351,19 @@ export function SystemScreen({ map, space, shot }: { map: SystemMapView; space?:
     return () => el.removeEventListener('wheel', onWheel);
   }, []);
 
-  /** Aus der Liste *Orte*: zur Welt fahren und (ohne Systemflug) ihre Weltkarte öffnen. */
+  /** Die Welt unter einem Punkt des Bildschirms; Monde zuerst, wie sie gezeichnet sind (zuletzt, also oben). */
+  const bodyAt = (p: Point): SystemMapBody | undefined =>
+    [...placedRef.current].reverse().find((q) => Math.hypot(p.x - q.at.x, p.y - q.at.y) <= (q.body.moonOf !== undefined ? Math.max(8, q.r + 3) : Math.max(14, q.r + 4)))?.body;
+
+  /** Im Flug öffnet jede Welt ihre Weltkarte über dem Flug, an den Welten um den Flug mit „Landen“ (2026-12-07g). */
+  const openInFlight = (body: SystemMapBody) => game.showFlightWorld(body.id);
+
+  /** Aus der Liste *Orte*: zur Welt fahren und ihre Weltkarte öffnen. */
   const pick = (body: SystemMapBody) => {
     flyTo(bodyCamera(body));
     setPlaces(false);
-    // Im Flug öffnet die Welt des Flugs ihre Weltkarte mit „Landen“ (2026-12-07e).
     if (!flight) game.openWorld(body.id);
-    else if (body.id === flight.world.id) game.showFlightWorld();
+    else openInFlight(body);
   };
 
   /** ⌖: im Systemflug zum Schiff (steht die Karte schon dort, der ganze Flug), sonst zur Gruppe bzw. zum Schiff. */
@@ -363,13 +380,10 @@ export function SystemScreen({ map, space, shot }: { map: SystemMapView; space?:
   };
 
   const open = (body: SystemMapBody) => {
-    // Solange ein Systemflug läuft, gehört das Blatt ihm (2026-12-07d); nur die Welt des Flugs öffnet ihre
-    // Weltkarte mit „Landen“ darüber (2026-12-07e).
+    // Solange ein Systemflug läuft, gehört das Blatt ihm (2026-12-07d); eine Welt öffnet ihre Weltkarte
+    // darüber, an den Welten um den Flug mit „Landen“ (2026-12-07e, 2026-12-07g).
     if (swallow.current) return;
-    if (flight) {
-      if (body.id === flight.world.id) game.showFlightWorld();
-      return;
-    }
+    if (flight) return openInFlight(body);
     game.openWorld(body.id);
   };
 
@@ -479,6 +493,9 @@ export function SystemScreen({ map, space, shot }: { map: SystemMapView; space?:
   }
   // Die Monde zuletzt, damit man sie neben ihrer Welt antippen kann.
   placed.sort((a, b) => Number(a.body.moonOf !== undefined) - Number(b.body.moonOf !== undefined));
+  useLayoutEffect(() => {
+    placedRef.current = placed;
+  });
 
   // Namen nach Rangfolge; was sich überdeckt, kommt beim Hineinzoomen.
   const showCode = s >= 3 * fit;

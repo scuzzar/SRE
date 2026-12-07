@@ -152,6 +152,7 @@ import {
   roundStepsOf,
   STEP_SECONDS,
   landFlight,
+  nearestLanding,
   maxGOf,
   normalThrust,
   runRound,
@@ -3143,10 +3144,12 @@ export class GameController {
   }
 
   /** Ein Tipp auf die Welt des Flugs in der Systemkarte: ihre Weltkarte mit „Landen“ über dem Flug (2026-12-07e). */
-  showFlightWorld(): void {
+  showFlightWorld(world: string = this.state.space?.world ?? ''): void {
     const space = this.state.space;
-    if (space === undefined || this.campaign.flight?.world !== space.world) return;
-    this.update({ space: { ...space, card: true } });
+    if (space === undefined || this.campaign.flight?.world !== space.world || !worldById(this.campaign.hexes, world)) return;
+    // Jede Welt öffnet im Flug ihre Weltkarte über dem Flug; an den Welten der Szene mit „Landen“ (2026-12-07g).
+    if (!this.state.world || openWorldId(this.state.world) !== world) this.openWorld(world);
+    this.update({ space: { ...space, card: world } });
   }
 
   /** „Zum Flug“ im Bereich Schiff: die Raumkarte des laufenden Systemflugs. */
@@ -3254,6 +3257,12 @@ export class GameController {
     this.aimThrust(unit, thrustToward(scene, state, { x: point.x + origin.x, y: point.y + origin.y }, t, maxGOf(this.campaign, state), steps));
   }
 
+  /** Verwirft die Vorschau eines Fingers im Zielkreis, ohne den Schub zu ändern (ein Tipp auf eine Welt, 2026-12-07g). */
+  cancelAim(): void {
+    const space = this.state.space;
+    if (space?.aim !== undefined) this.update({ space: without(space, 'aim') });
+  }
+
   /** Setzt den Schubvektor einer Einheit für diese Raumrunde (beim Loslassen; `undefined`: kein Schub). */
   setThrust(unit: number, thrust: Vec | undefined): void {
     const space = this.openSpaceState();
@@ -3334,12 +3343,13 @@ export class GameController {
    * „Landen“ (2026-12-07e, ersetzt „Systemflug beenden“): Die Einheit der Gruppe setzt auf der Welt des
    * Systemflugs auf, wie beim langsamen Aufsetzen. `force` (lange drücken) landet auch zu weit weg.
    */
-  land(force = false): void {
-    const space = this.openSpaceState();
+  land(force = false, world: string = nearestLanding(this.campaign)): void {
+    this.openSpaceState();
     const flight = activeFlight(this.campaign);
     const ship = shipById(this.campaign, flight.party).name;
-    const landed = landFlight(this.campaign, this.deps.clock, force);
-    this.change({ ...landed, hexes: readyForParty(landed.hexes, flight.world, this.deps.random) }, { space: { world: space.world }, notice: `${ship} ist auf ${worldOf(landed.hexes, flight.world).name} gelandet. Die Gruppe ist jetzt dort.` });
+    const landed = landFlight(this.campaign, this.deps.clock, force, world);
+    if (!this.state.world || openWorldId(this.state.world) !== world) this.openWorld(world);
+    this.change({ ...landed, hexes: readyForParty(landed.hexes, world, this.deps.random) }, { space: { world }, notice: `${ship} ist auf ${worldOf(landed.hexes, world).name} gelandet. Die Gruppe ist jetzt dort.` });
   }
 
   /** „Schiffsbegegnung würfeln“ im Systemflug: öffnet den Dialog der Begegnungsprüfung (2026-11-22b). */

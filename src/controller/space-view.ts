@@ -64,6 +64,8 @@ import {
   coastOf,
   reachPerG,
   landBlocker,
+  landForced,
+  nearestLanding,
   shipWeaponOf,
   departureBlocker,
   departureOf,
@@ -100,8 +102,8 @@ export interface OpenSpace {
    * `every` Schritte ab der Zeit `t`; `round` ist die Runde danach.
    */
   readonly run?: { readonly round: number; readonly t: number; readonly every: number; readonly frames: readonly (readonly Vec[])[] };
-  /** Die Weltkarte der Welt des Flugs liegt über dem Flug, mit „Landen“ (2026-12-07e). */
-  readonly card?: boolean;
+  /** Die Weltkarte einer Welt liegt über dem Flug (2026-12-07e), an einer Welt der Szene mit „Landen“ (2026-12-07g): ihre Id. */
+  readonly card?: string;
 }
 
 /** Ein Hardpoint im Kampfblatt (2026-11-23): was dort liegt, was er braucht und warum er stillsteht. */
@@ -278,12 +280,12 @@ export interface SpaceView {
         readonly round: number;
         /** Länge der laufenden Raumrunde in Sekunden: 1.000, ohne Begegnung 10.000 (2026-12-07e). */
         readonly roundSeconds: number;
-        /** Warum der kurze Tipp auf „Landen“ nicht geht (2026-12-07e); lange drücken landet trotzdem, außer am Gasriesen. */
-        readonly landBlocker: string | undefined;
-        /** Am Gasriesen landet auch der lange Druck nicht. */
-        readonly landForce: boolean;
-        /** Die Weltkarte der Welt des Flugs ist offen (ein Tipp auf die Welt, 2026-12-07e); ✕ führt zurück zum Flug. */
-        readonly card: boolean;
+        /** „Landen“ im Bereich Schiff: auf der Welt der Szene, die am schnellsten erreichbar ist (2026-12-07g). */
+        readonly land: LandView;
+        /** Die Weltkarte, die über dem Flug offen ist (ein Tipp auf eine Welt, 2026-12-07e); ✕ führt zurück zum Flug. */
+        readonly card: string | undefined;
+        /** „Landen“ auf der Welt dieser Weltkarte; fehlt, wenn sie nicht zur Szene gehört. */
+        readonly cardLand: LandView | undefined;
         /** Phase der Raumrunde im Raumkampf (2026-11-23): Schub wählen oder feuern. */
         readonly phase: 'thrust' | 'fire';
         /** Das gewählte Ziel der Hardpoints (2026-11-23): die Stelle in `units`; ohne fremdes Schiff fehlt es. */
@@ -413,6 +415,18 @@ export function targetIndex(campaign: Campaign, space: OpenSpace): number | unde
   return fighting >= 0 ? fighting : undefined;
 }
 
+/** „Landen“ auf einer Welt (2026-12-07g): wohin, warum der kurze Tipp nicht geht, ob der lange Druck landet. */
+export interface LandView {
+  readonly world: string;
+  readonly name: string;
+  readonly blocker: string | undefined;
+  readonly force: boolean;
+}
+
+function landView(campaign: Campaign, world: string): LandView {
+  return { world, name: worldName(campaign.hexes, world), blocker: landBlocker(campaign, world), force: landForced(campaign, world) };
+}
+
 export function spaceView(campaign: Campaign, space: OpenSpace): SpaceView | undefined {
   const hex = hexById(campaign.hexes, hexIdOfWorld(space.world));
   if (!isWorld(hex) || !worldById(campaign.hexes, space.world)) return undefined;
@@ -462,9 +476,10 @@ export function spaceView(campaign: Campaign, space: OpenSpace): SpaceView | und
     flight: flight && {
       round: flight.round,
       roundSeconds,
-      landBlocker: landBlocker(campaign),
-      landForce: world.kind !== 'giant',
-      card: space.card === true,
+      land: landView(campaign, nearestLanding(campaign)),
+      card: space.card,
+      // An jeder Welt der Szene steht „Landen“ (am Gasriesen gesperrt); andere Welten zeigen nur ihre Karte.
+      cardLand: space.card !== undefined && [scene.center, ...scene.moons.map((m) => m.world)].includes(space.card) ? landView(campaign, space.card) : undefined,
       phase: phaseOf(flight),
       target,
       party: Math.max(0, flight.units.findIndex((u) => u.ship === flight.party)),

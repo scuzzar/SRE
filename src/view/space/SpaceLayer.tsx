@@ -35,6 +35,8 @@ export interface SpaceLayerHandle {
   move(p: Point): boolean;
   /** Der Finger hebt ab: ein gezogener Schub wird gesetzt. */
   up(): void;
+  /** Der Finger war ein Tipp auf eine Welt, kein Schub (2026-12-07g): die Vorschau verwerfen. */
+  cancel(): void;
 }
 
 /** Unter dieser Größe in px blenden Zielkreis, Vorschau und Raumbänder aus; das Schiff bleibt als Abzeichen. */
@@ -511,6 +513,12 @@ export function SpaceLayer({ space, shot, camera, ref }: { space: SpaceView; sho
       drag.current = undefined;
       const unit = d === undefined ? undefined : latest.current.flight?.units[d.unit];
       if (d && unit) game.setThrust(d.unit, unit.thrust);
+    },
+    cancel() {
+      // Ein Tipp auf eine Welt war kein Schub (2026-12-07g): Die Vorschau fällt, der Schub bleibt, wie er war.
+      if (drag.current === undefined) return;
+      drag.current = undefined;
+      game.cancelAim();
     },
   }));
 

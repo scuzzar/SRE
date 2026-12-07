@@ -37,35 +37,55 @@ test('Systemflug: Starten an der Weltkarte setzt das Schiff in die Systemkarte, 
   await expect(card).toContainText('kein Schub');
 
   // „Landen“ statt „Systemflug beenden“ (2026-12-07e): Nach einer schnellen Runde mit halbem Schub ist die
-  // Welt zu weit für den Tipp; er sagt warum, lange drücken landet trotzdem.
-  const land = card.getByRole('button', { name: 'Landen' });
-  await land.click();
-  await expect(card.getByRole('status').filter({ hasText: 'Zu weit weg' })).toContainText('Lange drücken landet trotzdem');
-  await land.scrollIntoViewIfNeeded();
-  const lb = (await land.boundingBox())!;
-  await page.mouse.move(lb.x + lb.width / 2, lb.y + lb.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(1100);
-  await page.mouse.up();
+  // Welt nah genug, denn die Nähe zählt in Raumrunden der laufenden Länge (2026-12-07g); der Tipp landet.
+  // Zu weit weg (dann nur mit langem Druck) prüfen die Unit-Tests.
+  await card.getByRole('button', { name: 'Landen auf Kessra' }).click();
   await expect(page.getByText(/ist auf Kessra gelandet/)).toBeVisible();
   await expect(canvas).toHaveCount(0);
 });
 
-test('Starten und Landen von der Welt aus, ohne Begegnung die schnelle Raumrunde (2026-12-07e)', async ({ page }) => {
+test('Starten und Landen von der Welt aus, ohne Begegnung die schnelle Raumrunde; ein Tipp auf die Welt im Schubkreis öffnet sie (2026-12-07e, 2026-12-07g)', async ({ page }) => {
   await page.goto('/');
   await openHomeGlobe(page);
   await startFlightAt(page, 'Kessra');
   const card = page.getByRole('region', { name: 'Systemflug' });
   await expect(card).toContainText('Raumrunde 1 · schnell');
   await expect(card).toContainText('Runde 10.000 s');
-  // Über Orte die Welt des Flugs: ihre Weltkarte mit „Landen“ liegt über dem Flug; in der Nähe landet der Tipp.
-  await page.getByRole('button', { name: /^Orte/ }).click();
-  // Auf dem Handy liegt die Zeile unter dem Blatt; sie wird direkt angetippt.
-  await page.getByRole('region', { name: 'Orte' }).getByRole('button', { name: /^Kessra(?! \d)/ }).first().dispatchEvent('click');
+  // Im Schubkreis liegt Kessra; ein Tipp ohne Zug auf die Welt öffnet ihre Weltkarte mit „Landen“, statt Schub
+  // zu geben (2026-12-07g). Der Bereich Schiff sagt, wo „Landen“ landet.
+  await expect(page.getByRole('button', { name: 'Landen auf Kessra' })).toBeVisible();
+  const canvas = page.locator('canvas.system-flight');
+  await expect(canvas).toHaveAttribute('data-world', /\d/);
+  await page.waitForTimeout(800);
+  const box = (await canvas.boundingBox())!;
+  const [wx, wy] = (await canvas.getAttribute('data-world'))!.split(',').map(Number) as [number, number];
+  await page.mouse.click(box.x + wx, box.y + wy);
   const land = page.getByRole('region', { name: 'An der Welt' }).getByRole('button', { name: 'Landen' });
   await land.click();
   await expect(page.getByText(/ist auf Kessra gelandet/)).toBeVisible();
   await expect(page.locator('canvas.system-flight')).toHaveCount(0);
+});
+
+test('Zwei Finger zoomen auch im Schubkreis, ohne Schub zu setzen (2026-12-07g)', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Zwei Finger gibt es nur auf dem Handy.');
+  await page.goto('/');
+  await openHomeGlobe(page);
+  await startFlightAt(page, 'Kessra');
+  const canvas = page.locator('canvas.system-flight');
+  const box = (await canvas.boundingBox())!;
+  const [cx, cy, r] = (await canvas.getAttribute('data-coast'))!.split(',').map(Number) as [number, number, number];
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: readonly { x: number; y: number }[]) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map((p, id) => ({ x: box.x + p.x, y: box.y + p.y, id })) });
+  // Der erste Finger liegt im Zielkreis neben dem Punkt „ohne Schub“, dann kommt der zweite, und beide gehen auseinander.
+  const a = { x: cx - Math.min(r / 2, 40), y: cy };
+  await touch('touchStart', [a]);
+  await touch('touchStart', [a, { x: cx + 20, y: cy }]);
+  for (let k = 1; k <= 5; k++) await touch('touchMove', [{ x: a.x - 8 * k, y: cy }, { x: cx + 20 + 8 * k, y: cy }]);
+  await touch('touchEnd', []);
+  // Herangezoomt: Der Zielkreis ist größer; Schub ist keiner gesetzt.
+  await expect.poll(async () => Number((await canvas.getAttribute('data-coast'))!.split(',')[2])).toBeGreaterThan(r * 1.2);
+  await expect(page.getByRole('region', { name: 'Systemflug' })).toContainText('kein Schub');
 });
 
 test('Beiboot im Systemflug aussetzen und mit „Andocken“ wieder an Bord (2026-11-21b, der Andockflug 2026-11-23c)', async ({ page }) => {

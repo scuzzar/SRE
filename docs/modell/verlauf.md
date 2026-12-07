@@ -975,3 +975,8 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > dem Systemflug**. Der Sektor ist im Flug offen; aus dem Flug springt das eigene Schiff ohne DM der
 > Sprunggrenzen, in einer Begegnung erst außerhalb der Einflusssphäre (100 Durchmesser). Regeln in
 > [`raum.md`](raum.md#springen-aus-dem-systemflug).
+
+> Am 7. Dezember 2026 abends vom Owner als Fehler gemeldet, ohne Änderung am Bild: **2026-12-07g Landen
+> auf jeder Welt um den Flug**. Die Nähe zum Landen zählt in Raumrunden der laufenden Länge; gelandet
+> wird auf jeder Welt der Szene mit Oberfläche; ein Tipp auf eine Welt im Schubkreis öffnet sie. Regeln
+> in [`raum.md`](raum.md#landen-auf-jeder-welt-um-den-flug).
