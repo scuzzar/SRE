@@ -146,7 +146,7 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Tag im Log | `LogEntry.day` | An welchem Spieltag ein Logeintrag entstand; fehlt bei Einträgen von vor der Spielzeit |
 | Test (im Log) | `CheckRoll`, `CheckKind` | Ein gewürfelter Test einer Begegnungsart: random, animal, patron, rumor, legal |
 | Polizei, Legal Encounter | `CheckKind.legal` | Einmal je Woche 2W6 gleich oder über der Gesetzesstufe des Aufenthaltsorts, sonst hält die Polizei die Gruppe an (SE S. 20) |
-| Reise im System | `SystemJourney` | Logeintrag: Die Gruppe reist zu einer anderen Welt desselben Systems, mit Ticket oder eigenem Schiff; Dauer nach T = 2·√(D/A) (2026-11-20d) |
+| Reise im System | `SystemJourney` | Logeintrag: Die Gruppe reist zu einer anderen Welt desselben Systems, mit Ticket oder eigenem Schiff; Dauer nach T = 2·√(D/A) (2026-11-20d); seit 2026-12-07c mit D nach der Lage der Welten |
 | Ticket | Buchung `ticket` | Der Preis der Reise im System mit fremdem Schiff: Cr 25 je Stunde und Reisendem (Hausregel, 2026-11-20d) |
 | Reise | `Journey` | Logeintrag: Die Gruppe reist von einer Welt zur anderen, eine Woche im Sprung – mit Passagen oder mit dem eigenen Schiff (2026-11-16d) |
 | Ankunft | `Arrival` | Logeintrag, wenn eine Reise (Sprung oder Reise im System) ankommt; verweist auf ihren Abflug. Von Abflug bis Ankunft fasst der Log alles zu einer Zeile zusammen (2026-11-29b) |
@@ -406,7 +406,7 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Ausgang | `SpaceBattleEnd.outcome`, `BattleOutcome` | Wie ein Raumkampf endete: zerstört, kampfunfähig, entkommen, abgebrochen, verloren (2026-11-21h); abgereist: das eigene Schiff ist aus dem Systemflug gesprungen oder im System weitergereist (2026-11-22b) |
 | Anlass | `SpaceBattle.occasion`, `EncounterOccasion` | Warum auf der Starship Encounter Table gewürfelt wurde: beim Start von der Welt (`departure`) oder bei der Ankunft (`arrival`); fehlt bei der Schiffsbegegnung von Hand (2026-11-22b) |
 | Begegnungswurf | `Journey.departureRoll`, `arrivalRoll`, `SystemJourney.departureRoll`, `arrivalRoll` | Die 2W6 auf der Starship Encounter Table bei Abreise bzw. Ankunft, wenn kein Schiff kam; kam eines, stehen sie am `SpaceBattle` (2026-11-22b) |
-| Begegnungsprüfung | `EncounterCheck` (flüchtig) | Der Dialog vor dem Begegnungswurf bei Abreise oder Ankunft: Zielwert, „Würfeln“ und „Abbrechen“ (lang drücken lässt den Wurf ausfallen); danach, bei einer Sichtung, die Frage „Zur Raumkarte“ oder „Weiter“ (2026-11-22b) |
+| Begegnungsprüfung | `EncounterCheck` (flüchtig) | Der Dialog vor dem Begegnungswurf bei Abreise oder Ankunft: Zielwert, „Würfeln“ und „Abbrechen“ (lang drücken lässt den Wurf ausfallen); danach, bei einer Sichtung, die Frage „Zum Flug“ oder „Weiter“ (2026-11-22b) |
 | Unterwegs | `Voyage`, `Campaign.voyage` | Eine Reise, die begonnen hat und noch nicht angekommen ist; die Gruppe lässt ihre Tage mit „Weiterreisen“ selbst vergehen (2026-11-22c) |
 | Reisetage | `Voyage.days`, `/left` | Wie viele Tage der Reise schon vergangen sind bzw. noch fehlen (2026-11-22c) |
 | Sichtung | `EncounterCheck.sighting` | Ein fremdes Schiff, das die Gruppe bei Abreise oder Ankunft ignoriert (2026-11-22b) |
@@ -453,7 +453,7 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Systemflug | `SystemFlight`, `Campaign.flight` | Was auf der Raumkarte einer Welt Raumrunde für Raumrunde läuft: in Stufe 1 nur das eigene Schiff, später mit Gegnern, Waffen und Small Craft; so heißt es immer, auch wenn gekämpft wird (Owner, 18. November 2026) |
 | Raumkampf | (Teil des `SystemFlight`) | Ein Systemflug mit Gegnern: Waffen, Raketen, Schaden; kommt ab Stufe 2. Kein eigener Begriff im Modell (2026-11-18c) |
 | Raumrunde | `SystemFlight.round` | Eine Runde des Systemflugs: 1.000 Sekunden (SR 39); nicht zu verwechseln mit der *Runde* des Personenkampfs (2026-11-18c) |
-| Dauer des Systemflugs | `SystemFlight./elapsed` | Sekunden seit Beginn des Systemflugs: (Raumrunde − 1) × 1.000, in der Feuerphase plus 1.000 für die Bewegung, die dann schon gelaufen ist; je volle 24 Stunden vergeht ein Tag (2026-11-18c, Feuerphase 2026-11-23a) |
+| Dauer des Systemflugs | `SystemFlight.elapsed` | Sekunden seit dem Start; jede Bewegung zählt die Länge ihrer Raumrunde dazu (1.000 s, ohne Begegnung 10.000 s); je volle 24 Stunden vergeht ein Tag (2026-11-18c, gespeichert seit 2026-12-07e) |
 | Raumband | (Regel) | 10.000 km (SR 39); Maß für Entfernungen und DMs im Raumkampf: Entfernung ÷ 10.000 km, aufgerundet (2026-11-18c) |
 | Einheit | `SpaceUnit` | Was sich auf der Raumkarte frei bewegt und von der Simulation geschoben wird; in Stufe 1 nur das eigene Schiff, später auch fremde Schiffe, Small Craft, Raketen, Sand (2026-11-18c) |
 | Ort, Geschwindigkeit | `SpaceUnit.position`, `.velocity` (`Vec`) | Wo eine Einheit ist (km) und wie schnell in welche Richtung sie fliegt (km/s), in der Ebene mit der Welt in der Mitte (2026-11-18c) |
@@ -484,7 +484,11 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Mond | `Satellite` | Ein Körper, der um die Hauptwelt oder einen Gasriesen kreist, nach Book 6: ein Mond mit Größe, eine kleine Welt (S) oder ein Ring (R); mit Bahn, Startwinkel und den sichtbaren Stellen des UWP (2026-11-18d) |
 | Art des Mondes | `SatelliteKind` | moon (Mond mit Größe 1 oder mehr), small (kleine Welt S, 500 bis 1.500 km Durchmesser), ring (Ring R) (2026-11-18d) |
 | Bahn eines Mondes | `Satellite.orbit`, `StarSystem.hostOrbit` | Abstand von der Mitte des Körpers, um den er kreist, in dessen Radien (Book 6, *Satellite Orbits*) (2026-11-18d) |
-| Startwinkel | `Satellite.angle`, `StarSystem.hostAngle` | Wo auf seiner Bahn ein Mond am Kampagnentag 0 stand, in Grad; von dort läuft er gegen den Uhrzeigersinn (2026-11-18d) |
+| Startwinkel | `World.angle` | Wo auf seiner Bahn ein Mond am Kampagnentag 0 stand, in Grad; von dort läuft er gegen den Uhrzeigersinn (2026-11-18d). Seit 2026-12-07 jede Welt außer Ringen, auch um den Stern |
+| Umlaufzeit | `World./period` | (2026-12-07) Wie lange eine Welt für ihre Bahn braucht, nach Kepler aus Bahn und Masse des Sterns bzw. ihrer Welt |
+| Ort im System | `World./position` | (2026-12-07) Wo eine Welt heute steht, in km vom Hauptstern, in der Ebene; aus Startwinkel, Umlaufzeit und Kampagnentag. Die Systemkarte zeigt jede Welt dort |
+| Sterndaten | `StarData`, `Star./mass` | (2026-12-07) Referenzdaten nach Book 6 je Typ, Zehntel und Größe; zuerst nur die Masse in Sonnenmassen |
+| Weg der Reise im System | `SystemJourney./route`, `Voyage./position` | (2026-12-07c) Der gerade Weg vom Ort der Abflugwelt zum Ort des Ziels bei der Ankunft; unterwegs steht das Schiff an der Stelle, die es nach den Reisetagen erreicht hat |
 | Welt (des Systems) | `World`, `Hex.worlds` | Ein Körper eines Systems mit seinen Werten: die Hauptwelt, ein weiterer Planet, ein Planetoidengürtel, ein Gasriese, eine kleine Welt, ein Mond oder ein Ring; getrennt vom Hexfeld (2026-11-20b) |
 | Hauptwelt | `Hex.main`, `World./main` | Die eine Welt des Systems, die die Weltenerschaffung nach dem UWP erzeugt und die auf der Sektorkarte steht (2026-11-20b) |
 | Art der Welt | `WorldKind` | world (Welt mit Größe), small (kleine Welt S mit Durchmesser), belt (Asteroiden- oder Planetoidengürtel), giant (Gasriese: groß oder klein, Radius, Dichte ein Fünftel der Erde), ring (Ring um eine Welt) (2026-11-20b) |
@@ -500,7 +504,8 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Gastgeber | `StarSystem.host` | Der Gasriese (eine Welt der Art giant, 2026-11-20b), um den die Hauptwelt kreist, wenn sie in seiner Bahn liegt (Book 6); dann ist sie ein Mond und hat selbst keine Monde (2026-11-18d) |
 | Am Gasriesen | `SystemFlight.at` | Der Gasriese (eine Welt der Art giant, 2026-11-20b), auf dessen Raumkarte ein Systemflug läuft; ohne ihn läuft er an der Welt (2026-11-18d) |
 | Asteroidenfeld | (abgeleitet, View) | Was die Raumkarte bei einer Welt der Größe 0 statt eines Planeten zeigt: Brocken aus dem Weltschlüssel, nicht gespeichert, ohne Schwerkraft (2026-11-18d) |
-| Sprunggrenze | (abgeleitet) | 10 und 100 Durchmesser der Welt; innerhalb davon DM +15 bzw. +5 auf den Fehlsprung (SR 28); als Ringe auf der Raumkarte (2026-11-18c) |
+| Sprunggrenze | (abgeleitet) | 10 und 100 Durchmesser der Welt (SR 28); als Ringe auf der Raumkarte (2026-11-18c). Der DM +15 bzw. +5 auf den Fehlsprung entfällt seit 2026-12-07f: Die App nimmt an, dass das Schiff vorher hinausfliegt |
+| Einflusssphäre | (abgeleitet) | Bis 100 Durchmesser um jeden Körper der Szene; in einer Begegnung springt das Schiff erst außerhalb davon (2026-12-07f) |
 | Schlüssel des Deckplans | `DeckPlan.key` | Woran der Abgleich ein Bild auf jedem Gerät wiedererkennt; zufällig, weltweit eindeutig; ein Plan ändert sich nie, ein neues Bild ist ein neuer Plan mit neuem Schlüssel (2026-11-17) |
 
 ## Regeln, die das Bild nicht zeigt
@@ -580,6 +585,13 @@ Diagramm mit diesen Ausnahmen:
   Zustand des Controllers (`OpenSpace.aim`) und wird erst beim Loslassen gesetzt; ebenso die Orte
   der letzten Raumrunde für die Wiedergabe. Das Schiff startet oberhalb der Welt, damit das
   Ziehblatt es nicht verdeckt.
+- **Systemkarte und Reise im System in der Ebene** (2026-12-07, 2026-12-07b, 2026-12-07c) sind gebaut
+  (`model/orbits.ts`, `model/system-journey.ts`, Systemkarte in `view/sector/SystemScreen.tsx`).
+  Abweichungen: Die Sterndaten (`StarData.mass`) sind vorläufig ⚑, bis die Massen aus Book 6
+  übertragen sind ([Regeln](regeln-sternsystem.md#bahnen-der-welten-um-den-stern)). Startwinkel
+  fehlender Welten entstehen beim Öffnen der Kampagne aus dem Schlüssel der Kampagne und dem Feld
+  (wie das Sternsystem), damit jedes Gerät dieselben hat. Begleitsterne mit Bahn stehen an einem
+  festen Winkel, weil Sterne keinen Startwinkel haben.
 - **Welten getrennt vom Hexfeld** (2026-11-20b) ist gebaut (`World` in `model/sector.ts`). Die
   Hauptwelt hat im Code die Id ihres Feldes (0405), weitere Welten die Id des Feldes mit Nummer
   (0405-3); so zeigen alle bestehenden Verweise ohne Umschreiben auf die Hauptwelt. Spielstände und

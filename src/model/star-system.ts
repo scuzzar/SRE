@@ -308,7 +308,22 @@ export function rollStarSystem(hex: Hex, random: Random): Hex {
   }
 
   const system: StarSystem = { stars, maxOrbits, emptyOrbits: emptyOrbits.sort((a, b) => a - b) };
-  return withSurfaces(rollSubordinates({ ...hex, system, worlds: [placedMain, ...worlds, ...moons, ...hex.worlds.filter((w) => w.id !== main.id)] }, random), random);
+  // Die Startwinkel der Welten um den Stern (2026-12-07) zuletzt, damit die Würfe davor bleiben, wie sie waren.
+  return withOrbitAngles(withSurfaces(rollSubordinates({ ...hex, system, worlds: [placedMain, ...worlds, ...moons, ...hex.worlds.filter((w) => w.id !== main.id)] }, random), random), random);
+}
+
+/** Braucht diese Welt noch einen Startwinkel? Jede außer Ringen (2026-12-07; Monde hatten ihn schon). */
+function lacksAngle(world: World): boolean {
+  return world.kind !== 'ring' && world.angle === undefined;
+}
+
+/**
+ * Systemkarte (2026-12-07): Jede Welt um den Stern bekommt einen Startwinkel, gleichverteilt 0 bis 359
+ * Grad, in der Reihenfolge der Welten. Wer schon einen hat, behält ihn.
+ */
+export function withOrbitAngles(hex: Hex, random: Random): Hex {
+  if (!hex.worlds.some(lacksAngle)) return hex;
+  return { ...hex, worlds: hex.worlds.map((w) => (lacksAngle(w) ? { ...w, angle: random.int(0, 359) } : w)) };
 }
 
 /** Braucht diese Nebenwelt noch ihre Oberfläche? Eine Welt ab Größe 1 ohne Oberfläche. */
@@ -436,6 +451,15 @@ export function temperatureOfWorld(hex: Hex, world: World): TemperatureId {
   return mainOf(hex)?.temperature ?? 'temperate';
 }
 
+/** Die Masse eines Sterns in Sonnenmassen aus den Sterndaten (`StarData`, 2026-12-07); O wie B, fehlt die Größe, die der Hauptreihe. */
+export function starMass(star: Pick<Star, 'type' | 'decimal' | 'size'>): number {
+  const all = tables().masses;
+  if (star.size === 'D') return all.find((m) => m.size === 'D' && m.type === star.type)!.mass;
+  const decimal = (star.decimal ?? 0) >= 5 ? 5 : 0;
+  const find = (size: Star['size']) => all.find((m) => m.type === star.type && m.decimal === decimal && m.size === size);
+  return (find(star.size) ?? find('V')!).mass;
+}
+
 /** Der Radius einer Welt in km: Größe × 800, kleine Welt halber Durchmesser, Gasriese sein Radius; Gürtel und Ring keinen. */
 export function radiusOf(world: World): number | undefined {
   if (world.kind === 'giant') return world.radius;
@@ -497,7 +521,9 @@ export function checkStarSystems(hexes: readonly Hex[]): void {
       const isMain = w.id === hex.main;
       if (w.orbit === undefined || !(w.orbit >= 0)) fail(`Die Welt ${w.id} hat keine Bahn.`);
       if (w.moonOf !== undefined && w.angle === undefined && w.kind !== 'ring') fail(`Der Mond ${w.id} hat keinen Startwinkel.`);
-      if (w.moonOf === undefined && w.angle !== undefined) fail(`Nur Monde haben einen Startwinkel (${w.id}).`);
+      // Seit 2026-12-07 haben auch Welten um den Stern einen; ältere Stände bekommen ihn beim Öffnen nachgewürfelt.
+      if (w.kind === 'ring' && w.angle !== undefined) fail(`Ein Ring hat keinen Startwinkel (${w.id}).`);
+      if (w.angle !== undefined && !(w.angle >= 0 && w.angle < 360)) fail(`Der Startwinkel von ${w.id} liegt nicht zwischen 0 und 359 Grad.`);
       if (w.moonOf === undefined && emptyOrbits.includes(w.orbit!)) fail(`Die Welt ${w.id} liegt auf einer leeren Bahn.`);
       if (w.kind === 'giant' && (w.large === undefined || !(w.radius! > 0) || w.moonOf !== undefined)) fail(`Der Gasriese ${w.id} braucht groß/klein und Radius und kreist um den Stern.`);
       if (w.kind !== 'giant' && (w.large !== undefined || w.radius !== undefined)) fail(`Nur Gasriesen sind groß oder klein (${w.id}).`);
@@ -607,6 +633,8 @@ export function withStarSystems<C extends { readonly key: string; readonly hexes
     if (hex.system && hex.worlds.some((w) => isSubordinate(hex, w) && w.spaceport === undefined)) hex = rollSubordinates(hex, textRandom(`${seed}/${id}/2026-11-20c`));
     // Die Oberfläche entsteht mit der Welt (21. November 2026): Nebenwelten und ältere Hauptwelten mit Temperatur bekommen sie nach.
     if (hex.system) hex = withSurfaces(hex, textRandom(`${seed}/${id}/oberflaeche`));
+    // Systeme von vor 2026-12-07 bekommen die Startwinkel ihrer Welten um den Stern nach.
+    if (hex.system) hex = withOrbitAngles(hex, textRandom(`${seed}/${id}/2026-12-07`));
     if (isWorld(hex) && nextWorldAction(hex) === 'surface') hex = enterSurface(hex, textRandom(`${seed}/${id}/hauptwelt`));
     if (hex !== original) changed = true;
     return hex;

@@ -212,3 +212,30 @@ export async function wuerfelgleich(page: Page, anfang = 20261126): Promise<void
     });
   }, anfang);
 }
+
+/** Die Systemkarte (2026-12-07): Knopf „System“ der Zoomstufen, dann ein Tipp auf eine Welt öffnet ihre Weltkarte. */
+export async function openSystemWorld(page: Page, name: string) {
+  await page.getByRole('group', { name: 'Zoomstufen' }).getByRole('button', { name: 'System' }).click();
+  await page.getByRole('group', { name: /^Systemkarte von / }).getByRole('button', { name, exact: true }).click();
+}
+
+/**
+ * Der Systemflug an einer Welt (2026-12-07d): Knopf „System“, ein Tipp auf die Welt, dann „Starten“ an ihrer
+ * Weltkarte; das Schiff steht danach in der Systemkarte (eine eigene Raumkarte gibt es nicht mehr).
+ */
+export async function startFlightAt(page: Page, name: string) {
+  await openSystemWorld(page, name);
+  await page.getByRole('region', { name: 'An der Welt' }).getByRole('button', { name: 'Starten', exact: true }).click();
+  // Die Startbühne (2026-12-07j) deckt kurz alles; ein Mausklick ginge sonst an sie.
+  await expect(page.locator('.liftoff-stage')).toHaveCount(0, { timeout: 5_000 });
+  const canvas = page.locator('canvas.system-flight');
+  await expect(canvas).toHaveAttribute('data-coast', /\d/);
+  // Die Karte fährt kurz animiert an die Welt heran: warten, bis der Schubkreis still steht.
+  await expect
+    .poll(async () => {
+      const a = await canvas.getAttribute('data-coast');
+      await page.waitForTimeout(150);
+      return a === (await canvas.getAttribute('data-coast'));
+    })
+    .toBe(true);
+}

@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { describe, expect, it } from 'vitest';
-import { appendLog, createCampaign, createDemoCampaign, designTurrets, type Campaign, type Character, type LogEntry } from '../model';
+import { appendLog, createCampaign, createDemoCampaign, designTurrets, startFlight, type Campaign, type Character, type LogEntry } from '../model';
 import { fixedClock } from '../model/testing';
 import { systemClock } from './clock';
 import { cryptoRandom } from './random';
@@ -88,6 +88,19 @@ describe('Ältere Spielstände', () => {
     const repository = await new DexieCampaignRepository(`test-${Math.random()}`).open();
     await repository.save(old as unknown as Campaign);
     expect((await repository.list())[0]?.missions).toEqual([]);
+  });
+
+  it('ein Systemflug ohne gespeicherte Dauer bekommt sie wie früher aus der Raumrunde (2026-12-07e)', async () => {
+    const clock = fixedClock();
+    const demo = createDemoCampaign(clock);
+    const flying = startFlight(demo, demo.location!.world, clock);
+    const { elapsed: _, ...flight } = { ...flying.flight!, round: 3 };
+    void _;
+    const old = { ...flying, flight } as unknown as Campaign;
+    expect(upgraded(old).flight?.elapsed).toBe(2000);
+    const repository = await new DexieCampaignRepository(`test-${Math.random()}`).open();
+    await repository.save(old);
+    expect((await repository.list())[0]?.flight?.elapsed).toBe(2000);
   });
 
   it('Missionen von vor den Beteiligten bekommen eine leere Liste (2026-11-18b)', () => {

@@ -122,6 +122,8 @@ hide <<browser>> stereotype
     populationMultiplier: number [0..1]
     orbit: number [0..1]
     angle: number [0..1]
+    /period: number [0..1]
+    /position: Vec [0..1]
     captured: boolean
     diameter: number [0..1]
     large: boolean [0..1]

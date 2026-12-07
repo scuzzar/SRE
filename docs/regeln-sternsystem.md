@@ -35,6 +35,7 @@ Es ist ein Nachschlagewerk, kein Modell: Was die App davon baut, kommt zuerst in
 | [Weitere Welten](#weitere-welten) | B6 24, 35–36 | ✔ (DMs des Kapitels) |
 | [Zahl der Monde](#zahl-der-monde) | B6 24, 36 | ✔ |
 | [Größe der Monde](#größe-der-monde) | B6 24, 36 | ✔ |
+| [Bahnen der Welten um den Stern](#bahnen-der-welten-um-den-stern) | B6 42–46 | ◐ (Systemkarte seit 2026-12-07; Sternmasse vorläufig ⚑, aus Book 6 noch nicht übertragen) |
 | [Bahnen der Monde](#bahnen-der-monde) | B6 28, 36–37 | ✔ (Umlauf nach Kepler auf der Raumkarte) |
 | [UWP der Monde](#uwp-der-monde) | B6 24, 37 | ✔ (DMs des Kapitels) |
 | [Nebenwelten: Regierung, Gesetz, Einrichtungen, TL, Raumhafen](#nebenwelten-regierung-gesetz-einrichtungen-tl-raumhafen) | B6 29, 37–39 | ✔ (Kapitel bei Widersprüchen, Zusätze der Tabelle S. 29; Gürtel wie Welten; Basen im System mitgewürfelt, je Welt und Art höchstens eine) |
@@ -225,6 +226,24 @@ unten), dann Regierung, Gesetz, Einrichtungen, Tech-Level und Raumhafen (siehe
 
 - Ergebnis **0**: der „Mond“ ist ein **Ring** (Code R).
 - Ergebnis **unter 0**: eine **kleine Welt** (Code S).
+
+## Bahnen der Welten um den Stern
+
+*Für die Systemkarte (gebaut am 7. Dezember 2026, [`modell/sektor.md`](modell/sektor.md#systemkarte-lage-der-welten-im-system)).*
+Book 6 legt die Bahn einer Welt als Abstand fest (B6 28), nicht ihre Lage auf der Bahn. Für die
+Systemkarte kommen dazu:
+
+- ✱ **Startwinkel** gleichverteilt, gewürfelt mit dem System; Kreisbahn in einer Ebene, gegen den
+  Uhrzeigersinn.
+- **Umlaufzeit** nach Kepler wie bei den Monden: T = 2π · √(r³ ÷ G·M) mit der Masse des Hauptsterns
+  (G·M der Sonne = 1,327 · 10²⁰ m³/s²; Book 6 gibt die Jahreslänge in Erdjahren aus AU und
+  Sonnenmassen, was dasselbe ist).
+- ◐ **Masse des Hauptsterns** aus den Sterndaten (B6 42–46, Tabellen je Typ, Zehntel und Größe).
+  **Noch nicht übertragen**: Das PDF lag beim Bau nicht vor. Bis dahin steht in
+  `src/data/stars.json` unter `masses` eine **vorläufige** Tabelle ⚑ (Hauptreihe V: O0 30, O5 23,
+  B0 17,5, B5 5,9, A0 2,9, A5 2,0, F0 1,6, F5 1,3, G0 1,05, G5 0,92, K0 0,79, K5 0,67, M0 0,51,
+  M5 0,21 Sonnenmassen; andere Größen mal Ia 3, Ib 2,5, II 2, III 1,6, IV 1,2, VI 0,8; weißer Zwerg
+  0,6). Sie ändert nur Umlaufzeiten, nichts Gespeichertes; mit den Werten aus Book 6 ersetzen.
 
 ## Bahnen der Monde
 

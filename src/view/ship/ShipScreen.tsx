@@ -133,7 +133,8 @@ export function ShipScreen({ view }: { view: Snapshot }) {
   // Im Raumkampf steht Raumrunde und Phase im Reiter Kampf (Owner, 30. November 2026: „Kopf weg, Runde im Reiter“).
   const flight = view.space?.flight;
   const tabs = flight ? <FlightTabs part={part} battle={battle} round={battle ? `R${flight.round} ${flight.phase === 'fire' ? 'Feuer' : 'Schub'}` : undefined} onPart={setPart} /> : undefined;
-  if (view.space && (part !== 'ship' || !view.space.flight)) {
+  // Die Bedienung steht hier nur, solange ein Systemflug läuft; eine Raumkarte ohne Flug gibt es nicht mehr (2026-12-07d).
+  if (view.space?.flight && part !== 'ship') {
     return (
       <div className="screen">
         {tabs}

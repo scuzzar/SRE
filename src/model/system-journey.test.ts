@@ -21,24 +21,24 @@ describe('Reise im System (2026-11-20d)', () => {
     expect(journeyDays(38)).toBe(2);
   });
 
-  it('nimmt den Abstand der Bahnen: um den Stern, zwischen Mond und Welt, zwischen Monden derselben Welt', () => {
+  it('nimmt zwischen Mond und Welt und zwischen Monden derselben Welt den Abstand der Bahnen', () => {
     const c = demo();
     const hex = c.hexes[0]!;
     const main = worldById(c.hexes, hex.main!)!;
     const giant = hex.worlds.find((w) => w.id === main.moonOf)!;
     // Kessra kreist um den Gasriesen: 40 Radien.
-    expect(systemDistance(c.hexes, main.id, giant.id)).toBe(main.orbit! * giant.radius!);
+    expect(systemDistance(c.hexes, main.id, giant.id, c.day, 1)).toBe(main.orbit! * giant.radius!);
     const sibling = hex.worlds.find((w) => w.moonOf === giant.id && w.id !== main.id)!;
-    expect(systemDistance(c.hexes, main.id, sibling.id)).toBe(Math.abs(main.orbit! - sibling.orbit!) * giant.radius!);
+    expect(systemDistance(c.hexes, main.id, sibling.id, c.day, 1)).toBe(Math.abs(main.orbit! - sibling.orbit!) * giant.radius!);
     const planet = target(c);
-    expect(systemDistance(c.hexes, main.id, planet.id)).toBeGreaterThan(100_000_000);
+    expect(systemDistance(c.hexes, main.id, planet.id, c.day, 1)).toBeGreaterThan(100_000_000);
   });
 
   it('mit Ticket: Cr 25 je Stunde und Reisendem, gebucht und verwiesen; Tage vergehen, die Gruppe ist am Ziel', () => {
     let c = demo();
     const to = target(c);
     const cost = ticketCost(c, to.id);
-    const hours = flightHours(systemDistance(c.hexes, c.location!.world, to.id), 1);
+    const hours = flightHours(systemDistance(c.hexes, c.location!.world, to.id, c.day, 1), 1);
     expect(cost).toBe(hours * TICKET_RATE * 2);
     c = { ...c, bookings: [...c.bookings, { at: clock.now(), kind: 'income', amount: cost }] };
     const day = c.day;
@@ -58,7 +58,7 @@ describe('Reise im System (2026-11-20d)', () => {
     const c = demo();
     const to = target(c);
     const after = arriveNow(travelInSystem(c, to.id, 'ship', clock), clock);
-    expect(lastJourney(after)).toMatchObject({ kind: 'systemJourney', ship: c.ships[0]!.id, hours: flightHours(systemDistance(c.hexes, c.location!.world, to.id), 1) });
+    expect(lastJourney(after)).toMatchObject({ kind: 'systemJourney', ship: c.ships[0]!.id, hours: flightHours(systemDistance(c.hexes, c.location!.world, to.id, c.day, 1), 1) });
     expect(after.bookings.some((b) => b.kind === 'ticket')).toBe(false);
   });
 

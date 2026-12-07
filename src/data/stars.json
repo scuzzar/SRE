@@ -869,5 +869,630 @@
    "far": 65,
    "extreme": 325
   }
+ ],
+ "masses": [
+  {
+   "type": "O",
+   "decimal": 0,
+   "size": "Ia",
+   "mass": 90
+  },
+  {
+   "type": "O",
+   "decimal": 0,
+   "size": "Ib",
+   "mass": 75.0
+  },
+  {
+   "type": "O",
+   "decimal": 0,
+   "size": "II",
+   "mass": 60
+  },
+  {
+   "type": "O",
+   "decimal": 0,
+   "size": "III",
+   "mass": 48.0
+  },
+  {
+   "type": "O",
+   "decimal": 0,
+   "size": "IV",
+   "mass": 36.0
+  },
+  {
+   "type": "O",
+   "decimal": 0,
+   "size": "V",
+   "mass": 30
+  },
+  {
+   "type": "O",
+   "decimal": 0,
+   "size": "VI",
+   "mass": 24.0
+  },
+  {
+   "type": "O",
+   "decimal": 5,
+   "size": "Ia",
+   "mass": 69
+  },
+  {
+   "type": "O",
+   "decimal": 5,
+   "size": "Ib",
+   "mass": 57.5
+  },
+  {
+   "type": "O",
+   "decimal": 5,
+   "size": "II",
+   "mass": 46
+  },
+  {
+   "type": "O",
+   "decimal": 5,
+   "size": "III",
+   "mass": 36.8
+  },
+  {
+   "type": "O",
+   "decimal": 5,
+   "size": "IV",
+   "mass": 27.6
+  },
+  {
+   "type": "O",
+   "decimal": 5,
+   "size": "V",
+   "mass": 23
+  },
+  {
+   "type": "O",
+   "decimal": 5,
+   "size": "VI",
+   "mass": 18.4
+  },
+  {
+   "type": "O",
+   "size": "D",
+   "mass": 0.6
+  },
+  {
+   "type": "B",
+   "decimal": 0,
+   "size": "Ia",
+   "mass": 52.5
+  },
+  {
+   "type": "B",
+   "decimal": 0,
+   "size": "Ib",
+   "mass": 43.75
+  },
+  {
+   "type": "B",
+   "decimal": 0,
+   "size": "II",
+   "mass": 35.0
+  },
+  {
+   "type": "B",
+   "decimal": 0,
+   "size": "III",
+   "mass": 28.0
+  },
+  {
+   "type": "B",
+   "decimal": 0,
+   "size": "IV",
+   "mass": 21.0
+  },
+  {
+   "type": "B",
+   "decimal": 0,
+   "size": "V",
+   "mass": 17.5
+  },
+  {
+   "type": "B",
+   "decimal": 0,
+   "size": "VI",
+   "mass": 14.0
+  },
+  {
+   "type": "B",
+   "decimal": 5,
+   "size": "Ia",
+   "mass": 17.7
+  },
+  {
+   "type": "B",
+   "decimal": 5,
+   "size": "Ib",
+   "mass": 14.75
+  },
+  {
+   "type": "B",
+   "decimal": 5,
+   "size": "II",
+   "mass": 11.8
+  },
+  {
+   "type": "B",
+   "decimal": 5,
+   "size": "III",
+   "mass": 9.44
+  },
+  {
+   "type": "B",
+   "decimal": 5,
+   "size": "IV",
+   "mass": 7.08
+  },
+  {
+   "type": "B",
+   "decimal": 5,
+   "size": "V",
+   "mass": 5.9
+  },
+  {
+   "type": "B",
+   "decimal": 5,
+   "size": "VI",
+   "mass": 4.72
+  },
+  {
+   "type": "B",
+   "size": "D",
+   "mass": 0.6
+  },
+  {
+   "type": "A",
+   "decimal": 0,
+   "size": "Ia",
+   "mass": 8.7
+  },
+  {
+   "type": "A",
+   "decimal": 0,
+   "size": "Ib",
+   "mass": 7.25
+  },
+  {
+   "type": "A",
+   "decimal": 0,
+   "size": "II",
+   "mass": 5.8
+  },
+  {
+   "type": "A",
+   "decimal": 0,
+   "size": "III",
+   "mass": 4.64
+  },
+  {
+   "type": "A",
+   "decimal": 0,
+   "size": "IV",
+   "mass": 3.48
+  },
+  {
+   "type": "A",
+   "decimal": 0,
+   "size": "V",
+   "mass": 2.9
+  },
+  {
+   "type": "A",
+   "decimal": 0,
+   "size": "VI",
+   "mass": 2.32
+  },
+  {
+   "type": "A",
+   "decimal": 5,
+   "size": "Ia",
+   "mass": 6.0
+  },
+  {
+   "type": "A",
+   "decimal": 5,
+   "size": "Ib",
+   "mass": 5.0
+  },
+  {
+   "type": "A",
+   "decimal": 5,
+   "size": "II",
+   "mass": 4.0
+  },
+  {
+   "type": "A",
+   "decimal": 5,
+   "size": "III",
+   "mass": 3.2
+  },
+  {
+   "type": "A",
+   "decimal": 5,
+   "size": "IV",
+   "mass": 2.4
+  },
+  {
+   "type": "A",
+   "decimal": 5,
+   "size": "V",
+   "mass": 2.0
+  },
+  {
+   "type": "A",
+   "decimal": 5,
+   "size": "VI",
+   "mass": 1.6
+  },
+  {
+   "type": "A",
+   "size": "D",
+   "mass": 0.6
+  },
+  {
+   "type": "F",
+   "decimal": 0,
+   "size": "Ia",
+   "mass": 4.8
+  },
+  {
+   "type": "F",
+   "decimal": 0,
+   "size": "Ib",
+   "mass": 4.0
+  },
+  {
+   "type": "F",
+   "decimal": 0,
+   "size": "II",
+   "mass": 3.2
+  },
+  {
+   "type": "F",
+   "decimal": 0,
+   "size": "III",
+   "mass": 2.56
+  },
+  {
+   "type": "F",
+   "decimal": 0,
+   "size": "IV",
+   "mass": 1.92
+  },
+  {
+   "type": "F",
+   "decimal": 0,
+   "size": "V",
+   "mass": 1.6
+  },
+  {
+   "type": "F",
+   "decimal": 0,
+   "size": "VI",
+   "mass": 1.28
+  },
+  {
+   "type": "F",
+   "decimal": 5,
+   "size": "Ia",
+   "mass": 3.9
+  },
+  {
+   "type": "F",
+   "decimal": 5,
+   "size": "Ib",
+   "mass": 3.25
+  },
+  {
+   "type": "F",
+   "decimal": 5,
+   "size": "II",
+   "mass": 2.6
+  },
+  {
+   "type": "F",
+   "decimal": 5,
+   "size": "III",
+   "mass": 2.08
+  },
+  {
+   "type": "F",
+   "decimal": 5,
+   "size": "IV",
+   "mass": 1.56
+  },
+  {
+   "type": "F",
+   "decimal": 5,
+   "size": "V",
+   "mass": 1.3
+  },
+  {
+   "type": "F",
+   "decimal": 5,
+   "size": "VI",
+   "mass": 1.04
+  },
+  {
+   "type": "F",
+   "size": "D",
+   "mass": 0.6
+  },
+  {
+   "type": "G",
+   "decimal": 0,
+   "size": "Ia",
+   "mass": 3.15
+  },
+  {
+   "type": "G",
+   "decimal": 0,
+   "size": "Ib",
+   "mass": 2.62
+  },
+  {
+   "type": "G",
+   "decimal": 0,
+   "size": "II",
+   "mass": 2.1
+  },
+  {
+   "type": "G",
+   "decimal": 0,
+   "size": "III",
+   "mass": 1.68
+  },
+  {
+   "type": "G",
+   "decimal": 0,
+   "size": "IV",
+   "mass": 1.26
+  },
+  {
+   "type": "G",
+   "decimal": 0,
+   "size": "V",
+   "mass": 1.05
+  },
+  {
+   "type": "G",
+   "decimal": 0,
+   "size": "VI",
+   "mass": 0.84
+  },
+  {
+   "type": "G",
+   "decimal": 5,
+   "size": "Ia",
+   "mass": 2.76
+  },
+  {
+   "type": "G",
+   "decimal": 5,
+   "size": "Ib",
+   "mass": 2.3
+  },
+  {
+   "type": "G",
+   "decimal": 5,
+   "size": "II",
+   "mass": 1.84
+  },
+  {
+   "type": "G",
+   "decimal": 5,
+   "size": "III",
+   "mass": 1.47
+  },
+  {
+   "type": "G",
+   "decimal": 5,
+   "size": "IV",
+   "mass": 1.1
+  },
+  {
+   "type": "G",
+   "decimal": 5,
+   "size": "V",
+   "mass": 0.92
+  },
+  {
+   "type": "G",
+   "decimal": 5,
+   "size": "VI",
+   "mass": 0.74
+  },
+  {
+   "type": "G",
+   "size": "D",
+   "mass": 0.6
+  },
+  {
+   "type": "K",
+   "decimal": 0,
+   "size": "Ia",
+   "mass": 2.37
+  },
+  {
+   "type": "K",
+   "decimal": 0,
+   "size": "Ib",
+   "mass": 1.98
+  },
+  {
+   "type": "K",
+   "decimal": 0,
+   "size": "II",
+   "mass": 1.58
+  },
+  {
+   "type": "K",
+   "decimal": 0,
+   "size": "III",
+   "mass": 1.26
+  },
+  {
+   "type": "K",
+   "decimal": 0,
+   "size": "IV",
+   "mass": 0.95
+  },
+  {
+   "type": "K",
+   "decimal": 0,
+   "size": "V",
+   "mass": 0.79
+  },
+  {
+   "type": "K",
+   "decimal": 0,
+   "size": "VI",
+   "mass": 0.63
+  },
+  {
+   "type": "K",
+   "decimal": 5,
+   "size": "Ia",
+   "mass": 2.01
+  },
+  {
+   "type": "K",
+   "decimal": 5,
+   "size": "Ib",
+   "mass": 1.68
+  },
+  {
+   "type": "K",
+   "decimal": 5,
+   "size": "II",
+   "mass": 1.34
+  },
+  {
+   "type": "K",
+   "decimal": 5,
+   "size": "III",
+   "mass": 1.07
+  },
+  {
+   "type": "K",
+   "decimal": 5,
+   "size": "IV",
+   "mass": 0.8
+  },
+  {
+   "type": "K",
+   "decimal": 5,
+   "size": "V",
+   "mass": 0.67
+  },
+  {
+   "type": "K",
+   "decimal": 5,
+   "size": "VI",
+   "mass": 0.54
+  },
+  {
+   "type": "K",
+   "size": "D",
+   "mass": 0.6
+  },
+  {
+   "type": "M",
+   "decimal": 0,
+   "size": "Ia",
+   "mass": 1.53
+  },
+  {
+   "type": "M",
+   "decimal": 0,
+   "size": "Ib",
+   "mass": 1.27
+  },
+  {
+   "type": "M",
+   "decimal": 0,
+   "size": "II",
+   "mass": 1.02
+  },
+  {
+   "type": "M",
+   "decimal": 0,
+   "size": "III",
+   "mass": 0.82
+  },
+  {
+   "type": "M",
+   "decimal": 0,
+   "size": "IV",
+   "mass": 0.61
+  },
+  {
+   "type": "M",
+   "decimal": 0,
+   "size": "V",
+   "mass": 0.51
+  },
+  {
+   "type": "M",
+   "decimal": 0,
+   "size": "VI",
+   "mass": 0.41
+  },
+  {
+   "type": "M",
+   "decimal": 5,
+   "size": "Ia",
+   "mass": 0.63
+  },
+  {
+   "type": "M",
+   "decimal": 5,
+   "size": "Ib",
+   "mass": 0.53
+  },
+  {
+   "type": "M",
+   "decimal": 5,
+   "size": "II",
+   "mass": 0.42
+  },
+  {
+   "type": "M",
+   "decimal": 5,
+   "size": "III",
+   "mass": 0.34
+  },
+  {
+   "type": "M",
+   "decimal": 5,
+   "size": "IV",
+   "mass": 0.25
+  },
+  {
+   "type": "M",
+   "decimal": 5,
+   "size": "V",
+   "mass": 0.21
+  },
+  {
+   "type": "M",
+   "decimal": 5,
+   "size": "VI",
+   "mass": 0.17
+  },
+  {
+   "type": "M",
+   "size": "D",
+   "mass": 0.6
+  }
  ]
 }

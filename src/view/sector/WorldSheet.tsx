@@ -1,10 +1,10 @@
 import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import type { WorldDmPart } from '../../model';
-import type { LogItem, SystemBodyView, SystemView, WorldAction, WorldLine, WorldView } from '../../controller';
+import type { LogItem, WorldAction, WorldLine, WorldView } from '../../controller';
 import { HappenedList } from './HappenedList';
 import { DiceView, THROW_MS, useTimeline } from '../Dice';
 import { roleText, signed } from '../format';
-import { useGame } from '../game-context';
+import { useGame, useSnapshot } from '../game-context';
 import { WorldIcon } from './WorldIcon';
 import { animated, haptic, stopHaptics } from '../haptics';
 import { HoldButton } from '../HoldButton';
@@ -12,6 +12,7 @@ import { BriefcaseIcon, CheckIcon, CloseIcon, DiceIcon, FlagIcon, GlobeIcon, Npc
 import { NameFromCard } from '../NameFromCard';
 import { Form } from '../Form';
 import { withLoading } from '../loading';
+import { LandButton } from '../space/SpacePanel';
 
 /** Wie lange das Ergebnis nach dem Landen braucht, bis es feststeht und die Knöpfe wieder gehen. */
 const SETTLE_MS = 350;
@@ -55,8 +56,6 @@ export function useWorldDock(
   orders: { readonly blocker: string | undefined } | undefined = undefined,
   /** Wie viele lebende NSC es gibt, und ob gerade ein Ort für eine Mission gewählt wird (2026-11-27). */
   extra: { readonly npcTotal: number; readonly missionPicking: { readonly title: string } | undefined } = { npcTotal: 0, missionPicking: undefined },
-  /** Ob die Raumkarte offen ist (2026-12-06): dann fehlt der Knopf „Raum“, man steht schon im Raum. */
-  inSpace = false,
 ): { field: ReactNode; foot: ReactNode; title: string | undefined } {
   const game = useGame();
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -97,7 +96,7 @@ export function useWorldDock(
   };
 
   const field = (
-    // Eine andere Welt (etwa aus der Systemübersicht, 2026-11-20d) ist ein neues Blatt und beginnt oben.
+    // Eine andere Welt (etwa aus der Systemkarte, 2026-12-07) ist ein neues Blatt und beginnt oben.
     <section key={world.id} className="field-card scroll" aria-label={title} onClickCapture={skipTap}>
       <div className="globe-sheet-head" data-tray-peek>
         <h3>{running ? 'Weltenerschaffung' : (world.name ?? 'Leer')}</h3>
@@ -117,14 +116,16 @@ export function useWorldDock(
           </button>
         </span>
       </div>
-      <WorldTabs key={world.id} system={view.system}>
+      {/* Ohne Unterreiter (2026-12-07): Das System zeigt die Systemkarte; hier stehen Art und Lage der Welt. */}
+      <>
+        {view.place && <p className="world-place">{view.place}</p>}
         {!view.empty && <WorldCard world={view} plain here={here} />}
         {view.surface && <SurfaceSection lines={view.surface} />}
         {world.subordinate && <RenameSection key={world.id} name={world.name} />}
         {world.canNote && <NoteSection key={`note-${world.id}`} note={world.note} />}
         <WorldPeople world={world} />
         {world.happened.length > 0 && <HappenedList title="Was hier geschah" indices={world.happened} log={log} logDays={logDays} />}
-      </WorldTabs>
+      </>
     </section>
   );
 
@@ -157,7 +158,7 @@ export function useWorldDock(
     <MissionWorldDock world={view} title={extra.missionPicking.title} onGlobe={onGlobe} />
   ) : world.canGlobe || world.canNote ? (
     <section className="dock" aria-label="An der Welt">
-      <WorldActions world={view} here={here} travel={travel} onGlobe={onGlobe} orders={orders} npcTotal={extra.npcTotal} inSpace={inSpace} />
+      <WorldActions world={view} here={here} travel={travel} onGlobe={onGlobe} orders={orders} npcTotal={extra.npcTotal} />
     </section>
   ) : undefined;
   const foot = rollDock || actionsDock ? (
@@ -408,95 +409,6 @@ export function SurfaceSection({ lines }: { lines: readonly string[] }) {
   );
 }
 
-/** Ein Körper der Systemübersicht: Symbol (oder Punkt), Art, Ziffern und Werte; ein Tipp öffnet seine Weltkarte. */
-function SystemBody({ body }: { body: SystemBodyView }) {
-  const game = useGame();
-  const label = (
-    <span className="system-label">
-      {body.label}
-      {body.globe && (
-        <span className="system-globe" title="Hat einen Globus" aria-label="hat einen Globus">
-          {' '}●
-        </span>
-      )}
-      {body.code && <span className="system-code"> {body.code}</span>}
-    </span>
-  );
-  if (body.openable && body.id !== undefined) {
-    const id = body.id;
-    return (
-      <button type="button" className="system-body system-open" onClick={() => game.openWorld(id)}>
-        {body.look ? <WorldIcon look={body.look} size={24} className="system-icon" /> : <span className="system-dot" aria-hidden="true" />}
-        <span className="system-text">
-          {label}
-          {body.detail && <span className="system-detail">{body.detail}</span>}
-        </span>
-      </button>
-    );
-  }
-  return (
-    <span className="system-body">
-      {body.look ? <WorldIcon look={body.look} size={24} className="system-icon" /> : <span className="system-dot" aria-hidden="true" />}
-      <span className="system-text">
-        <span className="system-label">
-          {body.label}
-          {body.code && <span className="system-code"> {body.code}</span>}
-        </span>
-        {body.detail && <span className="system-detail">{body.detail}</span>}
-      </span>
-    </span>
-  );
-}
-
-/**
- * Das Sternsystem nach Book 6 (2026-11-20b): die Sterne, dann jede Bahn um den Hauptstern von innen
- * nach außen mit Abstand und Zone, darunter die Monde. Die Ziffern sind Größe, Atmosphäre,
- * Hydrographie und Bevölkerung.
- */
-export function SystemSection({ system }: { system: SystemView }) {
-  return (
-    <section className="career world-system" aria-label="Sternsystem">
-      <div className="career-term">
-        <h4 className="world-surface-head">Sternsystem</h4>
-        <p className="system-stars">
-          {system.stars.map((s, i) => (
-            <Fragment key={i}>
-              {i > 0 && ' · '}
-              <strong>{s.name}</strong> {s.where}
-            </Fragment>
-          ))}
-        </p>
-        <ol className="system-orbits">
-          {system.orbits.map((o) => (
-            <li key={o.orbit} className={o.body.main ? 'system-orbit system-main' : 'system-orbit'}>
-              <div className="system-row">
-                <span className="system-no" title="Bahn">
-                  {o.orbit}
-                </span>
-                <SystemBody body={o.body} />
-                <span className="system-where">
-                  {o.distance}
-                  <br />
-                  {o.zone}
-                </span>
-              </div>
-              {o.moons.length > 0 && (
-                <ul className="system-moons" aria-label="Monde">
-                  {o.moons.map((m) => (
-                    <li key={m.id} className={m.main ? 'system-main' : undefined}>
-                      <SystemBody body={m} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-}
-
 /**
  * Die Aktionsleiste an der Welt, wie die Aktionsleiste am angetippten Feld des Globus (`FieldDock`) und im Stil von
  * Notiz, Tag, 2W6, Karte im Orakel: Hierher reisen (eine Woche im Sprung; was nicht geht, ist
@@ -504,10 +416,24 @@ export function SystemSection({ system }: { system: SystemView }) {
  * setzen“ am Feld; ist die Gruppe schon hier, ausgegraut) und Öffnen (die Hexkarte der Welt, nicht
  * auf dem Globus selbst).
  */
-export function WorldActions({ world, here, travel, onGlobe = false, orders, npcTotal = 0, inSpace = false }: { world: WorldView; here: boolean; travel: { readonly blocker: string | undefined; readonly inSystem?: boolean; readonly toShip?: boolean } | undefined; onGlobe?: boolean; /** Aufträge zu dieser Welt (2026-11-27); fehlt ohne Schiff. */ orders?: { readonly blocker: string | undefined } | undefined; /** Wie viele lebende NSC es gibt (2026-11-27). */ npcTotal?: number; /** Ob die Raumkarte offen ist (2026-12-06). */ inSpace?: boolean }) {
+export function WorldActions({ world, here, travel, onGlobe = false, orders, npcTotal = 0 }: { world: WorldView; here: boolean; travel: { readonly blocker: string | undefined; readonly inSystem?: boolean; readonly toShip?: boolean } | undefined; onGlobe?: boolean; /** Aufträge zu dieser Welt (2026-11-27); fehlt ohne Schiff. */ orders?: { readonly blocker: string | undefined } | undefined; /** Wie viele lebende NSC es gibt (2026-11-27). */ npcTotal?: number }) {
   const game = useGame();
+  const { ship, space } = useSnapshot();
+  // Über dem Flug zeigt die Weltkarte nur „Landen“ (2026-12-07e), an jeder Welt der Szene (2026-12-07g); alles andere
+  // wartet, bis die Gruppe unten ist. Welten weiter weg zeigen im Flug keine Aktionen.
+  if (space?.flight?.card === world.id) {
+    if (!space.flight.cardLand) return null;
+    return (
+      <div className="actions oracle-actions world-actions">
+        <LandButton land={space.flight.cardLand} className="action draw" />
+      </div>
+    );
+  }
   // Den Globus gibt es erst auf ausdrücklichen Knopfdruck (2026-11-20d): „Globus erzeugen“, danach „Öffnen“.
   const showGlobe = !onGlobe && world.canGlobe;
+  // An der Welt des Schiffs, wo die Gruppe ist, steht „Starten“ statt „Hierher reisen“ (2026-12-07d): Der
+  // Systemflug setzt das Schiff in die Systemkarte.
+  const launch = here && ship !== undefined && !ship.flying && ship.launchFrom === world.id;
   if (!showGlobe && !world.canNote) return null;
   const travelBlocker = here ? 'Die Gruppe ist schon hier' : travel?.blocker;
   // NSC platzieren auf die ganze Welt (2026-11-27); geholt wird von jeder Welt.
@@ -548,7 +474,13 @@ export function WorldActions({ world, here, travel, onGlobe = false, orders, npc
         </div>
       )}
       <div className="actions oracle-actions world-actions">
-        {world.canNote && travel && (
+        {world.canNote && launch && (
+          <button type="button" className="action draw" title={ship.launchBlocker ?? 'Systemflug: das Schiff in die Systemkarte setzen'} disabled={ship.launchBlocker !== undefined} onClick={() => game.launch()}>
+            <ShipIcon />
+            Starten
+          </button>
+        )}
+        {world.canNote && travel && !launch && (
           <button type="button" className="action draw" title={travelBlocker ?? (travel.inSystem ? 'Reise im System, mit Ticket oder eigenem Schiff' : 'Eine Woche im Sprung')} disabled={travelBlocker !== undefined} onClick={() => game.openJourney()}>
             <RouteIcon />
             Hierher reisen
@@ -578,13 +510,6 @@ export function WorldActions({ world, here, travel, onGlobe = false, orders, npc
             Globus erzeugen
           </button>
         )}
-        {/* Steht die Weltkarte über der offenen Raumkarte, fehlt der Knopf: man ist schon im Raum (2026-12-06). */}
-        {world.canNote && !inSpace && (
-          <button type="button" className="action note" title="Die Raumkarte um die Welt: Systemflug" onClick={() => game.openSpace()}>
-            <ShipIcon />
-            Raum
-          </button>
-        )}
       </div>
     </>
   );
@@ -594,29 +519,6 @@ export function WorldActions({ world, here, travel, onGlobe = false, orders, npc
  * Die Notiz zur Welt: freier Text, den man jederzeit ändert. Was getippt wird, ist reine Darstellung;
  * gespeichert wird beim Verlassen des Feldes, also auch, wenn man die Weltkarte schließt.
  */
-/**
- * Welt und System als Unterreiter der Weltkarte (Owner, 21. November 2026): „Welt“ zeigt Werte,
- * Oberfläche, Name, Notiz und Verlauf, „System“ die Übersicht des Sternsystems. Ohne System nur die
- * Welt. Eine andere Welt beginnt wieder bei „Welt“ (der Aufrufer gibt die Welt als `key`).
- */
-export function WorldTabs({ system, children }: { system: SystemView | undefined; children: ReactNode }) {
-  const [tab, setTab] = useState<'world' | 'system'>('world');
-  if (!system) return <>{children}</>;
-  return (
-    <>
-      <div className="sub-tabs world-tabs" role="tablist" aria-label="Weltkarte">
-        <button type="button" role="tab" aria-selected={tab === 'world'} onClick={() => setTab('world')}>
-          Welt
-        </button>
-        <button type="button" role="tab" aria-selected={tab === 'system'} onClick={() => setTab('system')}>
-          System
-        </button>
-      </div>
-      {tab === 'world' ? children : <SystemSection system={system} />}
-    </>
-  );
-}
-
 /** Der Name einer Nebenwelt (2026-11-20d): jederzeit änderbar, leer nimmt ihn weg. */
 export function RenameSection({ name }: { name: string | undefined }) {
   const game = useGame();

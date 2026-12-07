@@ -63,6 +63,18 @@ export const MoonOrbitRowSchema = z.object({
   extreme: z.number().int().min(1).optional(),
 });
 
+/**
+ * Sterndaten (Domänenmodell `StarData`, 2026-12-07): zuerst nur die Masse in Sonnenmassen, je Typ,
+ * Zehntel und Größe. ⚑ Vorläufig: übliche astronomische Werte der Hauptreihe mit einem Faktor je
+ * Größe, bis die Tabelle aus Book 6 (S. 42–46) übertragen ist (docs/regeln-sternsystem.md).
+ */
+export const StarDataSchema = z.object({
+  type: StarTypeSchema,
+  decimal: z.number().int().min(0).max(9).optional(),
+  size: StarSizeSchema,
+  mass: z.number().positive(),
+});
+
 export const StarTablesSchema = z
   .object({
     features: z.array(SystemFeaturesSchema).length(13),
@@ -71,6 +83,7 @@ export const StarTablesSchema = z
     zones: z.array(StarZonesSchema).min(1),
     orbits: z.array(OrbitDistanceSchema).min(1),
     moonOrbits: z.array(MoonOrbitRowSchema).length(12),
+    masses: z.array(StarDataSchema).min(1),
   })
   .superRefine((data, ctx) => {
     const issue = (message: string) => ctx.addIssue({ code: 'custom', message });

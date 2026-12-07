@@ -28,7 +28,7 @@ Umschalter, Reihe, großes und kleines Blatt, Würfelfenster und Hinweis).
 | Desktop-Modus | (View, media query) | Das Layout ab 1024 px Bildschirmbreite: links die **Seitenspalte** mit der Navigationsleiste oben, darunter das Log; ein Bereich (oder ein angetipptes Feld) steht an der Stelle des Logs in derselben Spalte, ✕ führt zurück; unten die Aktionsleiste des Logs, auch unter Bereichen mit eigener (Schiff), nur unter dem Kampf nicht; den Rest füllt die Grundkarte. Gleiche Screens, gleiche Komponenten wie auf dem Smartphone |
 | Navigationsleiste | (View, `nav` „Bereiche“) | Die Leiste mit den fünf Bereichen, ganz unten im Ziehblatt bzw. oben in der Seitenspalte. Ein Tipp darauf öffnet den Bereich, bricht einen laufenden Ablauf ab (NSC platzieren, Ort wählen) und schließt eine offene Detailseite, wie ✕ (2026-12-06) |
 | Bereich | `Screen` | Einer der fünf Teile der App: **Log, Begegnung, Charaktere, Schiff, Missionen** (Missionen seit 2026-11-18). Begegnung und Charaktere haben Unterreiter |
-| Unterreiter | `SubTabs` | Die Wahl oben in einem Bereich, welcher Teil zu sehen ist: im Bereich Begegnung *Begegnung · Kampf*, im Bereich Charaktere *SC · Kasse · NSC*, im Bereich Schiff *Deckplan · Crew · Computer · Beiboote* (Beiboote seit 2026-11-28c), an der Weltkarte *Welt · System* |
+| Unterreiter | `SubTabs` | Die Wahl oben in einem Bereich, welcher Teil zu sehen ist: im Bereich Begegnung *Begegnung · Kampf*, im Bereich Charaktere *SC · Kasse · NSC*, im Bereich Schiff *Deckplan · Crew · Computer · Beiboote* (Beiboote seit 2026-11-28c). Die Weltkarte hat seit 2026-12-07 keine Unterreiter mehr (vorher *Welt · System*) |
 | Aktionsleiste | `…Dock` (`OracleDock`, `EncounterDock`, `FieldDock`) | Die drei bis fünf gleich breiten Knöpfe zum Handeln über der Navigationsleiste, im Daumenbereich. Im Log *Notiz, Tag, 2W6, Karte*, auf der Detailseite Probe *2W6, Leicht, Mittel, Schwer*, am angetippten Feld *Hierhin reisen, Gruppe setzen, NSC platzieren, Einkaufen* |
 | Charakterleiste | `CharacterStrip` | Oben im Kampf ohne Begegnung und im Shop (im Log nicht mehr, 2026-11-27): die Karte des Charakters oben (Name, Credits und UPP bzw. Waffen), Wischen wechselt ihn, ein Tipp auf den Namen klappt sie ein |
 | Detailseite | (View; `DetailPage`, `FieldDock`, `WorldSheet`) | Ein Inhalt, der an die Stelle des Bereichs tritt, ohne die App abzudunkeln: oben Titel und ✕, unten seine Aktionsleiste. Das Feld ist eine, ebenso Charakter- und Missions-Editor, die Probe (2026-11-27) und im Bereich Schiff Treibstoff, Bearbeiten, Werft, Posten und Programm (2026-11-26) |
@@ -36,6 +36,7 @@ Umschalter, Reihe, großes und kleines Blatt, Würfelfenster und Hinweis).
 | Dialog | `Sheet` mit ✕ (`overlay`) | Groß, für vieles zum Ausfüllen: oben Titel und ✕, unten die Hauptaktion. Charakter-Editor, Erschaffung, Kauf … |
 | Kurzdialog | `Sheet` ohne ✕ (`overlay`) | Klein, für eine kurze Eingabe oder Entscheidung: unten „Abbrechen“ und die Hauptaktion. Notiz, Beute, Wahl der Begegnungsart … |
 | Würfelbühne | `DiceRoll`, `encounterRoll` | Jeder Wurf groß und kurz animiert: Zielwert, Würfel, DMs, Urteil. Nach einem Begegnungswurf zeigt sie den Würfel des Tests, was herauskam und was danach geht („Als NSC“, Rettungswürfe); kam es zur Begegnung, folgt ihre Übersicht. Ohne Würfel nur ein Satz, etwa dass der Test schon gemacht ist |
+| Startbühne | `LiftoffStage`, `liftoff` | (2026-12-07j) Die kurze Animation, wenn die Gruppe den Planeten verlässt: Das Schiff steigt vor der Kugel der Welt auf. Siehe *Startbühne* |
 | Meldung | `NoticeToast` (`notice-toast`) | Oben, wenn nach einem Tipp etwas nicht ging, mit dem Grund; ✕ nimmt sie weg |
 | Markt | (View, Detailseite) | (2026-11-27) die Detailseite für den spekulativen Handel, geöffnet mit „Markt“ am Feld einer Stadt auf dem Globus; oben der Kapazitätskopf, darunter *Zu kaufen* und *Zu verkaufen* |
 | Aufträge | (View, Detailseite) | (2026-11-27) die Detailseiten **Fracht**, **Passagiere** und **Post** zu einer Zielwelt, geöffnet an der Welt im Subsektor; oben der Kapazitätskopf, darunter die Ankreuzliste der Lose |
@@ -47,12 +48,15 @@ Umschalter, Reihe, großes und kleines Blatt, Würfelfenster und Hinweis).
 | Wartenscheibe | `NpcRunDisc` | Die kleine Scheibe in der Mitte, solange die App ohne Animation rechnet |
 | Weltsymbol | (View, aus `Hex`) | Das kleine 3D-Bild einer fertigen Welt aus Größe, Atmosphäre, Wasser, Bevölkerung, TL, Temperatur und Leben; auf der Sektorkarte, im Feldkopf und oben auf dem Globus; auf der Weltkarte nicht, dort steht es schon auf der Karte daneben. Nur Darstellung, nichts davon wird gespeichert |
 | Globus | (View, aus `SurfaceMap`) | Die drehbare Kugel mit der Oberflächenkarte; nur Darstellung |
-| Raumkarte | (View, Grundkarte) | Der Raum um eine Welt, von ein paar tausend bis zu Millionen Kilometern, in 2D: die Welt als Himmelskörper, die Einheiten mit Bahnen und die Sprunggrenzen. Neben Subsektor und Globus die dritte Grundkarte; man erreicht sie über den Knopf „Raum“ (2026-11-18c) |
+| Raumkarte | (View) | (Entfallen am 7. Dezember 2026, 2026-12-07d.) Der Raum um eine Welt in 2D: die Welt als Himmelskörper, die Einheiten mit Bahnen und die Sprunggrenzen (2026-11-18c, über den Knopf „Raum“). Heute zeigt das alles die **Systemkarte** im linearen Maßstab, sobald man nah genug an der Welt ist; eine eigene Karte oder einen Wechsel gibt es nicht mehr |
+| Zoomstufe | (View) | (2026-12-07) Eine der drei Grundkarten **Sektor**, **System**, **Globus**; gewechselt nur mit den Knöpfen der Zoomstufen, nie mit Gesten (Owner). Siehe *Zoomstufen und Systemkarte* |
+| Knöpfe der Zoomstufen | (View) | (2026-12-07) Die drei runden Knöpfe rechts auf der Grundkarte, an der Stelle von + und −; der Knopf der offenen Stufe gold umrandet |
+| Systemkarte | (View, Grundkarte) | (2026-12-07) Ein Sternsystem in 2D: Stern, bewohnbare Zone, Bahnen, jede Welt und jeder Mond an ihrem heutigen Ort. Seit 2026-12-07d überall **linear** in km: ganz herausgezoomt das ganze System, stufenlos hineingezoomt bis an eine Welt (Owner: „wie im alten Elite 3, nur in 2D“). Ein Systemflug steht als Schiff darin, mit allem, was er zeigt |
 | Stift-Betrieb | (View, `penSeen`) | Alles, was per Stift geht: erkannt durch irgendeinen Zeigerkontakt mit `pointerType: pen`, je Gerät gemerkt; ohne ihn bleibt alles beim Tippweg (2026-12-03) |
 | Stift-Schalter | (View, `PenToggle`) | Knopf „Stift“ im Kopf von Notiz und Deutung: legt den Stift-Betrieb dauerhaft an oder aus, gleich ob ein Stift erkannt ist (2026-12-04) |
 | Schreibfläche | (View, `InkPad`) | Die linierte Fläche, auf der Notiz und Deutung per Stift geschrieben werden; schreibt nur mit der Stiftspitze, radiert mit Radierer-Ende oder Radierer-Knopf (2026-12-03) |
 | Radierer-Knopf | (View) | Kleiner Knopf rechts oben an der Schreibfläche: an, und die nächsten Züge radieren; für Stifte ohne physisches Radierer-Ende (2026-12-03) |
-| Knopf „Raum“ | (View) | Öffnet die Raumkarte einer Welt, am Globus und an der Welt im Subsektor; ein Tippen auf eine Welt öffnet weiter ihren Globus (2026-11-18c). In der Aktionsleiste an der Welt fehlt er, solange die Raumkarte offen ist (2026-12-06) |
+| Knopf „Raum“ | (View) | (Entfallen am 7. Dezember 2026: Hineinzoomen auf der Systemkarte.) Öffnet die Raumkarte einer Welt, am Globus und an der Welt im Subsektor; ein Tippen auf eine Welt öffnet weiter ihren Globus (2026-11-18c). In der Aktionsleiste an der Welt fehlt er, solange die Raumkarte offen ist (2026-12-06) |
 | Schubkreis | (View) | Der Kreis um eine eigene Einheit, so groß wie ihr höchster Schub; jedes Tippen oder Ziehen darin setzt den Schubvektor vom Schiff zum Finger, ohne die Einheit auszuwählen (2026-11-18c) |
 | Einrasten | (View) | Der Schubvektor springt auf eine Marke am Schubkreis, wenn er ihr auf etwa 5° nahekommt: prograd, retrograd, aufs Ziel, vom Ziel weg, angleichen (2026-11-18c) |
 | Ankunftsdialog | (View; `JourneySheet`, `SystemJourneySheet`) | (2026-12-05) Der Dialog, der eine Ankunft zeigt: oben *Angekommen*, darunter die Begegnungsprüfung der Ankunft und erst danach, was bei der Ankunft wirkt — eine Entscheidung, keine Dialogreihe |
@@ -87,8 +91,8 @@ Smartphone                          Desktop-Modus (ab 1024 px)
 │ ☰                 Welt ▾ │        │ Navigation │                         │
 │                          │        │────────────│                         │
 │      Grundkarte          │        │ Unterreiter│                         │
-│ (Globus / Subsektor /    │        │ Bereich    │      Grundkarte         │
-│  Raumkarte)              │        │            │                         │
+│ (Subsektor / System /    │        │ Bereich    │      Grundkarte         │
+│  Globus)                 │        │            │                         │
 │                          │        │ (oder Log) │                         │
 │ ╭──────── ▬ ───────────╮ │        │            │                         │
 │ │ Unterreiter          │ │        │────────────│                         │
@@ -102,10 +106,11 @@ Smartphone                          Desktop-Modus (ab 1024 px)
 
 ### Grundkarte
 
-- Globus der offenen Welt, herausgezoomt der **Subsektor**, über den Knopf „Raum“ die **Raumkarte**.
-  Steht die Weltkarte im Ziehblatt über der offenen Raumkarte, fehlt ihr Knopf „Raum“: man ist schon
-  im Raum (2026-12-06).
-- Rechts am Globus untereinander: **Raum**, **Zur Gruppe** (blaues Fadenkreuz) und, solange das Schiff
+- Drei **Zoomstufen** (2026-12-07): **Subsektor**, **Systemkarte** und **Globus**; gewechselt mit
+  den Knöpfen der Zoomstufen, siehe *Zoomstufen und Systemkarte*. Eine eigene Raumkarte gibt es nicht
+  mehr (2026-12-07d): Ein Systemflug steht als Schiff in der Systemkarte; solange er läuft, steht im
+  Ziehblatt der Bereich Schiff.
+- Rechts am Globus über den Knöpfen der Zoomstufen untereinander: **Zur Gruppe** (blaues Fadenkreuz) und, solange das Schiff
   der Gruppe auf dieser Welt woanders steht als sie, **Zum Schiff** (gelb wie das Abzeichen des Schiffs).
   „Zum Schiff“ dreht die Karte hin, tippt das Feld des Schiffs an und plant gleich die Fahrt dorthin
   (QoL 2026-11-29, Owner: „Dann kann ich es auch nicht finden, ohne zu wissen, wo es ist“).
@@ -115,17 +120,16 @@ Smartphone                          Desktop-Modus (ab 1024 px)
   Grunds zum Starten „Erst zum Schiff: Lookout steht auf Kessra.“ mit **Zum Schiff** daneben. Der
   Knopf öffnet die Welt des Schiffs mit ihrer Weltkarte im Blatt (dort „Hierher reisen“); hat sie
   einen Globus, dreht er sich zum Schiff.
-- Oben links ✕ bzw. Zurück, oben rechts das **Menü ☰**. Zoom-Knöpfe nur, solange das Ziehblatt nicht über
-  halb steht.
+- Oben links ✕ bzw. Zurück, oben rechts das **Menü ☰**. Die Knöpfe der Zoomstufen nur, solange das
+  Ziehblatt nicht über halb steht.
 - Ist die Gruppe auf der Welt, steht unter Geländeart und Lage des angetippten Felds in ihrer
   Farbe, wie weit es von ihr ist („≈ 750 km von der Gruppe“, QoL 2026-11-29).
 - Am angetippten Feld steht neben der Überschrift der **Stift**: auf einer Stadt benennt er die Stadt
   um, auf einem Feld ohne Stadt gibt er dem Feld einen Namen (leer nimmt ihn weg, 2026-11-29c). Der
   Globus zeigt Feldnamen wie Städtenamen, nur dezenter: kleiner Ring, kursiv, blasser, ab dem Zoom
   der Nebenstädte; die Liste *Orte* führt sie auch.
-- Wer auf dem Globus im Reiter *System* der Weltkarte eine andere Welt antippt, bleibt auf dem
-  Globus, wenn sie einen hat: Ihr Globus geht auf, ihre Weltkarte steht im Blatt. Ohne Globus geht
-  es zur Weltkarte im Subsektor, mit „Globus erzeugen“ (QoL 2026-11-29).
+- Die Weltkarte hat keinen Reiter *System* mehr (2026-12-07): Die anderen Welten des Systems zeigt
+  die Systemkarte; ein Tipp dort öffnet ihre Weltkarte im Blatt, „Globus“ dann ihren Globus.
 - Was man auf der Karte antippt (ein Feld, eine Welt), öffnet sich als **Feld im Ziehblatt**,
   nicht in einem eigenen Dialog. Die Karte schiebt das Angetippte über das Ziehblatt, damit es sichtbar bleibt.
 - **Sprungbereich** (2026-12-05; Regeln in [`modell/reise.md`](modell/reise.md#sprungbereich)). Hat die
@@ -285,7 +289,7 @@ Dialog                               Kurzdialog
   Dialog**, nicht hintereinander in zwei. Oben der Kopf *Angekommen: Regina* mit den Eckdaten der Reise
   (Sprung, Tage, Treibstoff) und den Kabinen; **darunter zuerst die Prüfung**, wie der Dialog der
   Begegnungsprüfung (`ShipCheckBody`): Spalte, DMs und Zielwert mit **Würfeln** und langem Druck zum
-  Auslassen, danach Würfel und Urteil im selben Dialog, bei einer Sichtung die Antwort („Zur Raumkarte“
+  Auslassen, danach Würfel und Urteil im selben Dialog, bei einer Sichtung die Antwort („Zum Flug“
   oder „Weiter“) hier. Erst **nach der Entscheidung** steht darunter, was bei der Ankunft wirkt:
   Kälteschlaf mit Aufwachwurf und Lotterie, Liegegebühr ab dem Ankunftstag, Einnahmen am Ziel. Bei
   der Reise im System wirkt im Dialog nichts weiter; dort endet er mit der Prüfung.
@@ -386,6 +390,23 @@ Stift-Betrieb an (2026-12-03).
   (der Knopf trägt `data-escape` erst, wenn der Wurf steht).
 - Dieselbe Würfelbühne zeigt die Tests von Begegnungen: Würfel, was herauskam, was
   danach geht („Als NSC“, „Zur Begegnung“).
+
+### Startbühne
+
+(Owner, 7. Dezember 2026: „eine Startanimation für den Systemflug und für immer, wenn man den Planeten
+verlassen muss“, 2026-12-07j.) Verlässt die Gruppe den Planeten, deckt die **Startbühne** kurz den
+ganzen Bildschirm: Sternenhimmel, unten die Kugel der Welt, die beim Steigen zurückweicht, darüber steigt
+das Schiff (Gold, mit rotem Antrieb) auf und verschwindet nach oben; oben „Kestrel startet von Kessra“
+und darunter in Gold, wohin es geht („Systemflug“, „Sprung nach Regina“, „Reise nach Kaskad 2“). Ohne
+eigenes Schiff heißt es „Abflug von Kessra“.
+
+- **Wann**: bei *Starten*, bei einer Begegnung beim Start, die einen Systemflug öffnet, und bei jeder
+  Reise, die vom Planeten aufbricht (Sprung oder Reise im System, mit Schiff, Beiboot, Passage oder
+  Ticket). Nicht, wer schon im Systemflug ist (Springen oder Weiterreisen aus dem Flug), und nicht bei
+  einer Begegnung bei der Ankunft.
+- **Dauer** 1,8 Sekunden, dann schließt sie von selbst; ein Tipp oder Esc überspringt sie. Mit
+  „Bewegung reduzieren“ erscheint sie nicht. Was danach kommt (Systemkarte, Reisedialog), steht schon
+  darunter bereit.
 
 ### Moral und Flucht im Kampf
 
@@ -622,20 +643,157 @@ Kauf in [`modell/schiffe.md`](modell/schiffe.md) unter *Erwerb*.
   Beiboot 1 · Ship's Boat“ samt Munition. Im Kurzdialog stehen Waffen, die das Small Craft nicht tragen
   darf, ausgegraut mit dem Grund („trägt höchstens 1 Laser“, „nur eine Waffenart“).
 
+### Zoomstufen und Systemkarte
+
+*Freigegeben und gebaut am 7. Dezember 2026* ([Konzept](konzept-zoomstufen.md), Prototyp
+[`mock/zoomstufen.html`](mock/zoomstufen.html); Regeln in [`modell/sektor.md`](modell/sektor.md#systemkarte-lage-der-welten-im-system),
+[`modell/raum.md`](modell/raum.md#raumkarte-in-der-systemkarte) und
+[`modell/reise.md`](modell/reise.md#reise-im-system-in-der-ebene)). Gebaut als SVG in
+`SystemScreen.tsx` (jede Welt ein Knopf mit ihrem Namen), die Knöpfe in `ZoomLevels.tsx`.
+
+**Knöpfe der Zoomstufen.** Rechts auf der Grundkarte untereinander drei runde Knöpfe (52 px, wie
+`globe-round`) an der Stelle von + und −: **Sektor** (Sechseck), **System** (Stern mit Bahnen),
+**Globus** (Kugel). Der Knopf der offenen Stufe ist gold umrandet (`--gold`). Auf allen drei Karten
+dieselben, an derselben Stelle; sie verschwinden, wenn das Ziehblatt über halb steht. Darüber
+bleiben *Zur Gruppe* und *Zum Schiff*.
+
+| Knopf | Öffnet | Ausgegraut, mit Grund im Tooltip |
+|---|---|---|
+| Sektor | den Subsektor, das zuletzt gewählte System rot umrandet | nie |
+| System | die Systemkarte des gewählten Systems, sonst die der Gruppe | Feld ohne System („Hier gibt es kein Sternsystem“) |
+| Globus | den Globus der gewählten Welt, sonst den der Gruppe | Gasriese, Gürtel, Ring („Ein Gasriese hat keine Oberfläche“) |
+
+- **Antippen wählt, die Knöpfe wechseln** (Owner, 7. Dezember 2026): Zwei Finger und Mausrad zoomen
+  nur innerhalb einer Stufe und halten an ihren Grenzen an. Im Sektor öffnet ein Tipp auf ein System
+  die Weltkarte seiner Hauptwelt im Ziehblatt (wie heute), in der Systemkarte ein Tipp auf eine Welt
+  ihre Weltkarte.
+- **Während eines Systemflugs** ist *Globus* gesperrt („Erst landen“, 2026-12-07e). Ein Tipp auf den
+  gesperrten Knopf sagt oben, warum („Erst landen: Kestrel fliegt noch um Kessra. „Landen“ steht im
+  Bereich Schiff unter Flug.“). *Sektor* bleibt offen (2026-12-07f): Der Flug läuft weiter, im Sektor
+  wählt man das Ziel eines Sprungs und springt mit „Hierher reisen“ aus dem Flug (im Reisedialog ist
+  nur das eigene Schiff wählbar, ohne Wurf beim Start); *System* führt zum Flug zurück. Öffnet man eine
+  Kampagne mit laufendem Flug, steht sie bei ihm: Systemkarte an seiner Welt, Bereich Schiff.
+
+**Systemkarte.** Beim Öffnen passt das ganze System in einen Bildschirm, im Hochformat über dem
+eingeklappten Ziehblatt. Von innen nach außen:
+
+- der **Hauptstern** in seiner Farbe mit Typ in Mono („G2 V“); nahe Begleiter dicht daneben,
+  Begleiter mit Bahn als kleiner Stern auf ihrer Bahn, ferne als Pfeil am Rand mit „1.400 AU“;
+- die **bewohnbare Zone** als zarter grüner Ring (neue Variable, keine feste Farbe);
+- die **Bahnen** dünn in `--welt-orbit` mit geringer Deckkraft, leere gestrichelt; die Bahnnummer
+  klein in Mono, wo die Bahnen weit genug auseinander liegen;
+- jede **Welt** mit dem **Weltsymbol** an ihrem heutigen Ort, Gasriesen gebändert, Gürtel als
+  Punktwolke; **Monde** auf ihren Bahnen um ihre Welt, Ringe als Band;
+- **Namen** rechts neben der Welt (am rechten Rand links davon), die Hauptwelt in Großbuchstaben;
+  darunter UWP und Basen in Mono, sobald Platz ist. **Bewohnte
+  Welten** (Bevölkerung über 0) schreiben ihren Namen in Gold (`--gold`) und zeigen ihn **immer**
+  (Owner, 7. Dezember 2026); überdeckt er sich, weicht er erst auf die andere Seite aus. Sonst gilt
+  die Rangfolge *gewählt, Gruppe, Hauptwelt, bewohnte Welt, Gasriese, Welt, Mond*: Die ersten vier
+  stehen immer, was sonst nicht passt, erscheint beim Hineinzoomen;
+- die **gewählte Welt** gold umringt, die **Gruppe** als blaues ⌖ (`--welt-gruppe`), das **Schiff**
+  gelb (`--welt-schiff`), wenn es woanders steht;
+- eine **Reise im System** als gerade gestrichelte Linie in Gelb vom Start zum Ziel, das Schiff mit
+  der Gruppe an seinem heutigen Ort;
+- oben unter dem Titel („System Kessra · 0304“) der Maßstab in einer Zeile: „80 px ≈ 210 Mio. km“
+  bzw. „80 px ≈ 58.000 km“.
+
+**Orte** (Owner, 7. Dezember 2026: „oben sollte man mit Orte alle Planeten wie damals in der
+Systemsicht sehen können“). Rechts neben dem Titel steht der Knopf **Orte ▾** wie am Globus
+(`globe-chip`); er klappt darunter die Liste aller Welten des Systems auf, wie der frühere Reiter
+*System*: oben der Hauptstern und seine Begleiter, dann je Bahn die Bahnnummer mit Abstand und Zone
+in Mono und die Welt mit Weltsymbol, Name, UWP, Art und Basen; ihre Monde eingerückt darunter;
+leere Bahnen und Begleitsterne als blasse Zeile ohne Knopf. Die Gruppe steht als „· Gruppe“, das
+Schiff als „· Schiff“ dabei, ein Punkt sagt „hat einen Globus“, bewohnte Welten stehen in Gold wie
+auf der Karte, die gewählte Welt ist hinterlegt. Ein Tipp
+auf eine Welt schließt die Liste, fährt die Karte zu ihr (so nah, dass ihre Monde getrennt liegen)
+und öffnet ihre Weltkarte im Ziehblatt.
+
+**Gesten.** Zwei Finger halten den Punkt der Karte unter ihrer Mitte fest: Spreizen zoomt, Ziehen
+schiebt, beides zugleich. Hebt man einen Finger, schiebt der andere weiter. Das Mausrad zoomt um den
+Mauszeiger, je Raste höchstens um einen festen Schritt.
+
+**Maßstab** (Owner, 7. Dezember 2026: „auf die nichtlineare Darstellung verzichten und vor allem mit
+Zoom arbeiten“, wie im alten Elite 3, nur in 2D; ersetzt „jede Bahnnummer gleich weit“, 2026-12-07d).
+Die Karte ist überall **linear** in km. Ganz herausgezoomt steht das ganze System im Bild; hineinzoomen
+geht stufenlos bis etwa 400 km je 80 px. Damit nichts verschwindet, sind Welten mindestens 4 px groß,
+Gasriesen 6 px, Monde 2,5 px; liegt ein Mond auf seiner Welt, steht nur die Welt da, bis man nah genug
+ist. Mondbahnen, Ringe und die Sprunggrenzen (10 und 100 Durchmesser, mit Beschriftung) erscheinen,
+sobald sie groß genug sind; Bahnen um den Stern bleiben, wie groß sie auch werden. **Springen statt
+zoomen**: Ein Tipp in *Orte* fährt zu einer Welt, ⌖ rechts über den Zoomstufen zur Gruppe (im
+Systemflug zum Schiff, so nah wie früher die Raumkarte); die Fahrt ist kurz animiert, mit
+reduzierter Bewegung springt sie.
+
+**Systemflug in der Systemkarte** (Owner, 7. Dezember 2026: „wenn ich einen Systemflug mache, wird
+einfach das Raumschiff auf der Karte platziert, und das war's“, 2026-12-07d). Es gibt keine zweite
+Karte und keinen Wechsel. **Starten** (an der Weltkarte der Welt, auf der Gruppe und Schiff sind, und
+im Bereich Schiff) beginnt den Systemflug: Die Karte fährt an die Welt heran, das Schiff steht auf
+seiner Kreisbahn mit Spur, Bahnvorschau, Zielkreis, Marken und Raumbändern, wie unter *Systemflug*
+beschrieben, und im Ziehblatt steht der Bereich Schiff mit *Flug*, *Kampf* und *Schiff*. Ein Zug im
+Zielkreis setzt den Schub, außerhalb verschiebt er die Karte; zwei Finger zoomen wie immer.
+Herauszoomen geht jederzeit: Der Zielkreis steht immer in **echter Größe** (2026-12-07f), so weit wie
+der höchste Schub den Endpunkt verschiebt; nur der Finger trifft ihn auch knapp daneben (34 px um die
+Mitte). Wird er zu klein (unter 6 px), blenden Zielkreis, Vorschau und Raumbänder aus, und das Schiff
+bleibt als Abzeichen an seiner Welt; ⌖ fährt zurück. Ragt der Zielkreis nach einer Raumrunde aus dem
+Bild, fährt die Karte so, dass Schiff und Zielkreis hineinpassen (hineingezoomt wird dabei nie). Taucht
+ein fremdes Schiff auf, fährt sie auf Schiff, Zielkreis und fremde Schiffe, ohne die Welt
+(2026-12-07g): Sonst wäre der Kreis der Runde zu 1.000 s oft zu klein, um ihn zu sehen. Fremde Schiffe, Raketen,
+Sand und Schüsse stehen ebenso in der Karte; taucht ein fremdes Schiff auf, fährt die Karte so, dass
+es mit im Bild ist. Solange der Flug läuft, gehört das Blatt ihm: Ein Tipp auf eine Welt (oder ihre
+Zeile unter *Orte*, oder auf ihren Namen, 2026-12-07h) öffnet ihre Weltkarte über dem Flug (✕ führt
+zurück zum Flug, 2026-12-07g). An den
+Welten um den Flug, der Welt in der Mitte und ihren Monden, zeigt sie nur **Landen** (am Gasriesen
+gesperrt); weiter entfernte Welten zeigen im Flug keine Aktionen. Liegt die Welt im Zielkreis, zählt
+ein Tipp ohne Zug (weniger als 6 px) als Tipp auf die Welt, nicht als Schub; wer zieht, setzt den Schub
+wie immer. Setzt ein zweiter Finger auf, zoomen beide, auch im Zielkreis: Der angefangene Schub fällt, der
+alte bleibt (2026-12-07g).
+
+**Starten und Landen** (Owner, 7. Dezember 2026, 2026-12-07e: „Wir beginnen keinen Systemflug mehr
+oder beenden ihn, wir starten und landen“). Es gibt kein „Systemflug beginnen“ und kein „beenden“
+mehr. **Landen** steht an der Weltkarte jeder Welt um den Flug und im Teil *Flug* des Bereichs Schiff,
+dort, wo „Systemflug beenden“ stand, als Knopf mit langem Druck (`HoldButton`); im Bereich Schiff mit
+der Welt, auf der er landet („Landen auf Kessra“: die am schnellsten erreichbare, 2026-12-07g). Ein Tipp
+landet, wenn das Schiff nah genug ist (binnen 10 Raumrunden Schub der laufenden Länge, siehe Modell); sonst sagt der Tipp, wie viele
+Raumrunden es bräuchte und dass lange drücken trotzdem landet. **Lange drücken landet immer**, auch
+im Raumkampf. Danach ist die Gruppe auf der Welt wie beim Aufsetzen: der Globus der Welt, und wo sie
+einen Landeplatz braucht, fragt die Seite *Landeplatz* danach.
+
+**Schnelle Raumrunde.** Ohne fremdes Schiff dauert eine Raumrunde 10.000 Sekunden statt 1.000; der
+Kopf des Flugs sagt es („Systemflug · Raumrunde 4 · schnell“, darunter „Runde 10.000 s“), und der Zielkreis ist entsprechend
+100-mal so groß, die Karte fährt beim Start so weit heraus, dass er hineinpasst. Taucht ein fremdes
+Schiff auf, ist die Runde wieder 1.000 Sekunden lang und der Kopf sagt nichts mehr dazu.
+
+**Weltkarte im Ziehblatt.** Ohne Unterreiter. Zur gewählten Welt Art und Lage („Mond von Kaskad ·
+8 Radien“ bzw. „Bahn 2 · 105 Mio. km vom Stern“), UWP, Einrichtungen und Temperatur wie bisher, und
+an einer anderen Welt des Systems „Hierher reisen“ mit Weg und Dauer **von heute**; an der Welt, auf
+der Gruppe und Schiff sind, **Starten** (der Systemflug, 2026-12-07d); während des Flugs an
+dessen Welt **Landen** (2026-12-07e). Unterwegs zeigt sie das Ziel
+mit „noch 3 Tage“ und *Weiterreisen* in der Aktionsleiste.
+
 ### Systemflug: Flug, Kampf, Schiff
 
 (Owner, 30. November 2026) Läuft ein Systemflug, zeigt der Bereich Schiff oben einen **Unterreiter** mit
 **Flug**, **Kampf** (nur im Raumkampf) und **Schiff**; unten bleibt die Aktionsleiste des Systemflugs
-(Launch, Anlanden, Entern, Bewegen bzw. End Turn) in allen drei Teilen.
+(Launch bzw. Andocken, **Schub steuern**, **Schnell**, Bewegen bzw. End Turn) in allen drei Teilen.
+
+- **Schub steuern** (Owner, 7. Dezember 2026, 2026-12-07h) ist ein Schalter (`aria-pressed`, darunter
+  „an“ bzw. „aus“) an der Stelle der früheren Platzhalter *Anlanden* und *Entern*; die kommen später
+  ans jeweilige Ziel. **An** (so beginnt jeder Flug) setzt ein Finger im Zielkreis den Schub wie
+  unter *Systemflug* beschrieben. **Aus** gehört der Zielkreis der Karte: Er ist blasser, ein Tipp wählt
+  Welten, ein Zug verschiebt, zwei Finger zoomen; der gesetzte Schub bleibt. So wählt man bequem
+  Welten aus und schaltet zum Steuern wieder ein.
+- **Schnell** (Owner, 7. Dezember 2026, 2026-12-07i) ist ebenso ein Schalter, darunter die Länge der
+  Raumrunde („10.000 s“ bzw. „1.000 s“): an die schnelle Raumrunde ohne Begegnung, aus die normale. Die
+  Wahl wird gespeichert (`SystemFlight.slow`). In einer Begegnung ist er gesperrt, darunter steht
+  „Begegnung“, und der Titel sagt, warum (die Runde ist dann immer 1.000 s).
 
 - **Flug**: Kopf mit Raumrunde und Dauer, die Warnungen (Aufschlag, Landung, Schöpfen), das Schiff mit
   seinen Kennzahlen, „Kein Schub“, Beiboote aussetzen und andocken, Highport, die Weiterreise und
-  „Systemflug beenden“. Die Erklärung zur Zieleingabe steht als **Hinweis mit ✕** am Ende.
+  **Landen** (lange drücken landet immer, 2026-12-07e). Die Erklärung zur Zieleingabe steht als **Hinweis mit ✕** am Ende.
 - **Kampf**: Schiffskarten, Waffen, Schadenskontrolle und der Computer.
   Taucht ein fremdes Schiff auf, springt der Unterreiter auf *Kampf*; endet der Raumkampf, zurück auf
   *Flug*. Der Teil muss auf **halber Höhe** zum Feuern reichen: **kein Kopf** (Owner, 30. November
   2026) – Raumrunde und Phase stehen im Reiter („Kampf · R1 Schub“ bzw. „· R1 Feuer“), Ort und Dauer im
-  Teil *Flug*, ✕ oben links auf der Karte; **eingeklappt** zeigt das Blatt Reiter und Schiffskarten.
+  Teil *Flug*; **eingeklappt** zeigt das Blatt Reiter und Schiffskarten.
   Die Schiffskarten sind schlank – Name, eine
   Zeile Kennzahlen (eigenes Schiff: Tempo und G; Ziel: Absicht, Laser, Raumbänder, „verdeckt“ nur wenn),
   Treffer nur, wenn es welche gibt, und erst auf der Stufe **voll** des Ziehblatts (im Desktop-Modus
@@ -654,16 +812,16 @@ Kauf in [`modell/schiffe.md`](modell/schiffe.md) unter *Erwerb*.
     ausgefallen) und die DMs stehen im Tooltip des Knopfs. Dann der Vorrat und eine Zeile mit dem, was
     fliegt („⚠ 3 Raketen im Anflug auf Kestrel · 1 eigene Rakete unterwegs · Sand hält noch 2 Runden“).
 - **Schiff**: der Bereich Schiff wie sonst (Deckplan, Crew, Computer, Beiboote mit seinen Ansichten), damit
-  man im Flug und im Kampf nicht erst die Raumkarte verlassen muss.
+  man im Flug und im Kampf nichts verlassen muss.
 - **Schiffsbegegnungen** (würfeln auf der Starship Encounter Table, „Von Hand …“) stehen nicht mehr im
   Systemflug, sondern im **Bereich Begegnung**, Teil *Begegnung*, als Abschnitt *Raumbegegnung*, solange
-  ein Systemflug auf der offenen Raumkarte läuft.
+  ein Systemflug läuft.
 
 ### Raumkampf: Raketen und Sand
 
 (2026-11-30, umgebaut am selben Tag) Racks und Sandcaster stehen im Kampfblatt nicht mehr in einem
 eigenen Abschnitt, sondern als **Rakete** und **Sand** in der Knopfgruppe ihres Hardpoints unter
-*Waffen* (siehe *Systemflug*). Raketen gehen auf das Ziel der Zielkarte. Auf der Raumkarte ist eine
+*Waffen* (siehe *Systemflug*). Raketen gehen auf das Ziel der Zielkarte. Auf der Karte ist eine
 Rakete eine kleine Raute mit Namen, eine Sandwolke ein
 zarter gestrichelter Kreis in echter Größe; eigene in Gold, fremde in Rot. Ein Raketentreffer rollt
 auf der Würfelbühne wie ein Laserschuss (ECM, Sand oder der 1W der Treffer) und blitzt im Ziel auf,
@@ -712,7 +870,7 @@ ohne die Zeile zur Werft. Umstecken ist immer frei, auch aus dem Archiv. Ein ang
     der Rest eingeklappt (QoL 2026-11-29).
   - Hat die Welt **keinen** Globus (Asteroidengürtel), gibt es nichts zu wählen: Die Gruppe ist
     einfach auf der Welt, eine Seite oder einen Dialog Landeplatz gibt es dort nicht.
-- **Systemflug**: Der Highport kreist auf der Raumkarte als kleiner Körper auf seiner Bahn. Im Blatt
+- **Systemflug**: Der Highport kreist auf der Systemkarte als kleiner Körper auf seiner Bahn. Im Blatt
   steht der Chip **„Am … andocken“** (wie „… andocken“ bei den Beibooten), gesperrt mit Grund
   darunter („Zu weit weg: 5,6 G bis …“); läuft der Andockflug, „Andockflug zum … ✓“, ein Tipp hebt ihn auf.
 
@@ -736,7 +894,7 @@ läuft. Regel für die Nummer: [`ARCHITECTURE.md`](../ARCHITECTURE.md), *Version
 | Geste | Bedeutung |
 |---|---|
 | **Tippen** | Das Übliche: wählen, auslösen, öffnen |
-| **Lange drücken** | Die zweite Absicht (`HoldButton`, 0,9 s): Der Knopf füllt sich von links, erst wenn er voll ist, löst es aus. Beispiele: 2W6 im Log gleich würfeln statt die Probe zu öffnen (das Tippen öffnet sie hier, statt den langen Druck zu erklären); trotzdem würfeln, obwohl der Test schon gemacht ist; die Erschaffung durchlaufen lassen; nach dem Vorkommen „Welt erschaffen“ bis zum Namen durchwürfeln (der Name ist dann schon vorgeschlagen, 2026-11-30); ohne Begegnung weiter; NSC hier platzieren; eine ganze Garbe löschen; aussetzen statt ausweichen; die Begegnung beenden; Rakete oder Sand im Raumkampf nachladen. Ein kurzes Tippen sagt, dass es einen langen Druck gibt |
+| **Lange drücken** | Die zweite Absicht (`HoldButton`, 0,9 s): Der Knopf füllt sich von links, erst wenn er voll ist, löst es aus. Beispiele: 2W6 im Log gleich würfeln statt die Probe zu öffnen (das Tippen öffnet sie hier, statt den langen Druck zu erklären); trotzdem würfeln, obwohl der Test schon gemacht ist; die Erschaffung durchlaufen lassen; nach dem Vorkommen „Welt erschaffen“ bis zum Namen durchwürfeln (der Name ist dann schon vorgeschlagen, 2026-11-30); ohne Begegnung weiter; NSC hier platzieren; eine ganze Garbe löschen; aussetzen statt ausweichen; die Begegnung beenden; Rakete oder Sand im Raumkampf nachladen; Landen, auch wenn das Schiff zu weit weg ist (2026-12-07e). Ein kurzes Tippen sagt, dass es einen langen Druck gibt |
 | **Wischen** | In der Charakterleiste zum nächsten Charakter; das Ziehblatt eine Stufe weiter |
 | **Ziehen** | Das Ziehblatt; Gegenstände im Gepäck, Personen auf Posten und Programme im Computer (mit dem Finger kurz halten – 250 ms, es vibriert –, dann ziehen; gleich wischen scrollt; solange gezogen wird, scrollt nichts und das Ziehblatt bleibt stehen; mit der Maus gleich ziehen) |
 | **Zwei Finger / Mausrad** | Zoomen auf der Karte |

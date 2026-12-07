@@ -9,7 +9,9 @@ import { hexById, hexIdOfWorld, worldById, type Hex, type World } from './sector
 import { activeShip, craftOf, shipById, shipOf, whereIs, without, type Ship } from './ship';
 import { fundsOf } from './shop';
 import { orbitMillionKm, radiusOf } from './star-system';
-import { dayOf } from './time';
+import type { Vec } from './flight';
+import { positionOf, secondsAtDay } from './orbits';
+import { dayOf, START_DAY } from './time';
 import { travellersOf } from './travel';
 import { parkVehicles } from './trip';
 import { startVoyage } from './voyage';
@@ -36,16 +38,8 @@ function moonKm(hex: Hex, moon: World): number {
   return (moon.orbit ?? 0) * (host ? (radiusOf(host) ?? 0) : 0);
 }
 
-/**
- * `/distance` in km (Owner: Abstand der Bahnen): zwischen zwei Welten um den Stern der Unterschied
- * ihrer Abstände vom Stern, für einen Mond der seiner Welt; zwischen einem Mond und seiner Welt sein
- * Bahnabstand; zwischen zwei Monden derselben Welt der Unterschied ihrer Bahnabstände.
- */
-export function systemDistance(hexes: readonly Hex[], from: string, to: string): number {
-  const hex = hexById(hexes, hexIdOfWorld(from));
-  const a = worldById(hexes, from);
-  const b = worldById(hexes, to);
-  if (!hex || !a || !b || hexIdOfWorld(from) !== hexIdOfWorld(to)) throw new DomainError('Eine Reise im System führt zu einer Welt desselben Systems.');
+/** Die Entfernung nach Bahnabstand (2026-11-20d): Mond und Welt, zwei Monde derselben Welt; sonst der Unterschied der Abstände vom Stern. */
+function orbitGap(hex: Hex, a: World, b: World): number {
   if (a.moonOf !== undefined && a.moonOf === b.id) return moonKm(hex, a);
   if (b.moonOf !== undefined && b.moonOf === a.id) return moonKm(hex, b);
   if (a.moonOf !== undefined && a.moonOf === b.moonOf) return Math.abs(moonKm(hex, a) - moonKm(hex, b));
@@ -53,6 +47,87 @@ export function systemDistance(hexes: readonly Hex[], from: string, to: string):
   const rb = aroundStar(hex, b).orbit;
   if (ra === undefined || rb === undefined) throw new DomainError('Ohne Sternsystem gibt es keine Reise im System.');
   return Math.abs(orbitMillionKm(ra) - orbitMillionKm(rb)) * 1_000_000;
+}
+
+/** Reisen sie miteinander um den Stern? Mond und seine Welt oder zwei Monde derselben Welt: dann gilt der Bahnabstand (2026-12-07c). */
+function sameHost(a: World, b: World): boolean {
+  return a.moonOf === b.id || b.moonOf === a.id || (a.moonOf !== undefined && a.moonOf === b.moonOf);
+}
+
+/** Der Weg einer Reise im System (`/route`, `/distance`, 2026-12-07c): Start- und Zielpunkt in km vom Stern und die Länge. */
+export interface SystemRoute {
+  readonly from: Vec;
+  readonly to: Vec;
+  readonly km: number;
+}
+
+function worldsOf(hexes: readonly Hex[], from: string, to: string): { readonly hex: Hex; readonly a: World; readonly b: World } {
+  const hex = hexById(hexes, hexIdOfWorld(from));
+  const a = worldById(hexes, from);
+  const b = worldById(hexes, to);
+  if (!hex || !a || !b || hexIdOfWorld(from) !== hexIdOfWorld(to)) throw new DomainError('Eine Reise im System führt zu einer Welt desselben Systems.');
+  if (!hex.system) throw new DomainError('Ohne Sternsystem gibt es keine Reise im System.');
+  return { hex, a, b };
+}
+
+/** Der Weg, wenn die Reise `seconds` dauert: vom Ort der Abflugwelt beim Abflug zum Ort der Zielwelt bei der Ankunft. */
+function routeFor(hex: Hex, a: World, b: World, t0: number, seconds: number): SystemRoute {
+  const from = positionOf(hex, a, t0);
+  const to = positionOf(hex, b, t0 + seconds);
+  if (sameHost(a, b) || from === undefined || to === undefined) {
+    // Mond und Welt reisen miteinander; ohne Startwinkel (vor dem Nachwürfeln) gilt der Bahnabstand.
+    const km = orbitGap(hex, a, b);
+    const at = from ?? { x: 0, y: 0 };
+    return { from: at, to: to ?? at, km };
+  }
+  return { from, to, km: Math.hypot(to.x - from.x, to.y - from.y) };
+}
+
+/**
+ * Die Reise im System in der Ebene (2026-12-07c): der gerade Weg vom Ort der Abflugwelt am Anfang des
+ * Abflugtags zum Ort, an dem die Zielwelt bei der Ankunft steht; die Dauer nach den Charts S. 8,
+ * T = 2·√(D/A). Weil Weg und Dauer voneinander abhängen, sucht die App die Dauer, bei der beide
+ * zusammenpassen (ohne Zufall). Zwischen Mond und Welt gilt der Bahnabstand.
+ */
+export function systemRoute(hexes: readonly Hex[], from: string, to: string, day: number, g: number): SystemRoute {
+  const { hex, a, b } = worldsOf(hexes, from, to);
+  const t0 = secondsAtDay(day);
+  const accel = g * 10;
+  let route = routeFor(hex, a, b, t0, 0);
+  if (sameHost(a, b)) return route;
+  for (let i = 0; i < 60; i++) {
+    const seconds = 2 * Math.sqrt((route.km * 1000) / accel);
+    const next = routeFor(hex, a, b, t0, seconds);
+    const settled = Math.abs(next.km - route.km) < 1;
+    route = next;
+    if (settled) break;
+  }
+  return route;
+}
+
+/** `/distance` in km, wenn die Gruppe am Tag `day` mit `g` G abfliegt (2026-12-07c). */
+export function systemDistance(hexes: readonly Hex[], from: string, to: string, day: number, g: number): number {
+  return systemRoute(hexes, from, to, day, g).km;
+}
+
+/** Der Weg einer gespeicherten Reise im System: aus Abflugtag und Dauer (`hours`), also ohne die G von damals. */
+export function journeyRoute(hexes: readonly Hex[], journey: Pick<SystemJourney, 'from' | 'to' | 'day' | 'hours'>): SystemRoute {
+  const { hex, a, b } = worldsOf(hexes, journey.from, journey.to);
+  return routeFor(hex, a, b, secondsAtDay(journey.day ?? START_DAY), journey.hours * 3600);
+}
+
+/**
+ * `Voyage./position` (2026-12-07c): wo die Reise nach `days` Reisetagen steht, in km vom Stern;
+ * beschleunigt bis zur Mitte, dann gebremst. Nach der Ankunft am Zielpunkt.
+ */
+export function journeyPositionAt(route: SystemRoute, hours: number, days: number): Vec {
+  const total = hours * 3600;
+  const tau = Math.min(Math.max(days * 86_400, 0), total);
+  const half = total / 2;
+  // Mit gleichmäßiger Beschleunigung: zurückgelegter Anteil s/D = 2(τ/T)² bis zur Mitte, danach 1 − 2(1 − τ/T)².
+  const f = total <= 0 ? 1 : tau <= half ? 2 * (tau / total) ** 2 : 1 - 2 * (1 - tau / total) ** 2;
+  if (f >= 1) return route.to;
+  return { x: route.from.x + (route.to.x - route.from.x) * f, y: route.from.y + (route.to.y - route.from.y) * f };
 }
 
 /** Die Flugzeit in Stunden, aufgerundet: T = 2·√(D/A), D in m, A in m/s² (1 G = 10 m/s²; Charts S. 8). */
@@ -94,7 +169,7 @@ function hasPort(hexes: readonly Hex[], id: string): boolean {
 export function ticketCost(campaign: Campaign, to: string): number {
   const from = campaign.location?.world;
   if (from === undefined) return 0;
-  return flightHours(systemDistance(campaign.hexes, from, to), TICKET_G) * TICKET_RATE * travellersOf(campaign).length;
+  return flightHours(systemDistance(campaign.hexes, from, to, dayOf(campaign), TICKET_G), TICKET_G) * TICKET_RATE * travellersOf(campaign).length;
 }
 
 /** Kann die Welt Ziel einer Reise im System sein? Welten, kleine Welten, Gürtel und Monde, keine Gasriesen und Ringe. */
@@ -113,7 +188,7 @@ export function systemJourneyBlocker(campaign: Campaign, to: string, mode: Syste
   if (!hexById(campaign.hexes, hexIdOfWorld(to))?.system) return 'Ohne Sternsystem gibt es keine Reise im System.';
   if (campaign.encounters.some((e) => !e.ended)) return 'Während einer laufenden Begegnung reist man nicht.';
   if (campaign.trip) return 'Erst die Fahrt beenden, dann reisen.';
-  if (campaign.flight) return 'Erst den Systemflug beenden, dann reisen.';
+  if (campaign.flight) return 'Erst landen, dann reisen.';
   if (travellersOf(campaign).length === 0) return 'Es gibt keinen lebenden Charakter, der reisen könnte.';
   if (mode === 'ship') return shipOf(campaign) === undefined ? 'Die Gruppe hat kein Schiff.' : shipDepartureBlocker(campaign);
   if (mode === 'craft') return journeyCraft(campaign).some((c) => c.id === craft) ? undefined : 'Mit diesem Beiboot kann die Gruppe von hier nicht reisen.';
@@ -137,8 +212,9 @@ export function travelInSystem(campaign: Campaign, to: string, mode: SystemJourn
   campaign = mode === 'ship' ? parkVehicles(campaign) : leaveShipBehind(parkVehicles(campaign));
   const from = campaign.location!.world;
   const travellers = travellersOf(campaign).map((c) => c.id);
-  const hours = flightHours(systemDistance(campaign.hexes, from, to), journeyG(campaign, mode, craft));
   const today = dayOf(campaign);
+  const g = journeyG(campaign, mode, craft);
+  const hours = flightHours(systemDistance(campaign.hexes, from, to, today, g), g);
   const ship = mode === 'ship' ? shipOf(campaign)! : mode === 'craft' ? shipById(campaign, craft!) : undefined;
   const journey: SystemJourney = { kind: 'systemJourney', at: clock.now(), day: today, from, to, hours, travellers, ...(ship ? { ship: ship.id } : {}), ...(departureRoll ? { departureRoll } : {}) };
   const index = campaign.log.length;

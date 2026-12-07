@@ -157,7 +157,7 @@ test('Begegnung im eigenen Bereich; Kampf: Waffentabelle ohne Begegnung, mit Beg
   // Beenden steht in der Aktionsleiste und geht nur lange gedrückt; ein Tippen sagt das (2026-11-26).
   const end = page.locator('.fight-dock').getByRole('button', { name: 'Beenden' });
   await end.click();
-  await expect(page.locator('.fight-nudge')).toContainText('Lange drücken');
+  await expect(page.locator('.fight-nudge').filter({ hasText: 'Lange drücken' })).toBeVisible();
   const endBox = (await end.boundingBox())!;
   await page.mouse.move(endBox.x + endBox.width / 2, endBox.y + endBox.height / 2);
   await page.mouse.down();

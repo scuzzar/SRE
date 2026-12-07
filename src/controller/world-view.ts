@@ -35,8 +35,6 @@ import {
   gravityOf,
   zonesOf,
   zoneOfOrbit,
-  starName,
-  moonsOf,
   type Zone,
   type Facility,
   type BaseKind,
@@ -252,46 +250,16 @@ export interface WorldView {
   readonly hasMap: boolean;
   /** Die Stellen der Logeinträge, die auf dieser Welt geschahen (Was hier geschah), das Neueste zuletzt. */
   readonly happened: readonly number[];
-  /** Das Sternsystem, sobald es gewürfelt ist. */
-  readonly system: SystemView | undefined;
   /** Eine Nebenwelt (2026-11-20d): Sie lässt sich jederzeit benennen; ihr Raumhafen ist ein Spaceport. */
   readonly subordinate: boolean;
+  /** Art und Lage im System (2026-12-07, statt der Übersicht im Reiter System): „Welt · Bahn 2 · 105 Mio. km vom Stern · bewohnbar“, „Mond von Kaskad · 8 Radien“. */
+  readonly place: string | undefined;
   /** Die Reisezone des Systems (2026-11-27): Amber, Red oder grün (`undefined`). */
   readonly travelZone: 'amber' | 'red' | undefined;
   /** Die dauerhaften NSC auf dieser Welt (2026-11-27), auf der ganzen Welt oder genauer; `where` sagt, wo genau. */
   readonly npcs: readonly { readonly id: string; readonly name: string; readonly role: NpcRole; readonly where: string | undefined }[];
   /** Die offenen Missionen mit einem Ort auf dieser Welt (2026-11-27), je mit den Etiketten ihrer Orte dort. */
   readonly missions: readonly { readonly id: string; readonly title: string; readonly labels: readonly string[] }[];
-}
-
-/** Das Sternsystem in der Übersicht der Weltkarte (2026-11-20b): Sterne und was auf jeder Bahn liegt. */
-export interface SystemView {
-  readonly stars: readonly { readonly name: string; readonly where: string }[];
-  readonly orbits: readonly OrbitView[];
-}
-
-/** Eine Bahn um den Hauptstern: ihre Welt (oder leer, oder ein Begleitstern) mit ihren Monden. */
-export interface OrbitView {
-  readonly orbit: string;
-  readonly distance: string;
-  readonly zone: string;
-  readonly body: SystemBodyView;
-  readonly moons: readonly SystemBodyView[];
-}
-
-/** Ein Körper der Übersicht: Welt, Gasriese, Gürtel, kleine Welt, Ring; oder eine leere Bahn, ein Begleitstern. */
-export interface SystemBodyView {
-  readonly id: string | undefined;
-  readonly label: string;
-  /** Größe, Atmosphäre, Hydrographie, Bevölkerung, wo es sie gibt (z. B. „7885“, „S002“). */
-  readonly code: string | undefined;
-  readonly detail: string | undefined;
-  readonly main: boolean;
-  readonly look: WorldLook | undefined;
-  /** Die Welt hat schon einen Globus (2026-11-20d): ein kleiner Punkt am Namen. */
-  readonly globe: boolean;
-  /** Ein Tipp öffnet ihre Weltkarte (nicht bei Gasriesen, Ringen und leeren Bahnen). */
-  readonly openable: boolean;
 }
 
 function yesNo(value: boolean | undefined): string {
@@ -540,8 +508,8 @@ export function worldView(hexes: readonly Hex[], column: number, row: number, ro
     hasMap: world.map !== undefined,
     happened,
     error,
-    system: systemView(hex),
     subordinate: false,
+    place: placeOf(hex, hex.worlds.find((w) => w.id === hex.main)),
     travelZone: hex.travelZone,
     npcs: [],
     missions: [],
@@ -587,8 +555,8 @@ function subordinateView(hex: Hex, id: string, error: string | undefined, happen
     hasMap: world.map !== undefined,
     happened,
     error,
-    system: systemView(hex),
     subordinate: true,
+    place: placeOf(hex, world),
     travelZone: hex.travelZone,
     npcs: [],
     missions: [],
@@ -614,7 +582,7 @@ function distanceText(orbit: number): string {
  * Das UWP einer Nebenwelt mit ihrem Raumhafen (2026-11-20c), z. B. G552531-8; Systeme von davor nur
  * Größe, Atmosphäre, Hydrographie, Bevölkerung. Gasriesen und Ringe haben keins.
  */
-function codeOf(world: World): string | undefined {
+export function codeOf(world: World): string | undefined {
   if (world.kind === 'giant' || world.kind === 'ring') return undefined;
   const digit = (v: number | undefined) => (v === undefined ? '?' : ehex(v));
   const middle = `${sizeCode(world)}${digit(world.uwp.atmosphere)}${digit(world.uwp.hydrographics)}${digit(world.uwp.population)}`;
@@ -624,6 +592,46 @@ function codeOf(world: World): string | undefined {
 
 const FACILITY_NAMES: Record<Facility, string> = { farming: 'Landwirtschaft', mining: 'Bergbau', colony: 'Kolonie', research: 'Forschungslabor', military: 'Militärbasis' };
 const BASE_NAMES: Record<BaseKind, string> = { naval: 'Marinestützpunkt', scout: 'Scoutbasis' };
+
+/** Eine Bahn um den Hauptstern in Worten (für die Liste *Orte* der Systemkarte): Nummer, Abstand, Zone. */
+export function orbitWords(hex: Hex, orbit: number): { readonly orbit: string; readonly distance: string; readonly zone: string } {
+  const zone = hex.system ? zoneOfOrbit(zonesOf(hex.system.stars[0]!), orbit) : undefined;
+  return { orbit: orbitText(orbit), distance: distanceText(orbit), zone: ZONE_NAMES[zone ?? 'inner'] };
+}
+
+/** Art und Lage einer Welt im System, mit Schwerkraft, Basen und Einrichtungen; ohne System keine. Ohne `orbit` fehlt die Bahn (die Liste *Orte* nennt sie selbst). */
+export function placeOf(hex: Hex, world: World | undefined, orbit = true): string | undefined {
+  const system = hex.system;
+  if (!system || !world || world.orbit === undefined) return undefined;
+  const kind =
+    world.kind === 'giant'
+      ? `Gasriese, ${world.large ? 'groß' : 'klein'}`
+      : world.kind === 'belt'
+        ? world.id === hex.main
+          ? 'Asteroidengürtel'
+          : 'Planetoidengürtel'
+        : world.kind === 'small'
+          ? 'Kleine Welt'
+          : world.kind === 'ring'
+            ? 'Ring'
+            : world.moonOf === undefined
+              ? 'Welt'
+              : 'Mond';
+  const parts = [world.captured ? `${kind}, eingefangen` : kind];
+  if (world.moonOf !== undefined) {
+    const host = hex.worlds.find((w) => w.id === world.moonOf);
+    const hostName = host?.id === hex.main ? mainWorld(hex).name : host?.name;
+    parts[0] = hostName !== undefined ? `${kind} von ${hostName}` : host?.kind === 'giant' ? `${kind} eines ${host.large ? 'großen' : 'kleinen'} Gasriesen` : kind;
+    parts.push(`${num(world.orbit)} Radien`);
+  } else if (orbit) {
+    parts.push(`Bahn ${orbitText(world.orbit)}`, `${distanceText(world.orbit)} vom Stern`, ZONE_NAMES[zoneOfOrbit(zonesOf(system.stars[0]!), world.orbit) ?? 'inner']);
+  }
+  const g = gravityOf(world);
+  if (g > 0) parts.push(`${num(g, 2)} G`);
+  for (const b of world.bases ?? []) parts.push(BASE_NAMES[b]);
+  for (const f of world.facilities ?? []) parts.push(FACILITY_NAMES[f]);
+  return parts.join(' · ');
+}
 
 /** Das Weltsymbol einer Welt des Systems; die Hauptwelt wie auf der Karte, Ringe und Gürtel ohne. */
 export function systemLook(hex: Hex, world: World): WorldLook | undefined {
@@ -635,55 +643,3 @@ export function systemLook(hex: Hex, world: World): WorldLook | undefined {
   return world.kind === 'small' ? { ...look, kind: 'small', size: 1, life: false } : { ...look, life: false };
 }
 
-function bodyView(hex: Hex, world: World): SystemBodyView {
-  const main = world.id === hex.main;
-  const name = main ? mainWorld(hex).name : undefined;
-  const kindLabel =
-    world.kind === 'giant'
-      ? `Gasriese, ${world.large ? 'groß' : 'klein'}`
-      : world.kind === 'belt'
-        ? main
-          ? 'Asteroidengürtel'
-          : 'Planetoidengürtel'
-        : world.kind === 'small'
-          ? 'Kleine Welt'
-          : world.kind === 'ring'
-            ? 'Ring'
-            : world.moonOf === undefined
-              ? 'Welt'
-              : 'Mond';
-  const label = main ? `${name ?? 'Hauptwelt'} (Hauptwelt)` : world.captured ? `${kindLabel}, eingefangen` : kindLabel;
-  const details: string[] = [];
-  if (world.moonOf !== undefined && world.orbit !== undefined) details.push(`${num(world.orbit)} Radien`);
-  if (world.kind === 'giant' && world.radius !== undefined) details.push(`Radius ${num(world.radius)} km`);
-  if (world.kind === 'small' && world.diameter !== undefined) details.push(`${num(world.diameter)} km`);
-  const g = gravityOf(world);
-  if (g > 0) details.push(`${num(g, 2)} G`);
-  for (const b of world.bases ?? []) details.push(BASE_NAMES[b]);
-  for (const f of world.facilities ?? []) details.push(FACILITY_NAMES[f]);
-  const label2 = world.name !== undefined && !main ? `${world.name} (${kindLabel})` : label;
-  return { id: world.id, label: label2, code: main ? undefined : codeOf(world), detail: details.join(' · ') || undefined, main, look: systemLook(hex, world), globe: world.map !== undefined, openable: world.kind !== 'giant' && world.kind !== 'ring' };
-}
-
-/** Die Übersicht des Sternsystems: Sterne, dann jede Bahn um den Hauptstern von innen nach außen. */
-export function systemView(hex: Hex): SystemView | undefined {
-  const system = hex.system;
-  if (!system) return undefined;
-  const zones = zonesOf(system.stars[0]!);
-  const stars = system.stars.map((star, i) => ({
-    name: starName(star),
-    where: i === 0 ? 'Hauptstern' : star.close ? 'nah am Hauptstern' : star.farAu !== undefined ? `fern, ${num(star.farAu)} AU` : `Bahn ${star.orbit}`,
-  }));
-  const zone = (orbit: number) => ZONE_NAMES[zoneOfOrbit(zones, orbit) ?? 'inner'];
-  const rows: { orbit: number; row: OrbitView }[] = [];
-  for (const world of hex.worlds.filter((w) => w.moonOf === undefined && w.orbit !== undefined)) {
-    const orbit = world.orbit!;
-    rows.push({ orbit, row: { orbit: orbitText(orbit), distance: distanceText(orbit), zone: zone(orbit), body: bodyView(hex, world), moons: moonsOf(hex, world).map((m) => bodyView(hex, m)) } });
-  }
-  const empty = (label: string): SystemBodyView => ({ id: undefined, label, code: undefined, detail: undefined, main: false, look: undefined, globe: false, openable: false });
-  for (const orbit of system.emptyOrbits) rows.push({ orbit, row: { orbit: orbitText(orbit), distance: distanceText(orbit), zone: zone(orbit), body: empty('leere Bahn'), moons: [] } });
-  for (const star of system.stars.slice(1)) {
-    if (star.orbit !== undefined) rows.push({ orbit: star.orbit, row: { orbit: orbitText(star.orbit), distance: distanceText(star.orbit), zone: zone(star.orbit), body: empty(`Begleitstern ${starName(star)}`), moons: [] } });
-  }
-  return { stars, orbits: rows.sort((a, b) => a.orbit - b.orbit).map((r) => r.row) };
-}

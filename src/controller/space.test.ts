@@ -43,12 +43,12 @@ describe('Raumkarte und Systemflug', () => {
     expect(view.space?.world.id).toBe(view.location);
     expect(view.space?.flight?.round).toBe(1);
     expect(view.ship?.flying).toBe(true);
-    // Raumkarte zu: „Zum Flug“ holt sie wieder.
-    game.closeSpace();
-    expect(game.snapshot().space).toBeUndefined();
+    // Die Systemkarte zeigt den Flug (2026-12-07d); „Zum Flug“ holt ihn aus jeder Zoomstufe zurück.
+    expect(view.systemMap?.flight).toBe(view.location);
     game.showFlight();
     expect(game.snapshot().space?.flight?.round).toBe(1);
-    game.endFlight();
+    // „Landen“ statt „Systemflug beenden“ (2026-12-07e): auf der Startbahn ist die Welt nah.
+    game.land();
     expect(game.snapshot().ship?.flying).toBe(false);
   });
 
@@ -105,23 +105,75 @@ describe('Raumkarte und Systemflug', () => {
     game.runRound();
     const flight = game.snapshot().space!.flight!;
     expect(flight.round).toBe(2);
-    expect(flight.elapsed).toBe('17 min');
+    // Ohne Begegnung ist die Raumrunde 10.000 s lang (2026-12-07e).
+    expect(flight.elapsed).toBe('2 h 47 min');
+    expect(flight.roundSeconds).toBe(10_000);
     expect(flight.run?.round).toBe(2);
     expect(flight.run?.frames.length).toBe(51);
     expect(flight.units[0]!.thrust).toBeUndefined();
     expect(flight.units[0]!.track).toHaveLength(1);
   });
 
-  it('beendet den Systemflug und schließt die Raumkarte', async () => {
+  it('„Landen“ beendet den Flug auf seiner Welt, zu weit weg nur mit langem Druck (2026-12-07e)', async () => {
     const { game, repository } = await started();
     game.openSpace();
     game.startFlight();
-    game.endFlight();
+    expect(game.snapshot().space!.flight!.land.blocker).toBeUndefined();
+    game.land();
     await game.whenSaved();
-    expect(game.snapshot().space!.flight).toBeUndefined();
     expect(repository.saved!.flight).toBeUndefined();
-    game.closeSpace();
-    expect(game.snapshot().space).toBeUndefined();
+    expect(repository.saved!.location?.world).toBe(game.snapshot().space?.world.id);
+  });
+
+  it('Ein Tipp auf einen anderen Mond öffnet seine Weltkarte mit „Landen“; dort landet die Gruppe (2026-12-07g)', async () => {
+    const { game, repository } = await started();
+    game.openSpace();
+    game.startFlight();
+    const home = game.snapshot().space!.world.id;
+    expect(game.snapshot().space!.flight!.land).toMatchObject({ world: home, blocker: undefined, force: true });
+    const moon = game.snapshot().systemMap!.bodies.find((b) => b.moonOf !== undefined && b.id !== home && b.kind !== 'ring')!;
+    game.showFlightWorld(moon.id);
+    let view = game.snapshot();
+    expect(view.world?.id).toBe(moon.id);
+    expect(view.space!.flight!.card).toBe(moon.id);
+    expect(view.space!.flight!.cardLand).toMatchObject({ world: moon.id, force: true });
+    // Der Gasriese in der Mitte hat eine Karte, aber landen geht dort nicht.
+    const giant = moon.moonOf!;
+    game.showFlightWorld(giant);
+    expect(game.snapshot().space!.flight!.cardLand).toMatchObject({ world: giant, blocker: 'Auf einem Gasriesen landet niemand.', force: false });
+    game.showFlightWorld(moon.id);
+    game.land(true, moon.id);
+    await game.whenSaved();
+    view = game.snapshot();
+    expect(repository.saved!.flight).toBeUndefined();
+    expect(repository.saved!.location?.world).toBe(moon.id);
+    expect(view.notice).toMatch(new RegExp(`ist auf ${moon.name} gelandet`));
+  });
+
+  it('„Schub steuern“ schaltet die Zieleingabe an und aus; aus fällt eine angefangene Vorschau (2026-12-07h)', async () => {
+    const { game } = await started();
+    game.openSpace();
+    game.startFlight();
+    expect(game.snapshot().space!.flight!.steer).toBe(true);
+    game.aimThrust(0, { x: 1, y: 0 });
+    game.toggleSteer();
+    expect(game.snapshot().space!.flight!.steer).toBe(false);
+    expect(game.snapshot().space!.flight!.units[0]!.thrustG).toBe(0);
+    game.toggleSteer();
+    expect(game.snapshot().space!.flight!.steer).toBe(true);
+  });
+
+  it('„Schnell“ schaltet die schnelle Raumrunde um und wird gespeichert (2026-12-07i)', async () => {
+    const { game, repository } = await started();
+    game.openSpace();
+    game.startFlight();
+    expect(game.snapshot().space!.flight).toMatchObject({ fast: true, fastBlocker: undefined, roundSeconds: 10_000 });
+    game.toggleSlow();
+    expect(game.snapshot().space!.flight).toMatchObject({ fast: false, roundSeconds: 1000 });
+    await game.whenSaved();
+    expect(repository.saved!.flight?.slow).toBe(true);
+    game.toggleSlow();
+    expect(game.snapshot().space!.flight).toMatchObject({ fast: true, roundSeconds: 10_000 });
   });
 
   it('beginnt nicht auf einer fremden Welt', async () => {

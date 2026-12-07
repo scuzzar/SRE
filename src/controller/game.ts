@@ -104,6 +104,7 @@ import {
   encounterBlocker,
   manualEncounterBlocker,
   departFromFlight,
+  jumpFromFlight,
   placeFoe,
   endFirePhase,
   fireHardpoint,
@@ -147,8 +148,12 @@ import {
   thrustToward,
   sceneOf,
   originAt,
-  ROUND_SECONDS,
-  endFlight,
+  ROUND_STEPS,
+  roundStepsOf,
+  STEP_SECONDS,
+  landFlight,
+  setSlow,
+  nearestLanding,
   maxGOf,
   normalThrust,
   runRound,
@@ -206,7 +211,7 @@ import {
   setStartDate,
   travel,
   journeyBlocker,
-  shipJourneyBlocker,
+  shipJumpBlocker,
   rollNpcLow,
   travellersOf,
   hasAnimals,
@@ -303,6 +308,7 @@ import {
   voyageDay,
   voyageEntry,
 } from '../model';
+import { liftoffOf } from './liftoff';
 import {
   attackRounds,
   chooseSkill,
@@ -342,6 +348,7 @@ import {
   type CheckStep,
   type ShipEncounterCheck,
 } from '../model/draft';
+import { globeTarget, systemTarget, zoomBlockers } from './system-view';
 import { buildSnapshot, openWorldId, type ControllerState, type LandingPick, type OpenWorld, type Screen, type Snapshot, type SyncView } from './snapshot';
 import { spaceChoices, targetIndex, type OpenSpace } from './space-view';
 import type { JourneyMode } from './time-view';
@@ -365,7 +372,7 @@ const NPC_REPAINT_EVERY = 10;
 /** Der Schlüssel eines Deckplan-Platzes in den Marken: „Entwurf/Platz“. */
 const slotKey = (slot: { readonly design: string; readonly name: string }): string => `${slot.design}/${slot.name}`;
 
-const closedDrafts = { card: undefined, cardFor: undefined, names: undefined, task: undefined, taskPage: false, attack: undefined, wounding: undefined, combatNote: undefined, joining: [], lootOpen: undefined, butchered: undefined, patronNote: undefined, rumorNote: undefined, animalNote: undefined, legalNote: undefined, timeNote: undefined, journey: undefined, systemJourney: undefined, shipCheck: undefined, tripPlan: undefined, tripNote: undefined, encounterRoll: undefined, encounterChoice: undefined, npcJoining: undefined, npcPlacing: undefined, shopFrom: undefined, simTarget: undefined, encounterIntro: false, surpriseShown: false, moraleShown: false, shopError: undefined, shipError: undefined, deckPlans: [], opened: undefined, result: undefined, editor: undefined, missionEditor: undefined, generating: false, generationError: undefined, world: undefined, worldError: undefined, globe: undefined, globeFocus: undefined, space: undefined, selected: undefined, picking: false } as const;
+const closedDrafts = { card: undefined, cardFor: undefined, names: undefined, task: undefined, taskPage: false, attack: undefined, wounding: undefined, combatNote: undefined, joining: [], lootOpen: undefined, butchered: undefined, patronNote: undefined, rumorNote: undefined, animalNote: undefined, legalNote: undefined, timeNote: undefined, journey: undefined, systemJourney: undefined, shipCheck: undefined, tripPlan: undefined, tripNote: undefined, encounterRoll: undefined, encounterChoice: undefined, npcJoining: undefined, npcPlacing: undefined, shopFrom: undefined, simTarget: undefined, encounterIntro: false, surpriseShown: false, moraleShown: false, shopError: undefined, shipError: undefined, deckPlans: [], opened: undefined, result: undefined, editor: undefined, missionEditor: undefined, generating: false, generationError: undefined, world: undefined, worldError: undefined, globe: undefined, globeFocus: undefined, space: undefined, system: undefined, selected: undefined, picking: false } as const;
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -436,6 +443,7 @@ export class GameController {
       storageError: undefined,
       elsewhere: false,
       notice: undefined,
+      liftoff: undefined,
       screen: 'oracle',
       npcAll: false,
       npcRun: undefined,
@@ -484,6 +492,7 @@ export class GameController {
       worldError: undefined,
       globe: undefined,
       space: undefined,
+      system: undefined,
       selected: undefined,
       picking: false,
       tripPlan: undefined,
@@ -1271,11 +1280,12 @@ export class GameController {
       const craft = journeyCraft(this.campaign)[0];
       if (ticket !== undefined && ship !== undefined && craft === undefined) throw new DomainError(ticket);
       const draft = ship === undefined ? { mode: 'ship' as const } : craft !== undefined ? { mode: 'craft' as const, craft: craft.id } : { mode: 'ticket' as const };
-      this.update({ systemJourney: { to, ...draft, error: undefined, done: undefined }, world: undefined, worldError: undefined });
+      // Die Reise im System steht auf der Systemkarte (2026-12-07c): Weg und Schiff sieht man dort.
+      this.update({ systemJourney: { to, ...draft, error: undefined, done: undefined }, world: undefined, worldError: undefined, system: { hex: hexIdOfWorld(to) }, space: undefined, globe: undefined, globeFocus: undefined, selected: undefined });
       return;
     }
     const passageBlocker = journeyBlocker(this.campaign, to);
-    const shipBlocker = shipJourneyBlocker(this.campaign, to);
+    const shipBlocker = shipJumpBlocker(this.campaign, to);
     if (passageBlocker !== undefined && shipBlocker !== undefined) throw new DomainError(passageBlocker);
     // Das eigene Schiff ist vorgewählt, wenn es springen kann (Owner, 29. November 2026); sonst die Passage.
     this.update({ journey: { to, mode: shipBlocker === undefined ? 'ship' : 'passage', npcDie: rollNpcLow(this.deps.random), choice: {}, guesses: {}, error: undefined, done: undefined }, world: undefined, worldError: undefined });
@@ -1311,8 +1321,14 @@ export class GameController {
       const cleanup = { combatNote: undefined, animalNote: undefined, patronNote: undefined, rumorNote: undefined, legalNote: undefined, timeNote: undefined, shopError: undefined };
       if (journey.mode === 'ship') {
         // Erst die Begegnungsprüfung beim Start von der Welt (2026-11-22b); die Reise folgt aus ihr.
-        const blocker = shipJourneyBlocker(this.campaign, journey.to);
+        const blocker = shipJumpBlocker(this.campaign, journey.to);
         if (blocker) throw new DomainError(blocker);
+        // Aus dem Systemflug springt das Schiff ohne Wurf beim Start (2026-12-07f); der Flug endet.
+        if (this.campaign.flight !== undefined) {
+          const after = jumpFromFlight(this.campaign, journey.to, this.deps.random, this.deps.clock);
+          this.change(after, { journey: { ...journey, done: after.log.findLastIndex((e) => e.kind === 'journey'), error: undefined }, space: undefined, ...cleanup });
+          return;
+        }
         this.update({ journey: { ...journey, error: undefined }, shipCheck: openShipCheck(this.campaign.location!.world, { occasion: 'departure', jumpTo: journey.to }), ...cleanup });
         return;
       }
@@ -1423,7 +1439,7 @@ export class GameController {
     }
   }
 
-  /** Die Antwort auf eine Sichtung: „Zur Raumkarte“ (`toMap`) oder „Weiter“. */
+  /** Die Antwort auf eine Sichtung: „Zum Flug“ (`toMap`) oder „Weiter“. */
   answerSighting(toMap: boolean): void {
     const check = this.state.shipCheck;
     if (!check) return;
@@ -3032,6 +3048,8 @@ export class GameController {
 
   /** Schließt die Weltkarte; eine Welt in Erschaffung bleibt gespeichert. */
   closeWorld(): void {
+    // Über dem Flug schließt ✕ nur die Weltkarte; der Flug steht wieder im Blatt (2026-12-07e).
+    if (this.state.space?.card) return this.update({ space: without(this.state.space, 'card') });
     this.update({ world: undefined, worldError: undefined, globe: undefined, globeFocus: undefined, npcPlacing: undefined });
   }
 
@@ -3043,7 +3061,7 @@ export class GameController {
     const at = this.state.world;
     if (!at) throw new DomainError('Es ist keine Weltkarte offen.');
     if (!worldById(this.campaign.hexes, openWorldId(at))?.map) return this.update({ worldError: 'Diese Welt hat noch keinen Globus; erst „Globus erzeugen“.' });
-    this.update({ globe: { picked: undefined }, worldError: undefined });
+    this.update({ globe: { picked: undefined }, worldError: undefined, system: undefined, space: undefined });
   }
 
   /**
@@ -3057,7 +3075,7 @@ export class GameController {
       return { hexes: withSurfaceMapOf(hexes, id, this.deps.random, cityNamesTaken(hexes)), world: at };
     });
     // Der Globus geht auf, die Weltkarte bleibt unten im Blatt stehen (Owner, 21. November 2026).
-    if (!this.state.worldError) this.update({ globe: { picked: undefined, card: true } });
+    if (!this.state.worldError) this.update({ globe: { picked: undefined, card: true }, system: undefined, space: undefined });
   }
 
   /** Öffnet die Weltkarte einer fertigen Welt (z. B. des Aufenthaltsorts aus der Kopfzeile) und, hat sie schon einen, ihren Globus. */
@@ -3067,7 +3085,7 @@ export class GameController {
     const chosen = id ?? this.partyWorldIn(column, row);
     const sub = chosen !== undefined && chosen !== hex.main ? chosen : undefined;
     this.update({ world: { column, row, rolls: [], ...(sub ? { id: sub } : {}) }, worldError: undefined, selected: undefined, globe: undefined, globeFocus: undefined });
-    if (worldById(this.campaign.hexes, sub ?? hex.main!)?.map) this.update({ globe: { picked: undefined } });
+    if (worldById(this.campaign.hexes, sub ?? hex.main!)?.map) this.update({ globe: { picked: undefined }, system: undefined, space: undefined });
   }
 
   /** Die Nebenwelt dieses Feldes, auf der die Gruppe ist; die Hauptwelt oder ein anderes System heißt: keine. */
@@ -3099,7 +3117,11 @@ export class GameController {
 
   // --- Raumkarte und Systemflug (siehe modell/raum.md, *Systemflug*) -----------------------------
 
-  /** Öffnet die Raumkarte der offenen Welt (Knopf „Raum“ an der Weltkarte und am Globus). */
+  /**
+   * Richtet den Systemflug an der Welt der offenen Weltkarte ein (`space`: die Welt, an der er läuft, Ziel und
+   * Wiedergabe) und öffnet ihre Systemkarte und den Bereich Schiff, wo seine Bedienung steht. Eine eigene
+   * Raumkarte gibt es seit 2026-12-07d nicht mehr: Die Systemkarte zeigt den Flug („Starten“, „Zum Flug“).
+   */
   openSpace(world?: string): void {
     const at = this.state.world;
     if (!at) throw new DomainError('Es ist keine Welt offen.');
@@ -3109,7 +3131,7 @@ export class GameController {
     const id = world ?? openWorldId(at);
     if (!spaceChoices(hex, openWorldId(at)).some((c) => c.id === id)) throw new DomainError('Um einen Ring gibt es keine Raumkarte.');
     // Die Bedienung des Systemflugs steht im Bereich Schiff (Owner, 21. November 2026).
-    this.update({ space: { world: id }, globe: this.state.globe && { picked: undefined }, screen: 'ship', shipError: undefined });
+    this.update({ space: { world: id }, system: { hex: hexId(at.column, at.row) }, globe: undefined, globeFocus: undefined, screen: 'ship', shipError: undefined });
   }
 
   /** „Starten“ im Bereich Schiff: Raumkarte um die Welt des Schiffs und gleich der Systemflug (Owner, 21. November 2026). */
@@ -3124,23 +3146,82 @@ export class GameController {
     this.startFlight();
   }
 
+  /** Ein Tipp auf die Welt des Flugs in der Systemkarte: ihre Weltkarte mit „Landen“ über dem Flug (2026-12-07e). */
+  showFlightWorld(world: string = this.state.space?.world ?? ''): void {
+    const space = this.state.space;
+    if (space === undefined || this.campaign.flight?.world !== space.world || !worldById(this.campaign.hexes, world)) return;
+    // Jede Welt öffnet im Flug ihre Weltkarte über dem Flug; an den Welten der Szene mit „Landen“ (2026-12-07g).
+    if (!this.state.world || openWorldId(this.state.world) !== world) this.openWorld(world);
+    this.update({ space: { ...space, card: world } });
+  }
+
   /** „Zum Flug“ im Bereich Schiff: die Raumkarte des laufenden Systemflugs. */
   showFlight(): void {
     const world = this.campaign.flight?.world;
     if (world !== undefined) this.openSpaceAround(world);
   }
 
-  /** Öffnet die Welt (mit Globus, falls es ihn gibt) und darüber ihre Raumkarte. */
+  /** Öffnet die Systemkarte, die Weltkarte der Welt im Blatt und ihre Raumkarte (2026-12-07b). */
   private openSpaceAround(world: string): void {
     const hex = hexById(this.campaign.hexes, hexIdOfWorld(world));
     if (!hex) return;
-    if (!this.state.world || openWorldId(this.state.world) !== world) this.openGlobeAt(hex.column, hex.row, world);
+    this.update({ system: { hex: hexId(hex.column, hex.row) }, globe: undefined, globeFocus: undefined });
+    if (!this.state.world || openWorldId(this.state.world) !== world) this.openWorld(world);
     this.openSpace(world);
   }
 
-  /** Schließt die Raumkarte; Weltkarte bzw. Globus darunter bleiben, wie sie waren. Ein Systemflug läuft weiter. */
-  closeSpace(): void {
-    this.update({ space: undefined });
+  // --- Zoomstufen (2026-12-07, GUI-Handbuch *Zoomstufen und Systemkarte*) ------------------------
+
+  /** Knopf „Sektor“: der Subsektor; die Weltkarte bleibt im Blatt. Während eines Systemflugs gesperrt. */
+  showSector(): void {
+    const blocker = zoomBlockers(this.campaign, this.state).sector;
+    if (blocker) return this.update({ notice: this.zoomNotice(blocker) });
+    this.update({ system: undefined, space: undefined, globe: undefined, globeFocus: undefined, landingPick: undefined });
+  }
+
+  /** Die Meldung zu einem gesperrten Knopf der Zoomstufen; im Systemflug mit dem Weg zum Landen (2026-12-07e). */
+  private zoomNotice(blocker: string): string {
+    const flight = this.campaign.flight;
+    if (!flight) return blocker;
+    return `${blocker}: ${shipById(this.campaign, flight.party).name} fliegt noch um ${worldOf(this.campaign.hexes, flight.world).name}. „Landen“ steht im Bereich Schiff unter Flug.`;
+  }
+
+  /** Knopf „System“: die Systemkarte des gewählten Systems, sonst der Gruppe; während eines Systemflugs die des Flugs. */
+  showSystem(): void {
+    // Im Systemflug bleibt der Flug in der Karte (2026-12-07e); „System“ führt zu ihm zurück, statt ihn auszublenden.
+    if (this.campaign.flight) return this.showFlight();
+    const blocker = zoomBlockers(this.campaign, this.state).system;
+    const target = systemTarget(this.campaign, this.state);
+    if (blocker || target === undefined) return this.update({ notice: blocker });
+    // Aus dem Subsektor mit gewähltem System: dessen Hauptwelt kommt ins Blatt, damit man sieht, was gewählt ist.
+    const selected = this.state.selected;
+    const hex = hexById(this.campaign.hexes, target);
+    const card = !this.state.world && selected && hex && hexId(selected.column, selected.row) === target && hex.main !== undefined;
+    const keep = this.state.world && hexIdOfWorld(openWorldId(this.state.world)) === target;
+    this.update({
+      system: { hex: target },
+      space: undefined,
+      globe: undefined,
+      globeFocus: undefined,
+      selected: undefined,
+      landingPick: undefined,
+      ...(keep ? {} : card && hex ? { world: { column: hex.column, row: hex.row, rolls: [] }, worldError: undefined } : { world: undefined, worldError: undefined }),
+    });
+  }
+
+  /** Knopf „Globus“: der Globus der gewählten Welt, sonst der der Gruppe. Gibt es ihn noch nicht, steht ihre Weltkarte mit „Globus erzeugen“ im Blatt. */
+  showGlobe(): void {
+    const blocker = zoomBlockers(this.campaign, this.state).globe;
+    const id = globeTarget(this.campaign, this.state);
+    if (blocker || id === undefined) return this.update({ notice: blocker === undefined ? undefined : this.zoomNotice(blocker) });
+    const hex = hexById(this.campaign.hexes, hexIdOfWorld(id));
+    if (!hex) return;
+    if (!worldById(this.campaign.hexes, id)?.map) {
+      if (!this.state.world || openWorldId(this.state.world) !== id) this.openWorld(id);
+      return this.update({ worldError: 'Diese Welt hat noch keinen Globus; erst „Globus erzeugen“.' });
+    }
+    this.update({ system: undefined, space: undefined });
+    this.openGlobeAt(hex.column, hex.row, id);
   }
 
   /** Beginnt den Systemflug auf der offenen Raumkarte. */
@@ -3174,8 +3255,33 @@ export class GameController {
     const space = this.openSpaceState();
     const scene = sceneOf(this.campaign.hexes, flight.world);
     const t = flightTime(this.campaign, flight);
-    const origin = originAt(scene, space.world, t + ROUND_SECONDS).position;
-    this.aimThrust(unit, thrustToward(scene, state, { x: point.x + origin.x, y: point.y + origin.y }, t, maxGOf(this.campaign, state)));
+    const steps = roundStepsOf(flight);
+    const origin = originAt(scene, space.world, t + steps * STEP_SECONDS).position;
+    this.aimThrust(unit, thrustToward(scene, state, { x: point.x + origin.x, y: point.y + origin.y }, t, maxGOf(this.campaign, state), steps));
+  }
+
+  /** Schließt die Startbühne (2026-12-07j): am Ende der Animation, beim Tippen oder mit reduzierter Bewegung sofort. */
+  closeLiftoff(): void {
+    if (this.state.liftoff) this.update({ liftoff: undefined });
+  }
+
+  /** Schalter „Schnell“ (2026-12-07i): ohne Begegnung die schnelle Raumrunde (10.000 s) an oder aus. */
+  toggleSlow(): void {
+    const space = this.openSpaceState();
+    const flight = activeFlight(this.campaign);
+    this.change(setSlow(this.campaign, !flight.slow), { space: without(space, 'aim') });
+  }
+
+  /** Schalter „Schub steuern“ (2026-12-07h): an, setzt ein Finger im Zielkreis den Schub; aus, gehört er der Karte. */
+  toggleSteer(): void {
+    const space = this.openSpaceState();
+    this.update({ space: space.steerOff ? without(space, 'steerOff') : { ...without(space, 'aim'), steerOff: true } });
+  }
+
+  /** Verwirft die Vorschau eines Fingers im Zielkreis, ohne den Schub zu ändern (ein Tipp auf eine Welt, 2026-12-07g). */
+  cancelAim(): void {
+    const space = this.state.space;
+    if (space?.aim !== undefined) this.update({ space: without(space, 'aim') });
   }
 
   /** Setzt den Schubvektor einer Einheit für diese Raumrunde (beim Loslassen; `undefined`: kein Schub). */
@@ -3191,6 +3297,8 @@ export class GameController {
   runRound(): void {
     const space = this.openSpaceState();
     const t = flightTime(this.campaign, activeFlight(this.campaign));
+    // Die schnelle Raumrunde (2026-12-07e) liefert ihre Bilder in zehnmal so großem Abstand.
+    const every = (2 * roundStepsOf(activeFlight(this.campaign))) / ROUND_STEPS;
     const ship = shipById(this.campaign, activeFlight(this.campaign).party).name;
     const before = this.campaign.log.length;
     const run = runRound(this.campaign, this.deps.clock, this.deps.random);
@@ -3205,7 +3313,7 @@ export class GameController {
     // Angekommen (2026-11-23c): Der Andockflug ist zu Ende, das Small Craft ist an Bord.
     const home = run.docked === undefined ? {} : { notice: run.highport !== undefined ? `${run.docked} hat am ${run.highport} angedockt.` : `${run.docked} ist heimgeflogen und hat an ${shipById(run.campaign, activeFlight(run.campaign).party).name} angedockt.` };
     const skimmed = run.skimmed ? { notice: `${ship} hat Treibstoff geschöpft und steht wieder auf der Umlaufbahn.` } : {};
-    this.change(run.campaign, { space: { world: space.world, run: { round: activeFlight(run.campaign).round, t, every: 2, frames: run.frames } }, ...skimmed, ...home, ...volley });
+    this.change(run.campaign, { space: { world: space.world, run: { round: activeFlight(run.campaign).round, t, every, frames: run.frames } }, ...skimmed, ...home, ...volley });
   }
 
   /** Setzt ein Beiboot der Einheit der Gruppe aus; die Gruppe steigt um (2026-11-21b). */
@@ -3252,10 +3360,17 @@ export class GameController {
     this.change(cancelDock(this.campaign, id), { space: without(space, 'aim'), notice: `${shipById(this.campaign, id).name} fliegt wieder selbst.` });
   }
 
-  /** Beendet den Systemflug; die Raumkarte bleibt offen. */
-  endFlight(): void {
-    const space = this.openSpaceState();
-    this.change(endFlight(this.campaign, this.deps.clock), { space: { world: space.world } });
+  /**
+   * „Landen“ (2026-12-07e, ersetzt „Systemflug beenden“): Die Einheit der Gruppe setzt auf der Welt des
+   * Systemflugs auf, wie beim langsamen Aufsetzen. `force` (lange drücken) landet auch zu weit weg.
+   */
+  land(force = false, world: string = nearestLanding(this.campaign)): void {
+    this.openSpaceState();
+    const flight = activeFlight(this.campaign);
+    const ship = shipById(this.campaign, flight.party).name;
+    const landed = landFlight(this.campaign, this.deps.clock, force, world);
+    if (!this.state.world || openWorldId(this.state.world) !== world) this.openWorld(world);
+    this.change({ ...landed, hexes: readyForParty(landed.hexes, world, this.deps.random) }, { space: { world }, notice: `${ship} ist auf ${worldOf(landed.hexes, world).name} gelandet. Die Gruppe ist jetzt dort.` });
   }
 
   /** „Schiffsbegegnung würfeln“ im Systemflug: öffnet den Dialog der Begegnungsprüfung (2026-11-22b). */
@@ -3415,7 +3530,7 @@ export class GameController {
     const hex = hexById(this.campaign.hexes, hexIdOfWorld(at));
     if (!hex) return;
     // Nach einer Landung aus dem Systemflug geht die Raumkarte zu; die Animation spielt auf dem Globus.
-    if (this.state.space) this.update({ space: undefined });
+    if (this.state.space || this.state.system) this.update({ space: undefined, system: undefined });
     const open = this.state.world !== undefined && this.state.globe !== undefined && openWorldId(this.state.world) === at;
     if (!open) this.openGlobeAt(hex.column, hex.row, at);
     if (!this.state.globe) return;
@@ -3803,6 +3918,9 @@ export class GameController {
     if (arrived !== undefined && arrived !== this.state.campaign?.location?.world) campaign = { ...campaign, hexes: readyForParty(campaign.hexes, arrived, this.deps.random) };
     // Jede Änderung am gespeicherten Stand setzt die Änderungszeit; daran merkt der Abgleich, dass hier etwas neu ist.
     campaign = touched(stampPlaces(this.state.campaign?.log, stampDays(this.state.campaign?.log, campaign)), this.deps.clock);
+    // Verlässt die Gruppe den Planeten, zeigt die Startbühne den Abflug (2026-12-07j).
+    const lift = liftoffOf(this.state.campaign, campaign);
+    if (lift) rest = { ...rest, liftoff: { ...lift, id: (this.state.liftoff?.id ?? 0) + 1 } };
     const campaigns = this.state.campaigns.map((c) => (c.id === campaign.id ? campaign : c));
     this.update({ ...rest, ...this.landingGlobe(campaign, this.state.campaign), campaigns, campaign });
     this.persist(() => this.deps.repository.save(campaign), true);
@@ -3842,7 +3960,10 @@ export class GameController {
   }
 
   /** Läuft eine Fahrt, öffnet die Kampagne im Bereich Begegnung, wo es weitergeht. */
-  private landing(campaign: Campaign): Pick<ControllerState, 'screen'> | Record<string, never> {
+  private landing(campaign: Campaign): Partial<ControllerState> {
+    // Läuft ein Systemflug, öffnet die Kampagne bei ihm (2026-12-07e): Systemkarte an seiner Welt, Bereich
+    // Schiff mit „Landen“. Sonst läge er unsichtbar im Hintergrund, und Sektor und Globus wären gesperrt.
+    if (campaign.flight) return { screen: 'ship', system: { hex: hexIdOfWorld(campaign.flight.world) }, space: { world: campaign.flight.world }, globe: undefined };
     return campaign.trip ? { screen: 'encounter' } : {};
   }
 
@@ -3890,6 +4011,8 @@ export class GameController {
   }
 
   private update(patch: Partial<ControllerState>): void {
+    // Geht der Globus auf, ist er die Zoomstufe (2026-12-07): Systemkarte und Raumkarte darüber gehen zu.
+    if (patch.globe !== undefined && this.state.globe === undefined && !('system' in patch)) patch = { ...patch, system: undefined, ...('space' in patch ? {} : { space: undefined }) };
     this.state = { ...this.state, ...patch };
     this.current = buildSnapshot(this.state);
     this.syncDeckPlans();

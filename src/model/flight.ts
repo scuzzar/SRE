@@ -105,6 +105,16 @@ export interface SystemFlight {
   /** Die laufende Raumrunde, ab 1. */
   readonly round: number;
   /**
+   * Sekunden seit dem Start (2026-12-07e, vorher aus der Raumrunde abgeleitet): Jede Bewegung zählt die
+   * Länge ihrer Raumrunde dazu (`roundSecondsOf`), das Schöpfen seine Raumrunden zu 1.000 s.
+   */
+  readonly elapsed: number;
+  /**
+   * Die schnelle Raumrunde ist abgeschaltet (2026-12-07i): auch ohne Begegnung dauert jede Raumrunde
+   * 1.000 s. Fehlt es, gilt ohne Begegnung die schnelle zu 10.000 s.
+   */
+  readonly slow?: boolean;
+  /**
    * Phase der laufenden Raumrunde (2026-11-23, Raumkampf-Interface): `thrust` = Schub wählen,
    * `fire` = feuern. Im Raumkampf rückt die Raumrunde erst nach dem Feuer weiter; fehlt sie,
    * steht das Blatt in der Schubphase (alte Speicherstände).
@@ -138,6 +148,8 @@ export interface Departure {
 
 /** Eine Raumrunde in Sekunden (SR 39). */
 export const ROUND_SECONDS = 1000;
+/** Die schnelle Raumrunde ohne Begegnung in Sekunden (2026-12-07e, Owner: zehnmal schneller). */
+export const FAST_ROUND_SECONDS = 10_000;
 /** Rechenschritt der Simulation in Sekunden; fest, damit jedes Gerät dieselbe Bahn rechnet. */
 export const STEP_SECONDS = 10;
 /** Schritte je Raumrunde. */
@@ -301,12 +313,47 @@ export function streamlinedOf(campaign: Campaign, unit: SpaceUnit): boolean {
 }
 
 /**
- * `/elapsed`: Sekunden seit Beginn des Systemflugs. In der Feuerphase (2026-11-23) ist die Bewegung
- * der Raumrunde schon gelaufen, die Raumrunde aber noch nicht weitergerückt – die Sekunde zählt die
- * Feuerphase dazu, damit Ort und Schwerkraft für alle nach dem Feuer rechnen.
+ * `elapsed`: Sekunden seit dem Start des Systemflugs (gespeichert seit 2026-12-07e). In der Feuerphase
+ * (2026-11-23) ist die Bewegung der Raumrunde schon gelaufen und gezählt, die Raumrunde aber noch nicht
+ * weitergerückt – so rechnen Ort und Schwerkraft für alle nach dem Feuer.
  */
 export function elapsedOf(flight: SystemFlight): number {
-  return (flight.round - 1) * ROUND_SECONDS + (phaseOf(flight) === 'fire' ? ROUND_SECONDS : 0);
+  return flight.elapsed;
+}
+
+/** Die alte Dauer aus der Raumrunde, für Spielstände von vor 2026-12-07e: alle Raumrunden zu 1.000 s. */
+export function legacyElapsed(round: number, phase: BattlePhase | undefined): number {
+  return (round - 1) * ROUND_SECONDS + (phase === 'fire' ? ROUND_SECONDS : 0);
+}
+
+/**
+ * Wie lang die laufende Raumrunde ist (2026-12-07e): Fliegen nur eigene Schiffe und Small Craft (kein
+ * fremdes Schiff, keine Rakete, kein Sand: keine Begegnung), 10.000 Sekunden, sonst 1.000 (SR 39).
+ * Mit `slow` (2026-12-07i) immer 1.000.
+ */
+export function roundSecondsOf(flight: Pick<SystemFlight, 'units' | 'slow'>): number {
+  return !flight.slow && quietFlight(flight) ? FAST_ROUND_SECONDS : ROUND_SECONDS;
+}
+
+/** Keine Begegnung im Flug: nur eigene Schiffe und Small Craft, kein fremdes Schiff, keine Rakete, kein Sand. */
+export function quietFlight(flight: Pick<SystemFlight, 'units'>): boolean {
+  return flight.units.every((u) => u.ship !== undefined && isVessel(u));
+}
+
+/** Schaltet die schnelle Raumrunde ab (`slow`) oder wieder an (2026-12-07i); in einer Begegnung gilt ohnehin 1.000 s. */
+export function setSlow(campaign: Campaign, slow: boolean): Campaign {
+  const flight = activeFlight(campaign);
+  return { ...campaign, flight: slow ? { ...flight, slow: true } : without(flight, 'slow') };
+}
+
+/** Rechenschritte der laufenden Raumrunde. */
+export function roundStepsOf(flight: Pick<SystemFlight, 'units' | 'slow'>): number {
+  return roundSecondsOf(flight) / STEP_SECONDS;
+}
+
+/** Wie weit 1 G den Endpunkt einer Raumrunde von `seconds` Sekunden verschiebt, in km: ½ · 10 m/s² · t². */
+export function reachPerG(seconds: number): number {
+  return 0.5 * G_KMS2 * seconds * seconds;
 }
 
 const add = (a: Vec, b: Vec): Vec => ({ x: a.x + b.x, y: a.y + b.y });
@@ -461,11 +508,11 @@ export function propagate(scene: Scene, start: State, thrust: Vec | undefined, s
 }
 
 /** Wie weit 1 G den Endpunkt einer Raumrunde verschiebt, in km: ½ · 10 m/s² · (1.000 s)² = 5.000 km. */
-export const REACH_PER_G = 0.5 * G_KMS2 * ROUND_SECONDS * ROUND_SECONDS;
+export const REACH_PER_G = reachPerG(ROUND_SECONDS);
 
 /** Wo die Einheit am Ende dieser Raumrunde ohne Schub stünde (der Punkt „ohne Schub“ der Zieleingabe, 2026-11-22). */
-export function coastOf(scene: Scene, state: State, t: number): Vec {
-  return propagate(scene, state, undefined, ROUND_STEPS, ROUND_STEPS, t, undefined, false).at(-1)!.position;
+export function coastOf(scene: Scene, state: State, t: number, steps = ROUND_STEPS): Vec {
+  return propagate(scene, state, undefined, steps, steps, t, undefined, false).at(-1)!.position;
 }
 
 /**
@@ -474,13 +521,22 @@ export function coastOf(scene: Scene, state: State, t: number): Vec {
  * zieht, dort steht das Schiff nach der Runde). Gerechnet mit der echten Schwerkraft, in drei Schritten
  * angenähert; höchstens `maxG` (reicht er nicht, voller Schub in diese Richtung).
  */
-export function thrustToward(scene: Scene, state: State, target: Vec, t: number, maxG: number): Vec | undefined {
+export function thrustToward(scene: Scene, state: State, target: Vec, t: number, maxG: number, steps = ROUND_STEPS): Vec | undefined {
   let thrust: Vec = { x: 0, y: 0 };
-  for (let k = 0; k < 3; k++) {
-    const end = propagate(scene, state, thrust, ROUND_STEPS, ROUND_STEPS, t, undefined, false).at(-1)!.position;
-    thrust = add(thrust, scale(sub(target, end), 1 / REACH_PER_G));
+  const perG = reachPerG(steps * STEP_SECONDS);
+  // Drei Schritte genügen in der Runde zu 1.000 s; in der langen Runde (2026-12-07e) biegt die Schwerkraft
+  // die Bahn stärker, dort wird nachgebessert, bis der Endpunkt auf 1 km stimmt (höchstens 40 Schritte;
+  // reicht der Schub nicht, genügt die Richtung).
+  const tries = steps > ROUND_STEPS ? 40 : 3;
+  for (let k = 0; k < tries; k++) {
+    const end = propagate(scene, state, thrust, steps, steps, t, undefined, false).at(-1)!.position;
+    if (k >= 3 && lengthOf(sub(target, end)) < 1) break;
+    thrust = add(thrust, scale(sub(target, end), 1 / perG));
     const g = lengthOf(thrust);
-    if (g > maxG) thrust = scale(thrust, maxG / g);
+    if (g > maxG) {
+      thrust = scale(thrust, maxG / g);
+      if (k >= 3) break;
+    }
   }
   return lengthOf(thrust) < EPS ? undefined : thrust;
 }
@@ -531,7 +587,7 @@ export function startFlight(campaign: Campaign, world: string, clock: Clock): Ca
   vesselsOf(campaign)
     .filter((v) => v.inOrbit && v.place?.world === world)
     .forEach((v, i) => units.push({ ship: v.id, ...startOrbit(campaign.hexes, world, t, 3 + i / 2), crashed: false, track: [] }));
-  return { ...campaign, flight: { world, startedAt: clock.now(), round: 1, party: vessel.id, units } };
+  return { ...campaign, flight: { world, startedAt: clock.now(), round: 1, elapsed: 0, party: vessel.id, units } };
 }
 
 /** Warum an `world` kein Systemflug beginnen kann; `undefined`, wenn er kann. */
@@ -595,18 +651,20 @@ export function startArrivalFlight(campaign: Campaign, world: string, angle: num
   const ship = shipOf(campaign);
   if (ship === undefined) throw new DomainError('Die Gruppe hat kein Schiff.');
   const unit: SpaceUnit = { ship: ship.id, ...arrivalPoint(campaign.hexes, world, dayStart(campaign.day), angle), crashed: false, track: [] };
-  return { ...campaign, flight: { world, startedAt: clock.now(), round: 1, party: ship.id, units: [unit] } };
+  return { ...campaign, flight: { world, startedAt: clock.now(), round: 1, elapsed: 0, party: ship.id, units: [unit] } };
 }
 
-/** DM auf den Fehlsprung nahe an einem Körper der Raumkarte (SR 28, 2026-11-22b): innerhalb 10 Durchmesser +15, innerhalb 100 +5; der höchste zählt. */
-export function jumpLimitDm(scene: Scene, p: Vec, t: number): number {
-  let dm = 0;
-  for (const { body, at } of bodiesAt(scene, t)) {
-    const diameters = lengthOf(sub(p, at)) / (2 * body.radius);
-    if (diameters < 10) dm = Math.max(dm, 15);
-    else if (diameters < 100) dm = Math.max(dm, 5);
-  }
-  return dm;
+/** Die Einflusssphäre eines Körpers reicht bis 100 Durchmesser (SR 28, Owner 2026-12-07f). */
+export const SPHERE_DIAMETERS = 100;
+
+/**
+ * Wie viele km die Einheit bei `p` noch fliegen muss, bis sie außerhalb der Einflusssphäre jedes
+ * Körpers der Raumkarte ist (2026-12-07f): der größte Rest bis 100 Durchmesser; 0, wenn sie draußen ist.
+ */
+export function sphereLeft(scene: Scene, p: Vec, t: number): number {
+  let left = 0;
+  for (const { body, at } of bodiesAt(scene, t)) left = Math.max(left, SPHERE_DIAMETERS * 2 * body.radius - lengthOf(sub(p, at)));
+  return left;
 }
 
 /** Setzt den Schubvektor einer Einheit für die laufende Raumrunde (undefined: kein Schub). */
@@ -652,8 +710,11 @@ export function runRound(campaign: Campaign, clock: Clock, random?: Random, ever
   // Fremde Schiffe wählen ihren Schub nach ihrer Absicht (2026-11-21h); nur die Einheit der Gruppe landet,
   // mit der Landeautomatik, und schöpft am Gasriesen (2026-11-21b, 2026-11-21f).
   const thrusts = flight.units.map((u, i) => (u.ship === undefined ? planFoe(campaign, scene, i, t) : u.thrust));
+  // Ohne Begegnung ist die Raumrunde zehnmal so lang (2026-12-07e).
+  const seconds = roundSecondsOf(flight);
+  const steps = seconds / STEP_SECONDS;
   const runOf = (u: SpaceUnit, thrust: Vec | undefined): readonly State[] =>
-    u.ship === flight.party ? propagate(scene, u, u.thrust, ROUND_STEPS, ROUND_STEPS, t, maxGOf(campaign, u), true, streamlinedOf(campaign, u)) : propagate(scene, u, thrust, ROUND_STEPS, ROUND_STEPS, t, undefined, false);
+    u.ship === flight.party ? propagate(scene, u, u.thrust, steps, steps, t, maxGOf(campaign, u), true, streamlinedOf(campaign, u)) : propagate(scene, u, thrust, steps, steps, t, undefined, false);
   let runs = flight.units.map((u, i) => runOf(u, thrusts[i]));
   // Andockflug (2026-11-23c): Eine Einheit mit `docking` steuert den Ort an, an dem ihr Mutterschiff
   // nach dieser Bewegung steht, und dockt dort an; ihr eigener Schubpunkt ist ihr dabei gleich.
@@ -663,18 +724,18 @@ export function runRound(campaign: Campaign, clock: Clock, random?: Random, ever
   });
   // Andockflug zum Highport (2026-11-28b): Ziel ist der Ort der Station nach dieser Bewegung.
   const station = stationOf(campaign);
-  const stationEnd = station === undefined ? undefined : stationAt(station, t + ROUND_SECONDS).position;
+  const stationEnd = station === undefined ? undefined : stationAt(station, t + seconds).position;
   const toStation = stationEnd === undefined ? [] : flight.units.flatMap((u, i) => (u.docking === true && u.dockAt !== undefined ? [i] : []));
   for (const index of toStation) {
     const unit = flight.units[index]!;
     const maxG = maxGOf(campaign, unit);
-    runs = runs.map((r, k) => (k === index ? propagate(scene, unit, thrustToward(scene, unit, stationEnd!, t, maxG), ROUND_STEPS, ROUND_STEPS, t, maxG, unit.ship === flight.party, streamlinedOf(campaign, unit)) : r));
+    runs = runs.map((r, k) => (k === index ? propagate(scene, unit, thrustToward(scene, unit, stationEnd!, t, maxG, steps), steps, steps, t, maxG, unit.ship === flight.party, streamlinedOf(campaign, unit)) : r));
   }
   for (const home of homes) {
     const unit = flight.units[home.index]!;
     const target = runs[home.mother]!.at(-1)!.position;
     const maxG = maxGOf(campaign, unit);
-    runs = runs.map((r, k) => (k === home.index ? propagate(scene, unit, thrustToward(scene, unit, target, t, maxG), ROUND_STEPS, ROUND_STEPS, t, maxG, unit.ship === flight.party, streamlinedOf(campaign, unit)) : r));
+    runs = runs.map((r, k) => (k === home.index ? propagate(scene, unit, thrustToward(scene, unit, target, t, maxG, steps), steps, steps, t, maxG, unit.ship === flight.party, streamlinedOf(campaign, unit)) : r));
   }
   // Raketen lenken sich auf den Ort, an dem ihr Ziel nach dieser Bewegung steht; Sand treibt (2026-11-30).
   const ordnance = moveOrdnance(campaign, scene, t, runs);
@@ -692,12 +753,14 @@ export function runRound(campaign: Campaign, clock: Clock, random?: Random, ever
   // Im Raumkampf (2026-11-23) bleibt die Raumrunde stehen: erst die Schubphase, dann das Feuer,
   // und „End Turn“ rückt sie weiter. Ohne Raumkampf ist die Runde mit der Bewegung zu Ende.
   const battle = battleRunning(campaign);
-  const next: SystemFlight = battle ? { ...flight, units, phase: 'fire' } : { ...flight, round: flight.round + 1, units, phase: 'thrust' };
+  const elapsed = flight.elapsed + seconds;
+  const next: SystemFlight = battle ? { ...flight, units, elapsed, phase: 'fire' } : { ...flight, round: flight.round + 1, units, elapsed, phase: 'thrust' };
   let result: Campaign = { ...campaign, flight: next };
   const daysBefore = Math.floor(elapsedOf(flight) / DAY_SECONDS);
   const daysAfter = Math.floor(elapsedOf(next) / DAY_SECONDS);
   for (let d = daysBefore; d < daysAfter; d++) result = passTime(result, { days: 1 }, clock);
-  const frames = framesOf(runs, every);
+  // Die schnelle Runde hat zehnmal so viele Schritte; die Wiedergabe behält ihre Bildzahl.
+  const frames = framesOf(runs, every * (steps / ROUND_STEPS), steps);
   // Am Gasriesen eingetaucht: Das Schiff schöpft und fliegt weiter (2026-11-21f).
   runs.forEach((r, i) => {
     const end = r.at(-1)!;
@@ -756,9 +819,9 @@ export function endFirePhase(campaign: Campaign, clock: Clock, random: Random): 
 }
 
 /** Die Orte aller Einheiten alle `every` Schritte, für die Wiedergabe. */
-function framesOf(runs: readonly (readonly State[])[], every: number): Vec[][] {
+function framesOf(runs: readonly (readonly State[])[], every: number, steps: number): Vec[][] {
   const frames: Vec[][] = [];
-  for (let s = 0; s <= ROUND_STEPS; s += every) frames.push(runs.map((r) => r[s]!.position));
+  for (let s = 0; s <= steps; s += every) frames.push(runs.map((r) => r[s]!.position));
   return frames;
 }
 
@@ -795,7 +858,7 @@ function skim(campaign: Campaign, index: number, at: Vec, clock: Clock): Campaig
     const end = states.at(-1)!;
     return { ...u, position: end.position, velocity: end.velocity, crashed: end.crashed, track: [...u.track, ...track] };
   });
-  const next: SystemFlight = { ...flight, round: flight.round + SKIM_ROUNDS, units: others };
+  const next: SystemFlight = { ...flight, round: flight.round + SKIM_ROUNDS, elapsed: flight.elapsed + SKIM_ROUNDS * ROUND_SECONDS, units: others };
   let result: Campaign = {
     ...campaign,
     flight: next,
@@ -829,6 +892,98 @@ export function endFlight(campaign: Campaign, clock?: Clock): Campaign {
   return after;
 }
 
+/**
+ * Höchstens so viele Raumrunden Schub darf die Landung brauchen, damit „Landen“ frei ist (2026-12-07e,
+ * Owner: wie im Kampf). Gezählt in Raumrunden der laufenden Länge (2026-12-07g, Owner: „landen ist quasi
+ * unmöglich“): ohne Begegnung zu 10.000 s, in einer Begegnung zu 1.000 s.
+ */
+export const LANDING_ROUNDS = 10;
+
+/** Die Welten der Szene des Systemflugs, auf denen man landen kann (2026-12-07g): die Mitte und ihre Monde, ohne Gasriesen, Gürtel und Ringe. */
+export function landableWorlds(campaign: Campaign): readonly string[] {
+  const flight = activeFlight(campaign);
+  const scene = sceneOf(campaign.hexes, flight.world);
+  return [scene.center, ...scene.moons.map((m) => m.world)].filter((id) => {
+    const kind = worldById(campaign.hexes, id)?.kind;
+    return kind !== undefined && kind !== 'giant' && kind !== 'belt' && kind !== 'ring';
+  });
+}
+
+/** Wo eine Welt der Szene jetzt steht, wie schnell sie läuft und wie groß sie ist. */
+function bodyNow(campaign: Campaign, flight: SystemFlight, world: string): { readonly position: Vec; readonly velocity: Vec; readonly radius: number } {
+  const scene = sceneOf(campaign.hexes, flight.world);
+  const origin = originAt(scene, world, flightTime(campaign, flight));
+  const radius = world === scene.center ? (scene.body?.radius ?? 0) : (scene.moons.find((m) => m.world === world)?.body?.radius ?? 0);
+  return { ...origin, radius };
+}
+
+/**
+ * Wie viele Raumrunden (der laufenden Länge, 2026-12-07g) die Einheit der Gruppe mit ihrem höchsten
+ * Schub bräuchte, um auf der Welt `world` der Szene zur Ruhe zu kommen (2026-12-07e). ⚑ Vereinfacht,
+ * ohne Schwerkraft und auf gerader Linie: erst die Geschwindigkeit gegenüber der Welt abbauen (v ÷ a,
+ * sie treibt dabei um v² ÷ 2a weiter), dann den übrigen Abstand zur Oberfläche halb mit Schub, halb
+ * bremsend (2·√(s ÷ a)). Aufgeschlagen liegt sie auf der Welt, die ihr am nächsten ist: dort 0, sonst
+ * unendlich. Ohne Schub: unendlich.
+ */
+export function landingRounds(campaign: Campaign, world: string = activeFlight(campaign).world): number {
+  const flight = activeFlight(campaign);
+  const unit = flight.units[partyIndexOf(flight)];
+  if (unit === undefined) return 0;
+  const gap = (id: string) => {
+    const body = bodyNow(campaign, flight, id);
+    return lengthOf(sub(unit.position, body.position)) - body.radius;
+  };
+  if (unit.crashed) {
+    const here = [...landableWorlds(campaign)].sort((a, b) => gap(a) - gap(b))[0] ?? flight.world;
+    return here === world ? 0 : Infinity;
+  }
+  const body = bodyNow(campaign, flight, world);
+  const a = maxGOf(campaign, unit) * G_KMS2;
+  if (a <= 0) return Infinity;
+  const position = sub(unit.position, body.position);
+  const velocity = sub(unit.velocity, body.velocity);
+  const brake = lengthOf(velocity) / a;
+  const drift = lengthOf(add(position, scale(velocity, brake / 2)));
+  const rest = Math.max(0, drift - body.radius);
+  return (brake + 2 * Math.sqrt(rest / a)) / roundSecondsOf(flight);
+}
+
+/** Die Welt der Szene, auf der die Einheit der Gruppe am schnellsten landen könnte (2026-12-07g); ohne solche Welt die des Flugs. */
+export function nearestLanding(campaign: Campaign): string {
+  const worlds = landableWorlds(campaign);
+  if (worlds.length === 0) return activeFlight(campaign).world;
+  return [...worlds].sort((a, b) => landingRounds(campaign, a) - landingRounds(campaign, b))[0]!;
+}
+
+/** Warum „Landen“ auf `world` (der kurze Tipp) nicht geht; `undefined`: es geht (2026-12-07e). Lange drücken landet trotzdem. */
+export function landBlocker(campaign: Campaign, world: string = activeFlight(campaign).world): string | undefined {
+  const kind = worldById(campaign.hexes, world)?.kind;
+  if (kind === 'giant') return 'Auf einem Gasriesen landet niemand.';
+  if (kind === 'belt' || kind === 'ring') return 'Hier gibt es nichts zum Landen.';
+  if (!landableWorlds(campaign).includes(world)) return 'Diese Welt liegt nicht beim Systemflug; erst landen, dann reisen.';
+  const rounds = landingRounds(campaign, world);
+  if (rounds <= LANDING_ROUNDS) return undefined;
+  return Number.isFinite(rounds) ? `Zu weit weg: ${Math.ceil(rounds)} Raumrunden Schub bis zur Landung, höchstens ${LANDING_ROUNDS}.` : 'Ohne Schub landet die Einheit nicht.';
+}
+
+/** Ob lange drücken auf `world` landet: auf jeder Welt der Szene mit Oberfläche (2026-12-07g). */
+export function landForced(campaign: Campaign, world: string): boolean {
+  return landableWorlds(campaign).includes(world);
+}
+
+/**
+ * „Landen“ (2026-12-07e, ersetzt „Systemflug beenden“): Die Einheit der Gruppe setzt auf der Welt
+ * `world` der Szene auf (2026-12-07g; ohne Angabe die des Flugs) wie beim langsamen Aufsetzen – der
+ * Systemflug endet, die Gruppe ist dort, ihr Schiff liegt dort. `force` (lange drücken) landet auch zu
+ * weit weg; auf einem Gasriesen nie.
+ */
+export function landFlight(campaign: Campaign, clock: Clock, force = false, world: string = activeFlight(campaign).world): Campaign {
+  const flight = activeFlight(campaign);
+  const blocker = landBlocker(campaign, world);
+  if (blocker !== undefined && (!force || !landForced(campaign, world))) throw new DomainError(blocker);
+  return placeGroup(shipArrives(endFlight(campaign, clock), world, flight.party), world, clock, flight.party);
+}
+
 /** Wie nah ein Small Craft seinem Mutterschiff zum Andocken kommen muss, in km (Hausregel aus dem Konzept). */
 export const DOCK_KM = 100;
 
@@ -843,8 +998,8 @@ function motherPair(campaign: Campaign, id: string): { readonly craft: SpaceUnit
 }
 
 /** Wo die Einheit am Ende dieser Bewegung mit ihrem (vielleicht leeren) Schub stünde. */
-function endState(scene: Scene, state: State, thrust: Vec | undefined, t: number): State {
-  return propagate(scene, state, thrust, ROUND_STEPS, ROUND_STEPS, t, undefined, false).at(-1)!;
+function endState(scene: Scene, state: State, thrust: Vec | undefined, t: number, steps = ROUND_STEPS): State {
+  return propagate(scene, state, thrust, steps, steps, t, undefined, false).at(-1)!;
 }
 
 /**
@@ -858,8 +1013,9 @@ export function dockPlan(campaign: Campaign, id: string): { readonly g: number; 
   if (campaign.flight === undefined || pair === undefined) return undefined;
   const scene = sceneOf(campaign.hexes, campaign.flight.world);
   const t = flightTime(campaign, campaign.flight);
-  const point = endState(scene, pair.mother, pair.mother.thrust, t).position;
-  return { g: lengthOf(sub(point, coastOf(scene, pair.craft, t))) / REACH_PER_G, maxG: maxGOf(campaign, pair.craft), now: lengthOf(sub(pair.craft.position, pair.mother.position)) <= DOCK_KM };
+  const steps = roundStepsOf(campaign.flight);
+  const point = endState(scene, pair.mother, pair.mother.thrust, t, steps).position;
+  return { g: lengthOf(sub(point, coastOf(scene, pair.craft, t, steps))) / reachPerG(steps * STEP_SECONDS), maxG: maxGOf(campaign, pair.craft), now: lengthOf(sub(pair.craft.position, pair.mother.position)) <= DOCK_KM };
 }
 
 /** Steht das Small Craft schon näher als 100 km an seinem Mutterschiff? Dann dockt „Andocken" sofort an. */
@@ -946,8 +1102,9 @@ export function highportPlan(campaign: Campaign, id: string): { readonly g: numb
   if (flight === undefined || station === undefined || unit === undefined) return undefined;
   const scene = sceneOf(campaign.hexes, flight.world);
   const t = flightTime(campaign, flight);
-  const point = stationAt(station, t + ROUND_SECONDS).position;
-  return { g: lengthOf(sub(point, coastOf(scene, unit, t))) / REACH_PER_G, maxG: maxGOf(campaign, unit), now: lengthOf(sub(unit.position, stationAt(station, t).position)) <= DOCK_KM };
+  const steps = roundStepsOf(flight);
+  const point = stationAt(station, t + steps * STEP_SECONDS).position;
+  return { g: lengthOf(sub(point, coastOf(scene, unit, t, steps))) / reachPerG(steps * STEP_SECONDS), maxG: maxGOf(campaign, unit), now: lengthOf(sub(unit.position, stationAt(station, t).position)) <= DOCK_KM };
 }
 
 /** Warum eine eigene Einheit jetzt nicht am Highport andocken kann; `undefined`, wenn sie kann (2026-11-28b, ohne Platzbedingung). */
@@ -1072,20 +1229,24 @@ export interface Preview {
 export const PREVIEW_ROUNDS = 5;
 
 /** Die Bahnvorschau einer Einheit ab der Zeit `t` mit einem (vielleicht nur gezogenen) Schubvektor; alle `every` Schritte ein Punkt. */
-export function previewOf(scene: Scene, unit: State, thrust: Vec | undefined, t = 0, every = 2, origin = scene.center, maxG?: number, land = true, streamlined = false): Preview {
-  const absolute = propagate(scene, unit, thrust, ROUND_STEPS * (1 + PREVIEW_ROUNDS), ROUND_STEPS, t, maxG, land, streamlined);
+export function previewOf(scene: Scene, unit: State, thrust: Vec | undefined, t = 0, every = 2, origin = scene.center, maxG?: number, land = true, streamlined = false, steps = ROUND_STEPS): Preview {
+  // In der schnellen Raumrunde (2026-12-07e) reicht die Vorschau eine Runde weiter, und die Punkte rücken
+  // so weit auseinander, dass ihre Zahl gleich bleibt.
+  const ahead = Math.max(PREVIEW_ROUNDS * ROUND_STEPS, steps);
+  const stride = every * Math.max(1, steps / ROUND_STEPS);
+  const absolute = propagate(scene, unit, thrust, steps + ahead, steps, t, maxG, land, streamlined);
   const states = absolute.map((s, i) => ({ ...s, position: sub(s.position, originAt(scene, origin, t + i * STEP_SECONDS).position) }));
   const now: Vec[] = [];
   const after: Vec[] = [];
   let impact: number | undefined;
   let landing: Preview['landing'];
   states.forEach((s, i) => {
-    if (impact === undefined && s.crashed && !unit.crashed) impact = Math.floor(Math.max(0, i - 1) / ROUND_STEPS);
-    if (landing === undefined && s.landedOn !== undefined) landing = { round: Math.floor(Math.max(0, i - 1) / ROUND_STEPS), world: s.landedOn, ...(s.skims ? { skims: true } : {}) };
-    if (i <= ROUND_STEPS) {
-      if (i % every === 0 || i === ROUND_STEPS) now.push(s.position);
-    } else if ((i - ROUND_STEPS) % (every * 2) === 0) after.push(s.position);
-    if (i === ROUND_STEPS) after.push(s.position);
+    if (impact === undefined && s.crashed && !unit.crashed) impact = Math.floor(Math.max(0, i - 1) / steps);
+    if (landing === undefined && s.landedOn !== undefined) landing = { round: Math.floor(Math.max(0, i - 1) / steps), world: s.landedOn, ...(s.skims ? { skims: true } : {}) };
+    if (i <= steps) {
+      if (i % stride === 0 || i === steps) now.push(s.position);
+    } else if ((i - steps) % (stride * 2) === 0) after.push(s.position);
+    if (i === steps) after.push(s.position);
   });
   return { now, after, ...(impact === undefined ? {} : { impact }), ...(landing === undefined ? {} : { landing }) };
 }
@@ -1094,6 +1255,7 @@ export function previewOf(scene: Scene, unit: State, thrust: Vec | undefined, t 
 export function checkFlight(campaign: Campaign, flight: SystemFlight): void {
   worldOf(campaign.hexes, flight.world);
   if (!Number.isInteger(flight.round) || flight.round < 1) throw new DomainError('Die Raumrunde eines Systemflugs beginnt bei 1.');
+  if (!Number.isFinite(flight.elapsed) || flight.elapsed < 0) throw new DomainError('Die Dauer eines Systemflugs ist nie negativ.');
   if (flight.units.length === 0) throw new DomainError('Ein Systemflug hat mindestens eine Einheit.');
   if (!flight.units.some((u) => u.ship === flight.party)) throw new DomainError('Die Gruppe sitzt in keiner Einheit des Systemflugs.');
   const own = flight.units.flatMap((u) => (u.ship === undefined ? [] : [u.ship]));

@@ -3,6 +3,15 @@ import { addCharacter, careerInput, enlist, muster, reenlist, rollNext, rollSkil
 import { countingKeys, fixedClock, fixedRandom, memoryDownload, memoryRepository } from '../model/testing';
 import { GameController } from './game';
 import { surfaceLines } from './world-view';
+import type { Campaign, World } from '../model';
+
+/** Die Nebenwelten des Systems der offenen Weltkarte (die Übersicht im Reiter System gibt es seit 2026-12-07 nicht mehr). */
+function systemWorlds(game: GameController): readonly World[] {
+  const hex = game.snapshot().world!.id.slice(0, 4);
+  const campaign = (game as unknown as { campaign: Campaign }).campaign;
+  const found = campaign.hexes.find((h) => `${String(h.column).padStart(2, '0')}${String(h.row).padStart(2, '0')}` === hex)!;
+  return found.worlds.filter((w) => w.id !== found.main);
+}
 
 /** Öffnet die Welt und erzeugt ihren Globus, falls es ihn noch nicht gibt (2026-11-20d: nur auf Knopfdruck). */
 function openWithGlobe(game: GameController, column: number, row: number): void {
@@ -936,7 +945,36 @@ describe('Begegnung und Kampfsimulation', () => {
     expect(game.snapshot().journey).toBeUndefined();
   });
 
-  it('Reise: Ein Pirat beim Start öffnet die Raumkarte; „Springen nach …“ springt von dort mit DM +15 (2026-11-22b)', async () => {
+  it('Im Systemflug: Der Sektor ist offen, „Hierher reisen“ springt mit dem eigenen Schiff, ohne Passage und ohne Wurf beim Start (2026-12-07f)', async () => {
+    const random = queued();
+    const outpost = { ...regina, column: 1, row: 3, name: 'Außenposten', uwp: { ...regina.uwp, starport: 31 } };
+    const withShip = addShip(book(setHexes(createCampaign(), [regina, outpost].map(hexFromFlat)), 'income', 10_000, fixedClock()), 'S', undefined).campaign;
+    const { game } = await started(random, memoryRepository(withShip));
+    game.chooseHex(1, 1);
+    game.stayHere();
+    game.closeWorld();
+    game.launch();
+    expect(game.snapshot().space?.flight).toBeDefined();
+    // Die Startbühne zeigt den Abflug vom Planeten (2026-12-07j); sie schließt mit einem Tipp.
+    expect(game.snapshot().liftoff).toMatchObject({ title: expect.stringMatching(/ startet von Regina$/), sub: 'Systemflug' });
+    game.closeLiftoff();
+    expect(game.snapshot().liftoff).toBeUndefined();
+    game.showSector();
+    expect(game.snapshot().zoom.level).toBe('sector');
+    game.chooseHex(1, 3);
+    game.openJourney();
+    expect(game.snapshot().journey).toMatchObject({ mode: 'ship', passageBlocker: 'Im Systemflug gibt es keine Passage; erst landen.' });
+    random.queue.push(3, 3);
+    game.travel();
+    expect(game.snapshot().shipCheck).toBeUndefined();
+    expect(game.snapshot().space).toBeUndefined();
+    expect(game.snapshot().log.at(-1)).toMatchObject({ kind: 'journey', to: 'Außenposten', jumpDm: 0 });
+    expect(game.snapshot().journey?.result).toBeDefined();
+    // Aus dem Flug ist das Schiff schon im Raum: keine Startbühne.
+    expect(game.snapshot().liftoff).toBeUndefined();
+  });
+
+  it('Reise: Ein Pirat beim Start öffnet die Raumkarte; „Springen nach …“ wartet, bis das Schiff aus der Einflusssphäre ist, dann ohne DM (2026-11-22b, 2026-12-07f)', async () => {
     const random = queued();
     const outpost = { ...regina, column: 1, row: 3, name: 'Außenposten', uwp: { ...regina.uwp, starport: 31 } };
     const withShip = addShip(book(setHexes(createCampaign(), [regina, outpost].map(hexFromFlat)), 'income', 10_000, fixedClock()), 'S', undefined).campaign;
@@ -952,13 +990,19 @@ describe('Begegnung und Kampfsimulation', () => {
     // Spalte C, 10 ist ein Patrol Cruiser als Pirat; Abstand 1 + 1 Raumbänder, Richtung 1 × 60°.
     random.queue.push(5, 5 - dm, 1, 1, 1);
     game.rollShipCheck();
-    expect(game.snapshot().shipCheck).toMatchObject({ phase: 'rolled', next: 'Zur Raumkarte', text: expect.stringContaining('Pirat') });
+    expect(game.snapshot().shipCheck).toMatchObject({ phase: 'rolled', next: 'Zum Flug', text: expect.stringContaining('Pirat') });
     expect(game.snapshot().journey).toBeUndefined();
-    expect(game.snapshot().space?.departure).toMatchObject({ label: 'Springen nach Außenposten', jumpDm: 15, blocker: undefined });
+    expect(game.snapshot().space?.departure).toMatchObject({ label: 'Springen nach Außenposten', jump: true, blocker: expect.stringMatching(/^In der Begegnung erst aus der Einflusssphäre: noch [\d.]+ km bis 100 Durchmesser\.$/) });
     game.closeShipCheck();
+    game.departFlight();
+    expect(game.snapshot().notice).toMatch(/Einflusssphäre/);
+    // Weit draußen (hier hingesetzt) springt es; das fremde Schiff bleibt zurück.
+    const c = (game as unknown as { campaign: Campaign }).campaign;
+    const flight = c.flight!;
+    (game as unknown as { change(next: Campaign): void }).change({ ...c, flight: { ...flight, units: flight.units.map((u) => (u.ship === flight.party ? { ...u, position: { x: 1e10, y: 0 } } : u)) } });
     random.queue.push(3, 3);
     game.departFlight();
-    expect(game.snapshot().log.at(-1)).toMatchObject({ kind: 'journey', to: 'Außenposten', jumpDm: 15 });
+    expect(game.snapshot().log.at(-1)).toMatchObject({ kind: 'journey', to: 'Außenposten', jumpDm: 0 });
     expect(game.snapshot().log.at(-2)).toMatchObject({ kind: 'spaceBattleEnd', outcome: 'abgereist' });
     // Unterwegs; die Prüfung der Ankunft nach sieben Tagen.
     expect(game.snapshot().shipCheck).toBeUndefined();
@@ -2463,7 +2507,7 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
     expect(game.snapshot().world?.error).toMatch(/schon einen Globus/);
 
     // Eine Nebenwelt aus der Übersicht öffnen.
-    const body = game.snapshot().world!.system!.orbits.flatMap((o) => [o.body, ...o.moons]).find((b) => b.openable && !b.main && b.code !== undefined && !b.code.includes('S') && b.label.startsWith('Welt'))!;
+    const body = systemWorlds(game).find((w) => w.kind === 'world' && w.moonOf === undefined)!;
     game.openWorld(body.id!);
     const world = game.snapshot().world!;
     // Die Oberfläche kam mit der Welt; der Globus noch nicht.
@@ -2474,9 +2518,8 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
     game.createGlobe();
     expect(game.snapshot().globe?.id).toBe(body.id);
     game.closeGlobe();
-    // Die Übersicht zeigt den Punkt für den Globus.
-    const listed = game.snapshot().world!.system!.orbits.flatMap((o) => [o.body, ...o.moons]).find((b) => b.id === body.id)!;
-    expect(listed).toMatchObject({ globe: true, label: expect.stringContaining('Tertius') });
+    // Die Welt hat jetzt ihren Globus und ihren Namen.
+    expect(systemWorlds(game).find((w) => w.id === body.id)).toMatchObject({ name: 'Tertius', map: expect.anything() });
 
     // Hierher reisen: im selben System der Dialog der Reise im System.
     expect(game.snapshot().travel?.inSystem).toBe(true);
@@ -2593,7 +2636,7 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
     game.moveParty();
     expect(game.snapshot().globe).toMatchObject({ shipCell, partyCell: free[150] });
     // Eine andere Welt des Systems: Hierher reisen geht nicht, und zwar wegen des Schiffs, nicht wegen der Passagen.
-    const body = game.snapshot().world!.system!.orbits.flatMap((o) => [o.body, ...o.moons]).find((b) => b.openable && !b.main)!;
+    const body = systemWorlds(game).find((w) => w.kind !== 'giant' && w.kind !== 'ring')!;
     game.openWorld(body.id!);
     const travel = game.snapshot().travel!;
     expect(travel.blocker).toMatch(/^Erst zum Schiff: .+ steht an einem anderen Ort dieser Welt\.$/);
@@ -2612,7 +2655,7 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
     game.landAtPort(port.city);
     expect(game.snapshot().shipAway).toBeUndefined();
     // Mit Ticket zu einer anderen Welt des Systems: Das Schiff bleibt auf Kessra.
-    const body = game.snapshot().world!.system!.orbits.flatMap((o) => [o.body, ...o.moons]).find((b) => b.openable && !b.main && b.label.startsWith('Welt'))!;
+    const body = systemWorlds(game).find((w) => w.kind === 'world' && w.moonOf === undefined)!;
     game.openWorld(body.id!);
     game.openJourney();
     game.chooseSystemJourneyMode('ticket');
@@ -2641,7 +2684,7 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
   it('System aus dem Globus (QoL 2026-11-29): eine Welt mit Globus öffnet ihren Globus samt Weltkarte, eine ohne bleibt im Subsektor', async () => {
     const { game } = await started();
     openWithGlobe(game, 4, 5);
-    const body = game.snapshot().world!.system!.orbits.flatMap((o) => [o.body, ...o.moons]).find((b) => b.openable && !b.main && b.label.startsWith('Welt'))!;
+    const body = systemWorlds(game).find((w) => w.kind === 'world' && w.moonOf === undefined)!;
     // Ohne Globus: die Weltkarte im Subsektor, dort „Globus erzeugen“.
     game.openWorld(body.id!);
     expect(game.snapshot().globe).toBeUndefined();
@@ -2658,8 +2701,7 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
     game.openGlobeAt(4, 5);
     game.openSpace();
     expect(game.snapshot().space?.world.id).toBe('0405');
-    game.closeSpace();
-    const body = game.snapshot().world!.system!.orbits.flatMap((o) => [o.body, ...o.moons]).find((b) => b.openable && !b.main && b.label.startsWith('Welt'))!;
+    const body = systemWorlds(game).find((w) => w.kind === 'world' && w.moonOf === undefined)!;
     game.openWorld(body.id!);
     game.openSpace();
     const space = game.snapshot().space!;
@@ -2673,7 +2715,7 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
   it('bei jeder Ankunft entstehen Oberfläche und Globus der Welt, auch ohne Reise', async () => {
     const { game } = await started();
     game.openGlobeAt(4, 5);
-    const body = game.snapshot().world!.system!.orbits.flatMap((o) => [o.body, ...o.moons]).find((b) => b.openable && !b.main && b.code !== undefined && !b.code.includes('S') && b.label.startsWith('Welt'))!;
+    const body = systemWorlds(game).find((w) => w.kind === 'world' && w.moonOf === undefined)!;
     game.openWorld(body.id!);
     expect(game.snapshot().world).toMatchObject({ hasMap: false });
     game.stayHere();

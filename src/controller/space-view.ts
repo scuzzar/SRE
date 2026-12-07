@@ -26,7 +26,8 @@ import {
   originAt,
   previewOf,
   radiusOf,
-  ROUND_SECONDS,
+  ROUND_STEPS,
+  roundStepsOf,
   sceneOf,
   shipDesignOf,
   STEP_SECONDS,
@@ -61,11 +62,14 @@ import {
   phaseOf,
   partyIndexOf,
   coastOf,
-  REACH_PER_G,
+  reachPerG,
+  landBlocker,
+  landForced,
+  quietFlight,
+  nearestLanding,
   shipWeaponOf,
   departureBlocker,
   departureOf,
-  flightJumpDm,
   isVessel,
   launchBlocker,
   reloadBlocker,
@@ -94,11 +98,15 @@ export interface OpenSpace {
   readonly target?: number;
   /** Der Schubvektor, den der Finger gerade zieht; erst beim Loslassen wird er gesetzt (`setThrust`). */
   readonly aim?: { readonly unit: number; readonly thrust: Vec | undefined; readonly snap?: ThrustMark['name'] };
+  /** „Schub steuern“ ist aus (2026-12-07h): Ein Finger im Zielkreis setzt keinen Schub, er wählt Welten, verschiebt und zoomt. */
+  readonly steerOff?: boolean;
   /**
    * Die letzte Raumrunde für die Wiedergabe: Orte aller Einheiten (wie sie in der Szene liegen) alle
    * `every` Schritte ab der Zeit `t`; `round` ist die Runde danach.
    */
   readonly run?: { readonly round: number; readonly t: number; readonly every: number; readonly frames: readonly (readonly Vec[])[] };
+  /** Die Weltkarte einer Welt liegt über dem Flug (2026-12-07e), an einer Welt der Szene mit „Landen“ (2026-12-07g): ihre Id. */
+  readonly card?: string;
 }
 
 /** Ein Hardpoint im Kampfblatt (2026-11-23): was dort liegt, was er braucht und warum er stillsteht. */
@@ -273,6 +281,19 @@ export interface SpaceView {
   readonly flight:
     | {
         readonly round: number;
+        /** Länge der laufenden Raumrunde in Sekunden: 1.000, ohne Begegnung 10.000 (2026-12-07e). */
+        readonly roundSeconds: number;
+        /** Schalter „Schnell“ (2026-12-07i): ob ohne Begegnung die schnelle Raumrunde gewählt ist, und warum er gerade nichts ändert. */
+        readonly fast: boolean;
+        readonly fastBlocker: string | undefined;
+        /** Ob ein Finger im Zielkreis den Schub steuert (Schalter „Schub steuern“ in der Aktionsleiste, 2026-12-07h). */
+        readonly steer: boolean;
+        /** „Landen“ im Bereich Schiff: auf der Welt der Szene, die am schnellsten erreichbar ist (2026-12-07g). */
+        readonly land: LandView;
+        /** Die Weltkarte, die über dem Flug offen ist (ein Tipp auf eine Welt, 2026-12-07e); ✕ führt zurück zum Flug. */
+        readonly card: string | undefined;
+        /** „Landen“ auf der Welt dieser Weltkarte; fehlt, wenn sie nicht zur Szene gehört. */
+        readonly cardLand: LandView | undefined;
         /** Phase der Raumrunde im Raumkampf (2026-11-23): Schub wählen oder feuern. */
         readonly phase: 'thrust' | 'fire';
         /** Das gewählte Ziel der Hardpoints (2026-11-23): die Stelle in `units`; ohne fremdes Schiff fehlt es. */
@@ -319,7 +340,7 @@ export interface SpaceView {
    * Die Weiterreise (2026-11-22b): Unterbrach eine Begegnung beim Start eine Reise, der Knopf „Springen
    * nach …“ bzw. „Reisen nach …“, mit dem DM auf den Fehlsprung jetzt und warum es gerade nicht geht.
    */
-  readonly departure: { readonly label: string; readonly jumpDm: number | undefined; readonly blocker: string | undefined } | undefined;
+  readonly departure: { readonly label: string; readonly jump: boolean; readonly blocker: string | undefined } | undefined;
 }
 
 function duration(seconds: number): string {
@@ -332,7 +353,7 @@ function duration(seconds: number): string {
 const sub = (a: Vec, b: Vec): Vec => ({ x: a.x - b.x, y: a.y - b.y });
 
 /** Der Name einer Welt des Systems auf der Raumkarte: die Hauptwelt mit ihrem Namen, sonst nach ihrer Art. */
-function bodyName(hex: Hex, world: World): string {
+export function bodyName(hex: Hex, world: World): string {
   if (world.name !== undefined) return world.name;
   if (world.id === hex.main) return world.id;
   if (world.kind === 'giant') return world.large ? 'Großer Gasriese' : 'Kleiner Gasriese';
@@ -402,6 +423,18 @@ export function targetIndex(campaign: Campaign, space: OpenSpace): number | unde
   return fighting >= 0 ? fighting : undefined;
 }
 
+/** „Landen“ auf einer Welt (2026-12-07g): wohin, warum der kurze Tipp nicht geht, ob der lange Druck landet. */
+export interface LandView {
+  readonly world: string;
+  readonly name: string;
+  readonly blocker: string | undefined;
+  readonly force: boolean;
+}
+
+function landView(campaign: Campaign, world: string): LandView {
+  return { world, name: worldName(campaign.hexes, world), blocker: landBlocker(campaign, world), force: landForced(campaign, world) };
+}
+
 export function spaceView(campaign: Campaign, space: OpenSpace): SpaceView | undefined {
   const hex = hexById(campaign.hexes, hexIdOfWorld(space.world));
   if (!isWorld(hex) || !worldById(campaign.hexes, space.world)) return undefined;
@@ -418,6 +451,9 @@ export function spaceView(campaign: Campaign, space: OpenSpace): SpaceView | und
   const radius = radiusOf(world);
   const worldBody = scene.moons.find((m) => m.world === space.world)?.body ?? (scene.center === space.world ? scene.body : undefined);
   const tStart = flight ? t - elapsedOf(flight) : t;
+  // Die laufende Raumrunde: 1.000 s, ohne Begegnung 10.000 s (2026-12-07e).
+  const steps = flight ? roundStepsOf(flight) : ROUND_STEPS;
+  const roundSeconds = steps * STEP_SECONDS;
   const run = flight && space.run?.round === flight.round ? space.run : undefined;
   // Das gewählte Ziel der Hardpoints (2026-11-23): das zuletzt angetippte fremde Schiff, sonst das
   // erste, das kämpft. Nummern auf der Karte: eigene Schiffe M1, M2 …, fremde F1, F2 …
@@ -443,10 +479,18 @@ export function spaceView(campaign: Campaign, space: OpenSpace): SpaceView | und
       const departure = flight ? departureOf(campaign) : undefined;
       if (departure === undefined) return undefined;
       const name = worldName(campaign.hexes, departure.to);
-      return { label: departure.kind === 'jump' ? `Springen nach ${name}` : `Reisen nach ${name}`, jumpDm: departure.kind === 'jump' ? flightJumpDm(campaign) : undefined, blocker: departureBlocker(campaign) };
+      return { label: departure.kind === 'jump' ? `Springen nach ${name}` : `Reisen nach ${name}`, jump: departure.kind === 'jump', blocker: departureBlocker(campaign) };
     })(),
     flight: flight && {
       round: flight.round,
+      roundSeconds,
+      steer: space.steerOff !== true,
+      fast: flight.slow !== true,
+      fastBlocker: quietFlight(flight) ? undefined : 'In einer Begegnung dauert die Raumrunde immer 1.000 s.',
+      land: landView(campaign, nearestLanding(campaign)),
+      card: space.card,
+      // An jeder Welt der Szene steht „Landen“ (am Gasriesen gesperrt); andere Welten zeigen nur ihre Karte.
+      cardLand: space.card !== undefined && [scene.center, ...scene.moons.map((m) => m.world)].includes(space.card) ? landView(campaign, space.card) : undefined,
       phase: phaseOf(flight),
       target,
       party: Math.max(0, flight.units.findIndex((u) => u.ship === flight.party)),
@@ -523,7 +567,7 @@ export function spaceView(campaign: Campaign, space: OpenSpace): SpaceView | und
         // Nur die Einheit der Gruppe landet, mit Landeautomatik (2026-11-21b), und schöpft (2026-11-21f).
         const party = unit.ship !== undefined && unit.ship === flight.party;
         const plan = design;
-        const preview = party ? previewOf(scene, unit, thrust, t, 2, space.world, maxGOf(campaign, unit), true, plan.streamlined) : previewOf(scene, unit, thrust, t, 2, space.world, undefined, false);
+        const preview = party ? previewOf(scene, unit, thrust, t, 2, space.world, maxGOf(campaign, unit), true, plan.streamlined, steps) : previewOf(scene, unit, thrust, t, 2, space.world, undefined, false, false, steps);
         return {
           index,
           party,
@@ -539,7 +583,9 @@ export function spaceView(campaign: Campaign, space: OpenSpace): SpaceView | und
           snap: aim?.snap,
           crashed: unit.crashed,
           track: unit.track.map((p, i) => {
-            const at = originAt(scene, space.world, tStart + i * ROUND_SECONDS);
+            // ⚑ Seit die Raumrunden verschieden lang sind (2026-12-07e), kennt die Spur die Zeit ihrer Punkte
+            // nicht mehr; für die Lage eines Mondes wird sie gleichmäßig über die Dauer verteilt.
+            const at = originAt(scene, space.world, tStart + (unit.track.length === 0 ? 0 : (i * elapsedOf(flight)) / unit.track.length));
             return { position: sub(p.position, at.position), velocity: sub(p.velocity, at.velocity) };
           }),
           preview: { now: preview.now, after: preview.after, impact: preview.impact, landing: preview.landing && { round: preview.landing.round, name: bodyName(hex, hex.worlds.find((w) => w.id === preview.landing!.world)!), skims: preview.landing.skims === true } },
@@ -614,8 +660,8 @@ export function spaceView(campaign: Campaign, space: OpenSpace): SpaceView | und
           speed: lengthOf(velocity),
           altitude: worldBody === undefined ? r : r - worldBody.radius,
           gravity: lengthOf(gravityAt(scene, unit.position, t)) / G_KMS2,
-          coast: sub(coastOf(scene, unit, t), originAt(scene, space.world, t + ROUND_SECONDS).position),
-          reach: maxGOf(campaign, unit) * REACH_PER_G,
+          coast: sub(coastOf(scene, unit, t, steps), originAt(scene, space.world, t + roundSeconds).position),
+          reach: maxGOf(campaign, unit) * reachPerG(roundSeconds),
         };
       }),
     },

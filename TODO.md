@@ -5,6 +5,20 @@ immer gilt: Was das Modell berührt, geht zuerst ins Domänenmodell und wird fre
 Code ([AGENTS.md](AGENTS.md)). Die Regeln stehen in den Regeldokus unter [`docs/`](docs/) (`regeln-kampf.md`, `regeln-laufbahnen.md`,
 `regeln-schiffe.md`, `regeln-handel.md`, `regeln-sternsystem.md`).
 
+## Zoomstufen: Sektor, System, Globus
+
+Gebaut am 7. Dezember 2026 (Stufen A bis C, [`docs/konzept-zoomstufen.md`](docs/konzept-zoomstufen.md)); am
+selben Abend vereinfacht: eine lineare Systemkarte, der Systemflug steht darin (2026-12-07d). Offen:
+
+- [ ] **Sternmasse aus Book 6 übertragen** (B6 42–46) nach `regeln-sternsystem.md` und
+  `src/data/stars.json`; bis dahin steht dort eine vorläufige Tabelle ⚑ (das PDF fehlte beim Bau).
+- [ ] **Systemflug am Gasriesen beginnen**: Mit der Wahl „Raumkarte von“ ist auch der Start am
+  Gasriesen weggefallen (vorher: von der Welt der Gruppe aus, wie man hinkommt, blieb offen, 2026-11-18d).
+  Vom Flug an der Welt aus erreicht man ihn weiter und schöpft dort. Mit dem Owner klären, ob „Starten“
+  an der Weltkarte des Gasriesen wiederkommen soll.
+- [ ] Später, eigene Änderung: Raumbegegnungen **unterwegs** im leeren Raum, als Systemflug ohne Welt
+  in der Mitte am Ort des Schiffs (Konzept, Abschnitt 4).
+
 ## Reisen: Globus, System und Sektor im Zusammenspiel
 
 Aus einem Durchlauf der Demo am 29. November 2026 (Fahrt auf dem Globus, Reise im System zum Mond,
@@ -112,7 +126,9 @@ im Modell.
 - [ ] **Stufe 4b: Small Craft im Kampf und Entern**: Aussetzen während des Kampfs, Brennstufen nach
   Mayday, Rotten (ein Schub für mehrere), alle eigenen Einheiten kämpfen, Gunner der Small Craft,
   fremde Small Craft (das \* der Starship Encounter Table); Entern unter 100 km und 0,1 km/s mit
-  Übergang in den Kampf; Absichten *Entern* und *Abfangen* für NSC-Schiffe.
+  Übergang in den Kampf; Absichten *Entern* und *Abfangen* für NSC-Schiffe. *Anlanden* und *Entern*
+  stehen nicht mehr in der Aktionsleiste (Owner, 7. Dezember 2026): Man wählt sie am jeweiligen Ziel
+  (Mutterschiff bzw. fremdes Schiff).
 - [ ] **Stufe 5: Ortung** (SR 39–42): Reichweiten 15/60/90 Raumbänder, Schatten der Körper,
   nicht geortete Einheiten am zuletzt bekannten Ort. Mit ihr entscheiden: *Wer schubt, leuchtet*
   als Hausregel?

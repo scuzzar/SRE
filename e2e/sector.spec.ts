@@ -38,11 +38,9 @@ test('Sektor: Hex-Karte, Weltenerschaffung Wurf für Wurf, Welt öffnen', async 
     // Danach kommt das Sternsystem mit eigenem Knopf; die Übersicht zeigt Sterne und Bahnen.
     await expect(page.locator('.generation-prompt')).toContainText('Sternsystem nach Book 6');
     await page.getByRole('button', { name: 'Sternsystem würfeln' }).click();
-    // Das System steht im eigenen Unterreiter der Weltkarte (Owner, 21. November 2026).
-    await dialog.getByRole('tab', { name: 'System' }).click();
-    await expect(dialog.getByRole('region', { name: 'Sternsystem' })).toContainText('Hauptstern');
-    await expect(dialog.getByRole('region', { name: 'Sternsystem' })).toContainText('(Hauptwelt)');
-    await dialog.getByRole('tab', { name: 'Welt' }).click();
+    // Das System zeigt die Systemkarte (2026-12-07); die Weltkarte nennt Art und Lage der Welt, ohne Unterreiter.
+    await expect(dialog.getByRole('tab', { name: 'System' })).toHaveCount(0);
+    await expect(dialog.locator('.world-place')).toContainText(/Bahn \d|Mond/);
     await expect(dialog.getByRole('region', { name: 'Würfe' })).toHaveCount(0);
     // Das Weltsymbol steht auf der Karte, nicht im Blatt.
     await expect(dialog.getByRole('img', { name: /^Weltsymbol von / })).toHaveCount(0);
@@ -96,22 +94,27 @@ test('Sektor: Die Karte lässt sich vergrößern und wieder verkleinern, ohne Bi
   const viewport = page.locator('.sector-viewport');
   const svg = page.getByRole('group', { name: 'Karte des Subsektors' });
   const width = async () => Number((await svg.getAttribute('viewBox'))!.split(' ')[2]);
-  const out = page.getByRole('button', { name: 'Verkleinern' });
-  await expect(out).toBeDisabled();
+  // Statt + und − stehen dort die Knöpfe der Zoomstufen (2026-12-07); gezoomt wird mit Gesten und Mausrad.
+  await expect(page.getByRole('button', { name: 'Vergrößern' })).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'Zoomstufen' }).getByRole('button', { name: 'Sektor' })).toHaveAttribute('aria-pressed', 'true');
   const before = await width();
-  // Je Tippen ein Schritt (× 1,5): Der Ausschnitt der Zeichnung wird kleiner.
-  await page.getByRole('button', { name: 'Vergrößern' }).click();
+  const box = (await viewport.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 3);
+  // Je Raste ein Schritt (× 1,2): Der Ausschnitt der Zeichnung wird kleiner.
+  for (let i = 0; i < 2; i++) await page.mouse.wheel(0, -100);
   await expect.poll(width).toBeLessThan(before / 1.4);
-  await page.getByRole('button', { name: 'Vergrößern' }).click();
+  for (let i = 0; i < 2; i++) await page.mouse.wheel(0, -100);
   await expect.poll(width).toBeLessThan(before / 2);
   // Verschoben wird durch Ziehen, nicht durch Scrollen: Bildlaufleisten gibt es nicht.
   expect(await viewport.evaluate((e) => [e.scrollWidth - e.clientWidth, e.scrollHeight - e.clientHeight])).toEqual([0, 0]);
   // Auch vergrößert lässt sich ein Feld antippen.
   await page.getByRole('button', { name: '0404, nicht erzeugt' }).click();
   await expect(page.locator('.sector-dock')).toBeVisible();
-  await out.click();
-  await out.click();
-  await expect(out).toBeDisabled();
+  // Herauszoomen hält bei Zoom 1 an und wechselt nicht die Stufe (oben, wo das Ziehblatt die Karte nicht deckt).
+  await page.mouse.move(box.x + box.width / 2, box.y + 80);
+  for (let i = 0; i < 10; i++) await page.mouse.wheel(0, 200);
+  await expect.poll(width).toBe(before);
+  await expect(page.getByRole('group', { name: 'Karte des Subsektors' })).toBeVisible();
 });
 
 test('Sektor: nach dem Vorkommen „Welt erschaffen“ lange drücken würfelt die Welt bis zum Namen; ein Name steht schon da (2026-11-30)', async ({ page }) => {
@@ -209,11 +212,13 @@ test('Sektor: UWP und Handelscodes erscheinen auf der Karte, sobald sie beim Zoo
   // Bereich für sich und ist so groß, dass das UWP schon zu lesen ist. Vergrößern zeigt erst das UWP,
   // dann die Handelscodes.
   if (testInfo.project.name !== 'desktop') await expect(world.locator('.hex-uwp')).toHaveCount(0);
-  const zoomIn = page.getByRole('button', { name: 'Vergrößern' });
-  for (let i = 0; i < 4 && (await world.locator('.hex-uwp').count()) === 0; i++) await zoomIn.click();
+  const box = (await world.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const zoomIn = () => page.mouse.wheel(0, -300);
+  for (let i = 0; i < 8 && (await world.locator('.hex-uwp').count()) === 0; i++) await zoomIn();
   await expect(world.locator('.hex-uwp')).toHaveText('A646624-C');
   await expect(world.locator('.hex-trade')).toHaveCount(0);
-  for (let i = 0; i < 4 && (await world.locator('.hex-trade').count()) === 0; i++) await zoomIn.click();
+  for (let i = 0; i < 8 && (await world.locator('.hex-trade').count()) === 0; i++) await zoomIn();
   await expect(world.locator('.hex-trade')).toHaveText('Ag Ni');
 });
 

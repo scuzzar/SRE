@@ -104,6 +104,8 @@ mit dem **eigenen Schiff** (2026-11-16d, siehe *Eigenes Schiff*), je nachdem, wa
     für einen Mond zählt dabei die Bahn der Welt, um die er kreist. Zwischen einem Mond und seiner
     Welt sein Bahnabstand (Radien × Radius der Welt), zwischen zwei Monden derselben Welt der
     Unterschied ihrer Bahnabstände. Die Lage auf der Bahn spielt keine Rolle.
+    *Geändert am 7. Dezember 2026 (2026-12-07c):* nach der Lage auf den Bahnen, siehe
+    [Reise im System in der Ebene](#reise-im-system-in-der-ebene).
   - *Dauer* (`hours`): T = 2 · √(D ÷ A) (Charts S. 8: beschleunigen bis zur Mitte, dann abbremsen),
     D in m, A in m/s² (1 G = 10 m/s²), in Stunden aufgerundet. A ist mit Ticket 1 G, mit eigenem
     Schiff die G seines Manöverantriebs. `/days` = Stunden ÷ 24, aufgerundet, mindestens 1 Tag
@@ -238,6 +240,35 @@ weiter. Entscheidungen des Owners vom 22. November 2026 sind als solche genannt;
     ist der Anfang, der Reisetag mit `arrived` das Ende. Dazwischen fasst der Log ebenso alles zu
     einer Zeile „Fahrt · 4 Reisetage“ zusammen (bisher nur Reisetage und ihre Tests).
   - *Reisen von vorher* haben keine Ankunft im Log: Sie bleiben, wie sie sind.
+
+## Reise im System in der Ebene
+
+*Freigegeben am 7. Dezember 2026, Kennzeichen 2026-12-07c
+([Ausschnitt](../changes/2026-12-07c-reise-im-system-in-der-ebene.png)). Zoomstufe C aus dem
+[Konzept Zoomstufen](../konzept-zoomstufen.md); Entscheidungen des Owners vom 7. Dezember 2026.*
+Ändert *Entfernung* unter *Reise im System*; alles andere dort (Ziele, Ticket, Wer, Unterwegs,
+Ankunft) bleibt.
+
+- **Entfernung nach Lage** (`/distance`, ⚑): der gerade Weg vom Ort der Abflugwelt beim Abflug zum
+  Ort der Zielwelt **bei der Ankunft** (`World./position`, siehe
+  [Systemkarte](sektor.md#systemkarte-lage-der-welten-im-system)); das Schiff hält vor. Die
+  Dauer bleibt T = 2 · √(D ÷ A) (Charts S. 8), D und T hängen voneinander ab: Die App sucht die
+  Dauer, bei der Weg und Ort des Ziels zusammenpassen (ohne Zufall, gleiche Lage gleiche Dauer).
+  Die Dauer hängt so vom Tag ab; die bisherige Entfernung (Unterschied der Bahnradien) ist ihr
+  günstigster Fall.
+- **Mond und Welt**: Zwischen einem Mond und seiner Welt und zwischen zwei Monden derselben Welt
+  gilt weiter der Bahnabstand wie bisher (⚑, sie reisen miteinander um den Stern).
+- **Abflugzeit**: Der Abflug liegt am Anfang des Abflugtags (`LogEntry.day` × 86.400 s); ⚑ eine
+  Weiterreise aus dem Systemflug startet ebenso am Anfang ihres Tags.
+- **Weg** (`/route`): Start- und Zielpunkt im System (km), abgeleitet. ⚑ Gerade, auch nahe am oder
+  durch den Stern (Owner); die Schwerkraft des Sterns zählt nicht.
+- **Unterwegs** (`Voyage./position`): der Ort auf dem Weg nach den vergangenen Reisetagen
+  (`Voyage.days`), beschleunigt bis zur Mitte, dann gebremst; nach der Ankunft keiner. Nur bei einer
+  Reise im System; ein Sprung hat keinen Ort im System.
+- **Gespeichert wird nichts Neues**: Die Dauer steht wie bisher an der Reise (`hours`), damit ein
+  alter Logeintrag nicht kippt; Weg und Ort folgen aus Start- und Zielwelt, Abflugtag und den Bahnen.
+  ⚑ Reisen von vor dieser Änderung zeigen ihren Weg nach der neuen Rechnung, ihre Dauer bleibt.
+- *Später*, eigene Änderung: Raumbegegnungen unterwegs im leeren Raum.
 
 ## Low Passage
 

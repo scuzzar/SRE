@@ -143,6 +143,7 @@ hide <<browser>> stereotype
   class Voyage $reise {
     days: number
     /left: number
+    /position: Vec [0..1]
   }
   class Arrival $reise {
   }
@@ -150,6 +151,7 @@ hide <<browser>> stereotype
     hours: number
     /days: number
     /distance: number
+    /route: Vec[2]
     departureRoll: number[2] [0..1]
     arrivalRoll: number[2] [0..1]
   }

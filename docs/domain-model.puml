@@ -422,7 +422,8 @@ hide <<browser>> stereotype
     startedAt: datetime
     round: number
     phase: BattlePhase
-    /elapsed: number
+    elapsed: number
+    slow: boolean [0..1]
   }
   class StarSystem $raum {
     maxOrbits: number
@@ -435,6 +436,13 @@ hide <<browser>> stereotype
     orbit: number [0..1]
     close: boolean
     farAu: number [0..1]
+    /mass: number
+  }
+  class StarData <<reference>> $raum {
+    type: StarType
+    decimal: number [0..1]
+    size: StarSize
+    mass: number
   }
   enum StarType <<value>> $raum {
     O
@@ -673,6 +681,8 @@ hide <<browser>> stereotype
     populationMultiplier: number [0..1]
     orbit: number [0..1]
     angle: number [0..1]
+    /period: number [0..1]
+    /position: Vec [0..1]
     captured: boolean
     diameter: number [0..1]
     large: boolean [0..1]
@@ -849,6 +859,7 @@ hide <<browser>> stereotype
   class Voyage $reise {
     days: number
     /left: number
+    /position: Vec [0..1]
   }
   class Arrival $reise {
   }
@@ -856,6 +867,7 @@ hide <<browser>> stereotype
     hours: number
     /days: number
     /distance: number
+    /route: Vec[2]
     departureRoll: number[2] [0..1]
     arrivalRoll: number[2] [0..1]
   }
@@ -1685,6 +1697,7 @@ World --> Facility
 World --> BaseKind
 StarSystem "1" *-- "1..3" Star : stars {ordered}
 Star "*" --> "1" StarZones : /zones
+Star "*" --> "1" StarData : /data
 Star --> StarType
 Star --> StarSize
 Gain "*" --> "0..1" ShipDesign : ship

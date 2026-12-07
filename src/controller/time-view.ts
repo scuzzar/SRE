@@ -29,7 +29,7 @@ import {
   potOf,
   reactionText,
   reviveDm,
-  shipJourneyBlocker,
+  shipJumpBlocker,
   shipDesignOf,
   shipOf,
   survived,
@@ -54,6 +54,7 @@ import {
   hexIdOfWorld,
   mainOf,
   systemDistance,
+  journeyRoute,
   journeyDays,
   type SystemJourney,
   type Skimming,
@@ -711,15 +712,17 @@ export function systemJourneyView(campaign: Campaign, draft: SystemJourneyDraft)
     return { to: entry.to, toName: result.to, fromName: result.from, distance: result.flight, mode: draft.mode, craft: draft.craft, options: [], travellers: result.travellers, funds: fundsOf(campaign), error: undefined, result };
   }
   if (from === undefined) return undefined;
+  // Die Entfernung hängt vom Tag und von den G ab (2026-12-07c): je Möglichkeit ihr eigener Weg.
+  const kmAt = (g: number) => systemDistance(campaign.hexes, from, draft.to, dayOf(campaign), g);
   let km: number;
   try {
-    km = systemDistance(campaign.hexes, from, draft.to);
+    km = kmAt(TICKET_G);
   } catch {
     return undefined;
   }
   const ship = shipOf(campaign);
   const option = (mode: SystemJourneyMode, button: string, label: string, g: number, craft?: string): SystemJourneyOption => {
-    const hours = flightHours(km, g);
+    const hours = flightHours(kmAt(g), g);
     const days = journeyDays(hours);
     return { mode, craft, button, label, g, hours, days, arrival: dateLabel(dayOf(campaign) + days), cost: mode === 'ticket' ? hours * TICKET_RATE * travellersOf(campaign).length : 0, blocker: systemJourneyBlocker(campaign, draft.to, mode, craft) };
   };
@@ -752,7 +755,7 @@ export function systemJourneyItem(campaign: Campaign, entry: SystemJourney, inde
   const ship = entry.ship === undefined ? undefined : (campaign.ships.find((s) => s.id === entry.ship)?.name ?? entry.ship);
   let distance: string | undefined;
   try {
-    distance = mkm(systemDistance(campaign.hexes, entry.from, entry.to));
+    distance = mkm(journeyRoute(campaign.hexes, entry).km);
   } catch {
     distance = undefined;
   }
@@ -884,7 +887,7 @@ export function journeyView(campaign: Campaign, draft: JourneyDraft): JourneyVie
   const fromHex = from && hexById(campaign.hexes, hexIdOfWorld(from.id));
   if (!from || !fromHex || !target) return undefined;
   const passageBlocker = journeyBlocker(campaign, draft.to);
-  const shipBlocker = shipJourneyBlocker(campaign, draft.to);
+  const shipBlocker = shipJumpBlocker(campaign, draft.to);
   const ship = shipForJourney(campaign, shipBlocker);
   const base = {
     to: draft.to,

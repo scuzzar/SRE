@@ -137,9 +137,10 @@ describe('Small Craft (2026-11-21b)', () => {
     const boat = boatOf(c).id;
     const [mother] = c.flight!.units;
     const index = c.flight!.units.findIndex((u) => u.ship === boat);
-    // 400.000 km weg: das sind 80 G – ein Beiboot mit 4 G hat keine Chance.
-    const far: Campaign = { ...c, flight: { ...c.flight!, units: c.flight!.units.map((u) => (u.ship === boat ? { ...u, position: { x: mother!.position.x + 400_000, y: mother!.position.y } } : u)) } };
-    expect(dockBlocker(far, boat)).toMatch(/Zu weit weg: 80 G bis Kestrel, Beiboot 1 hat .* G/);
+    // 40 Mio. km weg: In der schnellen Raumrunde ohne Begegnung (10.000 s, 500.000 km je G, 2026-12-07e)
+    // sind das 80 G – ein Beiboot mit 4 G hat keine Chance.
+    const far: Campaign = { ...c, flight: { ...c.flight!, units: c.flight!.units.map((u) => (u.ship === boat ? { ...u, position: { x: mother!.position.x + 40_000_000, y: mother!.position.y } } : u)) } };
+    expect(dockBlocker(far, boat)).toMatch(/Zu weit weg: (79,9|80) G bis Kestrel, Beiboot 1 hat .* G/);
     // Schnell am Mutterschiff vorbei ist keine eigene Sperre mehr: Der Punkt „ohne Schub“ liegt weit
     // fort, und zurückholen kostet G – hat es die, darf es andocken (Hausregel 2026-11-23c).
     const racing: Campaign = { ...c, flight: { ...c.flight!, units: c.flight!.units.map((u) => (u.ship === boat ? { ...u, position: { x: mother!.position.x + 60, y: mother!.position.y }, velocity: { x: mother!.velocity.x + 1.5, y: mother!.velocity.y } } : u)) } };
@@ -199,7 +200,7 @@ describe('Small Craft (2026-11-21b)', () => {
     expect(shipOf(ended)!.place).toEqual(shipOf(ready)!.place);
   });
 
-  it('Systemflug beenden: das ausgesetzte Beiboot der Gruppe steht bei ihr, das Mutterschiff ist in der Umlaufbahn', () => {
+  it('Flug beendet (beim Landen, 2026-12-07e): das ausgesetzte Beiboot der Gruppe steht bei ihr, das Mutterschiff ist in der Umlaufbahn', () => {
     const c = launched();
     const ended = endFlight(c);
     expect(boatOf(ended).place).toEqual(c.location);

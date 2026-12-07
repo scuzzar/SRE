@@ -939,3 +939,49 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Landeplatz (der Dialog *Landeplatz* entfällt ganz).
 > Regeln unverändert in [`reise.md`](reise.md#reise); die Zeichnung steht im
 > [GUI-Handbuch](../gui-handbuch.md) unter *Seite Landeplatz*.
+
+> Am 7. Dezember 2026 freigegeben (Owner: „Freigegeben. Bau alles.“): **Zoomstufen Sektor, System, Globus**
+> ([Konzept](../konzept-zoomstufen.md), Prototyp [`mock/zoomstufen.html`](../mock/zoomstufen.html);
+> die Grundsatzfragen hat der Owner am selben Tag entschieden). In drei Änderungen:
+> - **2026-12-07 Systemkarte** (Stufe A): jede Welt um den Stern bekommt einen Startwinkel, Umlaufzeit
+>   und Ort im System sind abgeleitet, die Masse des Hauptsterns kommt aus Sterndaten nach Book 6
+>   (`StarData`). Regeln in [`sektor.md`](sektor.md#systemkarte-lage-der-welten-im-system);
+>   Ausschnitt [`changes/2026-12-07-systemkarte.png`](../changes/2026-12-07-systemkarte.png).
+> - **2026-12-07b Raumkarte in der Systemkarte** (Stufe B), ohne Änderung am Bild: Der Systemflug
+>   bleibt um eine Welt und wird in der Systemkarte gezeigt; der Knopf „Raum“ entfällt. Regeln in
+>   [`raum.md`](raum.md#raumkarte-in-der-systemkarte).
+> - **2026-12-07c Reise im System in der Ebene** (Stufe C): Entfernung nach der Lage auf den Bahnen,
+>   Weg und Ort unterwegs abgeleitet. Regeln in [`reise.md`](reise.md#reise-im-system-in-der-ebene);
+>   Ausschnitt [`changes/2026-12-07c-reise-im-system-in-der-ebene.png`](../changes/2026-12-07c-reise-im-system-in-der-ebene.png).
+>
+> Die Oberfläche (drei Knöpfe statt + und −, Systemkarte, Reiter *System* der Weltkarte entfällt)
+> steht im [GUI-Handbuch](../gui-handbuch.md) unter *Zoomstufen und Systemkarte*.
+
+> Am 7. Dezember 2026 abends vom Owner vorgegeben, ohne Änderung am Bild: **2026-12-07d Eine
+> lineare Systemkarte** („auf die nichtlineare Darstellung verzichten und vor allem mit Zoom arbeiten“,
+> „wenn ich einen Systemflug mache, wird einfach das Raumschiff auf der Karte platziert“). Die
+> Systemkarte ist überall linear in km, der Wechsel zur Raumkarte beim Hineinzoomen entfällt; ein
+> Systemflug steht als Schiff in der Systemkarte. Regeln in [`raum.md`](raum.md#raumkarte-in-der-systemkarte),
+> die Oberfläche im [GUI-Handbuch](../gui-handbuch.md) unter *Zoomstufen und Systemkarte*.
+
+> Am 7. Dezember 2026 abends vom Owner vorgegeben und **freigegeben**: **2026-12-07e Starten und
+> Landen**. Statt „Systemflug beginnen“ und „beenden“ heißt es *Starten* und *Landen*, beides vom
+> Schiff oder von der Welt aus; Landen nur in der Nähe (binnen 10 Raumrunden Schub), lange drücken
+> landet immer. Ohne Begegnung dauert eine Raumrunde 10.000 Sekunden; dafür wird
+> `SystemFlight.elapsed` gespeichert. Regeln in [`raum.md`](raum.md#starten-und-landen); Ausschnitt
+> [`changes/2026-12-07e-starten-und-landen.png`](../changes/2026-12-07e-starten-und-landen.png).
+
+> Am 7. Dezember 2026 abends vom Owner vorgegeben, ohne Änderung am Bild: **2026-12-07f Springen aus
+> dem Systemflug**. Der Sektor ist im Flug offen; aus dem Flug springt das eigene Schiff ohne DM der
+> Sprunggrenzen, in einer Begegnung erst außerhalb der Einflusssphäre (100 Durchmesser). Regeln in
+> [`raum.md`](raum.md#springen-aus-dem-systemflug).
+
+> Am 7. Dezember 2026 abends vom Owner als Fehler gemeldet, ohne Änderung am Bild: **2026-12-07g Landen
+> auf jeder Welt um den Flug**. Die Nähe zum Landen zählt in Raumrunden der laufenden Länge; gelandet
+> wird auf jeder Welt der Szene mit Oberfläche; ein Tipp auf eine Welt im Schubkreis öffnet sie. Regeln
+> in [`raum.md`](raum.md#landen-auf-jeder-welt-um-den-flug).
+
+> Am 7. Dezember 2026 abends vom Owner gewünscht und **freigegeben**: **2026-12-07i Schnelle Raumrunde
+> umschalten**. `SystemFlight.slow` speichert, ob ohne Begegnung die normale Raumrunde (1.000 s) statt der
+> schnellen (10.000 s) gilt. Regeln in [`raum.md`](raum.md#schnelle-raumrunde-umschalten); Ausschnitt
+> [`changes/2026-12-07i-schnelle-runde-umschalten.png`](../changes/2026-12-07i-schnelle-runde-umschalten.png).

@@ -297,3 +297,39 @@ einer anderen Welt hängen. Eine Welt ist die Hauptwelt.“).
   zu System, also von Hexfeld zu Hexfeld; man kommt an der Hauptwelt an.
 - **Bestehende Kampagnen**: Beim Laden wird aus jedem Hexfeld mit Welt eine Hauptwelt mit den
   bisherigen Werten; jeder Verweis auf das Hexfeld zeigt danach auf seine Hauptwelt.
+
+## Systemkarte: Lage der Welten im System
+
+*Freigegeben am 7. Dezember 2026, Kennzeichen 2026-12-07
+([Ausschnitt](../changes/2026-12-07-systemkarte.png)). Zoomstufe A aus dem
+[Konzept Zoomstufen](../konzept-zoomstufen.md); Entscheidungen des Owners vom 7. Dezember 2026.*
+Die **Systemkarte** (Oberfläche: [GUI-Handbuch](../gui-handbuch.md), *Zoomstufen und Systemkarte*)
+zeigt jede Welt an ihrem heutigen Ort. Dafür braucht jede Welt eine Lage auf ihrer Bahn.
+
+- **Startwinkel für alle** (`World.angle`): Bisher hatten nur Monde einen; jetzt hat ihn jede Welt
+  außer Ringen, auch Welten, Gürtel und Gasriesen um den Stern. Gewürfelt mit dem Sternsystem
+  (gleichverteilt, 0 bis 360°), gespeichert, nie wieder gewürfelt. ⚑ Ein Gürtel hat einen Winkel
+  nur, um seine Mitte (Beschriftung, Ziel einer Reise) festzulegen; gezeichnet wird er als Band.
+- **Bestehende Systeme** bekommen die fehlenden Winkel beim Öffnen der Kampagne nachgewürfelt, mit
+  Würfen aus Kampagnenschlüssel und Feld wie die Nebenwelten (2026-11-20c); alles andere bleibt.
+- **Umlaufzeit** (`/period`, Sekunden) nach Kepler, T = 2π · √(r³ ÷ G·M) (B6 43): für Welten um den
+  Stern mit r = Abstand der Bahn (`orbitMillionKm`, B6 28; Zwischenbahnen eingefangener Welten
+  dazwischen) und M = Masse des Hauptsterns; für Monde wie bisher um ihre Welt.
+- **Ort im System** (`/position`, km, Stern in der Mitte, in der Ebene): aus Startwinkel, Umlaufzeit
+  und der Zeit seit Kampagnentag 0 (Tag × 86.400 s, im Systemflug plus seine Dauer), gegen den
+  Uhrzeigersinn; ein Mond steht am Ort seiner Welt plus seinem Ort um sie. Ringe haben keinen Ort.
+  ⚑ Kreisbahnen, keine Exzentrizität; die Bahnen liegen alle in einer Ebene.
+- **Masse des Hauptsterns** (`Star./mass`, in Sonnenmassen) aus den Sterndaten nach Book 6
+  (`StarData`, Referenzdaten je Typ, Zehntel und Größe, B6 42–46). ⚠ Die Tabelle ist noch nicht
+  aus dem PDF übertragen (siehe [`regeln-sternsystem.md`](../regeln-sternsystem.md#bahnen-der-welten-um-den-stern));
+  bis dahin kann dieser Teil nicht gebaut werden. Begleiter bekommen ihre Masse mit, wirken aber
+  nicht auf die Bahnen (⚑ nur um den Hauptstern, wie die Bahnen selbst).
+- **Begleitsterne auf der Systemkarte** (Owner): nahe Begleiter dicht neben dem Hauptstern, solche
+  mit Bahnnummer als Stern auf ihrer Bahn, ferne (`farAu`) als Pfeil am Rand mit dem Abstand in AU.
+  Nur Darstellung; ⚑ Begleiter mit Bahn ruhen auf ihrer Bahn (kein Startwinkel, kein Umlauf), bis
+  sie eigene Bahnen und Welten bekommen.
+- **Die Übersicht des Systems als Liste** im Reiter *System* der Weltkarte entfällt; was sie
+  zeigte, steht auf der Systemkarte und an der Weltkarte der gewählten Welt. Als Liste **Orte**
+  oben auf der Systemkarte kommt sie zurück (Owner, 7. Dezember 2026), nach Bahnen geordnet.
+  Am Modell ändert das nichts. Die Regel *Im System der Gruppe steht die Welt, auf der sie ist, an
+  erster Stelle* (21. November 2026) entfällt mit der Liste.

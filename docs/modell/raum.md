@@ -16,13 +16,15 @@ des Owners vom 18. November 2026 sind als solche genannt; die übrigen Hausregel
 Tag angenommen.
 - **Raumkarte.** Der Raum um eine Welt, in 2D (Owner): die Welt in echter Größe, die
   Sprunggrenzen und die Einheiten mit Spur und Bahnvorschau.
-- **Beginnen und beenden** (Owner). „Systemflug beginnen“ geht nur auf der Raumkarte der Welt, auf
+- **Beginnen und beenden** (Owner; seit 2026-12-07e heißt es **Starten** und **Landen**, siehe
+  [*Starten und Landen*](#starten-und-landen)). „Systemflug beginnen“ geht nur auf der Raumkarte der Welt, auf
   der die Gruppe ist, und nur mit dem eigenen Schiff (`Campaign./ship`); es legt einen
   `SystemFlight` mit Raumrunde 1 und einer Einheit für das Schiff an. Liegegebühr und Ort des
   Schiffs ändern sich dadurch nicht. Das Schiff startet auf einer Kreisbahn mit dem doppelten
   Weltradius, gegen den Uhrzeigersinn (Owner); bei Größe 0 (Asteroidengürtel) ruhend in 20.000 km
   Abstand. „Systemflug beenden“ entfernt ihn wieder. Es gibt höchstens einen.
-- **Die Raumrunde** dauert 1.000 Sekunden (SR 39). Jede Runde: Schubvektoren setzen, „Runde
+- **Die Raumrunde** dauert 1.000 Sekunden (SR 39); ohne Begegnung zehnmal so lang (seit 2026-12-07e,
+  siehe [*Starten und Landen*](#starten-und-landen)). Jede Runde: Schubvektoren setzen, „Runde
   ausführen“, die Simulation rechnet die 1.000 Sekunden für alle Einheiten zugleich (Owner:
   gleichzeitig), die Karte spielt sie in etwa zwei Sekunden ab. Danach wird für jede Einheit der
   alte Ort mit Geschwindigkeit an die Spur gehängt, der Schubvektor geleert und die Raumrunde um
@@ -348,3 +350,126 @@ würfeln mit 10+ = hat das System“; freigegeben am selben Tag.) Ein fremdes Sc
 - **Kein Ausweichen** (Owner): Maneuver/Evade-6 (−5) machte es unverwundbar; so behält es seine
   vollen G.
 - Gunner Interact hilft ohne Gunner nicht; ein fremdes Schiff hat keine Schiffspositionen.
+
+## Raumkarte in der Systemkarte
+
+*Freigegeben am 7. Dezember 2026, Kennzeichen 2026-12-07b; ohne Änderung am Bild.
+Zoomstufe B aus dem [Konzept Zoomstufen](../konzept-zoomstufen.md); Owner, 7. Dezember 2026.*
+
+- **Der Systemflug bleibt der Raum um eine Welt** (`SystemFlight.world`) mit allem, was oben steht:
+  Welt in der Mitte und ruhend, Raumrunde 1.000 Sekunden, Schubvektor, Monde, Landen, Schöpfen,
+  Raumkampf. Ein freier Flug durchs System in Raumrunden kommt nicht (Owner: 1 AU bei 1 G sind
+  gut 245 Raumrunden); zwischen Welten reist man mit der *Reise im System*.
+- **Gezeigt wird er in der Systemkarte**, an der Stelle seiner Welt; die **Raumkarte** ist kein
+  eigener Ort mehr. Die Physik rechnet weiter im Bezugssystem der Welt; dass die Welt um den Stern
+  läuft, zählt im Systemflug nicht (⚑, wie bisher). Der Knopf „Raum“ entfällt.
+- **Nur noch eine Karte** (Owner, 7. Dezember 2026, Kennzeichen 2026-12-07d, ersetzt den Wechsel
+  beim Hineinzoomen): Die Systemkarte ist überall linear in km; die Einheiten stehen am Ort ihrer
+  Welt plus ihrem Ort im Bezugssystem der Welt, im selben Maßstab. Hineinzoomen wechselt nichts;
+  ohne Systemflug gibt es um eine Welt nichts zu steuern. Den Systemflug beginnt **Starten** an der
+  Weltkarte der Welt, auf der Gruppe und Schiff sind, oder im Bereich Schiff; die Antwort auf eine
+  Sichtung heißt „Zum Flug“. Am Modell ändert das nichts.
+- ⚑ **Während eines Systemflugs** ist die Systemkarte an seine Welt gebunden: herauszoomen geht,
+  die Zoomstufen *Sektor* und *Globus* sind gesperrt, bis er endet. Beginnt er oder ein Raumkampf,
+  fährt die Systemkarte von selbst an die Welt heran.
+- Gespeichert wird nichts Neues; `SystemFlight` bleibt, wie er ist.
+
+## Starten und Landen
+
+*Freigegeben am 7. Dezember 2026, Kennzeichen 2026-12-07e; Owner, 7. Dezember 2026: „Wir beginnen keinen
+Systemflug mehr oder beenden ihn, wir starten und landen. Das kann vom Schiff oder von der Welt
+getriggert werden. Landen erfordert, dass das Schiff in der Nähe ist. Dazu eine 10× schnellere
+Runde, wenn keine Begegnung herrscht.“* Ausschnitt
+[`changes/2026-12-07e-starten-und-landen.png`](../changes/2026-12-07e-starten-und-landen.png).
+
+- **Starten** legt den Systemflug an wie bisher „Systemflug beginnen“ (Welt der Gruppe, eigenes
+  Schiff, Kreisbahn mit doppeltem Weltradius). Auslösen kann man es an der Weltkarte der Welt, auf
+  der Gruppe und Schiff sind, und im Bereich Schiff.
+- **Landen** ersetzt „Systemflug beenden“: Die Einheit der Gruppe setzt auf der Welt des
+  Systemflugs auf, genau wie beim Aufsetzen mit höchstens 5 km/s (*Landen* oben): Der Systemflug
+  endet, die Gruppe ist auf dieser Welt wie mit „Gruppe platzieren“, ihr Schiff liegt dort (mit
+  Wahl des Landeplatzes, wo die Welt eine braucht); was ohne die Gruppe noch fliegt, ist danach in
+  der Umlaufbahn, wie bisher beim Beenden. Auslösen kann man es im Bereich Schiff und an der
+  Weltkarte der Welt des Systemflugs. Angebrochene Tage verfallen wie bisher.
+- **Nähe** (Owner: „wenn es auf ihr mit 10 Kampfrunden Schub landen könnte“). Landen ist frei,
+  wenn die Einheit der Gruppe mit ihrem höchsten Schub binnen 10 Raumrunden zu 1.000 Sekunden
+  (10.000 s) auf der Oberfläche zur Ruhe kommen könnte. ⚑ Gerechnet wird vereinfacht, ohne
+  Schwerkraft und auf gerader Linie: erst die ganze Geschwindigkeit gegenüber der Welt mit vollem
+  Schub abbauen (Dauer v ÷ a, dabei treibt sie um v² ÷ 2a weiter), dann vom Stillstand aus den
+  übrigen Abstand bis zur Oberfläche mit halbem Weg Schub und halbem Weg Bremsen (Dauer 2·√(s ÷ a));
+  beides zusammen höchstens 10.000 s. Eine aufgeschlagene Einheit liegt schon auf der Welt und darf
+  immer landen. Ist es zu weit, sagt der Knopf, wie viele Raumrunden es bräuchte. Seit 2026-12-07g
+  zählen Raumrunden der laufenden Länge, und gelandet wird auf jeder Welt der Szene (*Landen auf jeder
+  Welt um den Flug*).
+- **Lange drücken auf Landen geht immer** (Owner): auch zu weit weg, auch im Raumkampf (der dann
+  abgebrochen ist, wie bisher beim Beenden). Das ist das frühere „Systemflug beenden“, nur dass die
+  Gruppe danach auf der Welt des Systemflugs ist.
+- **Die schnelle Raumrunde** (Owner: echte Physik). Ist kein fremdes Schiff im Systemflug (keine
+  Begegnung, kein Raumkampf), dauert eine Raumrunde 10.000 statt 1.000 Sekunden. Alles rechnet
+  damit wie sonst: Der Schub wirkt die ganze Runde, die Zieleingabe verschiebt den Endpunkt um
+  500.000 km je G (½ · 10 m/s² · (10.000 s)²), die Geschwindigkeit ändert sich um 100 km/s je G;
+  Landeautomatik, Schöpfen (⚑ weiter 22 Raumrunden, nun zu 1.000 s gerechnet: gut 6 Stunden) und
+  Andocken gelten wie bisher. Taucht ein fremdes Schiff auf, ist die nächste Raumrunde wieder
+  1.000 Sekunden lang. Die Raumrunde zählt in beiden Fällen um eins weiter.
+- **Dauer gespeichert** (`SystemFlight.elapsed`, ersetzt das abgeleitete `/elapsed`): Sekunden seit
+  dem Start; jede Bewegung zählt die Länge ihrer Raumrunde dazu, das Schöpfen seine 22.000 s.
+  Weil die Runden verschieden lang sind, lässt sie sich nicht mehr aus der Raumrunde rechnen.
+  Ältere Spielstände bekommen beim Laden den alten Wert ((Raumrunde − 1) × 1.000, in der
+  Feuerphase plus 1.000). Je volle 24 Stunden vergeht ein Tag wie bisher.
+
+## Springen aus dem Systemflug
+
+*Vom Owner vorgegeben am 7. Dezember 2026, Kennzeichen 2026-12-07f, ohne Änderung am Bild: „Die
+Sektorkarte sollte immer offen sein. Auch springen sollte möglich sein, außer in einer Begegnung muss
+man die Einflusssphäre verlassen, um springen zu können.“*
+
+- **Der Sektor ist im Systemflug offen.** Man kann zum Sektor wechseln, ohne zu landen; der Flug
+  läuft weiter und *System* führt zu ihm zurück. Der Globus bleibt gesperrt, bis das Schiff gelandet
+  ist.
+- **Springen** geht aus dem Systemflug mit dem eigenen Schiff: im Sektor das Ziel wählen, „Hierher
+  reisen“, dann reisen. Es gilt alles, was beim Sprung von der Welt gilt (Reichweite, Treibstoff,
+  Beiboote an Bord, Kabinen, Lebenserhaltung), aber es gibt keinen Wurf auf eine Begegnung beim
+  Start, und der Systemflug endet. Passagen gibt es im Systemflug nicht (erst landen).
+- **Ohne Begegnung kein DM** (Owner: „wir gehen davon aus, dass man vorher aus dem Bereich fliegt“):
+  Der Sprung zählt keinen DM der Sprunggrenzen, gleich wo das Schiff ist. Der DM +1 für
+  unraffinierten Treibstoff bleibt.
+- **In einer Begegnung** (ein fremdes Schiff im Flug, das nicht kampfunfähig ist) springt das Schiff
+  erst, wenn es die **Einflusssphäre** verlassen hat: weiter als **100 Durchmesser** von jedem
+  Körper der Szene (Welt in der Mitte und ihre Monde). Bis dahin sagt die Sperre, wie viele km noch
+  fehlen. Auch dann zählt kein DM der Sprunggrenzen. Ein fremdes Schiff bleibt zurück (Ausgang
+  *abgereist*), wie bisher bei der Weiterreise.
+- **Die unterbrochene Reise** („Springen nach …“ nach einer Begegnung beim Start) folgt denselben
+  Regeln; der frühere DM +5/+15 nahe an einem Körper entfällt.
+- Die Reise im System bleibt im Flug gesperrt („Erst landen, dann reisen.“).
+
+## Landen auf jeder Welt um den Flug
+
+*Vom Owner am 7. Dezember 2026 als Fehler gemeldet, Kennzeichen 2026-12-07g, ohne Änderung am Bild: „Im
+Systemflug ist landen quasi unmöglich. Außerdem kann ich keine Welten auswählen, die im Schubkreis
+sind.“* Nach einer einzigen schnellen Raumrunde mit vollem Schub fliegt das Schiff mit rund 80 km/s
+je G; allein das Abbremsen dauerte dann mehr als 10 Raumrunden zu 1.000 s.
+
+- **Die Nähe zählt in Raumrunden der laufenden Länge.** Ohne Begegnung ist „Landen“ frei, wenn das
+  Schiff binnen 10 Raumrunden zu 10.000 s landen könnte, in einer Begegnung wie bisher binnen 10 zu
+  1.000 s (die Rechnung wie unter *Starten und Landen*). Ohne Begegnung kann man damit praktisch von
+  überall in der Szene landen, so wie man von überall springt (*Springen aus dem Systemflug*).
+- **Gelandet wird auf jeder Welt der Szene** mit Oberfläche: der Welt in der Mitte und ihren Monden,
+  nicht auf Gasriesen, Gürteln und Ringen. Die Gruppe ist danach auf dieser Welt, ihr Schiff liegt
+  dort, wie beim Landen auf der Welt des Flugs.
+- **„Landen“ im Bereich Schiff** landet auf der Welt der Szene, die am schnellsten erreichbar ist,
+  und nennt sie („Landen auf Kessra“); an der Weltkarte einer Welt der Szene landet es auf dieser.
+- **Aufgeschlagen** liegt die Einheit auf der Welt, die ihr am nächsten ist; nur dort kann sie landen.
+
+## Schnelle Raumrunde umschalten
+
+*Vom Owner am 7. Dezember 2026 gewünscht und **freigegeben**, Kennzeichen 2026-12-07i: „Zweite
+Sache, die man da gut umschalten könnte: zwischen der 10-fach- und der Einfach-Variante.“* Ausschnitt
+[`changes/2026-12-07i-schnelle-runde-umschalten.png`](../changes/2026-12-07i-schnelle-runde-umschalten.png).
+
+- **`SystemFlight.slow`** (neu, gespeichert): fehlt es, gilt ohne Begegnung die schnelle Raumrunde zu
+  10.000 s wie bisher (*Starten und Landen*); ist es gesetzt, dauert auch ohne Begegnung jede Raumrunde
+  1.000 s. Man schaltet es im Flug um, es bleibt über das Speichern hinaus.
+- **In einer Begegnung** dauert die Raumrunde immer 1.000 s, gleich was gewählt ist; ist sie vorbei,
+  gilt wieder die Wahl.
+- Alles, was an der Länge der Raumrunde hängt, folgt ihr: Zielkreis, Vorschau, die Nähe zum Landen
+  (*Landen auf jeder Welt um den Flug*).

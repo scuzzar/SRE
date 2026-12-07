@@ -896,6 +896,47 @@
       "show": [
         "LogEntry"
       ]
+    },
+    {
+      "id": "2026-12-07",
+      "file": "2026-12-07-systemkarte",
+      "title": "Systemkarte (Zoomstufe A): jede Welt um den Stern hat einen Startwinkel (angle, bisher nur Monde); Umlaufzeit (/period) und Ort im System (/position) abgeleitet; Masse des Hauptsterns (/mass) aus den Sterndaten nach Book 6 (StarData)",
+      "approved": true,
+      "show": [
+        "Hex",
+        "StarSystem",
+        "Vec"
+      ]
+    },
+    {
+      "id": "2026-12-07c",
+      "file": "2026-12-07c-reise-im-system-in-der-ebene",
+      "title": "Reise im System in der Ebene (Zoomstufe C): /distance nach der Lage auf den Bahnen (gerader Weg zum Ort des Ziels bei Ankunft) statt nach Bahnabstand; /route (Start- und Zielpunkt) und der Ort der Reise unterwegs (Voyage./position) abgeleitet",
+      "approved": true,
+      "show": [
+        "World",
+        "Vec",
+        "Journey"
+      ]
+    },
+    {
+      "id": "2026-12-07e",
+      "file": "2026-12-07e-starten-und-landen",
+      "title": "Starten und Landen statt Systemflug beginnen und beenden; ohne Begegnung dauert eine Raumrunde 10.000 statt 1.000 Sekunden, daher wird die Dauer des Systemflugs (elapsed) gespeichert statt aus der Raumrunde abgeleitet",
+      "approved": true,
+      "show": [
+        "SpaceUnit",
+        "World"
+      ]
+    },
+    {
+      "id": "2026-12-07i",
+      "file": "2026-12-07i-schnelle-runde-umschalten",
+      "title": "Die schnelle Raumrunde lässt sich ohne Begegnung abschalten: slow gespeichert am Systemflug (fehlt: schnell, 10.000 s; true: 1.000 s); in einer Begegnung immer 1.000 s",
+      "approved": true,
+      "show": [
+        "SpaceUnit"
+      ]
     }
   ]
 }

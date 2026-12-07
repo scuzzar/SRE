@@ -459,14 +459,17 @@ function ZoomableMap({ fill, focus, children }: { fill: boolean; /** Das gewähl
           {children(1 / upp)}
         </svg>
       </div>
-      <div className="sector-zoom" role="group" aria-label="Zoom">
-        <button type="button" className="icon-button" aria-label="Verkleinern" disabled={shown.zoom <= MIN_ZOOM} onClick={() => zoomButton(1 / ZOOM_STEP)}>
-          −
-        </button>
-        <button type="button" className="icon-button" aria-label="Vergrößern" disabled={shown.zoom >= MAX_ZOOM} onClick={() => zoomButton(ZOOM_STEP)}>
-          +
-        </button>
-      </div>
+      {/* Als Grundkarte stehen dort die Knöpfe der Zoomstufen (2026-12-07); gezoomt wird mit Gesten und Mausrad. */}
+      {!fill && (
+        <div className="sector-zoom" role="group" aria-label="Zoom">
+          <button type="button" className="icon-button" aria-label="Verkleinern" disabled={shown.zoom <= MIN_ZOOM} onClick={() => zoomButton(1 / ZOOM_STEP)}>
+            −
+          </button>
+          <button type="button" className="icon-button" aria-label="Vergrößern" disabled={shown.zoom >= MAX_ZOOM} onClick={() => zoomButton(ZOOM_STEP)}>
+            +
+          </button>
+        </div>
+      )}
     </div>
   );
 }

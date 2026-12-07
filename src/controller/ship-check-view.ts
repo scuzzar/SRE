@@ -22,7 +22,7 @@ export interface ShipCheckView {
   readonly total: number | undefined;
   /** Was herauskam, z. B. „Kein Schiff.“ oder „Free Trader (Pirat) greift an.“ */
   readonly text: string | undefined;
-  /** Was nach „Weiter“ kommt, z. B. „Zur Raumkarte“. */
+  /** Was nach „Weiter“ kommt, z. B. „Zum Flug“. */
   readonly next: string;
   /** Was „Abbrechen“ (lang gedrückt) tut. */
   readonly skip: string;
@@ -63,7 +63,7 @@ export function shipCheckView(campaign: Campaign, check: ShipEncounterCheck): Sh
   }
   const phase = result === undefined ? 'ready' : check.sighting !== undefined ? 'sighting' : 'rolled';
   const attacked = result?.code !== undefined && check.sighting === undefined;
-  const next = attacked ? 'Zur Raumkarte' : check.occasion === 'departure' ? 'Weiterreisen' : 'Weiter';
+  const next = attacked ? 'Zum Flug' : check.occasion === 'departure' ? 'Weiterreisen' : 'Weiter';
   const skip = check.occasion === 'departure' ? 'Lange drücken: ohne Wurf abreisen' : check.occasion === 'arrival' ? 'Lange drücken: ohne Wurf ankommen' : 'Lange drücken: nicht würfeln';
   return {
     kicker: `Starship Encounter Table (SE 13) · ${occasion}`,

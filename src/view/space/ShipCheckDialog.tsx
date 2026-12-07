@@ -7,7 +7,7 @@ import { HoldButton } from '../HoldButton';
 /**
  * Der Dialog der Begegnungsprüfung (2026-11-22b): vor dem Wurf Spalte, DM und Zielwert mit „Würfeln“
  * und „Abbrechen“ (nur lang gedrückt: der Wurf fällt aus); danach rollen die Würfel, und es steht da,
- * was kam. Bei einer Sichtung fragt er „Zur Raumkarte“ oder „Weiter“. Ein Tippen überspringt die Animation.
+ * was kam. Bei einer Sichtung fragt er „Zum Flug“ oder „Weiter“. Ein Tippen überspringt die Animation.
  */
 export function ShipCheckDialog({ check }: { check: ShipCheckView }) {
   return (
@@ -77,7 +77,7 @@ function ShipCheckRoll({ check, nextButton }: { readonly check: ShipCheckView; r
             {check.next}
           </button>
           <button type="button" className="primary" onClick={() => game.answerSighting(true)}>
-            Zur Raumkarte
+            Zum Flug
           </button>
         </div>
       )}
