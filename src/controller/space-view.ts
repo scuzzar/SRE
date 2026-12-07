@@ -97,6 +97,8 @@ export interface OpenSpace {
   readonly target?: number;
   /** Der Schubvektor, den der Finger gerade zieht; erst beim Loslassen wird er gesetzt (`setThrust`). */
   readonly aim?: { readonly unit: number; readonly thrust: Vec | undefined; readonly snap?: ThrustMark['name'] };
+  /** „Schub steuern“ ist aus (2026-12-07h): Ein Finger im Zielkreis setzt keinen Schub, er wählt Welten, verschiebt und zoomt. */
+  readonly steerOff?: boolean;
   /**
    * Die letzte Raumrunde für die Wiedergabe: Orte aller Einheiten (wie sie in der Szene liegen) alle
    * `every` Schritte ab der Zeit `t`; `round` ist die Runde danach.
@@ -280,6 +282,8 @@ export interface SpaceView {
         readonly round: number;
         /** Länge der laufenden Raumrunde in Sekunden: 1.000, ohne Begegnung 10.000 (2026-12-07e). */
         readonly roundSeconds: number;
+        /** Ob ein Finger im Zielkreis den Schub steuert (Schalter „Schub steuern“ in der Aktionsleiste, 2026-12-07h). */
+        readonly steer: boolean;
         /** „Landen“ im Bereich Schiff: auf der Welt der Szene, die am schnellsten erreichbar ist (2026-12-07g). */
         readonly land: LandView;
         /** Die Weltkarte, die über dem Flug offen ist (ein Tipp auf eine Welt, 2026-12-07e); ✕ führt zurück zum Flug. */
@@ -476,6 +480,7 @@ export function spaceView(campaign: Campaign, space: OpenSpace): SpaceView | und
     flight: flight && {
       round: flight.round,
       roundSeconds,
+      steer: space.steerOff !== true,
       land: landView(campaign, nearestLanding(campaign)),
       card: space.card,
       // An jeder Welt der Szene steht „Landen“ (am Gasriesen gesperrt); andere Welten zeigen nur ihre Karte.

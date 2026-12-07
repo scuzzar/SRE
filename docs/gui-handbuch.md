@@ -719,7 +719,8 @@ bleibt als Abzeichen an seiner Welt; ⌖ fährt zurück. Ragt der Zielkreis nach
 Bild, fährt die Karte so, dass Schiff und Zielkreis hineinpassen (hineingezoomt wird dabei nie). Fremde Schiffe, Raketen,
 Sand und Schüsse stehen ebenso in der Karte; taucht ein fremdes Schiff auf, fährt die Karte so, dass
 es mit im Bild ist. Solange der Flug läuft, gehört das Blatt ihm: Ein Tipp auf eine Welt (oder ihre
-Zeile unter *Orte*) öffnet ihre Weltkarte über dem Flug (✕ führt zurück zum Flug, 2026-12-07g). An den
+Zeile unter *Orte*, oder auf ihren Namen, 2026-12-07h) öffnet ihre Weltkarte über dem Flug (✕ führt
+zurück zum Flug, 2026-12-07g). An den
 Welten um den Flug, der Welt in der Mitte und ihren Monden, zeigt sie nur **Landen** (am Gasriesen
 gesperrt); weiter entfernte Welten zeigen im Flug keine Aktionen. Liegt die Welt im Zielkreis, zählt
 ein Tipp ohne Zug (weniger als 6 px) als Tipp auf die Welt, nicht als Schub; wer zieht, setzt den Schub
@@ -752,7 +753,14 @@ mit „noch 3 Tage“ und *Weiterreisen* in der Aktionsleiste.
 
 (Owner, 30. November 2026) Läuft ein Systemflug, zeigt der Bereich Schiff oben einen **Unterreiter** mit
 **Flug**, **Kampf** (nur im Raumkampf) und **Schiff**; unten bleibt die Aktionsleiste des Systemflugs
-(Launch, Anlanden, Entern, Bewegen bzw. End Turn) in allen drei Teilen.
+(Launch bzw. Andocken, **Schub steuern**, Bewegen bzw. End Turn) in allen drei Teilen.
+
+- **Schub steuern** (Owner, 7. Dezember 2026, 2026-12-07h) ist ein Schalter (`aria-pressed`, darunter
+  „an“ bzw. „aus“) an der Stelle der früheren Platzhalter *Anlanden* und *Entern*; die kommen später
+  ans jeweilige Ziel. **An** (so beginnt jeder Flug) setzt ein Finger im Zielkreis den Schub wie
+  unter *Systemflug* beschrieben. **Aus** gehört der Zielkreis der Karte: Er ist blasser, ein Tipp wählt
+  Welten, ein Zug verschiebt, zwei Finger zoomen; der gesetzte Schub bleibt. So wählt man bequem
+  Welten aus und schaltet zum Steuern wieder ein.
 
 - **Flug**: Kopf mit Raumrunde und Dauer, die Warnungen (Aufschlag, Landung, Schöpfen), das Schiff mit
   seinen Kennzahlen, „Kein Schub“, Beiboote aussetzen und andocken, Highport, die Weiterreise und

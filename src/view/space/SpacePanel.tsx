@@ -145,7 +145,7 @@ export function SpaceCard({ space, part = 'flight' }: { space: SpaceView; part?:
           {/* Die Erklärung der Zieleingabe als Hinweis mit ✕ (GUI-Handbuch *Systemflug*, 2026-11-30). */}
           {!hidden.includes('spaceAim') && (
             <div className="shop-hint-box">
-              <p className="muted shop-hint">Vom weißen Punkt „ohne Schub“ aus ziehen oder in seinen Kreis tippen: Wohin der Finger zeigt, dort steht das Schiff nach der Runde; der Kreis ist der höchste Schub ({num(flight ? 0.005 * flight.roundSeconds * flight.roundSeconds : 5000)} km je G). Jede Raumrunde beginnt ohne Schub. Mit höchstens {num(space.landingKms)} km/s aufsetzen heißt landen; führt die Bahn auf die Oberfläche und reicht der Schub, bremst die Landeautomatik im letzten Stück selbst.</p>
+              <p className="muted shop-hint">Ist „Schub steuern“ an, vom weißen Punkt „ohne Schub“ aus ziehen oder in seinen Kreis tippen: Wohin der Finger zeigt, dort steht das Schiff nach der Runde; der Kreis ist der höchste Schub ({num(flight ? 0.005 * flight.roundSeconds * flight.roundSeconds : 5000)} km je G). Jede Raumrunde beginnt ohne Schub. Mit höchstens {num(space.landingKms)} km/s aufsetzen heißt landen; führt die Bahn auf die Oberfläche und reicht der Schub, bremst die Landeautomatik im letzten Stück selbst. Ist es aus, wählt ein Tipp im Kreis Welten, und ein Zug verschiebt die Karte.</p>
               <button type="button" className="icon-button" aria-label="Hinweis ausblenden" onClick={() => game.hideHint('spaceAim')}>
                 <CloseIcon />
               </button>
@@ -463,8 +463,8 @@ export function EncounterChoice({ space }: { space: SpaceView }) {
 }
 
 /**
- * Die Aktionsleiste unten auf der Raumkarte (2026-11-23, Entwurf: docs/mock/raumkampf-ui.html): Launch, Anlanden
- * und Entern links, rechts der eine Knopf durch die Phasen – „Bewegen“ führt den Schub aus, im Raumkampf
+ * Die Aktionsleiste unten auf der Raumkarte (2026-11-23, Entwurf: docs/mock/raumkampf-ui.html): Launch bzw.
+ * Andocken und der Schalter „Schub steuern“ (2026-12-07h) links, rechts der eine Knopf durch die Phasen – „Bewegen“ führt den Schub aus, im Raumkampf
  * folgt „End Turn“ mit dem Feuer der fremden Schiffe. Ohne Systemflug: der Start.
  */
 /**
@@ -549,13 +549,17 @@ export function SpaceDock({ space }: { space: SpaceView }) {
             {dock.armed ? 'Andocken ✓' : 'Andocken'}
           </button>
         )}
-        <button type="button" className="action dice" disabled title="Stufe 4b: ein Small Craft landet an Bord">
-          Anlanden
-          <span className="action-sub">Stufe 4b</span>
-        </button>
-        <button type="button" className="action dice" disabled title="Stufe 4b: Entern">
-          Entern
-          <span className="action-sub">Stufe 4b</span>
+        {/* An der Stelle von „Anlanden“ und „Entern“ (die kommen später ans jeweilige Ziel) der Schalter „Schub
+            steuern“ (Owner, 7. Dezember 2026, 2026-12-07h): aus, wählt ein Finger im Zielkreis Welten, verschiebt und zoomt. */}
+        <button
+          type="button"
+          className="action dice"
+          aria-pressed={flight.steer}
+          title={flight.steer ? 'Ein Finger im Zielkreis setzt den Schub; tippen schaltet aus' : 'Der Zielkreis setzt keinen Schub: Welten wählen, verschieben, zoomen; tippen schaltet ein'}
+          onClick={() => game.toggleSteer()}
+        >
+          Schub steuern
+          <span className="action-sub">{flight.steer ? 'an' : 'aus'}</span>
         </button>
         <button type="button" className="action draw" title={thrust ? 'Schub der Runde ausführen' : 'Salve schließen: die fremden Schiffe feuern, dann die nächste Raumrunde'} onClick={() => (thrust ? game.runRound() : game.endTurn())}>
           {thrust ? 'Bewegen' : 'End Turn'}

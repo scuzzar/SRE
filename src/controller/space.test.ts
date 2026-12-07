@@ -150,6 +150,19 @@ describe('Raumkarte und Systemflug', () => {
     expect(view.notice).toMatch(new RegExp(`ist auf ${moon.name} gelandet`));
   });
 
+  it('„Schub steuern“ schaltet die Zieleingabe an und aus; aus fällt eine angefangene Vorschau (2026-12-07h)', async () => {
+    const { game } = await started();
+    game.openSpace();
+    game.startFlight();
+    expect(game.snapshot().space!.flight!.steer).toBe(true);
+    game.aimThrust(0, { x: 1, y: 0 });
+    game.toggleSteer();
+    expect(game.snapshot().space!.flight!.steer).toBe(false);
+    expect(game.snapshot().space!.flight!.units[0]!.thrustG).toBe(0);
+    game.toggleSteer();
+    expect(game.snapshot().space!.flight!.steer).toBe(true);
+  });
+
   it('beginnt nicht auf einer fremden Welt', async () => {
     const { game } = await started();
     game.createCampaign('Ohne Schiff');

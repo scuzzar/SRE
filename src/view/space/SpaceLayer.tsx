@@ -224,7 +224,8 @@ export function SpaceLayer({ space, shot, camera, ref }: { space: SpaceView; sho
           ctx.setLineDash([5, 5]);
           ctx.beginPath();
           ctx.arc(X, Y, R, 0, 2 * Math.PI);
-          ctx.strokeStyle = active ? mitDeckkraft(FARBTAFEL.onFill, 0.6) : mitDeckkraft(FARBTAFEL.onFill, 0.25);
+          // Mit „Schub steuern“ aus ist der Kreis nur ein Hinweis auf die Reichweite: blasser (2026-12-07h).
+          ctx.strokeStyle = active ? mitDeckkraft(FARBTAFEL.onFill, 0.6) : mitDeckkraft(FARBTAFEL.onFill, flight?.steer === false ? 0.12 : 0.25);
           ctx.lineWidth = 1;
           ctx.stroke();
           ctx.restore();
@@ -444,7 +445,8 @@ export function SpaceLayer({ space, shot, camera, ref }: { space: SpaceView; sho
   const unitAt = (x: number, y: number): SpaceUnitView | undefined => {
     const cam = camera.current;
     const flight = latest.current.flight;
-    if (!flight || play.current) return undefined;
+    // „Schub steuern“ aus (2026-12-07h): Der Zielkreis gehört der Karte.
+    if (!flight || play.current || !flight.steer) return undefined;
     let best: { unit: SpaceUnitView; d: number } | undefined;
     for (const unit of flight.units) {
       if (unit.crashed || unit.foe || unit.reach * cam.scale < TINY) continue;

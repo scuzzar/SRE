@@ -66,6 +66,39 @@ test('Starten und Landen von der Welt aus, ohne Begegnung die schnelle Raumrunde
   await expect(page.locator('canvas.system-flight')).toHaveCount(0);
 });
 
+test('„Schub steuern“ aus: Der Schubkreis gehört der Karte, ein Zug verschiebt sie; ein Tipp auf den Namen öffnet die Welt (2026-12-07h)', async ({ page }) => {
+  await page.goto('/');
+  await openHomeGlobe(page);
+  await startFlightAt(page, 'Kessra');
+  const card = page.getByRole('region', { name: 'Systemflug' });
+  const steer = page.getByRole('button', { name: /^Schub steuern/ });
+  await expect(steer).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Anlanden' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Entern' })).toHaveCount(0);
+  await steer.click();
+  await expect(steer).toHaveAttribute('aria-pressed', 'false');
+  await expect(steer).toContainText('aus');
+  // Ein Zug im Zielkreis verschiebt jetzt die Karte und setzt keinen Schub.
+  const canvas = page.locator('canvas.system-flight');
+  const box = (await canvas.boundingBox())!;
+  const [cx, cy, r] = (await canvas.getAttribute('data-coast'))!.split(',').map(Number) as [number, number, number];
+  const before = await canvas.getAttribute('data-world');
+  const from = { x: box.x + cx - Math.min(r / 2, 40), y: box.y + cy };
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  for (let k = 1; k <= 5; k++) await page.mouse.move(from.x - 10 * k, from.y + 6 * k);
+  await page.mouse.up();
+  await expect.poll(() => canvas.getAttribute('data-world')).not.toBe(before);
+  await expect(card).toContainText('kein Schub');
+  // Wieder an: Ein Tipp auf den Namen der Welt im Zielkreis öffnet trotzdem die Welt, statt Schub zu setzen.
+  await steer.click();
+  await expect(steer).toHaveAttribute('aria-pressed', 'true');
+  const name = page.locator('.system-body[aria-label="Kessra"] text.system-label');
+  const nb = (await name.boundingBox())!;
+  await page.mouse.click(nb.x + nb.width / 2, nb.y + nb.height / 2);
+  await expect(page.getByRole('region', { name: 'An der Welt' }).getByRole('button', { name: 'Landen' })).toBeVisible();
+});
+
 test('Zwei Finger zoomen auch im Schubkreis, ohne Schub zu setzen (2026-12-07g)', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Zwei Finger gibt es nur auf dem Handy.');
   await page.goto('/');

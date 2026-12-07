@@ -3257,6 +3257,12 @@ export class GameController {
     this.aimThrust(unit, thrustToward(scene, state, { x: point.x + origin.x, y: point.y + origin.y }, t, maxGOf(this.campaign, state), steps));
   }
 
+  /** Schalter „Schub steuern“ (2026-12-07h): an, setzt ein Finger im Zielkreis den Schub; aus, gehört er der Karte. */
+  toggleSteer(): void {
+    const space = this.openSpaceState();
+    this.update({ space: space.steerOff ? without(space, 'steerOff') : { ...without(space, 'aim'), steerOff: true } });
+  }
+
   /** Verwirft die Vorschau eines Fingers im Zielkreis, ohne den Schub zu ändern (ein Tipp auf eine Welt, 2026-12-07g). */
   cancelAim(): void {
     const space = this.state.space;

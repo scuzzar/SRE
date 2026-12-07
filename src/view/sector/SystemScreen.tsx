@@ -90,6 +90,8 @@ export function SystemScreen({ map, space, shot }: { map: SystemMapView; space?:
   const drag = useRef<{ kind: 'pan'; x: number; y: number; cx: number; cy: number; moved: boolean } | { kind: 'thrust'; x: number; y: number; moved: boolean; body: SystemMapBody | undefined } | undefined>(undefined);
   // Die gezeichneten Welten mit Ort und Halbmesser auf dem Bildschirm, für einen Tipp im Zielkreis (2026-12-07g).
   const placedRef = useRef<readonly { body: SystemMapBody; at: Point; r: number }[]>([]);
+  // Wo die Namen der Welten stehen: Auch ein Tipp auf den Namen öffnet die Welt (2026-12-07h).
+  const nameBoxes = useRef<ReadonlyMap<string, { x0: number; y0: number; x1: number; y1: number }>>(new Map());
   const pinch = useRef<{ d: number; s: number; p: Point } | undefined>(undefined);
   const pointers = useRef(new Map<number, Point>());
   const swallow = useRef(false);
@@ -353,7 +355,11 @@ export function SystemScreen({ map, space, shot }: { map: SystemMapView; space?:
 
   /** Die Welt unter einem Punkt des Bildschirms; Monde zuerst, wie sie gezeichnet sind (zuletzt, also oben). */
   const bodyAt = (p: Point): SystemMapBody | undefined =>
-    [...placedRef.current].reverse().find((q) => Math.hypot(p.x - q.at.x, p.y - q.at.y) <= (q.body.moonOf !== undefined ? Math.max(8, q.r + 3) : Math.max(14, q.r + 4)))?.body;
+    [...placedRef.current].reverse().find((q) => {
+      if (Math.hypot(p.x - q.at.x, p.y - q.at.y) <= (q.body.moonOf !== undefined ? Math.max(8, q.r + 3) : Math.max(14, q.r + 4))) return true;
+      const box = nameBoxes.current.get(q.body.id);
+      return box !== undefined && p.x >= box.x0 - 4 && p.x <= box.x1 + 4 && p.y >= box.y0 - 4 && p.y <= box.y1 + 4;
+    })?.body;
 
   /** Im Flug öffnet jede Welt ihre Weltkarte über dem Flug, an den Welten um den Flug mit „Landen“ (2026-12-07g). */
   const openInFlight = (body: SystemMapBody) => game.showFlightWorld(body.id);
@@ -493,9 +499,6 @@ export function SystemScreen({ map, space, shot }: { map: SystemMapView; space?:
   }
   // Die Monde zuletzt, damit man sie neben ihrer Welt antippen kann.
   placed.sort((a, b) => Number(a.body.moonOf !== undefined) - Number(b.body.moonOf !== undefined));
-  useLayoutEffect(() => {
-    placedRef.current = placed;
-  });
 
   // Namen nach Rangfolge; was sich überdeckt, kommt beim Hineinzoomen.
   const showCode = s >= 3 * fit;
@@ -503,7 +506,7 @@ export function SystemScreen({ map, space, shot }: { map: SystemMapView; space?:
   const boxes: { x0: number; y0: number; x1: number; y1: number }[] = [{ x0: center.x - 24, y0: center.y + 8, x1: center.x + 24, y1: center.y + 24 }];
   // Rechts stehen die Knöpfe der Zoomstufen: Namen enden davor.
   const rightEdge = w - 72;
-  const labels = new Map<string, { x: number; y: number; anchor: 'start' | 'end'; code: boolean }>();
+  const labels = new Map<string, { x: number; y: number; anchor: 'start' | 'end'; code: boolean; box: { x0: number; y0: number; x1: number; y1: number } }>();
   for (const p of [...placed].sort((a, b) => rank(a.body, map) - rank(b.body, map))) {
     const name = p.body.main ? p.body.name.toUpperCase() : p.body.name;
     const code = showCode && p.body.code !== undefined && p.body.moonOf === undefined;
@@ -520,8 +523,12 @@ export function SystemScreen({ map, space, shot }: { map: SystemMapView; space?:
     const chosen = alt.free && (alt.right ? alt.box.x1 < rightEdge : alt.box.x0 > 0) ? alt : preferred;
     if (!chosen.free && rank(p.body, map) > ALWAYS) continue;
     boxes.push(chosen.box);
-    labels.set(p.body.id, { x: chosen.x, y: p.at.y + 4, anchor: chosen.right ? 'start' : 'end', code });
+    labels.set(p.body.id, { x: chosen.x, y: p.at.y + 4, anchor: chosen.right ? 'start' : 'end', code, box: chosen.box });
   }
+  useLayoutEffect(() => {
+    placedRef.current = placed;
+    nameBoxes.current = new Map([...labels].map(([id, l]) => [id, l.box]));
+  });
 
   for (const { body, at, r } of placed) {
     const label = labels.get(body.id);

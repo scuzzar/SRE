@@ -126,7 +126,9 @@ im Modell.
 - [ ] **Stufe 4b: Small Craft im Kampf und Entern**: Aussetzen während des Kampfs, Brennstufen nach
   Mayday, Rotten (ein Schub für mehrere), alle eigenen Einheiten kämpfen, Gunner der Small Craft,
   fremde Small Craft (das \* der Starship Encounter Table); Entern unter 100 km und 0,1 km/s mit
-  Übergang in den Kampf; Absichten *Entern* und *Abfangen* für NSC-Schiffe.
+  Übergang in den Kampf; Absichten *Entern* und *Abfangen* für NSC-Schiffe. *Anlanden* und *Entern*
+  stehen nicht mehr in der Aktionsleiste (Owner, 7. Dezember 2026): Man wählt sie am jeweiligen Ziel
+  (Mutterschiff bzw. fremdes Schiff).
 - [ ] **Stufe 5: Ortung** (SR 39–42): Reichweiten 15/60/90 Raumbänder, Schatten der Körper,
   nicht geortete Einheiten am zuletzt bekannten Ort. Mit ihr entscheiden: *Wer schubt, leuchtet*
   als Hausregel?
