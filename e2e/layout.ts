@@ -226,6 +226,8 @@ export async function openSystemWorld(page: Page, name: string) {
 export async function startFlightAt(page: Page, name: string) {
   await openSystemWorld(page, name);
   await page.getByRole('region', { name: 'An der Welt' }).getByRole('button', { name: 'Starten', exact: true }).click();
+  // Die Startbühne (2026-12-07j) deckt kurz alles; ein Mausklick ginge sonst an sie.
+  await expect(page.locator('.liftoff-stage')).toHaveCount(0, { timeout: 5_000 });
   const canvas = page.locator('canvas.system-flight');
   await expect(canvas).toHaveAttribute('data-coast', /\d/);
   // Die Karte fährt kurz animiert an die Welt heran: warten, bis der Schubkreis still steht.

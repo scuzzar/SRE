@@ -955,6 +955,10 @@ describe('Begegnung und Kampfsimulation', () => {
     game.closeWorld();
     game.launch();
     expect(game.snapshot().space?.flight).toBeDefined();
+    // Die Startbühne zeigt den Abflug vom Planeten (2026-12-07j); sie schließt mit einem Tipp.
+    expect(game.snapshot().liftoff).toMatchObject({ title: expect.stringMatching(/ startet von Regina$/), sub: 'Systemflug' });
+    game.closeLiftoff();
+    expect(game.snapshot().liftoff).toBeUndefined();
     game.showSector();
     expect(game.snapshot().zoom.level).toBe('sector');
     game.chooseHex(1, 3);
@@ -966,6 +970,8 @@ describe('Begegnung und Kampfsimulation', () => {
     expect(game.snapshot().space).toBeUndefined();
     expect(game.snapshot().log.at(-1)).toMatchObject({ kind: 'journey', to: 'Außenposten', jumpDm: 0 });
     expect(game.snapshot().journey?.result).toBeDefined();
+    // Aus dem Flug ist das Schiff schon im Raum: keine Startbühne.
+    expect(game.snapshot().liftoff).toBeUndefined();
   });
 
   it('Reise: Ein Pirat beim Start öffnet die Raumkarte; „Springen nach …“ wartet, bis das Schiff aus der Einflusssphäre ist, dann ohne DM (2026-11-22b, 2026-12-07f)', async () => {

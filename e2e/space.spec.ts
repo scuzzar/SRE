@@ -196,6 +196,11 @@ test('Systemflug aus dem Bereich Schiff: „Starten“ setzt das Schiff in die S
   await openHomeGlobe(page);
   await openTab(page, 'Schiff');
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  // Die Startbühne zeigt den Abflug vom Planeten (2026-12-07j); ein Tipp überspringt sie.
+  const stage = page.getByRole('status', { name: 'Kestrel startet von Kessra · Systemflug' });
+  await expect(stage).toBeVisible();
+  await stage.click();
+  await expect(stage).toHaveCount(0);
   await expect(page.locator('canvas.system-flight')).toBeVisible();
   await expect(page.getByRole('region', { name: /^Systemkarte · System Kessra/ })).toBeVisible();
   const card = page.getByRole('region', { name: 'Systemflug' });

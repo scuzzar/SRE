@@ -36,6 +36,7 @@ Umschalter, Reihe, großes und kleines Blatt, Würfelfenster und Hinweis).
 | Dialog | `Sheet` mit ✕ (`overlay`) | Groß, für vieles zum Ausfüllen: oben Titel und ✕, unten die Hauptaktion. Charakter-Editor, Erschaffung, Kauf … |
 | Kurzdialog | `Sheet` ohne ✕ (`overlay`) | Klein, für eine kurze Eingabe oder Entscheidung: unten „Abbrechen“ und die Hauptaktion. Notiz, Beute, Wahl der Begegnungsart … |
 | Würfelbühne | `DiceRoll`, `encounterRoll` | Jeder Wurf groß und kurz animiert: Zielwert, Würfel, DMs, Urteil. Nach einem Begegnungswurf zeigt sie den Würfel des Tests, was herauskam und was danach geht („Als NSC“, Rettungswürfe); kam es zur Begegnung, folgt ihre Übersicht. Ohne Würfel nur ein Satz, etwa dass der Test schon gemacht ist |
+| Startbühne | `LiftoffStage`, `liftoff` | (2026-12-07j) Die kurze Animation, wenn die Gruppe den Planeten verlässt: Das Schiff steigt vor der Kugel der Welt auf. Siehe *Startbühne* |
 | Meldung | `NoticeToast` (`notice-toast`) | Oben, wenn nach einem Tipp etwas nicht ging, mit dem Grund; ✕ nimmt sie weg |
 | Markt | (View, Detailseite) | (2026-11-27) die Detailseite für den spekulativen Handel, geöffnet mit „Markt“ am Feld einer Stadt auf dem Globus; oben der Kapazitätskopf, darunter *Zu kaufen* und *Zu verkaufen* |
 | Aufträge | (View, Detailseite) | (2026-11-27) die Detailseiten **Fracht**, **Passagiere** und **Post** zu einer Zielwelt, geöffnet an der Welt im Subsektor; oben der Kapazitätskopf, darunter die Ankreuzliste der Lose |
@@ -389,6 +390,23 @@ Stift-Betrieb an (2026-12-03).
   (der Knopf trägt `data-escape` erst, wenn der Wurf steht).
 - Dieselbe Würfelbühne zeigt die Tests von Begegnungen: Würfel, was herauskam, was
   danach geht („Als NSC“, „Zur Begegnung“).
+
+### Startbühne
+
+(Owner, 7. Dezember 2026: „eine Startanimation für den Systemflug und für immer, wenn man den Planeten
+verlassen muss“, 2026-12-07j.) Verlässt die Gruppe den Planeten, deckt die **Startbühne** kurz den
+ganzen Bildschirm: Sternenhimmel, unten die Kugel der Welt, die beim Steigen zurückweicht, darüber steigt
+das Schiff (Gold, mit rotem Antrieb) auf und verschwindet nach oben; oben „Kestrel startet von Kessra“
+und darunter in Gold, wohin es geht („Systemflug“, „Sprung nach Regina“, „Reise nach Kaskad 2“). Ohne
+eigenes Schiff heißt es „Abflug von Kessra“.
+
+- **Wann**: bei *Starten*, bei einer Begegnung beim Start, die einen Systemflug öffnet, und bei jeder
+  Reise, die vom Planeten aufbricht (Sprung oder Reise im System, mit Schiff, Beiboot, Passage oder
+  Ticket). Nicht, wer schon im Systemflug ist (Springen oder Weiterreisen aus dem Flug), und nicht bei
+  einer Begegnung bei der Ankunft.
+- **Dauer** 1,8 Sekunden, dann schließt sie von selbst; ein Tipp oder Esc überspringt sie. Mit
+  „Bewegung reduzieren“ erscheint sie nicht. Was danach kommt (Systemkarte, Reisedialog), steht schon
+  darunter bereit.
 
 ### Moral und Flucht im Kampf
 

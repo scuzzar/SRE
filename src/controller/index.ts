@@ -7,6 +7,7 @@ export type * from './time-view';
 export type * from './globe-view';
 export type * from './trip-view';
 export type * from './space-view';
+export type * from './liftoff';
 export type * from './system-view';
 export type * from './ship-check-view';
 export type * from './trade-view';

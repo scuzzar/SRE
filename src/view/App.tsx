@@ -1,4 +1,5 @@
 import { useState, type ReactElement } from 'react';
+import { LiftoffStage } from './space/LiftoffStage';
 import type { Screen } from '../controller';
 import { AboutScreen } from './AboutScreen';
 import { CampaignSheet } from './CampaignSheet';
@@ -298,6 +299,7 @@ export function App() {
       <LoadingOverlay />
       <NpcRunDisc run={view.npcRun} />
       {view.campaignSheet && <CampaignSheet key={view.campaign.id} sheet={view.campaignSheet} campaigns={view.campaigns} open={view.campaign} sync={view.sync} conflicts={view.conflicts} />}
+      {view.liftoff && <LiftoffStage key={view.liftoff.id} liftoff={view.liftoff} />}
       {view.notice && <NoticeToast text={view.notice} />}
       {view.elsewhere && <ElsewhereDialog />}
     </div>

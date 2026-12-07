@@ -262,6 +262,7 @@ import {
   manualEncounterBlocker,
   encounterBlocker,
 } from '../model';
+import { liftoffView, type Liftoff, type LiftoffView } from './liftoff';
 import {
   attackerOf,
   attackTable,
@@ -330,6 +331,8 @@ export interface Snapshot {
   readonly elsewhere: boolean;
   /** Was nach einer Eingabe nicht ging, als Meldung zum Wegklicken; sonst `undefined`. */
   readonly notice: string | undefined;
+  /** Die Startbühne (2026-12-07j): Die Gruppe verlässt den Planeten; Tippen oder das Ende der Animation schließt sie. */
+  readonly liftoff: LiftoffView | undefined;
   readonly screen: Screen;
   /** Ob die Detailseite Probe offen ist (2026-11-27): alle Charaktere, darunter 2W6 und die drei Stufen. */
   readonly taskPage: boolean;
@@ -1621,6 +1624,8 @@ export interface ControllerState {
   readonly storageError: string | undefined;
   readonly elsewhere: boolean;
   readonly notice: string | undefined;
+  /** Die Startbühne eines Abflugs vom Planeten (2026-12-07j), bis sie abgespielt oder übersprungen ist. */
+  readonly liftoff: Liftoff | undefined;
   readonly screen: Screen;
   readonly card: Card | undefined;
   /** Wofür die offene Karte gezogen wurde: aus dem Feld Notiz des Charakter-Editors, dann landet die Auswahl im Notiztext statt im Log. */
@@ -3126,7 +3131,7 @@ function pickingView(state: ControllerState, campaign: Campaign): { readonly tit
 
 export function buildSnapshot(state: ControllerState): Snapshot {
   const { campaign } = state;
-  const base = { sync: state.sync, conflicts: state.conflicts.map((c) => conflictView(c, state.campaigns)), persistent: state.persistent, durable: state.durable, storageError: state.storageError, elsewhere: state.elsewhere, notice: state.notice, screen: state.screen, stripCollapsed: state.stripCollapsed, hiddenHints: state.hiddenHints, trayStop: state.trayStop, difficulties, skills, items };
+  const base = { sync: state.sync, conflicts: state.conflicts.map((c) => conflictView(c, state.campaigns)), persistent: state.persistent, durable: state.durable, storageError: state.storageError, elsewhere: state.elsewhere, notice: state.notice, liftoff: state.liftoff && state.campaign ? liftoffView(state.campaign, state.liftoff) : undefined, screen: state.screen, stripCollapsed: state.stripCollapsed, hiddenHints: state.hiddenHints, trayStop: state.trayStop, difficulties, skills, items };
   if (!campaign) {
     return { ...base, ready: false, campaign: { id: '', name: '' }, campaigns: [], campaignSheet: undefined, taskPage: false, log: [], logDays: [], time: undefined, checks: undefined, legal: undefined, journey: undefined, systemJourney: undefined, trip: undefined, tripPlan: undefined, tripNote: undefined, encounterRoll: undefined, encounterChoice: undefined, travel: undefined, shipAway: undefined, card: undefined, names: undefined, characters: [], focus: undefined, dead: [], npcRun: undefined,
     npcs: { all: false, here: undefined, worlds: [], dead: [], total: 0, roles: [], services: [], generateBlocker: undefined, termsGoal: [], placing: undefined }, missions: { open: [], done: [], failed: [], retired: [], editor: undefined, picking: undefined, here: undefined, hereBlocker: undefined, persons: [], clients: [] }, retired: [], task: undefined, combat: undefined, patron: undefined, rumor: undefined, shop: undefined, trade: undefined, hold: undefined, settlement: undefined, marketBlocker: undefined, orders: undefined, ship: undefined, stash: { items: [], members: [], load: 0, capacity: 0, burden: 0, error: undefined }, location: undefined, result: undefined, editor: undefined, generation: undefined, generationRunning: false, sector: [], worlds: [], world: undefined, globe: undefined, worldCard: false, landing: undefined, shipCheck: undefined, shipEncounter: undefined, space: undefined, systemMap: undefined, zoom: { level: 'sector', sector: undefined, system: 'Erst ein System wählen', globe: 'Erst eine Welt wählen' }, spaceVolley: undefined, globeFocus: undefined, selected: undefined, picking: undefined };

@@ -308,6 +308,7 @@ import {
   voyageDay,
   voyageEntry,
 } from '../model';
+import { liftoffOf } from './liftoff';
 import {
   attackRounds,
   chooseSkill,
@@ -442,6 +443,7 @@ export class GameController {
       storageError: undefined,
       elsewhere: false,
       notice: undefined,
+      liftoff: undefined,
       screen: 'oracle',
       npcAll: false,
       npcRun: undefined,
@@ -3258,6 +3260,11 @@ export class GameController {
     this.aimThrust(unit, thrustToward(scene, state, { x: point.x + origin.x, y: point.y + origin.y }, t, maxGOf(this.campaign, state), steps));
   }
 
+  /** Schließt die Startbühne (2026-12-07j): am Ende der Animation, beim Tippen oder mit reduzierter Bewegung sofort. */
+  closeLiftoff(): void {
+    if (this.state.liftoff) this.update({ liftoff: undefined });
+  }
+
   /** Schalter „Schnell“ (2026-12-07i): ohne Begegnung die schnelle Raumrunde (10.000 s) an oder aus. */
   toggleSlow(): void {
     const space = this.openSpaceState();
@@ -3911,6 +3918,9 @@ export class GameController {
     if (arrived !== undefined && arrived !== this.state.campaign?.location?.world) campaign = { ...campaign, hexes: readyForParty(campaign.hexes, arrived, this.deps.random) };
     // Jede Änderung am gespeicherten Stand setzt die Änderungszeit; daran merkt der Abgleich, dass hier etwas neu ist.
     campaign = touched(stampPlaces(this.state.campaign?.log, stampDays(this.state.campaign?.log, campaign)), this.deps.clock);
+    // Verlässt die Gruppe den Planeten, zeigt die Startbühne den Abflug (2026-12-07j).
+    const lift = liftoffOf(this.state.campaign, campaign);
+    if (lift) rest = { ...rest, liftoff: { ...lift, id: (this.state.liftoff?.id ?? 0) + 1 } };
     const campaigns = this.state.campaigns.map((c) => (c.id === campaign.id ? campaign : c));
     this.update({ ...rest, ...this.landingGlobe(campaign, this.state.campaign), campaigns, campaign });
     this.persist(() => this.deps.repository.save(campaign), true);
