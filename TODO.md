@@ -5,6 +5,18 @@ immer gilt: Was das Modell berührt, geht zuerst ins Domänenmodell und wird fre
 Code ([AGENTS.md](AGENTS.md)). Die Regeln stehen in den Regeldokus unter [`docs/`](docs/) (`regeln-kampf.md`, `regeln-laufbahnen.md`,
 `regeln-schiffe.md`, `regeln-handel.md`, `regeln-sternsystem.md`).
 
+## Zoomstufen: Sektor, System, Globus
+
+Wunsch des Owners vom 7. Dezember 2026; Entwurf in
+[`docs/konzept-zoomstufen.md`](docs/konzept-zoomstufen.md), Prototyp in
+[`docs/mock/zoomstufen.html`](docs/mock/zoomstufen.html). Erst die offenen Fragen im Konzept klären,
+dann je Stufe Modell bzw. GUI-Handbuch, Freigabe, Code.
+
+- [ ] **Stufe A**: drei Knöpfe der Zoomstufen statt + und −, Systemkarte mit Welten an ihrem Ort,
+  Reiter *System* der Weltkarte entfällt (Modell: Startwinkel aller Welten, Sternmasse).
+- [ ] **Stufe B**: Systemflug und Raumkampf in der Systemkarte, Knopf „Raum“ entfällt.
+- [ ] **Stufe C**: Reise im System in der Ebene (Entfernung nach Lage, Verfolgen auf der Karte).
+
 ## Reisen: Globus, System und Sektor im Zusammenspiel
 
 Aus einem Durchlauf der Demo am 29. November 2026 (Fahrt auf dem Globus, Reise im System zum Mond,

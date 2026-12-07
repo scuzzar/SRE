@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prototyp: Sektor, System, Globus</title>
+<!--
+  Prototyp zum Konzept docs/konzept-zoomstufen.md. Kein App-Code: eine Datei, ein Beispielsystem,
+  um Maßstab, Beschriftung und die drei Zoomstufen am Bildschirm zu beurteilen.
+-->
+<style>
+  :root {
+    --bg: #111111; --panel: #161616; --card: #0e0e0e; --line: #3a3a3a; --text: #eceae4; --muted: #a3a09a;
+    --dim: #8c8a85; --accent: #c62f35; --gold: #d9b45f; --welt-gruppe: #6ec8ff; --welt-schiff: #ffe05c;
+    --welt-orbit: #9cc4ff; --welt-hauptwelt: #ffd65a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden;
+    font: 14px/1.35 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+  .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+  #title { position: fixed; top: 10px; left: 14px; right: 80px; pointer-events: none; }
+  #title b { font-size: 16px; }
+  #title div { color: var(--muted); font-size: 12px; }
+  /* Die drei Zoomstufen ersetzen + und − (rechts, wo heute die Zoomknöpfe stehen). */
+  #levels { position: fixed; right: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; }
+  #levels button { width: 52px; height: 52px; border-radius: 50%; background: rgba(22,22,22,.92); border: 1px solid var(--line);
+    color: var(--text); display: grid; place-items: center; cursor: pointer; padding: 0; position: relative; }
+  #levels button svg { width: 26px; height: 26px; }
+  #levels button.on { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 0 2px rgba(217,180,95,.25); }
+  #levels button:disabled { opacity: .35; cursor: default; }
+  #levels button span { position: absolute; right: 60px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+  #sheet { position: fixed; left: 0; right: 0; bottom: 0; background: var(--panel); border-top: 1px solid var(--line);
+    border-radius: 14px 14px 0 0; padding: 6px 16px calc(12px + env(safe-area-inset-bottom)); max-height: 46vh; overflow-y: auto; }
+  #grip { width: 44px; height: 5px; border-radius: 3px; background: #4a4844; margin: 2px auto 8px; }
+  @media (min-width: 1024px) {
+    #sheet { left: 0; top: 0; bottom: 0; width: 360px; border-radius: 0; border-top: 0; border-right: 1px solid var(--line); max-height: none; }
+    #grip { display: none; }
+    #title { left: 376px; }
+  }
+  h2 { margin: 4px 0 2px; font-size: 18px; }
+  .sub { color: var(--muted); font-size: 12px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 13px; margin: 8px 0; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; }
+  button.act { min-height: 48px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--text);
+    font: inherit; padding: 0 14px; cursor: pointer; }
+  button.act.primary { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+  button.act:disabled { opacity: .4; cursor: default; }
+  .hint { color: var(--dim); font-size: 12px; margin-top: 10px; }
+  input[type=range] { width: 100%; }
+</style>
+</head>
+<body>
+<canvas id="map"></canvas>
+<div id="title"><b id="t1"></b><div id="t2"></div></div>
+<div id="levels" role="group" aria-label="Zoomstufe">
+  <button id="bSector" aria-label="Sektor"><span>Sektor</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2.5 20 7v10l-8 4.5L4 17V7z"/><path d="M12 8.5 15 10.2v3.6L12 15.5 9 13.8v-3.6z"/></svg></button>
+  <button id="bSystem" aria-label="System"><span>System</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="2.4" fill="currentColor"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="10" stroke-dasharray="2 2.5"/><circle cx="18" cy="12" r="1.6" fill="currentColor"/></svg></button>
+  <button id="bGlobe" aria-label="Globus"><span>Globus</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg></button>
+</div>
+<div id="sheet"><div id="grip"></div><div id="card"></div></div>
+
+<script>
+'use strict';
+// ---------------------------------------------------------------- Beispieldaten
+// Ein System nach Book 6 (erfunden): G2 V, Hauptwelt in Bahn 2, zwei Gasriesen, ein Gürtel.
+const MKM = [29.9, 59.8, 104.7, 149.6, 239.3, 418.9, 777.9, 1495.9, 2932.0, 5804.0, 11548.0, 23038.0]; // B6 28
+const GM_SUN = 1.327e20; // m³/s²
+const STAR = { name: 'G2 V', mass: 1.0, color: '#ffe9a8' };
+const HZ = [1.6, 2.6]; // bewohnbare Zone in Bahnnummern (Darstellung)
+const W = [
+  { id: 'ignis', name: 'Ignis', kind: 'world', orbit: 0, size: 3, uwp: 'H300000-0', temp: 'heiß' },
+  { id: 'vael', name: 'Vael', kind: 'world', orbit: 1, size: 6, uwp: 'G6A0310-9', temp: 'heiß', fac: 'Mining' },
+  { id: 'regina', name: 'Regina', kind: 'world', orbit: 2, size: 7, uwp: 'A788899-C', temp: 'gemäßigt', main: true, bases: '★ ▲', globe: true },
+  { id: 'lune', name: 'Lune', kind: 'world', moonOf: 'regina', orbitR: 15, size: 2, uwp: 'F200532-B', temp: 'gemäßigt', globe: true },
+  { id: 'dross', name: 'Dross', kind: 'world', orbit: 3, size: 4, uwp: 'G4304A6-B', temp: 'kalt', fac: 'Colony' },
+  { id: 'sprengel', name: 'Sprengel', kind: 'belt', orbit: 4, size: 0, uwp: 'H000420-B', fac: 'Mining' },
+  { id: 'kaskad', name: 'Kaskad', kind: 'gg', orbit: 5, radiusKm: 70000, uwp: 'LGG' },
+  { id: 'k-ring', name: 'Ring', kind: 'ring', moonOf: 'kaskad', orbitR: 2 },
+  { id: 'kora', name: 'Kora', kind: 'world', moonOf: 'kaskad', orbitR: 8, size: 3, uwp: 'G330412-B', globe: true },
+  { id: 'thale', name: 'Thale', kind: 'world', moonOf: 'kaskad', orbitR: 25, size: 1, uwp: 'Y100000-0' },
+  { id: 'osk', name: 'Osk', kind: 'world', moonOf: 'kaskad', orbitR: 60, size: 2, uwp: 'H200110-8' },
+  { id: 'fennor', name: 'Fennor', kind: 'gg', orbit: 7, radiusKm: 30000, uwp: 'SGG' },
+  { id: 'mira', name: 'Mira', kind: 'world', moonOf: 'fennor', orbitR: 12, size: 1, uwp: 'Y100000-0' },
+  { id: 'tholo', name: 'Tholo', kind: 'world', orbit: 8, size: 2, uwp: 'Y210000-0', temp: 'gefroren' },
+];
+const EMPTY_ORBITS = [6];
+const SHIP_G = 2;
+const byId = Object.fromEntries(W.map((w) => [w.id, w]));
+function hash(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 3600) / 3600; }
+function radiusKm(w) { return w.kind === 'gg' ? w.radiusKm : w.kind === 'ring' ? 0 : Math.max(w.size, 0.5) * 800; }
+function gmOf(w) { // m³/s², g · R²
+  const R = radiusKm(w) * 1000;
+  const g = w.kind === 'gg' ? 0.2 * (2 * w.radiusKm / 12800) * 10 : (Math.max(w.size, 0.5) / 8) * 10;
+  return g * R * R;
+}
+function orbitKm(o) { const lo = Math.floor(o), f = o - lo; const a = MKM[lo], b = MKM[lo + 1] ?? a * 2; return 1e6 * a * (b / a) ** f; }
+
+// ---------------------------------------------------------------- Bahnen (in km, Stern in der Mitte)
+const DAY = 86400;
+function starPos(w, t) { // t in Sekunden seit Tag 0
+  const r = orbitKm(w.orbit), T = 2 * Math.PI * Math.sqrt((r * 1000) ** 3 / (GM_SUN * STAR.mass));
+  const a = 2 * Math.PI * (hash(w.id) + t / T);
+  return { x: r * Math.cos(a), y: -r * Math.sin(a) };
+}
+function localPos(w, t) { // Mond um seinen Planeten, km relativ
+  const host = byId[w.moonOf]; const r = w.orbitR * radiusKm(host);
+  const T = 2 * Math.PI * Math.sqrt((r * 1000) ** 3 / gmOf(host));
+  const a = 2 * Math.PI * (hash(w.id) + t / T);
+  return { x: r * Math.cos(a), y: -r * Math.sin(a) };
+}
+function worldPos(w, t) { if (!w.moonOf) return starPos(w, t); return starPos(byId[w.moonOf], t); } // Monde: Ort des Planeten
+
+// ---------------------------------------------------------------- Maßstab
+// Um den Stern verdichtet: jede Bahnnummer gleicher Abstand (Book-6-Bahnen sind fast geometrisch),
+// unter Bahn 0 linear zum Stern. Die Umgebung jeder Welt (Monde, Schiffe) linear im eigenen Maßstab.
+function orbitNumber(km) {
+  const m = km / 1e6;
+  if (m <= MKM[0]) return m / MKM[0] - 1; // −1 … 0
+  for (let i = 0; i < MKM.length - 1; i++) if (m <= MKM[i + 1]) return i + Math.log(m / MKM[i]) / Math.log(MKM[i + 1] / MKM[i]);
+  return MKM.length - 1 + Math.log2(m / MKM.at(-1));
+}
+function toDisp(p) { // km → Einheiten der Systemzeichnung (Bahn n liegt bei n + 1)
+  const r = Math.hypot(p.x, p.y); if (r === 0) return { x: 0, y: 0 };
+  const d = orbitNumber(r) + 1; return { x: p.x / r * d, y: p.y / r * d };
+}
+const MAX_MOON_KM = Math.max(...W.filter((w) => w.moonOf).map((w) => w.orbitR * radiusKm(byId[w.moonOf])));
+
+// ---------------------------------------------------------------- Zustand
+const cv = document.getElementById('map'), cx = cv.getContext('2d');
+let level = 'system', day = 120, sel = 'regina', party = 'regina', ship = 'regina';
+let view = { x: 0, y: 0, zoom: 1 }; // Mitte in Systemeinheiten, Zoom 1 = ganzes System
+let voyage = null; // { from, to, t0, hours, A, B }
+let sectorSel = '0304';
+const size = () => ({ w: innerWidth - (innerWidth >= 1024 ? 360 : 0), h: innerHeight, ox: innerWidth >= 1024 ? 360 : 0 });
+function fitUnits() { const s = size(); const usable = Math.min(s.w - 16, (innerWidth >= 1024 ? s.h : s.h * 0.62) - 40); return usable / 2 / 9.4; }
+function pxPerUnit() { return fitUnits() * view.zoom; }
+function screenCenter() { const s = size(); return { x: s.ox + s.w / 2, y: innerWidth >= 1024 ? s.h / 2 : s.h * 0.36 }; }
+function toScreen(d) { const c = screenCenter(), k = pxPerUnit(); return { x: c.x + (d.x - view.x) * k, y: c.y + (d.y - view.y) * k }; }
+function fromScreen(px, py) { const c = screenCenter(), k = pxPerUnit(); return { x: view.x + (px - c.x) / k, y: view.y + (py - c.y) / k }; }
+function localPxPerKm() { return pxPerUnit() * 0.42 / MAX_MOON_KM; } // die größte Mondbahn ≈ 0,42 Bahnabstände
+const tNow = () => day * DAY;
+
+// ---------------------------------------------------------------- Reise im System, jetzt in 2D
+function intercept(fromId, toId, t0) {
+  const A = worldPos(byId[fromId], t0), a = SHIP_G * 10 / 1000; // km/s²
+  let t = 0;
+  for (let i = 0; i < 30; i++) { const B = worldPos(byId[toId], t0 + t); const D = Math.hypot(B.x - A.x, B.y - A.y); t = 2 * Math.sqrt(D / a); }
+  const B = worldPos(byId[toId], t0 + t);
+  return { A, B, seconds: t, km: Math.hypot(B.x - A.x, B.y - A.y) };
+}
+function voyagePos(v, t) { // Mitte schnellster Bahn: beschleunigen bis zur Mitte, dann bremsen
+  const T = v.seconds, a = SHIP_G * 10 / 1000, tau = Math.min(Math.max(t - v.t0, 0), T);
+  const s = tau < T / 2 ? 0.5 * a * tau * tau : v.km - 0.5 * a * (T - tau) ** 2;
+  const f = v.km ? s / v.km : 1; return { x: v.A.x + (v.B.x - v.A.x) * f, y: v.A.y + (v.B.y - v.A.y) * f };
+}
+
+// ---------------------------------------------------------------- Zeichnen
+const WORLD_COLOR = { heiß: '#d9894f', gemäßigt: '#5aa2e0', kalt: '#9fb3c8', gefroren: '#dfe8f0' };
+function drawBody(w, p, r) {
+  if (w.kind === 'belt') { cx.fillStyle = '#a3a09a'; for (let i = 0; i < 7; i++) { const a = i * 0.9 + hash(w.id) * 6; cx.fillRect(p.x + Math.cos(a) * r * 1.4 - 1, p.y + Math.sin(a) * r * 0.9 - 1, 2, 2); } return; }
+  if (w.kind === 'ring') return;
+  const g = cx.createRadialGradient(p.x - r * 0.4, p.y - r * 0.4, r * 0.1, p.x, p.y, r);
+  const base = w.kind === 'gg' ? (w.uwp === 'LGG' ? '#c9a77a' : '#8fb6c9') : (WORLD_COLOR[w.temp] ?? '#8c8a85');
+  g.addColorStop(0, base); g.addColorStop(1, '#151515');
+  cx.fillStyle = g; cx.beginPath(); cx.arc(p.x, p.y, r, 0, 7); cx.fill();
+  if (w.kind === 'gg') { cx.strokeStyle = 'rgba(255,255,255,.18)'; cx.lineWidth = 1; for (const k of [-0.35, 0.1, 0.45]) { cx.beginPath(); cx.moveTo(p.x - r * Math.sqrt(1 - k * k), p.y + k * r); cx.lineTo(p.x + r * Math.sqrt(1 - k * k), p.y + k * r); cx.stroke(); } }
+}
+function label(text, x, y, opts = {}) {
+  cx.font = `${opts.bold ? 600 : 400} ${opts.size ?? 12}px ${opts.mono ? '"IBM Plex Mono", monospace' : '"IBM Plex Sans", system-ui, sans-serif'}`;
+  cx.fillStyle = opts.color ?? '#eceae4'; cx.textAlign = opts.align ?? 'left'; cx.textBaseline = 'middle';
+  cx.lineWidth = 3; cx.strokeStyle = 'rgba(17,17,17,.85)'; cx.strokeText(text, x, y); cx.fillText(text, x, y);
+}
+function marker(p, color, glyph) { cx.fillStyle = color; cx.beginPath(); cx.arc(p.x, p.y, 7, 0, 7); cx.fill(); label(glyph, p.x, p.y + 0.5, { color: '#111', align: 'center', size: 10, bold: true }); }
+
+let hits = []; // Trefferflächen für Antippen
+function drawSystem() {
+  const t = tNow(), k = pxPerUnit(), lk = localPxPerKm(), c0 = toScreen({ x: 0, y: 0 });
+  hits = [];
+  // bewohnbare Zone
+  cx.fillStyle = 'rgba(110,200,140,.07)'; cx.beginPath(); cx.arc(c0.x, c0.y, (HZ[1] + 1) * k, 0, 7); cx.arc(c0.x, c0.y, (HZ[0] + 1) * k, 0, 7, true); cx.fill();
+  // Bahnen
+  for (let o = 0; o <= 8; o++) {
+    const used = W.some((w) => !w.moonOf && w.orbit === o);
+    if (!used && !EMPTY_ORBITS.includes(o)) continue;
+    const fade = Math.max(0.15, Math.min(1, 40 / view.zoom)); cx.strokeStyle = `rgba(156,196,255,${(used ? 0.22 : 0.12) * fade})`; cx.setLineDash(used ? [] : [3, 5]); cx.lineWidth = 1;
+    cx.beginPath(); cx.arc(c0.x, c0.y, (o + 1) * k, 0, 7); cx.stroke(); cx.setLineDash([]);
+    if (k > 30) label(`${o}`, c0.x + (o + 1) * k + 4, c0.y - 8, { color: '#8c8a85', size: 10, mono: true });
+  }
+  // Stern
+  const sr = Math.max(6, Math.min(16, k * 0.25));
+  const sg = cx.createRadialGradient(c0.x, c0.y, 0, c0.x, c0.y, sr * 3); sg.addColorStop(0, STAR.color); sg.addColorStop(0.3, 'rgba(255,233,168,.5)'); sg.addColorStop(1, 'rgba(255,233,168,0)');
+  cx.fillStyle = sg; cx.beginPath(); cx.arc(c0.x, c0.y, sr * 3, 0, 7); cx.fill();
+  label(STAR.name, c0.x, c0.y + sr + 12, { align: 'center', size: 11, mono: true, color: '#ffe9a8' });
+  // Reise: gerade Bahn im Raum, auf der verdichteten Karte gebogen
+  if (voyage) {
+    cx.strokeStyle = 'rgba(255,224,92,.55)'; cx.setLineDash([5, 4]); cx.lineWidth = 1.5; cx.beginPath();
+    for (let i = 0; i <= 80; i++) { const f = i / 80; const p = toScreen(toDisp({ x: voyage.A.x + (voyage.B.x - voyage.A.x) * f, y: voyage.A.y + (voyage.B.y - voyage.A.y) * f })); i ? cx.lineTo(p.x, p.y) : cx.moveTo(p.x, p.y); }
+    cx.stroke(); cx.setLineDash([]);
+  }
+  // Planeten mit ihrer Umgebung
+  const labels = [];
+  for (const w of W.filter((x) => !x.moonOf)) {
+    const p = toScreen(toDisp(starPos(w, t)));
+    const moons = W.filter((m) => m.moonOf === w.id);
+    for (const m of moons) {
+      const rr = m.orbitR * radiusKm(w) * lk;
+      if (m.kind === 'ring') { cx.strokeStyle = 'rgba(201,167,122,.45)'; cx.lineWidth = Math.max(1, 0.6 * radiusKm(w) * lk); cx.beginPath(); cx.arc(p.x, p.y, rr, 0, 7); cx.stroke(); continue; }
+      cx.strokeStyle = 'rgba(156,196,255,.13)'; cx.lineWidth = 1; cx.beginPath(); cx.arc(p.x, p.y, rr, 0, 7); cx.stroke();
+      const lp = localPos(m, t); const mp = { x: p.x + lp.x * lk, y: p.y + lp.y * lk };
+      const mr = Math.max(2.5, radiusKm(m) * lk); drawBody(m, mp, mr);
+      hits.push({ id: m.id, x: mp.x, y: mp.y, r: Math.max(14, mr + 6) });
+      if (rr > 22) labels.push({ w: m, x: mp.x, y: mp.y, r: mr, small: true });
+    }
+    const pr = w.kind === 'belt' ? Math.max(5, k * 0.12) : Math.max(w.kind === 'gg' ? 6 : 4, radiusKm(w) * lk);
+    drawBody(w, p, pr);
+    hits.push({ id: w.id, x: p.x, y: p.y, r: Math.max(18, pr + 8) });
+    labels.push({ w, x: p.x, y: p.y, r: pr });
+    // Raumkarte: Sprunggrenzen um die Welt, sobald man nahe genug ist
+    if (w.kind !== 'belt') {
+      const d = 2 * radiusKm(w);
+      for (const n of [10, 100]) { const rr = n * d * lk; if (rr > 30 && rr < 4000) { cx.strokeStyle = n === 10 ? 'rgba(198,47,53,.5)' : 'rgba(198,47,53,.28)'; cx.setLineDash([2, 4]); cx.beginPath(); cx.arc(p.x, p.y, rr, 0, 7); cx.stroke(); cx.setLineDash([]); if (rr > 60) label(`${n} D`, p.x + rr * 0.71 + 3, p.y - rr * 0.71, { size: 10, color: '#c62f35' }); } }
+    }
+  }
+  // Schiff und Gruppe
+  const shipPos = voyage ? toScreen(toDisp(voyagePos(voyage, t))) : null;
+  const prio = (l) => (l.w.id === sel ? 0 : l.w.id === party ? 1 : l.w.main ? 2 : l.w.kind === 'gg' ? 3 : l.small ? 5 : 4);
+  labels.sort((a, b) => prio(a) - prio(b));
+  const boxes = []; const free = (b) => !boxes.some((o) => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h);
+  for (const l of labels) {
+    const sel_ = l.w.id === sel; cx.font = '600 12px system-ui'; const bw = cx.measureText(l.w.name).width + 4;
+    const left = l.x + l.r + 8 + bw > innerWidth - 8, x = left ? l.x - l.r - 8 - bw : l.x + l.r + 8, box = { x: x - 2, y: l.y - 14, w: bw, h: 16 };
+    if (sel_) { cx.strokeStyle = '#d9b45f'; cx.lineWidth = 2; cx.beginPath(); cx.arc(l.x, l.y, l.r + 5, 0, 7); cx.stroke(); }
+    if (!voyage && l.w.id === party) marker({ x: l.x - l.r - 10, y: l.y - l.r - 4 }, '#6ec8ff', '⌖');
+    if (!free(box)) continue; boxes.push(box, { x: l.x - l.r, y: l.y - l.r, w: 2 * l.r, h: 2 * l.r });
+    const big = l.w.main ? l.w.name.toUpperCase() : l.w.name;
+    label(big, x, l.y - (l.small ? 0 : 6), { size: l.small ? 11 : 12, bold: l.w.main, color: l.w.kind === 'ring' ? '#8c8a85' : '#eceae4' });
+    if (!l.small && k > 34) { const ub = { x: x - 2, y: l.y + 2, w: 90, h: 14 }; if (free(ub)) { boxes.push(ub); label(l.w.uwp + (l.w.bases ? '  ' + l.w.bases : ''), x, l.y + 8, { size: 10, mono: true, color: '#a3a09a' }); } }
+  }
+  if (shipPos) { cx.fillStyle = '#ffe05c'; cx.beginPath(); cx.moveTo(shipPos.x, shipPos.y - 7); cx.lineTo(shipPos.x + 6, shipPos.y + 5); cx.lineTo(shipPos.x - 6, shipPos.y + 5); cx.closePath(); cx.fill(); marker({ x: shipPos.x + 12, y: shipPos.y - 10 }, '#6ec8ff', '⌖'); }
+  // Maßstab: ehrlich sagen, was er heißt
+  const near = nearestBody();
+  const localScale = near ? `Umgebung von ${near.name}: linear, ${fmtKm(80 / lk)} je 80 px` : '';
+  document.getElementById('t2').textContent = `Bahnen verdichtet (je Bahnnummer ein Ring) · ${localScale}`;
+  if (near && 100 * 2 * radiusKm(near) * lk > Math.min(size().w, size().h) * 0.9) document.getElementById('t2').textContent = `Raumkarte von ${near.name} (hier wird geflogen und gekämpft) · ${fmtKm(80 / lk)} je 80 px`;
+}
+function nearestBody() { const t = tNow(); let best, bd = 1e9; for (const w of W.filter((x) => !x.moonOf)) { const p = toScreen(toDisp(starPos(w, t))), c = screenCenter(); const d = Math.hypot(p.x - c.x, p.y - c.y); if (d < bd) { bd = d; best = w; } } return view.zoom > 3 ? best : undefined; }
+function fmtKm(km) { return km >= 1e6 ? `${(km / 1e6).toFixed(km >= 1e7 ? 0 : 1)} Mio. km` : `${Math.round(km).toLocaleString('de-DE')} km`; }
+
+// Sektor: nur angedeutet, um den Wechsel zu zeigen.
+const HEXES = { '0304': 'Kessra', '0207': 'Ynn', '0502': 'Halk', '0605': 'Tor', '0409': 'Ambre', '0706': 'Seth', '0103': 'Lom' };
+function hexCenter(col, row, s) { const r = s; const w = 1.5 * r, h = Math.sqrt(3) * r; const o = size(); const gx = o.ox + (o.w - 8 * w) / 2 + r, gy = 60 + r; return { x: gx + (col - 1) * w, y: gy + (row - 1) * h + (col % 2 === 0 ? h / 2 : 0) }; }
+function drawSector() {
+  hits = []; const o = size(); const s = Math.min((o.w - 120) / 12.5, (innerWidth >= 1024 ? o.h - 80 : o.h * 0.6) / 18.5);
+  for (let c = 1; c <= 8; c++) for (let r = 1; r <= 10; r++) {
+    const id = String(c).padStart(2, '0') + String(r).padStart(2, '0'), p = hexCenter(c, r, s);
+    cx.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i; cx.lineTo(p.x + s * Math.cos(a), p.y + s * Math.sin(a)); } cx.closePath();
+    cx.fillStyle = HEXES[id] ? '#1a1a1a' : '#151515'; cx.fill(); cx.strokeStyle = id === sectorSel ? '#c62f35' : '#3a3a3a'; cx.lineWidth = id === sectorSel ? 2 : 1; cx.stroke();
+    label(id, p.x, p.y - s * 0.62, { align: 'center', size: 8, mono: true, color: '#8c8a85' });
+    if (HEXES[id]) { cx.fillStyle = '#5aa2e0'; cx.beginPath(); cx.arc(p.x, p.y, s * 0.18, 0, 7); cx.fill(); label(HEXES[id], p.x, p.y + s * 0.5, { align: 'center', size: 9 }); }
+    if (id === '0304') marker({ x: p.x + s * 0.42, y: p.y - s * 0.3 }, '#6ec8ff', '⌖');
+    hits.push({ id, x: p.x, y: p.y, r: s * 0.85 });
+  }
+}
+function drawGlobe() {
+  hits = []; const w = byId[sel], o = size(), c = { x: o.ox + o.w / 2, y: innerWidth >= 1024 ? o.h / 2 : o.h * 0.34 }, r = Math.min(o.w, o.h) * 0.3;
+  drawBody(w, c, r); cx.strokeStyle = 'rgba(255,255,255,.08)';
+  for (let i = -2; i <= 2; i++) { cx.beginPath(); cx.ellipse(c.x, c.y, r * Math.cos(i * 0.5), r, 0, 0, 7); cx.stroke(); cx.beginPath(); cx.ellipse(c.x, c.y + r * Math.sin(i * 0.5), r * Math.cos(i * 0.5), r * 0.15 * Math.cos(i * 0.5), 0, 0, 7); cx.stroke(); }
+  label('(hier der Globus der App, wie heute)', c.x, c.y + r + 22, { align: 'center', color: '#8c8a85' });
+}
+
+function draw() {
+  const dpr = devicePixelRatio || 1; cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx.fillStyle = '#0b0b0b'; cx.fillRect(0, 0, innerWidth, innerHeight);
+  if (level === 'system') drawSystem(); else if (level === 'sector') drawSector(); else drawGlobe();
+  const w = byId[sel];
+  document.getElementById('t1').textContent = level === 'sector' ? 'Subsektor' : level === 'system' ? `System Kessra · 0304 · Tag ${day}` : `Globus von ${w.name}`;
+  if (level !== 'system') document.getElementById('t2').textContent = level === 'sector' ? 'Antippen wählt ein System; „System“ öffnet es.' : 'Herauszoomen oder „System“ führt zurück.';
+  for (const [id, l] of [['bSector', 'sector'], ['bSystem', 'system'], ['bGlobe', 'globe']]) document.getElementById(id).classList.toggle('on', level === l);
+  document.getElementById('bGlobe').disabled = !(byId[sel]?.globe);
+  document.getElementById('bSystem').disabled = level === 'sector' && !HEXES[sectorSel];
+  renderCard();
+}
+
+// ---------------------------------------------------------------- Ziehblatt
+function renderCard() {
+  const el = document.getElementById('card');
+  if (level === 'sector') { el.innerHTML = `<h2>${HEXES[sectorSel] ?? 'Leeres Feld'}</h2><div class="sub mono">${sectorSel}</div><div class="hint">Im Prototyp hat nur Kessra (0304) ein System. Tippe „System“ rechts.</div>`; return; }
+  const w = byId[sel], t = tNow();
+  const kind = { world: w.moonOf ? `Mond von ${byId[w.moonOf].name}` : 'Welt', belt: 'Planetoidengürtel', gg: w.uwp === 'LGG' ? 'Großer Gasriese' : 'Kleiner Gasriese', ring: 'Ring' }[w.kind];
+  const where = w.moonOf ? `${w.orbitR} Radien von ${byId[w.moonOf].name}` : `Bahn ${w.orbit} · ${fmtKm(orbitKm(w.orbit))} vom Stern`;
+  let travel = '';
+  if (voyage) {
+    const left = Math.max(0, Math.ceil((voyage.t0 + voyage.seconds - t) / DAY));
+    travel = `<div class="row"><b>Unterwegs nach ${byId[voyage.to].name}</b><span class="sub">noch ${left} ${left === 1 ? 'Tag' : 'Tage'}</span></div><div class="row"><button class="act primary" id="go">Weiterreisen</button></div>`;
+  } else if (w.id !== party && w.kind !== 'ring' && w.kind !== 'gg') {
+    const i = intercept(party, w.id, t); const hours = Math.ceil(i.seconds / 3600);
+    travel = `<div class="kv"><dt>Weg heute</dt><dd>${fmtKm(i.km)} (nach Lage auf den Bahnen)</dd><dt>Dauer</dt><dd>${hours} Std. bei ${SHIP_G} G · ${Math.max(1, Math.ceil(hours / 24))} Tage</dd></div><div class="row"><button class="act primary" id="travel">Hierher reisen</button><button class="act" id="later">+30 Tage</button></div>`;
+  } else if (w.id === party) travel = `<div class="row"><button class="act" id="later">+30 Tage</button></div>`;
+  el.innerHTML = `<h2>${w.name}${w.id === party && !voyage ? ' <span class="sub">⌖ Gruppe</span>' : ''}</h2><div class="sub">${kind} · ${where}</div>
+    <div class="kv"><dt>UWP</dt><dd class="mono">${w.uwp ?? '–'} ${w.bases ?? ''}</dd>${w.fac ? `<dt>Einrichtungen</dt><dd>${w.fac}</dd>` : ''}${w.temp ? `<dt>Temperatur</dt><dd>${w.temp}</dd>` : ''}</div>
+    ${travel}
+    <div class="row"><button class="act" id="globe" ${w.globe ? '' : 'disabled'}>Globus</button></div>
+    <div class="hint">Zoomen mit zwei Fingern oder Mausrad, ganz hinein bis zur Raumkarte einer Welt. Die Liste „System“ der Weltkarte gibt es nicht mehr: Was dort stand, steht hier auf der Karte und im Blatt.</div>`;
+  const on = (id, f) => { const b = document.getElementById(id); if (b) b.onclick = f; };
+  on('travel', () => { const i = intercept(party, w.id, tNow()); voyage = { from: party, to: w.id, t0: tNow(), ...i }; draw(); });
+  on('go', () => { day++; if (tNow() >= voyage.t0 + voyage.seconds) { party = ship = voyage.to; sel = voyage.to; day = Math.ceil((voyage.t0 + voyage.seconds) / DAY); voyage = null; } draw(); });
+  on('later', () => { day += 30; draw(); });
+  on('globe', () => { level = 'globe'; draw(); });
+}
+
+// ---------------------------------------------------------------- Bedienung
+function zoomTo(z, px, py) {
+  const before = fromScreen(px, py); view.zoom = Math.min(4000, Math.max(0.6, z)); const after = fromScreen(px, py);
+  view.x += before.x - after.x; view.y += before.y - after.y;
+}
+document.getElementById('bSector').onclick = () => { level = 'sector'; draw(); };
+document.getElementById('bSystem').onclick = () => { level = 'system'; view = { x: 0, y: 0, zoom: 1 }; draw(); };
+document.getElementById('bGlobe').onclick = () => { level = 'globe'; draw(); };
+cv.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  if (level === 'system') { zoomTo(view.zoom * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY); if (view.zoom <= 0.6 && e.deltaY > 0) level = 'sector'; }
+  else if (level === 'globe' && e.deltaY > 0) level = 'system';
+  else if (level === 'sector' && e.deltaY < 0 && HEXES[sectorSel]) { level = 'system'; view = { x: 0, y: 0, zoom: 0.7 }; }
+  draw();
+}, { passive: false });
+const ptrs = new Map(); let gest = null;
+cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); gest = { moved: 0, start: { ...view }, pts: [...ptrs.values()].map((p) => ({ ...p })) }; });
+cv.addEventListener('pointermove', (e) => {
+  if (!ptrs.has(e.pointerId) || !gest) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const pts = [...ptrs.values()];
+  if (level !== 'system') { gest.moved += 1; return; }
+  if (pts.length === 1 && gest.pts.length === 1) {
+    const dx = pts[0].x - gest.pts[0].x, dy = pts[0].y - gest.pts[0].y; gest.moved = Math.max(gest.moved, Math.hypot(dx, dy));
+    const k = fitUnits() * gest.start.zoom; view.x = gest.start.x - dx / k; view.y = gest.start.y - dy / k; draw();
+  } else if (pts.length === 2 && gest.pts.length === 2) {
+    gest.moved = 99; const d0 = Math.hypot(gest.pts[0].x - gest.pts[1].x, gest.pts[0].y - gest.pts[1].y), d1 = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    view = { ...gest.start }; zoomTo(gest.start.zoom * d1 / d0, (pts[0].x + pts[1].x) / 2, (pts[0].y + pts[1].y) / 2); draw();
+  }
+});
+cv.addEventListener('pointerup', (e) => {
+  ptrs.delete(e.pointerId);
+  if (gest && gest.moved < 6 && ptrs.size === 0) {
+    const h = hits.filter((x) => Math.hypot(x.x - e.clientX, x.y - e.clientY) < x.r).sort((a, b) => Math.hypot(a.x - e.clientX, a.y - e.clientY) - Math.hypot(b.x - e.clientX, b.y - e.clientY))[0];
+    if (h) { if (level === 'sector') sectorSel = h.id; else sel = h.id; draw(); }
+  }
+  if (ptrs.size === 0) gest = null; else gest = { moved: 99, start: { ...view }, pts: [...ptrs.values()].map((p) => ({ ...p })) };
+});
+addEventListener('resize', draw);
+draw();
+</script>
+</body>
+</html>
