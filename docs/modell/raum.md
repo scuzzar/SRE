@@ -376,7 +376,7 @@ Zoomstufe B aus dem [Konzept Zoomstufen](../konzept-zoomstufen.md); Owner, 7. De
 
 ## Starten und Landen
 
-*Kennzeichen 2026-12-07e, wartet auf Freigabe; Owner, 7. Dezember 2026: „Wir beginnen keinen
+*Freigegeben am 7. Dezember 2026, Kennzeichen 2026-12-07e; Owner, 7. Dezember 2026: „Wir beginnen keinen
 Systemflug mehr oder beenden ihn, wir starten und landen. Das kann vom Schiff oder von der Welt
 getriggert werden. Landen erfordert, dass das Schiff in der Nähe ist. Dazu eine 10× schnellere
 Runde, wenn keine Begegnung herrscht.“* Ausschnitt

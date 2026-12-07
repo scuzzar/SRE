@@ -298,7 +298,7 @@ const NO_SURFACE: Partial<Record<WorldKind, string>> = {
 
 /** Warum ein Knopf der Zoomstufen gerade nicht geht. */
 export function zoomBlockers(campaign: Campaign, state: ZoomState): Omit<ZoomView, 'level'> {
-  const flying = campaign.flight ? 'Erst den Systemflug beenden' : undefined;
+  const flying = campaign.flight ? 'Erst landen' : undefined;
   const systemHex = systemTarget(campaign, state);
   const hex = systemHex === undefined ? undefined : hexById(campaign.hexes, systemHex);
   const system = systemHex === undefined ? 'Erst ein System wählen' : !isWorld(hex) || !hex.system ? 'Hier gibt es kein Sternsystem' : undefined;

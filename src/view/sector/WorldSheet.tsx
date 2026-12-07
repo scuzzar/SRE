@@ -12,6 +12,7 @@ import { BriefcaseIcon, CheckIcon, CloseIcon, DiceIcon, FlagIcon, GlobeIcon, Npc
 import { NameFromCard } from '../NameFromCard';
 import { Form } from '../Form';
 import { withLoading } from '../loading';
+import { LandButton } from '../space/SpacePanel';
 
 /** Wie lange das Ergebnis nach dem Landen braucht, bis es feststeht und die Knöpfe wieder gehen. */
 const SETTLE_MS = 350;
@@ -417,7 +418,15 @@ export function SurfaceSection({ lines }: { lines: readonly string[] }) {
  */
 export function WorldActions({ world, here, travel, onGlobe = false, orders, npcTotal = 0 }: { world: WorldView; here: boolean; travel: { readonly blocker: string | undefined; readonly inSystem?: boolean; readonly toShip?: boolean } | undefined; onGlobe?: boolean; /** Aufträge zu dieser Welt (2026-11-27); fehlt ohne Schiff. */ orders?: { readonly blocker: string | undefined } | undefined; /** Wie viele lebende NSC es gibt (2026-11-27). */ npcTotal?: number }) {
   const game = useGame();
-  const ship = useSnapshot().ship;
+  const { ship, space } = useSnapshot();
+  // Über dem Flug zeigt die Weltkarte seiner Welt nur „Landen“ (2026-12-07e); alles andere wartet, bis die Gruppe unten ist.
+  if (space?.flight?.card && space.world.id === world.id) {
+    return (
+      <div className="actions oracle-actions world-actions">
+        <LandButton flight={space.flight} className="action draw" />
+      </div>
+    );
+  }
   // Den Globus gibt es erst auf ausdrücklichen Knopfdruck (2026-11-20d): „Globus erzeugen“, danach „Öffnen“.
   const showGlobe = !onGlobe && world.canGlobe;
   // An der Welt des Schiffs, wo die Gruppe ist, steht „Starten“ statt „Hierher reisen“ (2026-12-07d): Der

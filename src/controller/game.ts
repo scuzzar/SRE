@@ -147,8 +147,10 @@ import {
   thrustToward,
   sceneOf,
   originAt,
-  ROUND_SECONDS,
-  endFlight,
+  ROUND_STEPS,
+  roundStepsOf,
+  STEP_SECONDS,
+  landFlight,
   maxGOf,
   normalThrust,
   runRound,
@@ -3035,6 +3037,8 @@ export class GameController {
 
   /** Schließt die Weltkarte; eine Welt in Erschaffung bleibt gespeichert. */
   closeWorld(): void {
+    // Über dem Flug schließt ✕ nur die Weltkarte; der Flug steht wieder im Blatt (2026-12-07e).
+    if (this.state.space?.card) return this.update({ space: without(this.state.space, 'card') });
     this.update({ world: undefined, worldError: undefined, globe: undefined, globeFocus: undefined, npcPlacing: undefined });
   }
 
@@ -3131,6 +3135,13 @@ export class GameController {
     this.startFlight();
   }
 
+  /** Ein Tipp auf die Welt des Flugs in der Systemkarte: ihre Weltkarte mit „Landen“ über dem Flug (2026-12-07e). */
+  showFlightWorld(): void {
+    const space = this.state.space;
+    if (space === undefined || this.campaign.flight?.world !== space.world) return;
+    this.update({ space: { ...space, card: true } });
+  }
+
   /** „Zum Flug“ im Bereich Schiff: die Raumkarte des laufenden Systemflugs. */
   showFlight(): void {
     const world = this.campaign.flight?.world;
@@ -3222,8 +3233,9 @@ export class GameController {
     const space = this.openSpaceState();
     const scene = sceneOf(this.campaign.hexes, flight.world);
     const t = flightTime(this.campaign, flight);
-    const origin = originAt(scene, space.world, t + ROUND_SECONDS).position;
-    this.aimThrust(unit, thrustToward(scene, state, { x: point.x + origin.x, y: point.y + origin.y }, t, maxGOf(this.campaign, state)));
+    const steps = roundStepsOf(flight);
+    const origin = originAt(scene, space.world, t + steps * STEP_SECONDS).position;
+    this.aimThrust(unit, thrustToward(scene, state, { x: point.x + origin.x, y: point.y + origin.y }, t, maxGOf(this.campaign, state), steps));
   }
 
   /** Setzt den Schubvektor einer Einheit für diese Raumrunde (beim Loslassen; `undefined`: kein Schub). */
@@ -3239,6 +3251,8 @@ export class GameController {
   runRound(): void {
     const space = this.openSpaceState();
     const t = flightTime(this.campaign, activeFlight(this.campaign));
+    // Die schnelle Raumrunde (2026-12-07e) liefert ihre Bilder in zehnmal so großem Abstand.
+    const every = (2 * roundStepsOf(activeFlight(this.campaign))) / ROUND_STEPS;
     const ship = shipById(this.campaign, activeFlight(this.campaign).party).name;
     const before = this.campaign.log.length;
     const run = runRound(this.campaign, this.deps.clock, this.deps.random);
@@ -3253,7 +3267,7 @@ export class GameController {
     // Angekommen (2026-11-23c): Der Andockflug ist zu Ende, das Small Craft ist an Bord.
     const home = run.docked === undefined ? {} : { notice: run.highport !== undefined ? `${run.docked} hat am ${run.highport} angedockt.` : `${run.docked} ist heimgeflogen und hat an ${shipById(run.campaign, activeFlight(run.campaign).party).name} angedockt.` };
     const skimmed = run.skimmed ? { notice: `${ship} hat Treibstoff geschöpft und steht wieder auf der Umlaufbahn.` } : {};
-    this.change(run.campaign, { space: { world: space.world, run: { round: activeFlight(run.campaign).round, t, every: 2, frames: run.frames } }, ...skimmed, ...home, ...volley });
+    this.change(run.campaign, { space: { world: space.world, run: { round: activeFlight(run.campaign).round, t, every, frames: run.frames } }, ...skimmed, ...home, ...volley });
   }
 
   /** Setzt ein Beiboot der Einheit der Gruppe aus; die Gruppe steigt um (2026-11-21b). */
@@ -3300,11 +3314,16 @@ export class GameController {
     this.change(cancelDock(this.campaign, id), { space: without(space, 'aim'), notice: `${shipById(this.campaign, id).name} fliegt wieder selbst.` });
   }
 
-  /** Beendet den Systemflug; die Raumkarte bleibt offen. */
-  endFlight(): void {
+  /**
+   * „Landen“ (2026-12-07e, ersetzt „Systemflug beenden“): Die Einheit der Gruppe setzt auf der Welt des
+   * Systemflugs auf, wie beim langsamen Aufsetzen. `force` (lange drücken) landet auch zu weit weg.
+   */
+  land(force = false): void {
     const space = this.openSpaceState();
-    // Seit 2026-12-07d gibt es keine eigene Raumkarte: Endet der Flug, bleibt die Systemkarte um seine Welt.
-    this.change(endFlight(this.campaign, this.deps.clock), { space: undefined, system: { hex: hexIdOfWorld(space.world) } });
+    const flight = activeFlight(this.campaign);
+    const ship = shipById(this.campaign, flight.party).name;
+    const landed = landFlight(this.campaign, this.deps.clock, force);
+    this.change({ ...landed, hexes: readyForParty(landed.hexes, flight.world, this.deps.random) }, { space: { world: space.world }, notice: `${ship} ist auf ${worldOf(landed.hexes, flight.world).name} gelandet. Die Gruppe ist jetzt dort.` });
   }
 
   /** „Schiffsbegegnung würfeln“ im Systemflug: öffnet den Dialog der Begegnungsprüfung (2026-11-22b). */

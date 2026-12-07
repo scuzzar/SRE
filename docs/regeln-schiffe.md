@@ -694,6 +694,10 @@ gegliedert.
 einem Range Band**: 1.000 Sekunden Schub mit 1 G ändern die Geschwindigkeit um 10.000 km (je
 Runde); Einheiten sind einzelne Starships, Non-Starships und Small Craft.
 
+*Stand in der App:* Raumrunde 1.000 s, sobald ein fremdes Schiff, eine Rakete oder Sand im Systemflug
+ist. ⚑ Ohne Begegnung dauert sie 10.000 s, mit derselben Physik (Hausregel des Owners, 2026-12-07e,
+siehe `modell/raum.md` unter *Starten und Landen*); die SR kennen keine Runde außerhalb des Kampfs.
+
 **Game Turn Sequence** (SE 12), je Spielerzug: A. Bewegung (auch Raketen und Sand aus früheren
 Runden), B. Laserfeuer, C. Rückfeuer des Gegners (und Anti-Missile), D. Ordnance Launch (Raketen,
 Sand; Raketen, die Kontakt hatten, explodieren; Rettungsboote und Fahrzeuge starten), E. Computer

@@ -188,7 +188,7 @@ export function systemJourneyBlocker(campaign: Campaign, to: string, mode: Syste
   if (!hexById(campaign.hexes, hexIdOfWorld(to))?.system) return 'Ohne Sternsystem gibt es keine Reise im System.';
   if (campaign.encounters.some((e) => !e.ended)) return 'Während einer laufenden Begegnung reist man nicht.';
   if (campaign.trip) return 'Erst die Fahrt beenden, dann reisen.';
-  if (campaign.flight) return 'Erst den Systemflug beenden, dann reisen.';
+  if (campaign.flight) return 'Erst landen, dann reisen.';
   if (travellersOf(campaign).length === 0) return 'Es gibt keinen lebenden Charakter, der reisen könnte.';
   if (mode === 'ship') return shipOf(campaign) === undefined ? 'Die Gruppe hat kein Schiff.' : shipDepartureBlocker(campaign);
   if (mode === 'craft') return journeyCraft(campaign).some((c) => c.id === craft) ? undefined : 'Mit diesem Beiboot kann die Gruppe von hier nicht reisen.';

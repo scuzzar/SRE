@@ -127,7 +127,10 @@ export function SystemScreen({ map, space, shot }: { map: SystemMapView; space?:
   const flightCamera = (): Camera | undefined => {
     if (!flight || !flightWorld) return undefined;
     const units = flight.flight?.units ?? [];
-    const reach = Math.max(4 * (flight.world.radius ?? 5000), ...units.map((u) => 1.3 * Math.hypot(u.position.x, u.position.y)), 30_000);
+    // Der Zielkreis der Gruppe soll ganz hinein; in der schnellen Raumrunde ist er 100-mal so groß (2026-12-07e).
+    const own = units[flight.flight?.party ?? -1];
+    const aim = own === undefined || own.crashed ? 0 : 1.05 * (Math.hypot(own.coast.x, own.coast.y) + own.reach);
+    const reach = Math.max(4 * (flight.world.radius ?? 5000), ...units.map((u) => 1.3 * Math.hypot(u.position.x, u.position.y)), aim, 30_000);
     return clamp({ x: flightWorld.at.x, y: flightWorld.at.y, s: Math.min(w - 24, free - 12) / (2 * reach) });
   };
 
@@ -305,7 +308,9 @@ export function SystemScreen({ map, space, shot }: { map: SystemMapView; space?:
   const pick = (body: SystemMapBody) => {
     flyTo(bodyCamera(body));
     setPlaces(false);
+    // Im Flug öffnet die Welt des Flugs ihre Weltkarte mit „Landen“ (2026-12-07e).
     if (!flight) game.openWorld(body.id);
+    else if (body.id === flight.world.id) game.showFlightWorld();
   };
 
   /** ⌖: im Systemflug zum Schiff (steht die Karte schon dort, der ganze Flug), sonst zur Gruppe bzw. zum Schiff. */
@@ -322,8 +327,13 @@ export function SystemScreen({ map, space, shot }: { map: SystemMapView; space?:
   };
 
   const open = (body: SystemMapBody) => {
-    // Solange ein Systemflug läuft, gehört das Blatt ihm (2026-12-07d).
-    if (swallow.current || flight) return;
+    // Solange ein Systemflug läuft, gehört das Blatt ihm (2026-12-07d); nur die Welt des Flugs öffnet ihre
+    // Weltkarte mit „Landen“ darüber (2026-12-07e).
+    if (swallow.current) return;
+    if (flight) {
+      if (body.id === flight.world.id) game.showFlightWorld();
+      return;
+    }
     game.openWorld(body.id);
   };
 

@@ -19,12 +19,20 @@ import {
   normalThrust,
   previewOf,
   ROUND_SECONDS,
+  FAST_ROUND_SECONDS,
+  landingRounds,
+  landBlocker,
+  landFlight,
+  LANDING_ROUNDS,
+  roundSecondsOf,
+  reachPerG,
   runRound,
   setThrust,
   startFlight,
   toCampaignFile,
   worldOf,
   type Campaign,
+  without,
   type Hex,
   type Vec,
   SKIM_ROUNDS,
@@ -112,12 +120,26 @@ describe('Systemflug: Schub und Runde', () => {
   });
 
   it('hält eine Kreisbahn ohne Schub über viele Runden stabil', () => {
+    // Drei schnelle Raumrunden ohne Begegnung (2026-12-07e) sind 30.000 s, so lang wie früher 30 Runden.
     let c = startFlight(demo(), world(demo()), clock);
     const r0 = lengthOf(relative(c));
-    for (let i = 0; i < 30; i++) c = runRound(c, clock).campaign;
+    for (let i = 0; i < 3; i++) c = runRound(c, clock).campaign;
     expect(Math.abs(lengthOf(relative(c)) - r0) / r0).toBeLessThan(1e-3);
-    expect(c.flight!.round).toBe(31);
-    expect(c.flight!.units[0]!.track).toHaveLength(30);
+    expect(c.flight!.round).toBe(4);
+    expect(c.flight!.units[0]!.track).toHaveLength(3);
+  });
+
+  it('ohne Begegnung dauert die Raumrunde 10.000 s, mit einem fremden Schiff 1.000 s (2026-12-07e)', () => {
+    const c = startFlight(demo(), world(demo()), clock);
+    expect(roundSecondsOf(c.flight!)).toBe(FAST_ROUND_SECONDS);
+    const own = without(c.flight!.units[0]!, 'ship');
+    const foe = { ...own, design: 'free-trader', name: 'F', position: { x: own.position.x + 50_000, y: own.position.y } };
+    const met = { ...c, flight: { ...c.flight!, units: [...c.flight!.units, foe] } };
+    expect(roundSecondsOf(met.flight)).toBe(ROUND_SECONDS);
+    const fast = runRound(c, clock).campaign;
+    expect(elapsedOf(fast.flight!)).toBe(FAST_ROUND_SECONDS);
+    // Der Zielkreis wächst mit dem Quadrat der Dauer: 500.000 km je G.
+    expect(reachPerG(FAST_ROUND_SECONDS)).toBe(500_000);
   });
 
   it('leert den Schub nach der Runde und gibt Bilder für die Wiedergabe', () => {
@@ -149,8 +171,9 @@ describe('Systemflug: Schub und Runde', () => {
   it('lässt nach vollen 24 Stunden einen Tag vergehen', () => {
     let c = startFlight(demo(), world(demo()), clock);
     const day = c.day;
-    for (let i = 0; i < 86; i++) c = runRound(c, clock).campaign;
-    expect(elapsedOf(c.flight!)).toBe(86 * ROUND_SECONDS);
+    // Schnelle Raumrunden (2026-12-07e): nach acht 80.000 s, die neunte überschreitet 86.400 s.
+    for (let i = 0; i < 8; i++) c = runRound(c, clock).campaign;
+    expect(elapsedOf(c.flight!)).toBe(8 * FAST_ROUND_SECONDS);
     expect(c.day).toBe(day);
     c = runRound(c, clock).campaign;
     expect(c.day).toBe(day + 1);
@@ -165,6 +188,14 @@ describe('Systemflug: Kampagnendatei', () => {
     c = setThrust(c, 0, { x: 0, y: 0.5 });
     const read = fromCampaignFile(toCampaignFile(c), c.id, { key: c.key, changedAt: c.changedAt });
     expect(read.flight).toEqual(c.flight);
+  });
+
+  it('ältere Dateien ohne Dauer rechnen sie wie früher aus der Raumrunde (2026-12-07e)', () => {
+    const c = runRound(startFlight(demo(), world(demo()), clock), clock).campaign;
+    const file = JSON.parse(toCampaignFile(c)) as { campaign: { flight: { elapsed?: number } } };
+    delete file.campaign.flight.elapsed;
+    const read = fromCampaignFile(JSON.stringify(file), c.id, { key: c.key, changedAt: c.changedAt });
+    expect(elapsedOf(read.flight!)).toBe(ROUND_SECONDS);
   });
 
   it('weist eine Spur zurück, die nicht zur Raumrunde passt', () => {
@@ -300,10 +331,30 @@ describe('Landen (Owner, 21. November 2026)', () => {
       const run = runRound(c, clock);
       landed = run.landed;
       c = run.campaign;
-      if (i === 0) c = setThrust(c, 0, undefined);
+      // In der schnellen Raumrunde (2026-12-07e) landet es oft schon in der ersten.
+      if (i === 0 && c.flight !== undefined) c = setThrust(c, 0, undefined);
     }
     expect(landed).toBe(world(demo()));
     expect(c.flight).toBeUndefined();
+  });
+
+  it('„Landen“ in der Nähe (binnen 10 Raumrunden Schub), lange drücken landet immer (2026-12-07e)', () => {
+    const c = startFlight(demo(), world(demo()), clock);
+    // Auf der Startbahn (doppelter Weltradius) ist die Welt nah.
+    expect(landingRounds(c)).toBeLessThan(LANDING_ROUNDS);
+    expect(landBlocker(c)).toBeUndefined();
+    const landed = landFlight(c, clock);
+    expect(landed.flight).toBeUndefined();
+    expect(landed.location?.world).toBe(world(demo()));
+    // 40 Mio. km draußen: zu weit für den kurzen Tipp, der Grund nennt die Raumrunden.
+    const u = c.flight!.units[0]!;
+    const far: Campaign = { ...c, flight: { ...c.flight!, units: [{ ...u, position: { x: 40_000_000, y: 0 } }] } };
+    expect(landBlocker(far)).toMatch(/Zu weit weg: \d+ Raumrunden Schub bis zur Landung, höchstens 10/);
+    expect(() => landFlight(far, clock)).toThrow(/Zu weit weg/);
+    expect(landFlight(far, clock, true).location?.world).toBe(world(demo()));
+    // Aufgeschlagen liegt sie schon auf der Welt.
+    const crashed: Campaign = { ...far, flight: { ...far.flight!, units: [{ ...far.flight!.units[0]!, crashed: true }] } };
+    expect(landingRounds(crashed)).toBe(0);
   });
 
   it('schnell auftreffen bleibt ein Aufschlag', () => {
@@ -437,8 +488,19 @@ describe('Highport im Systemflug (2026-11-28b)', () => {
     expect(lengthOf({ x: again.flight!.units[0]!.position.x - at.position.x, y: again.flight!.units[0]!.position.y - at.position.y })).toBeLessThan(1);
   });
 
+  it('von der Startbahn dockt der Andockflug in der schnellen Raumrunde an (2026-12-07e)', () => {
+    const c = startFlight(withStation(), world(withStation()), clock);
+    const id = c.flight!.party;
+    expect(highportDockBlocker(c, id)).toBeUndefined();
+    const run = runRound(dockAtHighport(c, id, clock), clock);
+    const left = run.campaign.flight?.units[0];
+    const station = run.campaign.flight ? stationAt(stationOf(run.campaign)!, flightTime(run.campaign, run.campaign.flight)).position : undefined;
+    expect(left && station ? lengthOf({ x: left.position.x - station.x, y: left.position.y - station.y }) : 0).toBe(0);
+    expect(run.campaign.location?.city).toBe(worldById(c.hexes, world(c))!.map!.highport);
+  });
+
   it('zu weit für den Schub: der Grund nennt die fehlenden G', () => {
-    const c = unitNear(startFlight(withStation(), world(withStation()), clock), 200_000);
+    const c = unitNear(startFlight(withStation(), world(withStation()), clock), 20_000_000); // schnelle Raumrunde: 500.000 km je G (2026-12-07e)
     expect(highportDockBlocker(c, c.flight!.party)).toMatch(/Zu weit weg: .* G bis .*Highport/);
   });
 });

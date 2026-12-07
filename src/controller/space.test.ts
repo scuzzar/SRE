@@ -47,7 +47,8 @@ describe('Raumkarte und Systemflug', () => {
     expect(view.systemMap?.flight).toBe(view.location);
     game.showFlight();
     expect(game.snapshot().space?.flight?.round).toBe(1);
-    game.endFlight();
+    // „Landen“ statt „Systemflug beenden“ (2026-12-07e): auf der Startbahn ist die Welt nah.
+    game.land();
     expect(game.snapshot().ship?.flying).toBe(false);
   });
 
@@ -104,23 +105,24 @@ describe('Raumkarte und Systemflug', () => {
     game.runRound();
     const flight = game.snapshot().space!.flight!;
     expect(flight.round).toBe(2);
-    expect(flight.elapsed).toBe('17 min');
+    // Ohne Begegnung ist die Raumrunde 10.000 s lang (2026-12-07e).
+    expect(flight.elapsed).toBe('2 h 47 min');
+    expect(flight.roundSeconds).toBe(10_000);
     expect(flight.run?.round).toBe(2);
     expect(flight.run?.frames.length).toBe(51);
     expect(flight.units[0]!.thrust).toBeUndefined();
     expect(flight.units[0]!.track).toHaveLength(1);
   });
 
-  it('beendet den Systemflug und schließt die Raumkarte', async () => {
+  it('„Landen“ beendet den Flug auf seiner Welt, zu weit weg nur mit langem Druck (2026-12-07e)', async () => {
     const { game, repository } = await started();
     game.openSpace();
     game.startFlight();
-    game.endFlight();
+    expect(game.snapshot().space!.flight!.landBlocker).toBeUndefined();
+    game.land();
     await game.whenSaved();
     expect(repository.saved!.flight).toBeUndefined();
-    // Ohne Flug bleibt die Systemkarte, keine Raumkarte (2026-12-07d).
-    expect(game.snapshot().space).toBeUndefined();
-    expect(game.snapshot().zoom.level).toBe('system');
+    expect(repository.saved!.location?.world).toBe(game.snapshot().space?.world.id);
   });
 
   it('beginnt nicht auf einer fremden Welt', async () => {

@@ -11,7 +11,7 @@ schwererLauf(90_000);
 /** Der Unterreiter des Systemflugs; im Raumkampf trägt der Reiter Kampf Raumrunde und Phase („Kampf · R1 Feuer“, 2026-11-30). */
 const flightTabs = (page: Page) => page.getByRole('tablist', { name: 'Systemflug' });
 
-test('Systemflug: Starten an der Weltkarte setzt das Schiff in die Systemkarte, Schub im Schubkreis setzen, bewegen, beenden (2026-12-07d)', async ({ page }) => {
+test('Systemflug: Starten an der Weltkarte setzt das Schiff in die Systemkarte, Schub im Schubkreis setzen, bewegen, landen (2026-12-07d, 2026-12-07e)', async ({ page }) => {
   await page.goto('/');
   // Die Demo-Kampagne hat eine Yacht im Hafen von Kessra (2026-11-21b; vorher ein Scout).
   await openHomeGlobe(page);
@@ -36,10 +36,36 @@ test('Systemflug: Starten an der Weltkarte setzt das Schiff in die Systemkarte, 
   await expect(card).toContainText('Raumrunde 2');
   await expect(card).toContainText('kein Schub');
 
-  await card.getByRole('button', { name: 'Systemflug beenden' }).click();
-  // Ohne Flug bleibt die Systemkarte, ohne das Schiff darin.
+  // „Landen“ statt „Systemflug beenden“ (2026-12-07e): Nach einer schnellen Runde mit halbem Schub ist die
+  // Welt zu weit für den Tipp; er sagt warum, lange drücken landet trotzdem.
+  const land = card.getByRole('button', { name: 'Landen' });
+  await land.click();
+  await expect(card.getByRole('status').filter({ hasText: 'Zu weit weg' })).toContainText('Lange drücken landet trotzdem');
+  await land.scrollIntoViewIfNeeded();
+  const lb = (await land.boundingBox())!;
+  await page.mouse.move(lb.x + lb.width / 2, lb.y + lb.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(1100);
+  await page.mouse.up();
+  await expect(page.getByText(/ist auf Kessra gelandet/)).toBeVisible();
   await expect(canvas).toHaveCount(0);
-  await expect(map).toBeVisible();
+});
+
+test('Starten und Landen von der Welt aus, ohne Begegnung die schnelle Raumrunde (2026-12-07e)', async ({ page }) => {
+  await page.goto('/');
+  await openHomeGlobe(page);
+  await startFlightAt(page, 'Kessra');
+  const card = page.getByRole('region', { name: 'Systemflug' });
+  await expect(card).toContainText('Raumrunde 1 · schnell');
+  await expect(card).toContainText('Runde 10.000 s');
+  // Über Orte die Welt des Flugs: ihre Weltkarte mit „Landen“ liegt über dem Flug; in der Nähe landet der Tipp.
+  await page.getByRole('button', { name: /^Orte/ }).click();
+  // Auf dem Handy liegt die Zeile unter dem Blatt; sie wird direkt angetippt.
+  await page.getByRole('region', { name: 'Orte' }).getByRole('button', { name: /^Kessra(?! \d)/ }).first().dispatchEvent('click');
+  const land = page.getByRole('region', { name: 'An der Welt' }).getByRole('button', { name: 'Landen' });
+  await land.click();
+  await expect(page.getByText(/ist auf Kessra gelandet/)).toBeVisible();
+  await expect(page.locator('canvas.system-flight')).toHaveCount(0);
 });
 
 test('Beiboot im Systemflug aussetzen und mit „Andocken“ wieder an Bord (2026-11-21b, der Andockflug 2026-11-23c)', async ({ page }) => {
@@ -77,29 +103,8 @@ test('Beiboot im Systemflug aussetzen und mit „Andocken“ wieder an Bord (202
   await expect(card).toContainText('Kestrel · Yacht · 1 G');
   await expect(boot('Launch (1)')).toBeEnabled();
 
-  // Weit draußen reicht der Schub nicht: der Knopf sperrt und sagt, wie viel G fehlten.
-  for (let i = 0; i < 3; i++) {
-    await boot('Launch (1)').click();
-    // Fast der volle Schub des Beiboots: an den Rand seines Zielkreises (die Gruppe sitzt jetzt darin).
-    // Erst mit ⌖ zum Beiboot (die Gruppe sitzt darin), dann bleibt der Klick in der freien Karte statt
-    // auf dem Ziehblatt oder einem Knopf darüber zu landen.
-    await page.getByRole('button', { name: 'Zum Schiff' }).click();
-    await expect.poll(async () => { const a = await canvas.getAttribute('data-coast'); await page.waitForTimeout(600); return a !== null && a === (await canvas.getAttribute('data-coast')); }).toBe(true);
-    const [bx, by, br] = (await canvas.getAttribute('data-coast'))!.split(',').map(Number) as [number, number, number];
-    // Von der Welt weg (nicht auf sie zu, sonst landet das Beiboot), höchstens bis kurz vor den Rand.
-    const [wx, wy] = (await canvas.getAttribute('data-world'))!.split(',').map(Number) as [number, number];
-    const away = Math.hypot(bx - wx, by - wy) || 1;
-    const k = Math.min(br * 0.9, box.width / 2 - 20, box.height / 3);
-    await page.mouse.click(box.x + bx + ((bx - wx) / away) * k, box.y + by + ((by - wy) / away) * k);
-    await boot('Bewegen').click();
-    await page.waitForTimeout(2200);
-    if (await boot(/^Andocken/).isDisabled()) break;
-    await boot(/^Andocken/).click();
-    await boot('Bewegen').click();
-    await page.waitForTimeout(2200);
-  }
-  await expect(boot(/^Andocken/)).toBeDisabled();
-  await expect(boot(/^Andocken/)).toHaveAttribute('title', /Zu weit weg/);
+  // Weit draußen reicht der Schub nicht und der Knopf sperrt: Das prüfen seit der schnellen Raumrunde
+  // (500.000 km je G, 2026-12-07e) die Unit-Tests mit 40 Mio. km; so weit fliegt hier keiner.
 });
 
 test('Systemflug aus dem Bereich Schiff: „Starten“ setzt das Schiff in die Systemkarte, die Bedienung steht im Bereich Schiff (Owner, 21. November 2026; 2026-12-07d)', async ({ page }) => {
@@ -242,13 +247,16 @@ test('Highport (2026-11-28b): in der Liste Orte antippen, Route mit dem Shuttle,
   await expect(actions.getByRole('button', { name: 'Einkaufen' })).toBeEnabled();
 });
 
-test('Highport im Systemflug (2026-11-28b): die Station kreist auf der Raumkarte, andocken geht erst aus der Nähe', async ({ page }) => {
+test('Highport im Systemflug (2026-11-28b): in der schnellen Raumrunde reicht der Schub schon von der Startbahn (2026-12-07e)', async ({ page }) => {
+  // „Zu weit weg“ (aus der Raumrunde zu 1.000 s, mit einem fremden Schiff) prüfen die Unit-Tests und der Test Schaden.
   await page.goto('/');
   await openHomeGlobe(page);
   await startFlightAt(page, 'Kessra');
   const chip = page.getByRole('group', { name: 'Highport' }).getByRole('button', { name: 'Am Kessra Highport andocken' });
-  await expect(chip).toBeDisabled();
-  await expect(chip).toHaveAttribute('title', /Zu weit weg: .* G bis Kessra Highport/);
+  await expect(chip).toBeEnabled();
+  await chip.click();
+  await page.getByRole('button', { name: 'Bewegen' }).click();
+  await expect(page.getByText(/hat am Kessra Highport angedockt/)).toBeVisible();
 });
 
 test('Schadenskontrolle: der Engineer flickt im Raumkampf einen Treffer, einmal je Raumrunde (2026-11-22d)', async ({ page }) => {
@@ -307,9 +315,19 @@ test('Detailseite Schaden: nach dem Kampf Treffer auswählen und in der Werft re
     await page.getByRole('button', { name: 'End Turn' }).click();
     while (await volley.isVisible().catch(() => false)) await volley.click();
   }
-  // „Systemflug beenden“ steht im Teil Flug (2026-11-30); im Raumkampf ist der Teil Kampf offen.
+  // „Landen“ steht im Teil Flug (2026-11-30, vorher „Systemflug beenden“); im Raumkampf ist der Teil Kampf
+  // offen. Lange drücken landet auch mitten im Raumkampf (2026-12-07e).
   await page.getByRole('tablist', { name: 'Systemflug' }).getByRole('tab', { name: 'Flug' }).click();
-  await card.getByRole('button', { name: 'Systemflug beenden' }).click();
+  const land = card.getByRole('button', { name: 'Landen' });
+  await land.scrollIntoViewIfNeeded();
+  const lb = (await land.boundingBox())!;
+  await page.mouse.move(lb.x + lb.width / 2, lb.y + lb.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(1100);
+  await page.mouse.up();
+  await expect(page.getByText(/ist auf Kessra gelandet/)).toBeVisible();
+  // Gelandet wird wie beim Aufsetzen: Die Gruppe wählt den Landeplatz.
+  await page.getByRole('region', { name: /^Landeplatz auf / }).getByRole('button').first().click();
   // Der Weg über die Werft: im Reiter Mein Schiff steht die Zeile Schaden (2026-11-28). Im Desktop-Modus
   // schlösse ein zweiter Klick auf den offenen Bereich das Panel, darum wird der Knopf nur geholt, wenn er fehlt.
   const werft = page.getByRole('button', { name: /^Werft( öffnen)?$/ });

@@ -30,13 +30,14 @@ export function SpaceCard({ space, part = 'flight' }: { space: SpaceView; part?:
     <section className={`field-card scroll space-card${fight ? ' space-card-fight' : ''}`} aria-label="Systemflug">
       {/* Im Teil Kampf kein Kopf (Owner, 30. November 2026): Raumrunde und Phase stehen im Reiter, Ort und
           Dauer im Teil Flug; eingeklappt zeigt das Blatt die Schiffskarten. Ein ✕ gibt es nicht mehr: Der Flug
-          steht in der Systemkarte (2026-12-07d) und endet mit „Systemflug beenden“. */}
+          steht in der Systemkarte (2026-12-07d) und endet mit „Landen“ (2026-12-07e). */}
       {!fight && flight && (
         <div className="globe-sheet-head" data-tray-peek>
-          <h3>{`Systemflug · Raumrunde ${flight.round}${space.battle && flight.phase === 'fire' ? ' · Feuer' : ''}`}</h3>
+          <h3>{`Systemflug · Raumrunde ${flight.round}${space.battle && flight.phase === 'fire' ? ' · Feuer' : ''}${flight.roundSeconds > 1000 ? ' · schnell' : ''}`}</h3>
         </div>
       )}
-      {!fight && flight && <p className="globe-sheet-sub">{`${space.world.name} · seit ${flight.elapsed}`}</p>}
+      {/* Ohne Begegnung ist die Raumrunde zehnmal so lang (2026-12-07e); der Kopf sagt es. */}
+      {!fight && flight && <p className="globe-sheet-sub">{`${space.world.name} · seit ${flight.elapsed}${flight.roundSeconds > 1000 ? ` · Runde ${num(flight.roundSeconds)} s` : ''}`}</p>}
       {unit && part === 'battle' && flight && <SpaceBattlePanel space={space} />}
       {unit && part === 'flight' && (
         <>
@@ -57,7 +58,7 @@ export function SpaceCard({ space, part = 'flight' }: { space: SpaceView; part?:
               {unit.streamlined ? `Langsam in die Wolken von ${space.world.name} eintauchen (höchstens ${num(space.landingKms)} km/s) füllt den Tank mit unraffiniertem Treibstoff.` : `${unit.designName} ist nicht stromlinienförmig und kann hier keinen Treibstoff schöpfen; in die Wolken fliegen ist ein Aufschlag.`}
             </p>
           )}
-          {unit.crashed && <p className="combat-hint space-warn">{unit.name} ist aufgeschlagen; in Stufe 1 ohne Folgen. Der Systemflug lässt sich beenden.</p>}
+          {unit.crashed && <p className="combat-hint space-warn">{unit.name} ist aufgeschlagen; in Stufe 1 ohne Folgen. Landen geht sofort.</p>}
           <dl className="space-stats">
             <dt>{unit.craft ? 'Beiboot' : 'Schiff'}</dt>
             <dd>
@@ -140,13 +141,11 @@ export function SpaceCard({ space, part = 'flight' }: { space: SpaceView; part?:
               </p>
             </div>
           )}
-          <button type="button" className="ghost compact" onClick={() => game.endFlight()}>
-            Systemflug beenden
-          </button>
+          {flight && <LandButton flight={flight} />}
           {/* Die Erklärung der Zieleingabe als Hinweis mit ✕ (GUI-Handbuch *Systemflug*, 2026-11-30). */}
           {!hidden.includes('spaceAim') && (
             <div className="shop-hint-box">
-              <p className="muted shop-hint">Vom weißen Punkt „ohne Schub“ aus ziehen oder in seinen Kreis tippen: Wohin der Finger zeigt, dort steht das Schiff nach der Runde; der Kreis ist der höchste Schub (5.000 km je G). Jede Raumrunde beginnt ohne Schub. Mit höchstens {num(space.landingKms)} km/s aufsetzen heißt landen; führt die Bahn auf die Oberfläche und reicht der Schub, bremst die Landeautomatik im letzten Stück selbst.</p>
+              <p className="muted shop-hint">Vom weißen Punkt „ohne Schub“ aus ziehen oder in seinen Kreis tippen: Wohin der Finger zeigt, dort steht das Schiff nach der Runde; der Kreis ist der höchste Schub ({num(flight ? 0.005 * flight.roundSeconds * flight.roundSeconds : 5000)} km je G). Jede Raumrunde beginnt ohne Schub. Mit höchstens {num(space.landingKms)} km/s aufsetzen heißt landen; führt die Bahn auf die Oberfläche und reicht der Schub, bremst die Landeautomatik im letzten Stück selbst.</p>
               <button type="button" className="icon-button" aria-label="Hinweis ausblenden" onClick={() => game.hideHint('spaceAim')}>
                 <CloseIcon />
               </button>
@@ -468,6 +467,37 @@ export function EncounterChoice({ space }: { space: SpaceView }) {
  * und Entern links, rechts der eine Knopf durch die Phasen – „Bewegen“ führt den Schub aus, im Raumkampf
  * folgt „End Turn“ mit dem Feuer der fremden Schiffe. Ohne Systemflug: der Start.
  */
+/**
+ * „Landen“ (2026-12-07e, ersetzt „Systemflug beenden“): Ein Tipp landet, wenn die Welt nah genug ist,
+ * sonst sagt er, warum nicht und dass lange drücken trotzdem landet. Am Gasriesen landet niemand.
+ */
+export function LandButton({ flight, className = 'ghost compact' }: { flight: NonNullable<SpaceView['flight']>; className?: string }) {
+  const game = useGame();
+  const [nudged, setNudged] = useState(false);
+  const blocker = flight.landBlocker;
+  const far = blocker === undefined ? undefined : flight.landForce ? `${blocker} Lange drücken landet trotzdem.` : blocker;
+  return (
+    <>
+      <HoldButton
+        className={className}
+        label="Landen"
+        hint="Lange drücken: auch von weit weg landen"
+        title={far ?? 'Auf der Welt des Flugs landen; lange drücken landet auch von weit weg'}
+        disabled={!flight.landForce}
+        onPress={() => (blocker === undefined ? game.land() : setNudged(true))}
+        onHold={() => game.land(true)}
+      >
+        Landen
+      </HoldButton>
+      {nudged && far && (
+        <p className="small-label fight-nudge" role="status">
+          {far}
+        </p>
+      )}
+    </>
+  );
+}
+
 /** G so gerundet, wie die App Schub anzeigt (0,1 G). */
 const gLabel = (g: number): string => (Math.round(g * 10) / 10).toLocaleString('de-DE', { maximumFractionDigits: 1 });
 

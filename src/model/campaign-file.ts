@@ -28,7 +28,7 @@ import { cargoKinds, checkTrade, firstWorldOf, freightSizes, legacyHold, type Ca
 import type { Ship } from './ship';
 import { legacyServiceShip, storedTurrets, withLoaded } from './ship';
 import { checkTrip } from './trip';
-import { battlePhases, checkFlight, type Departure, type SystemFlight } from './flight';
+import { battlePhases, checkFlight, legacyElapsed, type Departure, type SystemFlight } from './flight';
 import { checkVoyage } from './voyage';
 import { vehicleOfItem } from './vehicle';
 import { settleStash } from './stash';
@@ -365,6 +365,7 @@ const FlightSchema = z.object({
   world: z.string().min(1),
   startedAt: at,
   round: z.number().int().min(1),
+  elapsed: z.number().min(0).optional(),
   /** Phase der Raumrunde im Raumkampf (2026-11-23); fehlt in Dateien von vorher: Schubphase. */
   phase: z.enum(battlePhases).optional(),
   /** Die Einheit der Gruppe, als Schiffs-Id (2026-11-21b); fehlt in Ständen von vorher: die erste Einheit. */
@@ -866,6 +867,8 @@ function flightFromFile(flight: z.infer<typeof FlightSchema>): SystemFlight {
     world: flight.world,
     startedAt: flight.startedAt,
     round: flight.round,
+    // Gespeichert seit 2026-12-07e; ältere Dateien rechnen sie wie früher aus der Raumrunde.
+    elapsed: flight.elapsed ?? legacyElapsed(flight.round, flight.phase),
     ...(flight.phase === undefined ? {} : { phase: flight.phase }),
     party: flight.party ?? flight.units[0]!.ship!,
     ...(flight.departure === undefined ? {} : { departure: stripped(flight.departure) as Departure }),

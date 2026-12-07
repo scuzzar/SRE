@@ -964,7 +964,7 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Systemflug steht als Schiff in der Systemkarte. Regeln in [`raum.md`](raum.md#raumkarte-in-der-systemkarte),
 > die Oberfläche im [GUI-Handbuch](../gui-handbuch.md) unter *Zoomstufen und Systemkarte*.
 
-> Am 7. Dezember 2026 abends vom Owner vorgegeben, **wartet auf Freigabe**: **2026-12-07e Starten und
+> Am 7. Dezember 2026 abends vom Owner vorgegeben und **freigegeben**: **2026-12-07e Starten und
 > Landen**. Statt „Systemflug beginnen“ und „beenden“ heißt es *Starten* und *Landen*, beides vom
 > Schiff oder von der Welt aus; Landen nur in der Nähe (binnen 10 Raumrunden Schub), lange drücken
 > landet immer. Ohne Begegnung dauert eine Raumrunde 10.000 Sekunden; dafür wird

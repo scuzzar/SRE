@@ -90,7 +90,8 @@ export function App() {
   // Beim NSC wählen (auch an der Weltkarte, 2026-11-27) tritt die Weltkarte zurück, damit die NSC-Liste zu sehen ist.
   // Über der offenen Raumkarte fehlt der Knopf „Raum“ (2026-12-06): man steht schon im Raum.
   // Über der Raumkarte steht der Bereich Schiff mit dem Systemflug, nicht die Weltkarte (2026-12-07b).
-  const worldShown = view.world && !view.space?.flight && (!view.globe || view.worldCard) && !view.npcs.placing ? view.world : undefined;
+  // Ein Tipp auf die Welt des Flugs legt ihre Weltkarte mit „Landen“ darüber (2026-12-07e).
+  const worldShown = view.world && (!view.space?.flight || view.space.flight.card) && (!view.globe || view.worldCard) && !view.npcs.placing ? view.world : undefined;
   const worldDock = useWorldDock(worldShown, view.world !== undefined && view.location === view.world.id, view.travel, view.log, view.logDays, view.globe !== undefined, view.orders, { npcTotal: view.npcs.total, missionPicking: view.missions.picking });
 
   // Der Schuss, dessen Würfe gerade liegen: Die Raumkarte zeigt dazu Laserstrahl und Trefferzonen (2026-11-21i).
@@ -259,7 +260,7 @@ export function App() {
           <Tray
             stop={view.trayStop}
             expand={view.editor ? `editor-${view.editor.id ?? 'new'}` : detail && view.missions.editor ? `mission-${view.missions.editor.id ?? 'new'}` : undefined}
-            raise={taskPage ? 'task-page' : landingPage !== undefined ? 'landing' : view.space?.flight ? `space-${view.space.world.id}` : view.globe?.picked?.cell ?? view.selected?.id ?? (view.world && (!view.globe || view.worldCard) ? view.world.id : undefined)}
+            raise={taskPage ? 'task-page' : landingPage !== undefined ? 'landing' : view.space?.flight && !view.space.flight.card ? `space-${view.space.world.id}` : view.globe?.picked?.cell ?? view.selected?.id ?? (view.world && (!view.globe || view.worldCard) ? view.world.id : undefined)}
             head={banners}
             body={body}
             foot={detail ? undefined : foot}

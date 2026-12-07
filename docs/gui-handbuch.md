@@ -711,7 +711,8 @@ Herauszoomen geht jederzeit: Wird der Zielkreis zu klein, blenden Zielkreis, Vor
 aus, und das Schiff bleibt als Abzeichen an seiner Welt; ⌖ fährt zurück. Fremde Schiffe, Raketen,
 Sand und Schüsse stehen ebenso in der Karte; taucht ein fremdes Schiff auf, fährt die Karte so, dass
 es mit im Bild ist. Solange der Flug läuft, gehört das Blatt ihm: Ein Tipp auf eine andere Welt wählt
-nichts; ein Tipp auf die Welt des Flugs öffnet ihre Weltkarte mit **Landen** (✕ führt zurück zum Flug).
+nichts; ein Tipp auf die Welt des Flugs (oder ihre Zeile unter *Orte*) öffnet ihre Weltkarte, die dann
+nur **Landen** zeigt (✕ führt zurück zum Flug).
 
 **Starten und Landen** (Owner, 7. Dezember 2026, 2026-12-07e: „Wir beginnen keinen Systemflug mehr
 oder beenden ihn, wir starten und landen“). Es gibt kein „Systemflug beginnen“ und kein „beenden“
@@ -719,11 +720,11 @@ mehr. **Landen** steht an der Weltkarte der Welt des Flugs und im Teil *Flug* de
 dort, wo „Systemflug beenden“ stand, als Knopf mit langem Druck (`HoldButton`): Ein Tipp landet, wenn
 das Schiff nah genug ist (binnen 10 Raumrunden Schub, siehe Modell); sonst sagt der Tipp, wie viele
 Raumrunden es bräuchte und dass lange drücken trotzdem landet. **Lange drücken landet immer**, auch
-im Raumkampf. Danach steht die Systemkarte an der Welt, die Gruppe ist dort, und wo die Welt einen
-Landeplatz braucht, fragt das Blatt danach wie beim Aufsetzen.
+im Raumkampf. Danach ist die Gruppe auf der Welt wie beim Aufsetzen: der Globus der Welt, und wo sie
+einen Landeplatz braucht, fragt die Seite *Landeplatz* danach.
 
 **Schnelle Raumrunde.** Ohne fremdes Schiff dauert eine Raumrunde 10.000 Sekunden statt 1.000; der
-Kopf des Flugs sagt es („Raumrunde 4 · schnell, 10.000 s“), und der Zielkreis ist entsprechend
+Kopf des Flugs sagt es („Systemflug · Raumrunde 4 · schnell“, darunter „Runde 10.000 s“), und der Zielkreis ist entsprechend
 100-mal so groß, die Karte fährt beim Start so weit heraus, dass er hineinpasst. Taucht ein fremdes
 Schiff auf, ist die Runde wieder 1.000 Sekunden lang und der Kopf sagt nichts mehr dazu.
 

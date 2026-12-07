@@ -26,7 +26,8 @@ import {
   originAt,
   previewOf,
   radiusOf,
-  ROUND_SECONDS,
+  ROUND_STEPS,
+  roundStepsOf,
   sceneOf,
   shipDesignOf,
   STEP_SECONDS,
@@ -61,7 +62,8 @@ import {
   phaseOf,
   partyIndexOf,
   coastOf,
-  REACH_PER_G,
+  reachPerG,
+  landBlocker,
   shipWeaponOf,
   departureBlocker,
   departureOf,
@@ -99,6 +101,8 @@ export interface OpenSpace {
    * `every` Schritte ab der Zeit `t`; `round` ist die Runde danach.
    */
   readonly run?: { readonly round: number; readonly t: number; readonly every: number; readonly frames: readonly (readonly Vec[])[] };
+  /** Die Weltkarte der Welt des Flugs liegt über dem Flug, mit „Landen“ (2026-12-07e). */
+  readonly card?: boolean;
 }
 
 /** Ein Hardpoint im Kampfblatt (2026-11-23): was dort liegt, was er braucht und warum er stillsteht. */
@@ -273,6 +277,14 @@ export interface SpaceView {
   readonly flight:
     | {
         readonly round: number;
+        /** Länge der laufenden Raumrunde in Sekunden: 1.000, ohne Begegnung 10.000 (2026-12-07e). */
+        readonly roundSeconds: number;
+        /** Warum der kurze Tipp auf „Landen“ nicht geht (2026-12-07e); lange drücken landet trotzdem, außer am Gasriesen. */
+        readonly landBlocker: string | undefined;
+        /** Am Gasriesen landet auch der lange Druck nicht. */
+        readonly landForce: boolean;
+        /** Die Weltkarte der Welt des Flugs ist offen (ein Tipp auf die Welt, 2026-12-07e); ✕ führt zurück zum Flug. */
+        readonly card: boolean;
         /** Phase der Raumrunde im Raumkampf (2026-11-23): Schub wählen oder feuern. */
         readonly phase: 'thrust' | 'fire';
         /** Das gewählte Ziel der Hardpoints (2026-11-23): die Stelle in `units`; ohne fremdes Schiff fehlt es. */
@@ -418,6 +430,9 @@ export function spaceView(campaign: Campaign, space: OpenSpace): SpaceView | und
   const radius = radiusOf(world);
   const worldBody = scene.moons.find((m) => m.world === space.world)?.body ?? (scene.center === space.world ? scene.body : undefined);
   const tStart = flight ? t - elapsedOf(flight) : t;
+  // Die laufende Raumrunde: 1.000 s, ohne Begegnung 10.000 s (2026-12-07e).
+  const steps = flight ? roundStepsOf(flight) : ROUND_STEPS;
+  const roundSeconds = steps * STEP_SECONDS;
   const run = flight && space.run?.round === flight.round ? space.run : undefined;
   // Das gewählte Ziel der Hardpoints (2026-11-23): das zuletzt angetippte fremde Schiff, sonst das
   // erste, das kämpft. Nummern auf der Karte: eigene Schiffe M1, M2 …, fremde F1, F2 …
@@ -447,6 +462,10 @@ export function spaceView(campaign: Campaign, space: OpenSpace): SpaceView | und
     })(),
     flight: flight && {
       round: flight.round,
+      roundSeconds,
+      landBlocker: landBlocker(campaign),
+      landForce: world.kind !== 'giant',
+      card: space.card === true,
       phase: phaseOf(flight),
       target,
       party: Math.max(0, flight.units.findIndex((u) => u.ship === flight.party)),
@@ -523,7 +542,7 @@ export function spaceView(campaign: Campaign, space: OpenSpace): SpaceView | und
         // Nur die Einheit der Gruppe landet, mit Landeautomatik (2026-11-21b), und schöpft (2026-11-21f).
         const party = unit.ship !== undefined && unit.ship === flight.party;
         const plan = design;
-        const preview = party ? previewOf(scene, unit, thrust, t, 2, space.world, maxGOf(campaign, unit), true, plan.streamlined) : previewOf(scene, unit, thrust, t, 2, space.world, undefined, false);
+        const preview = party ? previewOf(scene, unit, thrust, t, 2, space.world, maxGOf(campaign, unit), true, plan.streamlined, steps) : previewOf(scene, unit, thrust, t, 2, space.world, undefined, false, false, steps);
         return {
           index,
           party,
@@ -539,7 +558,9 @@ export function spaceView(campaign: Campaign, space: OpenSpace): SpaceView | und
           snap: aim?.snap,
           crashed: unit.crashed,
           track: unit.track.map((p, i) => {
-            const at = originAt(scene, space.world, tStart + i * ROUND_SECONDS);
+            // ⚑ Seit die Raumrunden verschieden lang sind (2026-12-07e), kennt die Spur die Zeit ihrer Punkte
+            // nicht mehr; für die Lage eines Mondes wird sie gleichmäßig über die Dauer verteilt.
+            const at = originAt(scene, space.world, tStart + (unit.track.length === 0 ? 0 : (i * elapsedOf(flight)) / unit.track.length));
             return { position: sub(p.position, at.position), velocity: sub(p.velocity, at.velocity) };
           }),
           preview: { now: preview.now, after: preview.after, impact: preview.impact, landing: preview.landing && { round: preview.landing.round, name: bodyName(hex, hex.worlds.find((w) => w.id === preview.landing!.world)!), skims: preview.landing.skims === true } },
@@ -614,8 +635,8 @@ export function spaceView(campaign: Campaign, space: OpenSpace): SpaceView | und
           speed: lengthOf(velocity),
           altitude: worldBody === undefined ? r : r - worldBody.radius,
           gravity: lengthOf(gravityAt(scene, unit.position, t)) / G_KMS2,
-          coast: sub(coastOf(scene, unit, t), originAt(scene, space.world, t + ROUND_SECONDS).position),
-          reach: maxGOf(campaign, unit) * REACH_PER_G,
+          coast: sub(coastOf(scene, unit, t, steps), originAt(scene, space.world, t + roundSeconds).position),
+          reach: maxGOf(campaign, unit) * reachPerG(roundSeconds),
         };
       }),
     },
