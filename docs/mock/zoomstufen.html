@@ -324,10 +324,8 @@ document.getElementById('bSystem').onclick = () => { level = 'system'; view = { 
 document.getElementById('bGlobe').onclick = () => { level = 'globe'; draw(); };
 cv.addEventListener('wheel', (e) => {
   e.preventDefault();
-  if (level === 'system') { zoomTo(view.zoom * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY); if (view.zoom <= 0.6 && e.deltaY > 0) level = 'sector'; }
-  else if (level === 'globe' && e.deltaY > 0) level = 'system';
-  else if (level === 'sector' && e.deltaY < 0 && HEXES[sectorSel]) { level = 'system'; view = { x: 0, y: 0, zoom: 0.7 }; }
-  draw();
+  // Owner, 7. Dezember 2026: Gesten zoomen nur innerhalb einer Stufe; die Stufe wechseln die Knöpfe.
+  if (level === 'system') { zoomTo(view.zoom * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY); draw(); }
 }, { passive: false });
 const ptrs = new Map(); let gest = null;
 cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); gest = { moved: 0, start: { ...view }, pts: [...ptrs.values()].map((p) => ({ ...p })) }; });

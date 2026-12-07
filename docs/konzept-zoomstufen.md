@@ -1,6 +1,7 @@
 # Konzept: Sektor, System, Globus – drei Zoomstufen
 
-*Entwurf vom 7. Dezember 2026, noch nicht freigegeben.* Wunsch des Owners vom selben Tag: die
+*Entwurf vom 7. Dezember 2026; die Grundsatzfragen hat der Owner am selben Tag entschieden (siehe
+*Entscheidungen*), Modell und GUI-Handbuch sind noch nicht freigegeben.* Wunsch des Owners vom selben Tag: die
 Navigation über Sektorkarte, System und Planetenoberfläche vereinfachen und die Liste im Reiter
 *System* der Weltkarte ablösen. Dazu eine klare Struktur aus **drei Zoomstufen**: außen der
 **Sektor**, in der Mitte das **System**, innen der **Globus**. Die Systemansicht ist vollständig,
@@ -33,14 +34,12 @@ muss. Wie die Zoomknöpfe heute verschwinden sie, wenn das Ziehblatt über halb 
 |---|---|---|
 | **Sektor** | den Subsektor, das zuletzt gewählte System rot umrandet | nie |
 | **System** | die Systemkarte des **gewählten** Systems; ist keins gewählt, das System der Gruppe | das gewählte Feld kein System hat (leer, nicht erzeugt, in Erschaffung vor dem Sternsystem) |
-| **Globus** | den Globus der **gewählten** Welt; ist keine gewählt, die der Gruppe | die Welt keinen Globus haben kann (Gasriese, Gürtel, Ring); „Globus erzeugen“ steht weiter an der Weltkarte |
+| **Globus** | den Globus der **gewählten** Welt; ist keine gewählt, die der Gruppe | die Welt keinen Globus haben kann (Gasriese, Gürtel, Ring; gesperrt mit Grund); „Globus erzeugen“ steht weiter an der Weltkarte |
 
 **Wählen und Wechseln.** Antippen wählt nur, es wechselt nie die Stufe: Im Sektor wählt ein Tipp
 ein System (im Ziehblatt seine Hauptwelt wie heute), in der Systemkarte ein Tipp eine Welt (im
-Ziehblatt ihre Weltkarte). Die Stufe wechseln die Knöpfe. ⚑ Vorschlag dazu (Frage 3): Gesten über
-die Grenze hinweg – aus der ganz herausgezoomten Systemkarte weiter herauszoomen führt in den
-Sektor, im Sektor auf einem System hineinzoomen in seine Systemkarte. Zum Globus führt nur der
-Knopf, weil der Weg von der Systemkarte zur Oberfläche über die Raumkarte geht (Abschnitt 3).
+Ziehblatt ihre Weltkarte). Die Stufe wechseln **nur die Knöpfe** (Owner, 7. Dezember 2026): Zwei
+Finger und Mausrad zoomen innerhalb einer Stufe und halten an ihren Grenzen an.
 
 **Was entfällt**
 
@@ -58,7 +57,8 @@ System passt **ganz in einen Bildschirm** (im Hochformat über dem eingeklappten
 
 **Auf einen Blick**
 
-- der **Hauptstern** in der Mitte mit Typ („G2 V“) in seiner Farbe; Begleiter (Frage 7);
+- der **Hauptstern** in der Mitte mit Typ („G2 V“) in seiner Farbe; **Begleiter** nah daneben, mit
+  Bahn als Stern auf ihrer Bahn, ferne als Pfeil am Rand mit Abstand in AU;
 - die **bewohnbare Zone** als zarter grüner Ring;
 - die **Bahnen** als dünne Kreise, leere Bahnen gestrichelt, die Bahnnummer erst, wenn Platz ist;
 - jede **Welt** auf ihrer Bahn an ihrem heutigen Ort, mit dem Weltsymbol der App (wie auf Subsektor
@@ -77,7 +77,7 @@ System passt **ganz in einen Bildschirm** (im Hochformat über dem eingeklappten
 **Maßstab: physikalisch sinnvoll, aber auf einen Bildschirm.** Die Bahnen nach Book 6 reichen von
 30 Mio. km (Bahn 0) bis über 1,5 Mrd. km (Bahn 7), jede fast doppelt so weit wie die vorige;
 linear gezeichnet kleben die inneren Welten am Stern. Monde liegen dagegen nur einige 100.000 km von
-ihrer Welt. Ein einziger Maßstab geht daher nicht. Vorschlag (Frage 1):
+ihrer Welt. Ein einziger Maßstab geht daher nicht. Entschieden:
 
 1. **Um den Stern verdichtet**: Jede Bahnnummer bekommt denselben Abstand (Bahn *n* liegt bei
    *n* + 1 Ringen), dazwischen stetig. Weil die Bahnen von Book 6 fast geometrisch wachsen, ist das
@@ -100,7 +100,7 @@ und der Stern eine **Masse** (Abschnitt 5).
 ## 3. Raumkarte und Raumkampf in der Systemkarte
 
 Ein Flug von Welt zu Welt in Raumrunden ginge nicht: 1 AU bei 1 G sind gut 68 Stunden, also rund
-245 Raumrunden zu 1.000 Sekunden. Deshalb (Frage 5):
+245 Raumrunden zu 1.000 Sekunden. Deshalb (entschieden):
 
 - **Der Systemflug bleibt der Raum um eine Welt**, mit derselben Physik wie heute (Welt in der
   Mitte, Raumrunde 1.000 s, Schubvektor, Monde, Landen, Schöpfen, Raumkampf). Er läuft aber nicht
@@ -109,13 +109,13 @@ Ein Flug von Welt zu Welt in Raumrunden ginge nicht: 1 AU bei 1 G sind gut 68 St
 - Der Teil *Flug/Kampf/Schiff* im Bereich Schiff, die Aktionsleiste des Systemflugs und die
   Zieleingabe bleiben, wie sie sind. ⚑ Während eines Systemflugs ist die Systemkarte an seine Welt
   gebunden: herauszoomen geht, „Sektor“ und „Globus“ sind gesperrt, bis er endet (wie heute ✕).
-- Zum **Globus** kommt man aus der Systemkarte mit dem Knopf. Hineinzoomen hört an der Raumkarte
-  auf (Frage 3), damit ein Kampf nicht versehentlich zum Globus kippt.
+- Zum **Globus** kommt man aus der Systemkarte nur mit dem Knopf; Hineinzoomen hört an der
+  Raumkarte auf, so kippt ein Kampf nie versehentlich zum Globus.
 
 ## 4. Reise im System in der Ebene
 
 Die Reise im System (`SystemJourney`) bleibt eine Reise mit Tagen und „Weiterreisen“; neu ist,
-**wo** sie langführt (Frage 2):
+**wo** sie langführt (entschieden):
 
 - **Entfernung nach Lage** ⚑: der gerade Weg vom heutigen Ort der Abflugwelt zum Ort, an dem die
   Zielwelt **bei der Ankunft** steht (das Schiff zielt vor, wie man einen Mond anfliegt). Die Dauer
@@ -129,7 +129,7 @@ Die Reise im System (`SystemJourney`) bleibt eine Reise mit Tagen und „Weiterr
 - **Gespeichert wird nichts Neues**: Weg und Ort folgen aus Start- und Zielwelt, Abflugtag und den
   Bahnen. Die Dauer steht wie heute an der Reise (`hours`), damit ein alter Logeintrag nicht kippt.
 - ⚑ Der Weg führt gerade, auch nah am Stern vorbei; die Schwerkraft des Sterns zählt nicht (wie in
-  den Charts). Durch den Stern (sehr selten, Welten genau gegenüber): Frage 6.
+  den Charts), auch durch den Stern (sehr selten, Welten genau gegenüber; Owner).
 - **Sprung** zu einem anderen System bleibt, wie er ist (Sektor, eine Woche).
 - *Später*, eigene Änderung: Raumbegegnungen **unterwegs** im leeren Raum, als Systemflug ohne Welt
   in der Mitte am Ort des Schiffs.
@@ -158,24 +158,26 @@ Wenig Gespeichertes, viel Abgeleitetes:
 | **A** | Knöpfe der Zoomstufen statt + und −; **Systemkarte** mit Stern, Zone, Bahnen, Welten und Monden an ihrem Ort, Beschriftung mit Rangfolge, Weltkarte im Ziehblatt; Reiter *System* entfällt. Modell: Startwinkel aller Welten, Sternmasse | Man findet jede Welt auf einer Karte und kommt mit einem Tipp auf ihren Globus |
 | **B** | **Raumkarte in der Systemkarte**: Systemflug und Raumkampf an der Stelle der Welt, linearer Maßstab der Umgebung; Knopf „Raum“ entfällt | Eine Karte für Kampf und Überblick |
 | **C** | **Reise im System in der Ebene**: Entfernung nach Lage, Weg und Schiff auf der Systemkarte, Tag für Tag | Systemreisen sieht und verfolgt man |
-| später | Raumbegegnungen unterwegs; Begleitsterne mit eigenen Bahnen; Gesten über die Stufen, falls nicht schon in A | |
+| später | Raumbegegnungen unterwegs; Begleitsterne mit eigenen Bahnen und Welten | |
 
 Jede Stufe: zuerst Diagramm und Ausschnitt der Änderung bzw. GUI-Handbuch, Freigabe, dann Code
 mit Tests und Vorschau.
 
-## Offene Fragen an den Owner
+## Entscheidungen
 
-1. **Maßstab um den Stern**: verdichtet nach Bahnnummer (Vorschlag, siehe Prototyp), echt linear
-   (innere Welten kleben am Stern, man zoomt viel) oder nach der Wurzel des Abstands (dazwischen)?
-2. **Entfernung im System**: nach der Lage auf den Bahnen (Vorschlag, ⚑, Dauer schwankt mit dem Tag)
-   oder weiter der Unterschied der Bahnradien wie bisher (dann zeigt die Karte den Weg nur an)?
-3. **Gesten über die Stufen**: nur die Knöpfe wechseln die Stufe, oder auch Herauszoomen
-   (System → Sektor) und Hineinzoomen (Sektor → System)? Und soll Hineinzoomen an einer Welt
-   zum Globus führen (Vorschlag: nein, es endet an der Raumkarte)?
-4. **Globus-Knopf bei Gasriese, Gürtel, Ring**: gesperrt (Vorschlag) oder springt er zur Raumkarte
-   dieser Welt?
-5. **Systemflug**: bleibt um eine Welt und wird in der Systemkarte gezeigt (Vorschlag), oder soll
-   man frei durchs System fliegen (dann bräuchte es längere Runden außerhalb des Kampfs)?
-6. **Weg durch den Stern**: einfach erlauben (Vorschlag, ⚑, selten) oder einen Umweg rechnen?
-7. **Begleitsterne**: nahe neben dem Hauptstern zeichnen, solche mit Bahn als Stern auf ihrer
-   Bahn, ferne als Pfeil am Rand mit Abstand in AU (Vorschlag)?
+Vom Owner am 7. Dezember 2026, je auf den Vorschlag dieses Entwurfs, wo nicht anders gesagt.
+
+| Frage | Entscheidung |
+|---|---|
+| Maßstab um den Stern | verdichtet nach Bahnnummer; um jede Welt linear (Abschnitt 2) |
+| Entfernung im System | ⚑ nach der Lage auf den Bahnen, Ziel bei Ankunft (Abschnitt 4) |
+| Gesten über die Stufen | **nein**, nur die Knöpfe wechseln die Stufe (abweichend vom Vorschlag) |
+| Systemflug | bleibt um eine Welt, gezeigt in der Systemkarte (Abschnitt 3) |
+| Globus-Knopf bei Gasriese, Gürtel, Ring | gesperrt, mit Grund |
+| Weg durch den Stern | ⚑ erlaubt, gerade, ohne Schwerkraft des Sterns |
+| Begleitsterne | nahe neben dem Hauptstern, mit Bahn als Stern auf ihrer Bahn, ferne als Pfeil am Rand mit Abstand in AU |
+
+## Offene Fragen
+
+Keine Grundsatzfragen mehr. Einzelheiten (etwa die Masse der Sterne nach B6 42–46, die Hausregeln
+mit ⚑) kommen mit dem Ausschnitt der Änderung je Stufe.

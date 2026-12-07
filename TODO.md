@@ -9,8 +9,8 @@ Code ([AGENTS.md](AGENTS.md)). Die Regeln stehen in den Regeldokus unter [`docs/
 
 Wunsch des Owners vom 7. Dezember 2026; Entwurf in
 [`docs/konzept-zoomstufen.md`](docs/konzept-zoomstufen.md), Prototyp in
-[`docs/mock/zoomstufen.html`](docs/mock/zoomstufen.html). Erst die offenen Fragen im Konzept klären,
-dann je Stufe Modell bzw. GUI-Handbuch, Freigabe, Code.
+[`docs/mock/zoomstufen.html`](docs/mock/zoomstufen.html). Die Grundsatzfragen sind entschieden (7. Dezember
+2026); je Stufe Modell bzw. GUI-Handbuch, Freigabe, Code.
 
 - [ ] **Stufe A**: drei Knöpfe der Zoomstufen statt + und −, Systemkarte mit Welten an ihrem Ort,
   Reiter *System* der Weltkarte entfällt (Modell: Startwinkel aller Welten, Sternmasse).
