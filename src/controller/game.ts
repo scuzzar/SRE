@@ -152,6 +152,7 @@ import {
   roundStepsOf,
   STEP_SECONDS,
   landFlight,
+  setSlow,
   nearestLanding,
   maxGOf,
   normalThrust,
@@ -3255,6 +3256,13 @@ export class GameController {
     const steps = roundStepsOf(flight);
     const origin = originAt(scene, space.world, t + steps * STEP_SECONDS).position;
     this.aimThrust(unit, thrustToward(scene, state, { x: point.x + origin.x, y: point.y + origin.y }, t, maxGOf(this.campaign, state), steps));
+  }
+
+  /** Schalter „Schnell“ (2026-12-07i): ohne Begegnung die schnelle Raumrunde (10.000 s) an oder aus. */
+  toggleSlow(): void {
+    const space = this.openSpaceState();
+    const flight = activeFlight(this.campaign);
+    this.change(setSlow(this.campaign, !flight.slow), { space: without(space, 'aim') });
   }
 
   /** Schalter „Schub steuern“ (2026-12-07h): an, setzt ein Finger im Zielkreis den Schub; aus, gehört er der Karte. */

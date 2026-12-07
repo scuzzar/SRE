@@ -133,6 +133,15 @@ export function SystemScreen({ map, space, shot }: { map: SystemMapView; space?:
     const units = flight.flight?.units ?? [];
     // Der Zielkreis der Gruppe soll ganz hinein; in der schnellen Raumrunde ist er 100-mal so groß (2026-12-07e).
     const own = units[flight.flight?.party ?? -1];
+    // In einer Begegnung (2026-12-07g): Schiff, Zielkreis und fremde Schiffe ins Bild, ohne die Welt; sonst
+    // wäre der Zielkreis der Runde zu 1.000 s oft so klein, dass er ausgeblendet ist.
+    const foes = units.filter((u) => u.foe && !u.wreck && !u.crashed);
+    if (own !== undefined && !own.crashed && foes.length > 0) {
+      const xs = [own.position.x, own.coast.x - own.reach, own.coast.x + own.reach, ...foes.map((u) => u.position.x)];
+      const ys = [own.position.y, own.coast.y - own.reach, own.coast.y + own.reach, ...foes.map((u) => u.position.y)];
+      const span = Math.max((Math.max(...xs) - Math.min(...xs)) / (w - 24), (Math.max(...ys) - Math.min(...ys)) / (free - 12), 1e-12);
+      return clamp({ x: flightWorld.at.x + (Math.max(...xs) + Math.min(...xs)) / 2, y: flightWorld.at.y + (Math.max(...ys) + Math.min(...ys)) / 2, s: 1 / (span * 1.15) });
+    }
     const aim = own === undefined || own.crashed ? 0 : 1.05 * (Math.hypot(own.coast.x, own.coast.y) + own.reach);
     const reach = Math.max(4 * (flight.world.radius ?? 5000), ...units.map((u) => 1.3 * Math.hypot(u.position.x, u.position.y)), aim, 30_000);
     return clamp({ x: flightWorld.at.x, y: flightWorld.at.y, s: Math.min(w - 24, free - 12) / (2 * reach) });

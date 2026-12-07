@@ -29,6 +29,7 @@ import {
   roundSecondsOf,
   reachPerG,
   runRound,
+  setSlow,
   setThrust,
   startFlight,
   toCampaignFile,
@@ -383,6 +384,20 @@ describe('Landen (Owner, 21. November 2026)', () => {
     expect(nearestLanding(c)).toBe([...worlds].sort((a, b) => landingRounds(c, a) - landingRounds(c, b))[0]);
     // Eine Welt eines anderen Systems liegt nicht beim Flug.
     expect(() => landFlight(c, clock, true, '9999')).toThrow();
+  });
+
+  it('Schnelle Raumrunde umschalten (2026-12-07i): slow macht auch ohne Begegnung 1.000 s, übersteht die Datei', () => {
+    const c = startFlight(demo(), world(demo()), clock);
+    expect(roundSecondsOf(c.flight!)).toBe(10_000);
+    const slow = setSlow(c, true);
+    expect(slow.flight!.slow).toBe(true);
+    expect(roundSecondsOf(slow.flight!)).toBe(1000);
+    const moved = runRound(slow, clock).campaign;
+    expect(moved.flight!.elapsed).toBe(1000);
+    expect(fromCampaignFile(toCampaignFile(slow), 'x').flight?.slow).toBe(true);
+    const fast = setSlow(slow, false);
+    expect(fast.flight).not.toHaveProperty('slow');
+    expect(roundSecondsOf(fast.flight!)).toBe(10_000);
   });
 
   it('schnell auftreffen bleibt ein Aufschlag', () => {

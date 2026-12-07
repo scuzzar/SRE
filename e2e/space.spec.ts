@@ -99,6 +99,37 @@ test('„Schub steuern“ aus: Der Schubkreis gehört der Karte, ein Zug verschi
   await expect(page.getByRole('region', { name: 'An der Welt' }).getByRole('button', { name: 'Landen' })).toBeVisible();
 });
 
+test('„Schnell“ schaltet die schnelle Raumrunde um; in der Begegnung gesperrt, und der Schubkreis bleibt sichtbar (2026-12-07i, 2026-12-07g)', async ({ page }) => {
+  await page.goto('/');
+  await openHomeGlobe(page);
+  await startFlightAt(page, 'Kessra');
+  const card = page.getByRole('region', { name: 'Systemflug' });
+  const fast = page.getByRole('button', { name: /^Schnell/ });
+  await expect(fast).toHaveAttribute('aria-pressed', 'true');
+  await expect(card).toContainText('Raumrunde 1 · schnell');
+  await fast.click();
+  await expect(fast).toHaveAttribute('aria-pressed', 'false');
+  await expect(fast).toContainText('1.000 s');
+  await expect(card).not.toContainText('schnell');
+  await fast.click();
+  await expect(card).toContainText('Raumrunde 1 · schnell');
+  // Ein fremdes Schiff: Die Runde ist 1.000 s, der Schalter gesperrt; die Karte fährt auf Schiff, Kreis und Gegner.
+  await foeByHand(page, 'A', 'ignore');
+  await expect(fast).toBeDisabled();
+  await expect(fast).toContainText('Begegnung');
+  const canvas = page.locator('canvas.system-flight');
+  await expect
+    .poll(async () => {
+      const a = await canvas.getAttribute('data-coast');
+      await page.waitForTimeout(300);
+      return a === (await canvas.getAttribute('data-coast'));
+    })
+    .toBe(true);
+  await expect(canvas).toHaveAttribute('data-coast', /\d/);
+  const r = Number((await canvas.getAttribute('data-coast'))!.split(',')[2]);
+  expect(r).toBeGreaterThanOrEqual(6);
+});
+
 test('Zwei Finger zoomen auch im Schubkreis, ohne Schub zu setzen (2026-12-07g)', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Zwei Finger gibt es nur auf dem Handy.');
   await page.goto('/');

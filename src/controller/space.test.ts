@@ -163,6 +163,19 @@ describe('Raumkarte und Systemflug', () => {
     expect(game.snapshot().space!.flight!.steer).toBe(true);
   });
 
+  it('„Schnell“ schaltet die schnelle Raumrunde um und wird gespeichert (2026-12-07i)', async () => {
+    const { game, repository } = await started();
+    game.openSpace();
+    game.startFlight();
+    expect(game.snapshot().space!.flight).toMatchObject({ fast: true, fastBlocker: undefined, roundSeconds: 10_000 });
+    game.toggleSlow();
+    expect(game.snapshot().space!.flight).toMatchObject({ fast: false, roundSeconds: 1000 });
+    await game.whenSaved();
+    expect(repository.saved!.flight?.slow).toBe(true);
+    game.toggleSlow();
+    expect(game.snapshot().space!.flight).toMatchObject({ fast: true, roundSeconds: 10_000 });
+  });
+
   it('beginnt nicht auf einer fremden Welt', async () => {
     const { game } = await started();
     game.createCampaign('Ohne Schiff');

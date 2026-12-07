@@ -40,7 +40,7 @@ export interface SpaceLayerHandle {
 }
 
 /** Unter dieser Größe in px blenden Zielkreis, Vorschau und Raumbänder aus; das Schiff bleibt als Abzeichen. */
-const TINY = 10;
+const TINY = 6;
 
 type Point = { readonly x: number; readonly y: number };
 

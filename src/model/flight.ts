@@ -110,6 +110,11 @@ export interface SystemFlight {
    */
   readonly elapsed: number;
   /**
+   * Die schnelle Raumrunde ist abgeschaltet (2026-12-07i): auch ohne Begegnung dauert jede Raumrunde
+   * 1.000 s. Fehlt es, gilt ohne Begegnung die schnelle zu 10.000 s.
+   */
+  readonly slow?: boolean;
+  /**
    * Phase der laufenden Raumrunde (2026-11-23, Raumkampf-Interface): `thrust` = Schub wählen,
    * `fire` = feuern. Im Raumkampf rückt die Raumrunde erst nach dem Feuer weiter; fehlt sie,
    * steht das Blatt in der Schubphase (alte Speicherstände).
@@ -324,13 +329,25 @@ export function legacyElapsed(round: number, phase: BattlePhase | undefined): nu
 /**
  * Wie lang die laufende Raumrunde ist (2026-12-07e): Fliegen nur eigene Schiffe und Small Craft (kein
  * fremdes Schiff, keine Rakete, kein Sand: keine Begegnung), 10.000 Sekunden, sonst 1.000 (SR 39).
+ * Mit `slow` (2026-12-07i) immer 1.000.
  */
-export function roundSecondsOf(flight: Pick<SystemFlight, 'units'>): number {
-  return flight.units.every((u) => u.ship !== undefined && isVessel(u)) ? FAST_ROUND_SECONDS : ROUND_SECONDS;
+export function roundSecondsOf(flight: Pick<SystemFlight, 'units' | 'slow'>): number {
+  return !flight.slow && quietFlight(flight) ? FAST_ROUND_SECONDS : ROUND_SECONDS;
+}
+
+/** Keine Begegnung im Flug: nur eigene Schiffe und Small Craft, kein fremdes Schiff, keine Rakete, kein Sand. */
+export function quietFlight(flight: Pick<SystemFlight, 'units'>): boolean {
+  return flight.units.every((u) => u.ship !== undefined && isVessel(u));
+}
+
+/** Schaltet die schnelle Raumrunde ab (`slow`) oder wieder an (2026-12-07i); in einer Begegnung gilt ohnehin 1.000 s. */
+export function setSlow(campaign: Campaign, slow: boolean): Campaign {
+  const flight = activeFlight(campaign);
+  return { ...campaign, flight: slow ? { ...flight, slow: true } : without(flight, 'slow') };
 }
 
 /** Rechenschritte der laufenden Raumrunde. */
-export function roundStepsOf(flight: Pick<SystemFlight, 'units'>): number {
+export function roundStepsOf(flight: Pick<SystemFlight, 'units' | 'slow'>): number {
   return roundSecondsOf(flight) / STEP_SECONDS;
 }
 

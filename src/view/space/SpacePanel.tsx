@@ -464,7 +464,7 @@ export function EncounterChoice({ space }: { space: SpaceView }) {
 
 /**
  * Die Aktionsleiste unten auf der Raumkarte (2026-11-23, Entwurf: docs/mock/raumkampf-ui.html): Launch bzw.
- * Andocken und der Schalter „Schub steuern“ (2026-12-07h) links, rechts der eine Knopf durch die Phasen – „Bewegen“ führt den Schub aus, im Raumkampf
+ * Andocken und die Schalter „Schub steuern“ (2026-12-07h) und „Schnell“ (2026-12-07i) links, rechts der eine Knopf durch die Phasen – „Bewegen“ führt den Schub aus, im Raumkampf
  * folgt „End Turn“ mit dem Feuer der fremden Schiffe. Ohne Systemflug: der Start.
  */
 /**
@@ -560,6 +560,18 @@ export function SpaceDock({ space }: { space: SpaceView }) {
         >
           Schub steuern
           <span className="action-sub">{flight.steer ? 'an' : 'aus'}</span>
+        </button>
+        {/* Schalter „Schnell“ (Owner, 7. Dezember 2026, 2026-12-07i): ohne Begegnung Raumrunden zu 10.000 statt 1.000 s. */}
+        <button
+          type="button"
+          className="action dice"
+          aria-pressed={flight.fast && flight.fastBlocker === undefined}
+          disabled={flight.fastBlocker !== undefined}
+          title={flight.fastBlocker ?? (flight.fast ? 'Raumrunden zu 10.000 s; tippen: zu 1.000 s' : 'Raumrunden zu 1.000 s; tippen: zu 10.000 s')}
+          onClick={() => game.toggleSlow()}
+        >
+          Schnell
+          <span className="action-sub">{flight.fastBlocker !== undefined ? 'Begegnung' : flight.fast ? '10.000 s' : '1.000 s'}</span>
         </button>
         <button type="button" className="action draw" title={thrust ? 'Schub der Runde ausführen' : 'Salve schließen: die fremden Schiffe feuern, dann die nächste Raumrunde'} onClick={() => (thrust ? game.runRound() : game.endTurn())}>
           {thrust ? 'Bewegen' : 'End Turn'}

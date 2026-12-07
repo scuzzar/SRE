@@ -714,9 +714,11 @@ beschrieben, und im Ziehblatt steht der Bereich Schiff mit *Flug*, *Kampf* und *
 Zielkreis setzt den Schub, außerhalb verschiebt er die Karte; zwei Finger zoomen wie immer.
 Herauszoomen geht jederzeit: Der Zielkreis steht immer in **echter Größe** (2026-12-07f), so weit wie
 der höchste Schub den Endpunkt verschiebt; nur der Finger trifft ihn auch knapp daneben (34 px um die
-Mitte). Wird er zu klein (unter 10 px), blenden Zielkreis, Vorschau und Raumbänder aus, und das Schiff
+Mitte). Wird er zu klein (unter 6 px), blenden Zielkreis, Vorschau und Raumbänder aus, und das Schiff
 bleibt als Abzeichen an seiner Welt; ⌖ fährt zurück. Ragt der Zielkreis nach einer Raumrunde aus dem
-Bild, fährt die Karte so, dass Schiff und Zielkreis hineinpassen (hineingezoomt wird dabei nie). Fremde Schiffe, Raketen,
+Bild, fährt die Karte so, dass Schiff und Zielkreis hineinpassen (hineingezoomt wird dabei nie). Taucht
+ein fremdes Schiff auf, fährt sie auf Schiff, Zielkreis und fremde Schiffe, ohne die Welt
+(2026-12-07g): Sonst wäre der Kreis der Runde zu 1.000 s oft zu klein, um ihn zu sehen. Fremde Schiffe, Raketen,
 Sand und Schüsse stehen ebenso in der Karte; taucht ein fremdes Schiff auf, fährt die Karte so, dass
 es mit im Bild ist. Solange der Flug läuft, gehört das Blatt ihm: Ein Tipp auf eine Welt (oder ihre
 Zeile unter *Orte*, oder auf ihren Namen, 2026-12-07h) öffnet ihre Weltkarte über dem Flug (✕ führt
@@ -753,7 +755,7 @@ mit „noch 3 Tage“ und *Weiterreisen* in der Aktionsleiste.
 
 (Owner, 30. November 2026) Läuft ein Systemflug, zeigt der Bereich Schiff oben einen **Unterreiter** mit
 **Flug**, **Kampf** (nur im Raumkampf) und **Schiff**; unten bleibt die Aktionsleiste des Systemflugs
-(Launch bzw. Andocken, **Schub steuern**, Bewegen bzw. End Turn) in allen drei Teilen.
+(Launch bzw. Andocken, **Schub steuern**, **Schnell**, Bewegen bzw. End Turn) in allen drei Teilen.
 
 - **Schub steuern** (Owner, 7. Dezember 2026, 2026-12-07h) ist ein Schalter (`aria-pressed`, darunter
   „an“ bzw. „aus“) an der Stelle der früheren Platzhalter *Anlanden* und *Entern*; die kommen später
@@ -761,6 +763,10 @@ mit „noch 3 Tage“ und *Weiterreisen* in der Aktionsleiste.
   unter *Systemflug* beschrieben. **Aus** gehört der Zielkreis der Karte: Er ist blasser, ein Tipp wählt
   Welten, ein Zug verschiebt, zwei Finger zoomen; der gesetzte Schub bleibt. So wählt man bequem
   Welten aus und schaltet zum Steuern wieder ein.
+- **Schnell** (Owner, 7. Dezember 2026, 2026-12-07i) ist ebenso ein Schalter, darunter die Länge der
+  Raumrunde („10.000 s“ bzw. „1.000 s“): an die schnelle Raumrunde ohne Begegnung, aus die normale. Die
+  Wahl wird gespeichert (`SystemFlight.slow`). In einer Begegnung ist er gesperrt, darunter steht
+  „Begegnung“, und der Titel sagt, warum (die Runde ist dann immer 1.000 s).
 
 - **Flug**: Kopf mit Raumrunde und Dauer, die Warnungen (Aufschlag, Landung, Schöpfen), das Schiff mit
   seinen Kennzahlen, „Kein Schub“, Beiboote aussetzen und andocken, Highport, die Weiterreise und

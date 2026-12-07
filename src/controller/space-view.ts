@@ -65,6 +65,7 @@ import {
   reachPerG,
   landBlocker,
   landForced,
+  quietFlight,
   nearestLanding,
   shipWeaponOf,
   departureBlocker,
@@ -282,6 +283,9 @@ export interface SpaceView {
         readonly round: number;
         /** Länge der laufenden Raumrunde in Sekunden: 1.000, ohne Begegnung 10.000 (2026-12-07e). */
         readonly roundSeconds: number;
+        /** Schalter „Schnell“ (2026-12-07i): ob ohne Begegnung die schnelle Raumrunde gewählt ist, und warum er gerade nichts ändert. */
+        readonly fast: boolean;
+        readonly fastBlocker: string | undefined;
         /** Ob ein Finger im Zielkreis den Schub steuert (Schalter „Schub steuern“ in der Aktionsleiste, 2026-12-07h). */
         readonly steer: boolean;
         /** „Landen“ im Bereich Schiff: auf der Welt der Szene, die am schnellsten erreichbar ist (2026-12-07g). */
@@ -481,6 +485,8 @@ export function spaceView(campaign: Campaign, space: OpenSpace): SpaceView | und
       round: flight.round,
       roundSeconds,
       steer: space.steerOff !== true,
+      fast: flight.slow !== true,
+      fastBlocker: quietFlight(flight) ? undefined : 'In einer Begegnung dauert die Raumrunde immer 1.000 s.',
       land: landView(campaign, nearestLanding(campaign)),
       card: space.card,
       // An jeder Welt der Szene steht „Landen“ (am Gasriesen gesperrt); andere Welten zeigen nur ihre Karte.
