@@ -42,8 +42,10 @@ Bereiche und Änderungen stehen in [`model-views.json`](model-views.json).
 | Raumkarte und Systemflug | [views/raum.png](views/raum.png) | [modell/raum.md](modell/raum.md) |
 | Handel | [views/handel.png](views/handel.png) | [modell/handel.md](modell/handel.md) |
 
-Die Änderungen, offen und freigegeben, liegen unter [`changes/`](changes/); offen ist derzeit
-keine.
+Die Änderungen, offen und freigegeben, liegen unter [`changes/`](changes/); offen sind
+[2026-12-07 Systemkarte](changes/2026-12-07-systemkarte.png) und
+[2026-12-07c Reise im System in der Ebene](changes/2026-12-07c-reise-im-system-in-der-ebene.png)
+(Zoomstufen, [Konzept](konzept-zoomstufen.md)).
 
 Das Diagramm zeigt den **gespeicherten Stand** und die Referenzdaten, auf die er verweist: Daten und
 Beziehungen, keine Operationen. **Blau** ist der Spielstand, den die App speichert. **Grau mit
@@ -146,7 +148,7 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Tag im Log | `LogEntry.day` | An welchem Spieltag ein Logeintrag entstand; fehlt bei Einträgen von vor der Spielzeit |
 | Test (im Log) | `CheckRoll`, `CheckKind` | Ein gewürfelter Test einer Begegnungsart: random, animal, patron, rumor, legal |
 | Polizei, Legal Encounter | `CheckKind.legal` | Einmal je Woche 2W6 gleich oder über der Gesetzesstufe des Aufenthaltsorts, sonst hält die Polizei die Gruppe an (SE S. 20) |
-| Reise im System | `SystemJourney` | Logeintrag: Die Gruppe reist zu einer anderen Welt desselben Systems, mit Ticket oder eigenem Schiff; Dauer nach T = 2·√(D/A) (2026-11-20d) |
+| Reise im System | `SystemJourney` | Logeintrag: Die Gruppe reist zu einer anderen Welt desselben Systems, mit Ticket oder eigenem Schiff; Dauer nach T = 2·√(D/A) (2026-11-20d); im Entwurf 2026-12-07c mit D nach der Lage der Welten |
 | Ticket | Buchung `ticket` | Der Preis der Reise im System mit fremdem Schiff: Cr 25 je Stunde und Reisendem (Hausregel, 2026-11-20d) |
 | Reise | `Journey` | Logeintrag: Die Gruppe reist von einer Welt zur anderen, eine Woche im Sprung – mit Passagen oder mit dem eigenen Schiff (2026-11-16d) |
 | Ankunft | `Arrival` | Logeintrag, wenn eine Reise (Sprung oder Reise im System) ankommt; verweist auf ihren Abflug. Von Abflug bis Ankunft fasst der Log alles zu einer Zeile zusammen (2026-11-29b) |
@@ -484,7 +486,11 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Mond | `Satellite` | Ein Körper, der um die Hauptwelt oder einen Gasriesen kreist, nach Book 6: ein Mond mit Größe, eine kleine Welt (S) oder ein Ring (R); mit Bahn, Startwinkel und den sichtbaren Stellen des UWP (2026-11-18d) |
 | Art des Mondes | `SatelliteKind` | moon (Mond mit Größe 1 oder mehr), small (kleine Welt S, 500 bis 1.500 km Durchmesser), ring (Ring R) (2026-11-18d) |
 | Bahn eines Mondes | `Satellite.orbit`, `StarSystem.hostOrbit` | Abstand von der Mitte des Körpers, um den er kreist, in dessen Radien (Book 6, *Satellite Orbits*) (2026-11-18d) |
-| Startwinkel | `Satellite.angle`, `StarSystem.hostAngle` | Wo auf seiner Bahn ein Mond am Kampagnentag 0 stand, in Grad; von dort läuft er gegen den Uhrzeigersinn (2026-11-18d) |
+| Startwinkel | `World.angle` | Wo auf seiner Bahn ein Mond am Kampagnentag 0 stand, in Grad; von dort läuft er gegen den Uhrzeigersinn (2026-11-18d). Im Entwurf 2026-12-07 jede Welt außer Ringen, auch um den Stern |
+| Umlaufzeit | `World./period` | (Entwurf 2026-12-07) Wie lange eine Welt für ihre Bahn braucht, nach Kepler aus Bahn und Masse des Sterns bzw. ihrer Welt |
+| Ort im System | `World./position` | (Entwurf 2026-12-07) Wo eine Welt heute steht, in km vom Hauptstern, in der Ebene; aus Startwinkel, Umlaufzeit und Kampagnentag. Die Systemkarte zeigt jede Welt dort |
+| Sterndaten | `StarData`, `Star./mass` | (Entwurf 2026-12-07) Referenzdaten nach Book 6 je Typ, Zehntel und Größe; zuerst nur die Masse in Sonnenmassen |
+| Weg der Reise im System | `SystemJourney./route`, `Voyage./position` | (Entwurf 2026-12-07c) Der gerade Weg vom Ort der Abflugwelt zum Ort des Ziels bei der Ankunft; unterwegs steht das Schiff an der Stelle, die es nach den Reisetagen erreicht hat |
 | Welt (des Systems) | `World`, `Hex.worlds` | Ein Körper eines Systems mit seinen Werten: die Hauptwelt, ein weiterer Planet, ein Planetoidengürtel, ein Gasriese, eine kleine Welt, ein Mond oder ein Ring; getrennt vom Hexfeld (2026-11-20b) |
 | Hauptwelt | `Hex.main`, `World./main` | Die eine Welt des Systems, die die Weltenerschaffung nach dem UWP erzeugt und die auf der Sektorkarte steht (2026-11-20b) |
 | Art der Welt | `WorldKind` | world (Welt mit Größe), small (kleine Welt S mit Durchmesser), belt (Asteroiden- oder Planetoidengürtel), giant (Gasriese: groß oder klein, Radius, Dichte ein Fünftel der Erde), ring (Ring um eine Welt) (2026-11-20b) |

@@ -28,7 +28,7 @@ Umschalter, Reihe, großes und kleines Blatt, Würfelfenster und Hinweis).
 | Desktop-Modus | (View, media query) | Das Layout ab 1024 px Bildschirmbreite: links die **Seitenspalte** mit der Navigationsleiste oben, darunter das Log; ein Bereich (oder ein angetipptes Feld) steht an der Stelle des Logs in derselben Spalte, ✕ führt zurück; unten die Aktionsleiste des Logs, auch unter Bereichen mit eigener (Schiff), nur unter dem Kampf nicht; den Rest füllt die Grundkarte. Gleiche Screens, gleiche Komponenten wie auf dem Smartphone |
 | Navigationsleiste | (View, `nav` „Bereiche“) | Die Leiste mit den fünf Bereichen, ganz unten im Ziehblatt bzw. oben in der Seitenspalte. Ein Tipp darauf öffnet den Bereich, bricht einen laufenden Ablauf ab (NSC platzieren, Ort wählen) und schließt eine offene Detailseite, wie ✕ (2026-12-06) |
 | Bereich | `Screen` | Einer der fünf Teile der App: **Log, Begegnung, Charaktere, Schiff, Missionen** (Missionen seit 2026-11-18). Begegnung und Charaktere haben Unterreiter |
-| Unterreiter | `SubTabs` | Die Wahl oben in einem Bereich, welcher Teil zu sehen ist: im Bereich Begegnung *Begegnung · Kampf*, im Bereich Charaktere *SC · Kasse · NSC*, im Bereich Schiff *Deckplan · Crew · Computer · Beiboote* (Beiboote seit 2026-11-28c), an der Weltkarte *Welt · System* |
+| Unterreiter | `SubTabs` | Die Wahl oben in einem Bereich, welcher Teil zu sehen ist: im Bereich Begegnung *Begegnung · Kampf*, im Bereich Charaktere *SC · Kasse · NSC*, im Bereich Schiff *Deckplan · Crew · Computer · Beiboote* (Beiboote seit 2026-11-28c), an der Weltkarte *Welt · System* (Entwurf 2026-12-07: *System* entfällt, die Weltkarte hat dann keine Unterreiter) |
 | Aktionsleiste | `…Dock` (`OracleDock`, `EncounterDock`, `FieldDock`) | Die drei bis fünf gleich breiten Knöpfe zum Handeln über der Navigationsleiste, im Daumenbereich. Im Log *Notiz, Tag, 2W6, Karte*, auf der Detailseite Probe *2W6, Leicht, Mittel, Schwer*, am angetippten Feld *Hierhin reisen, Gruppe setzen, NSC platzieren, Einkaufen* |
 | Charakterleiste | `CharacterStrip` | Oben im Kampf ohne Begegnung und im Shop (im Log nicht mehr, 2026-11-27): die Karte des Charakters oben (Name, Credits und UPP bzw. Waffen), Wischen wechselt ihn, ein Tipp auf den Namen klappt sie ein |
 | Detailseite | (View; `DetailPage`, `FieldDock`, `WorldSheet`) | Ein Inhalt, der an die Stelle des Bereichs tritt, ohne die App abzudunkeln: oben Titel und ✕, unten seine Aktionsleiste. Das Feld ist eine, ebenso Charakter- und Missions-Editor, die Probe (2026-11-27) und im Bereich Schiff Treibstoff, Bearbeiten, Werft, Posten und Programm (2026-11-26) |
@@ -47,12 +47,15 @@ Umschalter, Reihe, großes und kleines Blatt, Würfelfenster und Hinweis).
 | Wartenscheibe | `NpcRunDisc` | Die kleine Scheibe in der Mitte, solange die App ohne Animation rechnet |
 | Weltsymbol | (View, aus `Hex`) | Das kleine 3D-Bild einer fertigen Welt aus Größe, Atmosphäre, Wasser, Bevölkerung, TL, Temperatur und Leben; auf der Sektorkarte, im Feldkopf und oben auf dem Globus; auf der Weltkarte nicht, dort steht es schon auf der Karte daneben. Nur Darstellung, nichts davon wird gespeichert |
 | Globus | (View, aus `SurfaceMap`) | Die drehbare Kugel mit der Oberflächenkarte; nur Darstellung |
-| Raumkarte | (View, Grundkarte) | Der Raum um eine Welt, von ein paar tausend bis zu Millionen Kilometern, in 2D: die Welt als Himmelskörper, die Einheiten mit Bahnen und die Sprunggrenzen. Neben Subsektor und Globus die dritte Grundkarte; man erreicht sie über den Knopf „Raum“ (2026-11-18c) |
+| Raumkarte | (View, Grundkarte) | Der Raum um eine Welt, von ein paar tausend bis zu Millionen Kilometern, in 2D: die Welt als Himmelskörper, die Einheiten mit Bahnen und die Sprunggrenzen. Neben Subsektor und Globus die dritte Grundkarte; man erreicht sie über den Knopf „Raum“ (2026-11-18c). Entwurf 2026-12-07: die Systemkarte ganz an eine Welt herangezoomt, keine eigene Grundkarte mehr |
+| Zoomstufe | (View) | (Entwurf 2026-12-07) Eine der drei Grundkarten **Sektor**, **System**, **Globus**; gewechselt nur mit den Knöpfen der Zoomstufen, nie mit Gesten (Owner). Siehe *Zoomstufen und Systemkarte* |
+| Knöpfe der Zoomstufen | (View) | (Entwurf 2026-12-07) Die drei runden Knöpfe rechts auf der Grundkarte, an der Stelle von + und −; der Knopf der offenen Stufe gold umrandet |
+| Systemkarte | (View, Grundkarte) | (Entwurf 2026-12-07) Ein ganzes Sternsystem in 2D auf einem Bildschirm: Stern, bewohnbare Zone, Bahnen, jede Welt und jeder Mond an ihrem heutigen Ort; Bahnen um den Stern verdichtet, die Umgebung jeder Welt linear. Ganz an eine Welt herangezoomt ist sie die Raumkarte |
 | Stift-Betrieb | (View, `penSeen`) | Alles, was per Stift geht: erkannt durch irgendeinen Zeigerkontakt mit `pointerType: pen`, je Gerät gemerkt; ohne ihn bleibt alles beim Tippweg (2026-12-03) |
 | Stift-Schalter | (View, `PenToggle`) | Knopf „Stift“ im Kopf von Notiz und Deutung: legt den Stift-Betrieb dauerhaft an oder aus, gleich ob ein Stift erkannt ist (2026-12-04) |
 | Schreibfläche | (View, `InkPad`) | Die linierte Fläche, auf der Notiz und Deutung per Stift geschrieben werden; schreibt nur mit der Stiftspitze, radiert mit Radierer-Ende oder Radierer-Knopf (2026-12-03) |
 | Radierer-Knopf | (View) | Kleiner Knopf rechts oben an der Schreibfläche: an, und die nächsten Züge radieren; für Stifte ohne physisches Radierer-Ende (2026-12-03) |
-| Knopf „Raum“ | (View) | Öffnet die Raumkarte einer Welt, am Globus und an der Welt im Subsektor; ein Tippen auf eine Welt öffnet weiter ihren Globus (2026-11-18c). In der Aktionsleiste an der Welt fehlt er, solange die Raumkarte offen ist (2026-12-06) |
+| Knopf „Raum“ | (View) | (Entfällt im Entwurf 2026-12-07.) Öffnet die Raumkarte einer Welt, am Globus und an der Welt im Subsektor; ein Tippen auf eine Welt öffnet weiter ihren Globus (2026-11-18c). In der Aktionsleiste an der Welt fehlt er, solange die Raumkarte offen ist (2026-12-06) |
 | Schubkreis | (View) | Der Kreis um eine eigene Einheit, so groß wie ihr höchster Schub; jedes Tippen oder Ziehen darin setzt den Schubvektor vom Schiff zum Finger, ohne die Einheit auszuwählen (2026-11-18c) |
 | Einrasten | (View) | Der Schubvektor springt auf eine Marke am Schubkreis, wenn er ihr auf etwa 5° nahekommt: prograd, retrograd, aufs Ziel, vom Ziel weg, angleichen (2026-11-18c) |
 | Ankunftsdialog | (View; `JourneySheet`, `SystemJourneySheet`) | (2026-12-05) Der Dialog, der eine Ankunft zeigt: oben *Angekommen*, darunter die Begegnungsprüfung der Ankunft und erst danach, was bei der Ankunft wirkt — eine Entscheidung, keine Dialogreihe |
@@ -621,6 +624,64 @@ Kauf in [`modell/schiffe.md`](modell/schiffe.md) unter *Erwerb*.
   Chip für die Turmart). Jedes Beiboot an Bord bekommt unter dem Schiff eine eigene Karte „Bewaffnung von
   Beiboot 1 · Ship's Boat“ samt Munition. Im Kurzdialog stehen Waffen, die das Small Craft nicht tragen
   darf, ausgegraut mit dem Grund („trägt höchstens 1 Laser“, „nur eine Waffenart“).
+
+### Zoomstufen und Systemkarte
+
+*Entwurf vom 7. Dezember 2026, wartet auf Freigabe* ([Konzept](konzept-zoomstufen.md), Prototyp
+[`mock/zoomstufen.html`](mock/zoomstufen.html); Regeln in [`modell/sektor.md`](modell/sektor.md#systemkarte-lage-der-welten-im-system),
+[`modell/raum.md`](modell/raum.md#raumkarte-in-der-systemkarte) und
+[`modell/reise.md`](modell/reise.md#reise-im-system-in-der-ebene)). Ersetzt, wenn gebaut, in
+*Grundkarte* die Zoomknöpfe, den Knopf „Raum“ und den Absatz zum Reiter *System*.
+
+**Knöpfe der Zoomstufen.** Rechts auf der Grundkarte untereinander drei runde Knöpfe (52 px, wie
+`globe-round`) an der Stelle von + und −: **Sektor** (Sechseck), **System** (Stern mit Bahnen),
+**Globus** (Kugel). Der Knopf der offenen Stufe ist gold umrandet (`--gold`). Auf allen drei Karten
+dieselben, an derselben Stelle; sie verschwinden, wenn das Ziehblatt über halb steht. Darüber
+bleiben *Zur Gruppe* und *Zum Schiff*.
+
+| Knopf | Öffnet | Ausgegraut, mit Grund im Tooltip |
+|---|---|---|
+| Sektor | den Subsektor, das zuletzt gewählte System rot umrandet | nie |
+| System | die Systemkarte des gewählten Systems, sonst die der Gruppe | Feld ohne System („Hier gibt es kein Sternsystem“) |
+| Globus | den Globus der gewählten Welt, sonst den der Gruppe | Gasriese, Gürtel, Ring („Ein Gasriese hat keine Oberfläche“) |
+
+- **Antippen wählt, die Knöpfe wechseln** (Owner, 7. Dezember 2026): Zwei Finger und Mausrad zoomen
+  nur innerhalb einer Stufe und halten an ihren Grenzen an. Im Sektor öffnet ein Tipp auf ein System
+  die Weltkarte seiner Hauptwelt im Ziehblatt (wie heute), in der Systemkarte ein Tipp auf eine Welt
+  ihre Weltkarte.
+- **Während eines Systemflugs** sind *Sektor* und *Globus* gesperrt („Erst den Systemflug beenden“).
+
+**Systemkarte.** Das ganze System passt in einen Bildschirm, im Hochformat über dem eingeklappten
+Ziehblatt. Von innen nach außen:
+
+- der **Hauptstern** in seiner Farbe mit Typ in Mono („G2 V“); nahe Begleiter dicht daneben,
+  Begleiter mit Bahn als kleiner Stern auf ihrer Bahn, ferne als Pfeil am Rand mit „1.400 AU“;
+- die **bewohnbare Zone** als zarter grüner Ring (neue Variable, keine feste Farbe);
+- die **Bahnen** dünn in `--welt-orbit` mit geringer Deckkraft, leere gestrichelt; die Bahnnummer
+  klein in Mono erst, wenn Platz ist;
+- jede **Welt** mit dem **Weltsymbol** an ihrem heutigen Ort, Gasriesen gebändert, Gürtel als
+  Punktwolke; **Monde** auf ihren Bahnen um ihre Welt, Ringe als Band;
+- **Namen** rechts neben der Welt (am rechten Rand links davon), die Hauptwelt in Großbuchstaben;
+  darunter UWP und Basen in Mono, sobald zwei Bahnen weit genug auseinander liegen. Überdeckt sich
+  etwas, gilt die Rangfolge *gewählt, Gruppe, Hauptwelt, Gasriese, Welt, Mond*; was nicht passt,
+  erscheint beim Hineinzoomen;
+- die **gewählte Welt** gold umringt, die **Gruppe** als blaues ⌖ (`--welt-gruppe`), das **Schiff**
+  gelb (`--welt-schiff`), wenn es woanders steht;
+- eine **Reise im System** gestrichelt in Gelb vom Start zum Ziel, das Schiff mit der Gruppe an
+  seinem heutigen Ort; der Weg ist auf der verdichteten Karte leicht gebogen;
+- oben unter dem Titel („System Kessra · 0304“) in einer Zeile, was der Maßstab heißt: „Bahnen
+  verdichtet · Umgebung von Regina: linear, 58.000 km je 80 px“, ganz nah „Raumkarte von Regina“.
+
+**Maßstab.** Um den Stern liegt jede Bahnnummer gleich weit (Owner); die Umgebung jeder Welt ist
+linear und wächst mit dem Zoom, ganz herausgezoomt füllt die größte Mondbahn des Systems knapp die
+Hälfte eines Bahnabstands. Welten sind mindestens 4 px groß, Gasriesen 6 px. Beim Hineinzoomen
+blenden die Bahnen um den Stern aus, Sprunggrenzen (10 und 100 Durchmesser) und Raumbänder ein;
+dort ist die Systemkarte die **Raumkarte** mit allem, was unter *Systemflug* steht.
+
+**Weltkarte im Ziehblatt.** Ohne Unterreiter. Zur gewählten Welt Art und Lage („Mond von Kaskad ·
+8 Radien“ bzw. „Bahn 2 · 105 Mio. km vom Stern“), UWP, Einrichtungen und Temperatur wie bisher, und
+an einer anderen Welt des Systems „Hierher reisen“ mit Weg und Dauer **von heute**. Unterwegs zeigt
+sie das Ziel mit „noch 3 Tage“ und *Weiterreisen* in der Aktionsleiste.
 
 ### Systemflug: Flug, Kampf, Schiff
 

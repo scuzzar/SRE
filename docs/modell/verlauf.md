@@ -939,3 +939,20 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Landeplatz (der Dialog *Landeplatz* entfällt ganz).
 > Regeln unverändert in [`reise.md`](reise.md#reise); die Zeichnung steht im
 > [GUI-Handbuch](../gui-handbuch.md) unter *Seite Landeplatz*.
+
+> Entwurf vom 7. Dezember 2026, **wartet auf Freigabe**: **Zoomstufen Sektor, System, Globus**
+> ([Konzept](../konzept-zoomstufen.md), Prototyp [`mock/zoomstufen.html`](../mock/zoomstufen.html);
+> die Grundsatzfragen hat der Owner am selben Tag entschieden). In drei Änderungen:
+> - **2026-12-07 Systemkarte** (Stufe A): jede Welt um den Stern bekommt einen Startwinkel, Umlaufzeit
+>   und Ort im System sind abgeleitet, die Masse des Hauptsterns kommt aus Sterndaten nach Book 6
+>   (`StarData`). Regeln in [`sektor.md`](sektor.md#systemkarte-lage-der-welten-im-system);
+>   Ausschnitt [`changes/2026-12-07-systemkarte.png`](../changes/2026-12-07-systemkarte.png).
+> - **2026-12-07b Raumkarte in der Systemkarte** (Stufe B), ohne Änderung am Bild: Der Systemflug
+>   bleibt um eine Welt und wird in der Systemkarte gezeigt; der Knopf „Raum“ entfällt. Regeln in
+>   [`raum.md`](raum.md#raumkarte-in-der-systemkarte).
+> - **2026-12-07c Reise im System in der Ebene** (Stufe C): Entfernung nach der Lage auf den Bahnen,
+>   Weg und Ort unterwegs abgeleitet. Regeln in [`reise.md`](reise.md#reise-im-system-in-der-ebene);
+>   Ausschnitt [`changes/2026-12-07c-reise-im-system-in-der-ebene.png`](../changes/2026-12-07c-reise-im-system-in-der-ebene.png).
+>
+> Die Oberfläche (drei Knöpfe statt + und −, Systemkarte, Reiter *System* der Weltkarte entfällt)
+> steht im [GUI-Handbuch](../gui-handbuch.md) unter *Zoomstufen und Systemkarte*.

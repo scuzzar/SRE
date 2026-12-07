@@ -9,8 +9,11 @@ Code ([AGENTS.md](AGENTS.md)). Die Regeln stehen in den Regeldokus unter [`docs/
 
 Wunsch des Owners vom 7. Dezember 2026; Entwurf in
 [`docs/konzept-zoomstufen.md`](docs/konzept-zoomstufen.md), Prototyp in
-[`docs/mock/zoomstufen.html`](docs/mock/zoomstufen.html). Die Grundsatzfragen sind entschieden (7. Dezember
-2026); je Stufe Modell bzw. GUI-Handbuch, Freigabe, Code.
+[`docs/mock/zoomstufen.html`](docs/mock/zoomstufen.html). Die Grundsatzfragen sind entschieden; alle Stufen stehen
+als Entwurf in Modell und GUI-Handbuch (7. Dezember 2026) und warten auf Freigabe, dann Code.
+
+- [ ] **Sternmasse aus Book 6 übertragen** (B6 42–46) nach `regeln-sternsystem.md` und
+  `src/data/stars.json`; vorher lässt sich Stufe A nicht bauen (das PDF fehlte in der Sitzung).
 
 - [ ] **Stufe A**: drei Knöpfe der Zoomstufen statt + und −, Systemkarte mit Welten an ihrem Ort,
   Reiter *System* der Weltkarte entfällt (Modell: Startwinkel aller Welten, Sternmasse).

@@ -106,6 +106,13 @@ hide <<browser>> stereotype
     orbit: number [0..1]
     close: boolean
     farAu: number [0..1]
+    $new("2026-12-07", "/mass: number")
+  }
+  class StarData <<reference>> $raum $newClass("2026-12-07") {
+    type: StarType
+    decimal: number [0..1]
+    size: StarSize
+    mass: number
   }
   enum StarType <<value>> $raum {
     O
@@ -370,6 +377,7 @@ Skimming "*" --> "1" Ship : ship
 Hex "1" *-- "0..1" StarSystem : system
 StarSystem "1" *-- "1..3" Star : stars {ordered}
 Star "*" --> "1" StarZones : /zones
+Star "*" -$newArrow("2026-12-07")-> "1" StarData : /data
 Star --> StarType
 Star --> StarSize
 
@@ -403,4 +411,6 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
+class Star #line:d0021b;line.bold
+class World #line:d0021b;line.bold
 @enduml

@@ -1,0 +1,214 @@
+' Erzeugt von .claude/skills/domain-model/scripts/views.mjs aus domain-model.puml; nicht von Hand ändern.
+@startuml
+!$change = "2026-12-07"
+' Markierung offener Änderungen (siehe Skill domain-model, „Ausschnitte und Markierungen“).
+' Ein Kennzeichen wie "2026-11-06" steht an allem, was eine noch nicht freigegebene Änderung
+' bringt oder streicht; nach der Freigabe kommen die Kennzeichen wieder heraus. Rot ist also immer,
+' was noch nicht freigegeben ist. Ein Änderungsausschnitt setzt $change auf sein Kennzeichen und
+' zeigt nur diese Änderung rot; sonst ist alles Offene rot.
+!if %not(%variable_exists("$change"))
+!$change = "*"
+!endif
+!function $marked($c)
+!return $change == "*" || $change == $c
+!endfunction
+' Neues oder geändertes Feld
+!function $new($c, $t)
+!if $marked($c)
+!return "<color:#d0021b><b>" + $t + "</b></color>"
+!endif
+!return $t
+!endfunction
+' Entfallendes Feld: rot durchgestrichen, solange die Änderung offen ist
+!procedure $gone($c, $t)
+!if $marked($c)
+<color:#d0021b><s>$t</s></color>
+!endif
+!endprocedure
+' Neue Klasse: roter Rahmen
+!function $newClass($c)
+!if $marked($c)
+!return "#line:d0021b;line.bold"
+!endif
+!return ""
+!endfunction
+' Neuer Pfeil: rot und dick, z. B. A "1" -$newArrow("2026-11-06")-> "*" B
+!function $newArrow($c)
+!if $marked($c)
+!return "[#d0021b,bold]"
+!endif
+!return ""
+!endfunction
+' Entfallender Pfeil: rot gestrichelt, solange die Änderung offen ist
+!function $goneArrow($c)
+!if $marked($c)
+!return "[#d0021b,dashed]"
+!endif
+!return ""
+!endfunction
+!pragma layout smetana
+title Änderung 2026-12-07: Systemkarte (Zoomstufe A): jede Welt um den Stern hat einen Startwinkel (angle, bisher nur Monde); Umlaufzeit (/period) und Ort im System (/position) abgeleitet; Masse des Hauptsterns (/mass) aus den Sterndaten nach Book 6 (StarData)
+hide empty members
+hide methods
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor #e8ecfb
+  BorderColor #5b64b8
+  BackgroundColor<<transient>> #f4f4f4
+  BorderColor<<transient>> #8a8a8a
+  BackgroundColor<<reference>> #e6f4e6
+  BorderColor<<reference>> #4f9a4f
+  BackgroundColor<<value>> #ffffff
+  BorderColor<<value>> #8a8a8a
+  BackgroundColor<<browser>> #fdf1dc
+  BorderColor<<browser>> #b8862e
+}
+skinparam legendBackgroundColor #ffffff
+skinparam legendBorderColor #8a8a8a
+<style>
+classDiagram {
+  class {
+    .transient {
+      LineStyle 5-3
+    }
+  }
+}
+</style>
+hide <<transient>> stereotype
+hide <<reference>> stereotype
+hide <<value>> stereotype
+hide <<browser>> stereotype
+
+' Kampagne und Charaktere
+
+' Schiffe
+
+' Handel (Regeln: docs/regeln-handel.md)
+
+' Raumkarte und Systemflug (Konzept: docs/konzept-raumkampf.md, Stufe 1)
+  class StarSystem $raum
+  class Star $raum {
+    type: StarType
+    decimal: number [0..1]
+    size: StarSize
+    orbit: number [0..1]
+    close: boolean
+    farAu: number [0..1]
+    $new("2026-12-07", "/mass: number")
+  }
+  class StarData <<reference>> $raum $newClass("2026-12-07") {
+    type: StarType
+    decimal: number [0..1]
+    size: StarSize
+    mass: number
+  }
+  enum StarType <<value>> $raum
+  enum StarSize <<value>> $raum
+  class StarZones <<reference>> $raum
+  class Vec <<value>> $raum
+
+' Charaktererschaffung und Lebenslauf
+
+' Subsektor und Welten
+  class Hex $sektor
+  class World $sektor {
+    kind: WorldKind
+    name: string [0..1]
+    note: string [0..1]
+    populationMultiplier: number [0..1]
+    orbit: number [0..1]
+    $gone("2026-12-07", "angle: number [0..1]")
+    $new("2026-12-07", "angle: number [0..1]")
+    $new("2026-12-07", "/period: number [0..1]")
+    $new("2026-12-07", "/position: Vec [0..1]")
+    captured: boolean
+    diameter: number [0..1]
+    large: boolean [0..1]
+    radius: number [0..1]
+    spaceport: Spaceport [0..1]
+    facilities: Facility [*]
+    bases: BaseKind [*]
+    /main: boolean
+    /zone: Zone [0..1]
+    /gravity: number
+  }
+  enum WorldKind <<value>> $sektor
+  enum Spaceport <<value>> $sektor
+  enum BaseKind <<value>> $sektor
+  enum Facility <<value>> $sektor
+  class Uwp <<value>> $sektor
+
+' Missionen
+
+' Verlauf
+
+' Zeit und Reisen
+
+' Entwürfe: flüchtig, zwischen zwei Eingaben da, nie gespeichert (im Code: model/draft/)
+
+' Referenzdaten
+  class Surface <<value>> $sektor
+' Fahrzeuge und Wege auf der Oberfläche
+  class Temperature <<reference>> $sektor
+  class TradeCode <<reference>> $sektor
+  ' Was ein verworfener Lauf eines NSC gab; die Wartenscheibe zählt mit.
+
+' Kampagne
+
+' Schiffe
+
+' Handel
+
+' Raumkarte und Systemflug
+Hex "1" *-- "*" World : worlds {ordered}
+Hex "*" --> "0..1" World : main
+World "*" --> "0..1" World : moonOf
+World --> WorldKind
+World --> Spaceport
+World --> Facility
+World --> BaseKind
+StarSystem "1" *-- "1..3" Star : stars {ordered}
+Star "*" --> "1" StarZones : /zones
+Star "*" -$newArrow("2026-12-07")-> "1" StarData : /data
+Star --> StarType
+Star --> StarSize
+
+' Zeit und Reisen
+
+' Charaktererschaffung und Lebenslauf
+
+' Laufbahnen (Referenzdaten)
+
+' Subsektor und Welten
+World "1" *-- "1" Uwp : uwp
+World "*" --> "*" TradeCode : /trade
+World "*" --> "0..1" Temperature : temperature
+World "1" *-- "0..1" Surface : surface
+
+' Charakter
+
+' Waffen (Referenzdaten)
+
+' Verlauf
+
+' Probe
+
+' Angriff
+
+' Begegnung
+
+' Karte
+
+
+legend right
+  |<#e8ecfb> <color:#5b64b8>████</color> | Spielstand, wird gespeichert |
+  |<#f4f4f4> <color:#8a8a8a>╌╌╌╌</color> | Flüchtig: zwischen zwei Eingaben da, nie gespeichert |
+  |<#e6f4e6> <color:#4f9a4f>████</color> | Referenzdaten: Tabellen, in jeder Kampagne gleich |
+  |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
+  |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
+endlegend
+class Star #line:d0021b;line.bold
+class World #line:d0021b;line.bold
+@enduml
