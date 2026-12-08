@@ -156,6 +156,7 @@ import {
   isPc,
   loadOf,
   capacityOf,
+  vehicleCargoOf,
   burdenOf,
   type EquipSlot,
   cannotButcher,
@@ -1429,6 +1430,8 @@ export interface StashView {
   readonly members: readonly { readonly id: string; readonly name: string; readonly slots: readonly EquipSlotView[] }[];
   readonly load: number;
   readonly capacity: number;
+  /** Was die eigenen, nicht abgestellten Fahrzeuge zur Traglast beitragen, in kg (2026-12-08). */
+  readonly vehicleCargo: number;
   /** 0, 1 oder 2: um so viel zählen STR, DEX und END der SC niedriger. */
   readonly burden: number;
   readonly error: string | undefined;
@@ -2790,6 +2793,7 @@ function stashView(campaign: Campaign, error: string | undefined): StashView {
       .map((c) => ({ id: c.id, name: c.name, slots: (['primary', 'secondary', 'wears'] as const).map((slot) => slotView(c, slot)) })),
     load: loadOf(campaign),
     capacity: capacityOf(campaign),
+    vehicleCargo: vehicleCargoOf(campaign),
     burden: burdenOf(campaign),
     error,
   };
@@ -3134,7 +3138,7 @@ export function buildSnapshot(state: ControllerState): Snapshot {
   const base = { sync: state.sync, conflicts: state.conflicts.map((c) => conflictView(c, state.campaigns)), persistent: state.persistent, durable: state.durable, storageError: state.storageError, elsewhere: state.elsewhere, notice: state.notice, liftoff: state.liftoff && state.campaign ? liftoffView(state.campaign, state.liftoff) : undefined, screen: state.screen, stripCollapsed: state.stripCollapsed, hiddenHints: state.hiddenHints, trayStop: state.trayStop, difficulties, skills, items };
   if (!campaign) {
     return { ...base, ready: false, campaign: { id: '', name: '' }, campaigns: [], campaignSheet: undefined, taskPage: false, log: [], logDays: [], time: undefined, checks: undefined, legal: undefined, journey: undefined, systemJourney: undefined, trip: undefined, tripPlan: undefined, tripNote: undefined, encounterRoll: undefined, encounterChoice: undefined, travel: undefined, shipAway: undefined, card: undefined, names: undefined, characters: [], focus: undefined, dead: [], npcRun: undefined,
-    npcs: { all: false, here: undefined, worlds: [], dead: [], total: 0, roles: [], services: [], generateBlocker: undefined, termsGoal: [], placing: undefined }, missions: { open: [], done: [], failed: [], retired: [], editor: undefined, picking: undefined, here: undefined, hereBlocker: undefined, persons: [], clients: [] }, retired: [], task: undefined, combat: undefined, patron: undefined, rumor: undefined, shop: undefined, trade: undefined, hold: undefined, settlement: undefined, marketBlocker: undefined, orders: undefined, ship: undefined, stash: { items: [], members: [], load: 0, capacity: 0, burden: 0, error: undefined }, location: undefined, result: undefined, editor: undefined, generation: undefined, generationRunning: false, sector: [], worlds: [], world: undefined, globe: undefined, worldCard: false, landing: undefined, shipCheck: undefined, shipEncounter: undefined, space: undefined, systemMap: undefined, zoom: { level: 'sector', sector: undefined, system: 'Erst ein System wählen', globe: 'Erst eine Welt wählen' }, spaceVolley: undefined, globeFocus: undefined, selected: undefined, picking: undefined };
+    npcs: { all: false, here: undefined, worlds: [], dead: [], total: 0, roles: [], services: [], generateBlocker: undefined, termsGoal: [], placing: undefined }, missions: { open: [], done: [], failed: [], retired: [], editor: undefined, picking: undefined, here: undefined, hereBlocker: undefined, persons: [], clients: [] }, retired: [], task: undefined, combat: undefined, patron: undefined, rumor: undefined, shop: undefined, trade: undefined, hold: undefined, settlement: undefined, marketBlocker: undefined, orders: undefined, ship: undefined, stash: { items: [], members: [], load: 0, capacity: 0, vehicleCargo: 0, burden: 0, error: undefined }, location: undefined, result: undefined, editor: undefined, generation: undefined, generationRunning: false, sector: [], worlds: [], world: undefined, globe: undefined, worldCard: false, landing: undefined, shipCheck: undefined, shipEncounter: undefined, space: undefined, systemMap: undefined, zoom: { level: 'sector', sector: undefined, system: 'Erst ein System wählen', globe: 'Erst eine Welt wählen' }, spaceVolley: undefined, globeFocus: undefined, selected: undefined, picking: undefined };
   }
   // Solange die Gruppe einen Landeplatz wählen muss, hängt die Seite Landeplatz an die Kugel (2026-12-06).
   const landing = landingView(campaign, state.landingPick);

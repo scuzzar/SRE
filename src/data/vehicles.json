@@ -52,6 +52,7 @@
  {
   "id": "ground-car",
   "name": "Ground Car",
+  "cargo": 250,
   "item": "vehicle-ground-car",
   "speeds": [
    {
@@ -71,6 +72,7 @@
  {
   "id": "wheeled-atv",
   "name": "Wheeled ATV",
+  "cargo": 1000,
   "item": "vehicle-wheeled-atv",
   "speeds": [
    {
@@ -122,6 +124,7 @@
  {
   "id": "tracked-atv",
   "name": "Tracked ATV",
+  "cargo": 1000,
   "item": "vehicle-tracked-atv",
   "speeds": [
    {
@@ -177,6 +180,7 @@
  {
   "id": "motor-boat",
   "name": "Motor Boat",
+  "cargo": 10000,
   "item": "vehicle-motor-boat",
   "speeds": [
    {
@@ -196,6 +200,7 @@
  {
   "id": "submersible",
   "name": "Submersible",
+  "cargo": 30000,
   "item": "vehicle-submersible",
   "speeds": [
    {
@@ -211,6 +216,7 @@
  {
   "id": "hovercraft",
   "name": "Hovercraft",
+  "cargo": 3000,
   "item": "vehicle-hovercraft",
   "atmosphere": 4,
   "speeds": [
@@ -263,6 +269,7 @@
  {
   "id": "primitive-biplane",
   "name": "Primitive Biplane",
+  "cargo": 100,
   "item": "vehicle-primitive-biplane",
   "atmosphere": 4,
   "flight": 150,
@@ -281,6 +288,7 @@
  {
   "id": "fixed-wing-aircraft",
   "name": "Fixed Wing Aircraft",
+  "cargo": 5000,
   "item": "vehicle-fixed-wing-aircraft",
   "atmosphere": 4,
   "flight": 600,
@@ -295,6 +303,7 @@
  {
   "id": "helicopter",
   "name": "Helicopter",
+  "cargo": 500,
   "item": "vehicle-helicopter",
   "atmosphere": 4,
   "flight": 200,
@@ -314,6 +323,7 @@
  {
   "id": "air-raft",
   "name": "Air/Raft",
+  "cargo": 4000,
   "item": "vehicle-air-raft",
   "flight": 100,
   "orbit": true,
@@ -335,6 +345,7 @@
  {
   "id": "gcarrier",
   "name": "GCarrier",
+  "cargo": 2000,
   "item": "vehicle-gcarrier",
   "flight": 100,
   "orbit": true,
@@ -356,6 +367,7 @@
  {
   "id": "speeder",
   "name": "Speeder",
+  "cargo": 100,
   "item": "vehicle-speeder",
   "flight": 1000,
   "orbit": true,

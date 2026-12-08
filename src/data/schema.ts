@@ -125,6 +125,8 @@ export const VehicleSchema = z.object({
   tl: z.number().int().min(0).optional(),
   /** Linienverkehr: Fahrpreis in Cr je Person und Fahrstunde; man kauft und mietet es nicht. */
   fare: z.number().positive().optional(),
+  /** Zuladung in kg (SR 55–57, „Plätze“); ein eigenes, nicht abgestelltes Fahrzeug erhöht die Traglast (2026-12-08). */
+  cargo: z.number().positive().optional(),
   speeds: z.array(VehicleSpeedSchema),
   landsOn: z.array(LandformSchema).default([]),
   landsAt: z.array(PortSchema).default([]),

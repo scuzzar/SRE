@@ -2,6 +2,7 @@ import { anyCharacterOf, livingCharacters, possessionKey, replaceCharacter, with
 import { DomainError } from './errors';
 import { itemOf, itemOfWeapon, weaponOf } from './reference';
 import { worldOf } from './sector';
+import { vehicleOfItem } from './vehicle';
 
 /**
  * Das Gruppengepäck (`Campaign.stash`): was die Gruppe besitzt und nicht ausgerüstet hat. Am SC
@@ -216,9 +217,14 @@ export function gravityFactor(campaign: Campaign): number {
   return size === undefined ? 1 : 1 + (8 - size) * 0.125;
 }
 
-/** `/capacity`: die Summe der STR der lebenden SC (UPP, ohne Wunden) in kg, nach der Schwerkraft des Aufenthaltsorts. */
+/** Die Zuladung der eigenen Fahrzeuge im Gepäck, die nicht abgestellt sind, in kg (2026-12-08); gemietete zählen nicht. */
+export function vehicleCargoOf(campaign: Campaign): number {
+  return campaign.stash.reduce((sum, p) => (p.parked === undefined ? sum + (vehicleOfItem(p.of)?.cargo ?? 0) * p.count : sum), 0);
+}
+
+/** `/capacity`: die Summe der STR der lebenden SC (UPP, ohne Wunden) in kg, nach der Schwerkraft des Aufenthaltsorts, dazu die Zuladung der eigenen Fahrzeuge. */
 export function capacityOf(campaign: Campaign): number {
-  return Math.round(carriers(campaign).reduce((sum, c) => sum + c.upp.str, 0) * gravityFactor(campaign) * 100) / 100;
+  return Math.round((carriers(campaign).reduce((sum, c) => sum + c.upp.str, 0) * gravityFactor(campaign) + vehicleCargoOf(campaign)) * 100) / 100;
 }
 
 /** `/burden` (Hausregel): 0 bis zur Traglast, 1 bis zum Doppelten, 2 darüber; ohne lebenden SC 0. */

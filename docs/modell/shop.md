@@ -39,12 +39,12 @@ Anzahl.
 
 ## Zuladung der Fahrzeuge
 
-*2026-12-08, wartet auf Freigabe.* Der Owner (8. Dezember 2026): Fahrzeuge sollen Traglast
-hinzufügen.
+*freigegeben am 8. Dezember 2026, 2026-12-08, mit den Hausregeln ⚑.* Der Owner: Fahrzeuge sollen
+Traglast hinzufügen.
 - Ein Fahrzeug hat eine **Zuladung** (`Vehicle.cargo`, kg) aus der Spalte „Plätze“ der
   Fahrzeugtabelle (SR 55–57): Primitive Biplane 100, Fixed Wing Aircraft 5000, Helicopter 500,
   Air/Raft 4000, GCarrier 2000, Speeder 100, Motor Boat 10 000, Submersible 30 000, Hovercraft 3000.
-  ⚑ Ground Car, Wheeled und Tracked ATV nennen dort nur Sitze; Vorschlag als Hausregel: Ground Car
+  ⚑ Ground Car, Wheeled und Tracked ATV nennen dort nur Sitze; Hausregel: Ground Car
   250 kg, Wheeled und Tracked ATV je 1000 kg. Zu Fuß, Grav Belt, Linienflug und Shuttle haben keine
   (fehlt: 0).
 - **Traglast**: Jedes eigene Fahrzeug im Gruppengepäck, das **nicht abgestellt** ist

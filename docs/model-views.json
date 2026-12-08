@@ -942,7 +942,7 @@
       "id": "2026-12-08",
       "file": "2026-12-08-zuladung-der-fahrzeuge",
       "title": "Zuladung der Fahrzeuge: Vehicle.cargo in kg (SR 55–57); jedes eigene, nicht abgestellte Fahrzeug im Gruppengepäck erhöht die Traglast (/capacity) um seine Zuladung",
-      "approved": false,
+      "approved": true,
       "show": [
         "Campaign",
         "Possession",

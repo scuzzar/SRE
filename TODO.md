@@ -5,13 +5,6 @@ immer gilt: Was das Modell berührt, geht zuerst ins Domänenmodell und wird fre
 Code ([AGENTS.md](AGENTS.md)). Die Regeln stehen in den Regeldokus unter [`docs/`](docs/) (`regeln-kampf.md`, `regeln-laufbahnen.md`,
 `regeln-schiffe.md`, `regeln-handel.md`, `regeln-sternsystem.md`).
 
-## Zuladung der Fahrzeuge
-
-- [ ] **Fahrzeuge erhöhen die Traglast** (2026-12-08, wartet auf Freigabe am Ausschnitt
-  [`docs/changes/2026-12-08-zuladung-der-fahrzeuge.png`](docs/changes/2026-12-08-zuladung-der-fahrzeuge.png)):
-  `cargo` in `src/data/vehicles.json` und Schema, `capacityOf` in `model/stash.ts`, Anzeige im Balken
-  der Traglast; Stand in `regeln-kampf.md` (*Traglast und Schwerkraft*) nachziehen.
-
 ## Zoomstufen: Sektor, System, Globus
 
 Gebaut am 7. Dezember 2026 (Stufen A bis C, [`docs/konzept-zoomstufen.md`](docs/konzept-zoomstufen.md)); am

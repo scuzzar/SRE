@@ -112,7 +112,7 @@ hide <<browser>> stereotype
     tl: number [0..1]
     fare: number [0..1]
     orbit: boolean
-    $new("2026-12-08", "cargo: number [0..1]")
+    cargo: number [0..1]
   }
   class VehicleSpeed <<value>> $logistik {
     kmh: number
@@ -199,5 +199,4 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
-class Vehicle #line:d0021b;line.bold
 @enduml

@@ -211,6 +211,7 @@ export function StashPack({ stash }: { stash: StashView }) {
         <div className="stash-load" aria-label={`Last ${kg(stash.load)} von ${kg(stash.capacity)} kg`}>
           <span className="stash-load-text">
             Last <b>{kg(stash.load)}</b> / {kg(stash.capacity)} kg
+            {stash.vehicleCargo > 0 && <span className="muted stash-vehicles"> · davon Fahrzeuge {kg(stash.vehicleCargo)} kg</span>}
           </span>
           <span className={['stash-bar', stash.burden > 0 ? `burden-${stash.burden}` : ''].filter(Boolean).join(' ')} aria-hidden="true">
             <span style={{ '--share': `${Math.min(100, (ratio / 2) * 100)}%` } as CSSProperties} />

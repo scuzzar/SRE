@@ -986,7 +986,7 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > schnellen (10.000 s) gilt. Regeln in [`raum.md`](raum.md#schnelle-raumrunde-umschalten); Ausschnitt
 > [`changes/2026-12-07i-schnelle-runde-umschalten.png`](../changes/2026-12-07i-schnelle-runde-umschalten.png).
 
-> Am 8. Dezember 2026 vom Owner gewünscht, **wartet auf Freigabe**: **2026-12-08 Zuladung der
+> Am 8. Dezember 2026 vom Owner gewünscht und mit den Hausregeln **freigegeben**: **2026-12-08 Zuladung der
 > Fahrzeuge**. `Vehicle.cargo` (kg, SR 55–57); jedes eigene, nicht abgestellte Fahrzeug im
 > Gruppengepäck erhöht die Traglast um seine Zuladung, gemietete nicht. Regeln in
 > [`shop.md`](shop.md#zuladung-der-fahrzeuge); Ausschnitt
