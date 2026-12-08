@@ -993,5 +993,5 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > [`changes/2026-12-08-zuladung-der-fahrzeuge.png`](../changes/2026-12-08-zuladung-der-fahrzeuge.png).
 
 > Am 8. Dezember 2026 vom Owner als Fehler gemeldet, ohne Änderung am Bild: **Kein Ankommen auf Gasriesen
-> und Ringen**. „Hierher reisen“ und „Gruppe platzieren“ sind an der Weltkarte eines Gasriesen oder
-> Rings ausgegraut. Regeln in [`reise.md`](reise.md).
+> und Ringen**. „Hierher reisen“, „Gruppe platzieren“ und „NSC platzieren“ sind an der Weltkarte eines
+> Gasriesen oder Rings ausgegraut. Regeln in [`reise.md`](reise.md) und [`oberflaeche.md`](oberflaeche.md).

@@ -439,7 +439,8 @@ export function WorldActions({ world, here, travel, onGlobe = false, orders, npc
   // Auf Gasriesen und Ringe setzt man die Gruppe nicht (Owner, 8. Dezember 2026).
   const placeBlocker = here ? 'Die Gruppe ist schon hier' : world.arriveBlocker;
   // NSC platzieren auf die ganze Welt (2026-11-27); geholt wird von jeder Welt.
-  const npcBlocker = npcTotal === 0 ? 'Noch keine NSC' : undefined;
+  // Auf Gasriesen und Ringen lebt kein NSC (Owner, 8. Dezember 2026).
+  const npcBlocker = world.arriveBlocker !== undefined ? 'Auf einem Gasriesen oder Ring lebt kein NSC' : npcTotal === 0 ? 'Noch keine NSC' : undefined;
   // Aufträge gibt es nur zu anderen Systemen: auf der eigenen Welt und im eigenen System fehlt die
   // zweite Aktionsleiste, damit die Weltkarte auf halber Höhe Platz hat (QoL 2026-11-29).
   const showOrders = world.canNote && !onGlobe && orders !== undefined && !here && !travel?.inSystem;

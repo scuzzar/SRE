@@ -140,7 +140,8 @@ Feld und Stadt gehören zur Oberflächenkarte derselben Welt; eine Orbitalstadt 
 - **Bewegen:** Auf dem Globus wählt man ein Feld oder eine Stadt und dann „Gruppe hierher setzen“ bzw.
   „NSC hierher“. An der Weltkarte setzt „Gruppe platzieren“ die Gruppe, „NSC platzieren“ dauerhafte
   NSC auf die ganze Welt, ohne Feld (NSC: geändert am 27. November 2026, Owner; nötig auf Welten
-  ohne Oberfläche). Das kostet keine Zeit und steht nicht im Log; eine Reise über die Oberfläche mit
+  ohne Oberfläche; nicht auf Gasriesen und Ringen, dort ist der Knopf ausgegraut, Owner,
+  8. Dezember 2026). Das kostet keine Zeit und steht nicht im Log; eine Reise über die Oberfläche mit
   Tagen ist die *Fahrt*. Zwischen Welten reist die Gruppe weiter mit `Journey`; danach ist
   ihr Ort die neue Welt ohne Feld.
 - **Was hier geschah** ist abgeleitet: die Logeinträge mit diesem Ort, auf einer Welt alle mit

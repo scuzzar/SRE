@@ -2555,7 +2555,7 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
     expect(game.snapshot().globe?.id).toBe(body.id);
   });
 
-  it('Gasriesen und Ringe sind kein Ziel (Owner, 8. Dezember 2026): Hierher reisen und Gruppe platzieren gehen nicht, auch mit Beiboot', async () => {
+  it('Gasriesen und Ringe sind kein Ziel (Owner, 8. Dezember 2026): Hierher reisen, Gruppe und NSC platzieren gehen nicht, auch mit Beiboot', async () => {
     const { game } = await started();
     game.openGlobeAt(4, 5);
     for (const kind of ['giant', 'ring'] as const) {
@@ -2566,6 +2566,7 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
       expect(game.snapshot().travel?.blocker).toBe('Auf einem Gasriesen oder Ring kann man nicht ankommen.');
       expect(() => game.openJourney()).toThrow(/Gasriesen oder Ring/);
       expect(() => game.stayHere()).toThrow(/Gasriesen oder Ring/);
+      expect(() => game.startNpcPlacingOnWorld()).toThrow(/Gasriesen oder Ring lebt kein NSC/);
     }
     expect(systemWorlds(game).some((w) => w.kind === 'giant')).toBe(true);
     // Eine Welt bleibt ein Ziel.

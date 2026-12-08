@@ -153,7 +153,7 @@ mit dem **eigenen Schiff** (2026-11-16d, siehe *Eigenes Schiff*), je nachdem, wa
   Aufenthaltsort weiter ohne Reise und ohne Zeit, etwa zu Beginn einer Kampagne oder für eine
   Reise außerhalb der Regeln. Auf einen Gasriesen oder Ring setzt auch „Gruppe platzieren“ die
   Gruppe nicht, und „Hierher reisen“ ist dort mit keinem Mittel frei, auch nicht mit Beiboot
-  (Owner, 8. Dezember 2026); beide Knöpfe sind an der Weltkarte ausgegraut und nennen den Grund.
+  (Owner, 8. Dezember 2026); beide Knöpfe sind, wie „NSC platzieren“, an der Weltkarte ausgegraut und nennen den Grund.
 - *Log*: Vergangene Zeit und Reisen lassen sich nicht löschen, weil sie den Stand geändert haben
   (Tag, Aufenthaltsort, Tote, Lotterie). Ein Lotteriegewinn verweist im Code auf die Stelle der
   Reise im Log; wird davor etwas gelöscht, rückt der Verweis nach.

@@ -3735,6 +3735,8 @@ export class GameController {
   startNpcPlacingOnWorld(): void {
     const at = this.state.world;
     if (!at) return;
+    const target = worldById(this.campaign.hexes, openWorldId(at));
+    if (target !== undefined && !canArriveAt(target)) throw new DomainError('Auf einem Gasriesen oder Ring lebt kein NSC.');
     this.update({ npcPlacing: { world: openWorldId(at), cell: undefined, screen: this.state.screen }, npcJoining: undefined, screen: 'npcs', npcAll: false, worldError: undefined });
   }
 
