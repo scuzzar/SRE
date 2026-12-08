@@ -21,7 +21,7 @@ import {
   type Generation,
 } from './generation';
 import { hexFromFlat, type Hex } from './sector';
-import { fixedRandom } from './testing';
+import { fixedClock, fixedRandom } from './testing';
 
 /**
  * Die Regeln der Laufbahn prüfen diese Tests an Lebensläufen ohne Welten, wie es sie vor den Welten
@@ -239,8 +239,10 @@ describe('Charaktererschaffung', () => {
     g = reenlist(g, false, fixedRandom(2, 2));
     g = muster(g, 'benefit', fixedRandom(1)); // Low Psg
     const campaign = setGeneration(createCampaign([]), g);
-    expect(() => finishGeneration(setGeneration(createCampaign([]), kira()), 'Zu früh')).toThrow();
-    const { campaign: done, id } = finishGeneration(campaign, 'Mara Quell');
+    expect(() => finishGeneration(setGeneration(createCampaign([]), kira()), 'Zu früh', fixedClock())).toThrow();
+    const { campaign: done, id } = finishGeneration(campaign, 'Mara Quell', fixedClock());
+    // Ohne Geld aus der Erschaffung gibt es keine Einzahlung.
+    expect(done.bookings).toEqual([]);
     expect(done.generation).toBeUndefined();
     const character = done.characters.find((c) => c.id === id)!;
     expect(character).toMatchObject({
@@ -387,7 +389,7 @@ describe('Heimatwelt und Welten der Terms', () => {
     g = rollSkill(g, 'merchants.service', fixedRandom(2));
     g = reenlist(g, false, fixedRandom(2, 2));
     g = muster(g, 'benefit', fixedRandom(1));
-    const { campaign: done, id } = finishGeneration(setGeneration(campaign, g), 'Mara Quell');
+    const { campaign: done, id } = finishGeneration(setGeneration(campaign, g), 'Mara Quell', fixedClock());
     const character = done.characters.find((c) => c.id === id)!;
     expect(character.homeworld).toBe('0202');
     expect(character.career).toMatchObject({ homeworld: '0202', worlds: ['0101'] });

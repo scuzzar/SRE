@@ -995,3 +995,8 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Am 8. Dezember 2026 vom Owner als Fehler gemeldet, ohne Änderung am Bild: **Kein Ankommen auf Gasriesen
 > und Ringen**. „Hierher reisen“, „Gruppe platzieren“ und „NSC platzieren“ sind an der Weltkarte eines
 > Gasriesen oder Rings ausgegraut. Regeln in [`reise.md`](reise.md) und [`oberflaeche.md`](oberflaeche.md).
+
+> Am 8. Dezember 2026 vom Owner vorgegeben, ohne Änderung am Bild: **2026-12-08b Geld aus der
+> Erschaffung in die Gruppenkasse**. Beim Abschließen der Charaktererschaffung zahlt der neue SC sein
+> Geld als Einzahlung in die Gruppenkasse; seine Credits stehen danach auf 0. Regeln in
+> [`erschaffung.md`](erschaffung.md#charaktererschaffung).

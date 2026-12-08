@@ -19,9 +19,10 @@ import {
 } from './career';
 import { weaponCharacteristic, type WeaponCharacteristic } from './combat';
 import { DomainError } from './errors';
-import type { Random } from './ports';
+import type { Clock, Random } from './ports';
 import { cascadeOf, gainOf, ref, serviceOf, skillOf, weaponFor, type Service, type Table, type Throw } from './reference';
 import { chooseShipGain, gainShip, pendingShipGain } from './ship';
+import { book } from './shop';
 import { chance2d6, characteristics } from './rules';
 
 /** Eine Charaktererschaffung: je Kampagne höchstens eine; sie hält nur ihren Lebenslauf. */
@@ -283,16 +284,19 @@ export function backgroundOf(state: CareerState): string {
 
 /**
  * Schließt die Erschaffung ab: legt den Charakter an (Name, UPP, Fertigkeiten, Besitz, Credits,
- * Herkunft, Pension in der Notiz) mit dem Lebenslauf, und die Erschaffung ist zu.
+ * Herkunft, Pension in der Notiz) mit dem Lebenslauf, und die Erschaffung ist zu. Das Geld aus der
+ * Erschaffung zahlt er gleich in die Gruppenkasse ein (Einzahlung, 2026-12-08b); seine Credits
+ * stehen danach auf 0.
  */
-export function finishGeneration(campaign: Campaign, name: string): { campaign: Campaign; id: CharacterId } {
+export function finishGeneration(campaign: Campaign, name: string, clock: Clock): { campaign: Campaign; id: CharacterId } {
   const generation = campaign.generation;
   if (!generation) throw new DomainError('Es läuft keine Charaktererschaffung.');
   if (pendingShipGain(campaign) !== undefined) throw new DomainError('Die Wahl zum Schiff ist noch offen: behalten oder wechseln?');
   const state = stateOf(generation);
   expectStep(state, 'name');
   const { campaign: added, id } = addCharacter(campaign, careerInput(state, name), generation.career);
-  return { campaign: setGeneration(added, undefined), id };
+  const funded = state.credits > 0 ? book(added, 'deposit', state.credits, clock, 'Geld aus der Charaktererschaffung', id) : added;
+  return { campaign: setGeneration(funded, undefined), id };
 }
 
 /** Was eine abgeschlossene Erschaffung einem Charakter gibt: UPP, Fertigkeiten, Besitz, Credits, Herkunft, Pension in der Notiz, Heimatwelt. */

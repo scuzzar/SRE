@@ -661,7 +661,7 @@ function veteran(campaign: Campaign, service: string, terms: number): Campaign {
     else g = rollNext(g, high);
   }
   expect(stateOf(g)).toMatchObject({ terms, service: { id: service } });
-  return finishGeneration(setGeneration(campaign, g), 'Veteran').campaign;
+  return finishGeneration(setGeneration(campaign, g), 'Veteran', clock).campaign;
 }
 
 describe('Würfel der Anzahl', () => {

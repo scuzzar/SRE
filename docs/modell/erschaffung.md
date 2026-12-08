@@ -111,6 +111,11 @@ sie in ihrer Kampagne liegen.
   Alter („Ex-Navy · Commander · 5 Terms · 38 Jahre“), die Pension in der Notiz. Der Lebenslauf zieht
   mit um (`Character.career`) und bleibt danach unverändert; den Charakter bearbeitet man wie jeden
   anderen. Von Hand angelegte Charaktere haben keinen Lebenslauf. Danach ist die Erschaffung zu.
+- **Das Geld geht in die Gruppenkasse** (Owner, 8. Dezember 2026): Beim Abschließen zahlt der neue SC
+  das Geld aus der Erschaffung sofort in die [Gruppenkasse](shop.md#gruppenkasse) ein, als
+  *Einzahlung* (`deposit`, `for` der neue SC, Text „Geld aus der Charaktererschaffung“); seine
+  `credits` stehen danach auf 0. Ohne Geld gibt es keine Buchung. NSC aus einer Laufbahn betrifft
+  das nicht: Sie gehören nicht zur Gruppe und behalten ihr Geld.
 - **Laufbahnen** sind die sechs aus dem Regelwerk (Navy, Marines, Army, Scouts, Merchants, Other)
   und die zwölf aus Supplement 4 *Citizens of the Imperium* (Pirate, Belter, Sailor, Diplomat,
   Doctor, Flyer, Barbarian, Bureaucrat, Rogue, Noble, Scientist, Hunter). Regeln, Würfe, Ränge,
