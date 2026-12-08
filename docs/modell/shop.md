@@ -28,13 +28,32 @@ Anzahl.
   ohne Gewicht zählen 0.
 - **Traglast** (`/capacity`, kg): die Summe der STR (UPP, ohne Wunden) aller lebenden SC, mal dem
   Anteil für die Größe des Aufenthaltsorts (SE 5: Größe 8 = 100 %, je Stufe darunter +12,5 %,
-  darüber −12,5 %); ohne Aufenthaltsort oder ohne Welt 100 %.
+  darüber −12,5 %); ohne Aufenthaltsort oder ohne Welt 100 %. Dazu kommt die Zuladung der eigenen
+  Fahrzeuge (siehe *Zuladung der Fahrzeuge*).
 - **Belastung** (`/burden`, Hausregel nach SE 5 und SR 22, für die ganze Gruppe statt je Person):
   0 bis zur Traglast; 1 bis zum Doppelten; 2 darüber. Belastete SC zählen STR, DEX und END um die
   Belastung niedriger (mindestens 1), wie verwundete Werte, für Wunden und Bewusstlosigkeit; die Ansicht zeigt
   Last und Traglast als Balken. Wer tot ist oder ausgeschieden, trägt nichts.
 - **Ältere Spielstände**: Alles, was ein SC besitzt und nicht ausgerüstet hat, kommt ins Gepäck;
   gleiche Gegenstände zählen zusammen.
+
+## Zuladung der Fahrzeuge
+
+*2026-12-08, wartet auf Freigabe.* Der Owner (8. Dezember 2026): Fahrzeuge sollen Traglast
+hinzufügen.
+- Ein Fahrzeug hat eine **Zuladung** (`Vehicle.cargo`, kg) aus der Spalte „Plätze“ der
+  Fahrzeugtabelle (SR 55–57): Primitive Biplane 100, Fixed Wing Aircraft 5000, Helicopter 500,
+  Air/Raft 4000, GCarrier 2000, Speeder 100, Motor Boat 10 000, Submersible 30 000, Hovercraft 3000.
+  ⚑ Ground Car, Wheeled und Tracked ATV nennen dort nur Sitze; Vorschlag als Hausregel: Ground Car
+  250 kg, Wheeled und Tracked ATV je 1000 kg. Zu Fuß, Grav Belt, Linienflug und Shuttle haben keine
+  (fehlt: 0).
+- **Traglast**: Jedes eigene Fahrzeug im Gruppengepäck, das **nicht abgestellt** ist
+  (`Possession.parked` fehlt), erhöht die Traglast um seine Zuladung, je Stück (Anzahl des Besitzes).
+  Abgestellte Fahrzeuge tragen nichts, bis die Gruppe sie wieder abholt. **Gemietete Fahrzeuge und
+  Linienverkehr zählen nicht** (Owner, 8. Dezember 2026).
+- ⚑ Die Zuladung gilt unabhängig von der Schwerkraft; nur die STR der SC wird nach der Größe der Welt
+  umgerechnet.
+- Ohne lebenden SC bleibt die Belastung 0, auch mit Fahrzeug (es fährt niemand).
 
 ## Kauf einer Waffe
 
