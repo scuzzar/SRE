@@ -5,7 +5,7 @@ import type { SystemJourney } from './log';
 import type { Dice } from './rules';
 import type { Clock } from './ports';
 import { shipDesignOf } from './reference';
-import { hexById, hexIdOfWorld, worldById, type Hex, type World } from './sector';
+import { canArriveAt, hexById, hexIdOfWorld, worldById, type Hex, type World } from './sector';
 import { activeShip, craftOf, shipById, shipOf, whereIs, without, type Ship } from './ship';
 import { fundsOf } from './shop';
 import { orbitMillionKm, radiusOf } from './star-system';
@@ -174,7 +174,7 @@ export function ticketCost(campaign: Campaign, to: string): number {
 
 /** Kann die Welt Ziel einer Reise im System sein? Welten, kleine Welten, Gürtel und Monde, keine Gasriesen und Ringe. */
 export function isSystemDestination(world: World): boolean {
-  return world.kind !== 'giant' && world.kind !== 'ring';
+  return canArriveAt(world);
 }
 
 /** Warum die Gruppe nicht so nach `to` reisen kann; `undefined`, wenn sie kann. */

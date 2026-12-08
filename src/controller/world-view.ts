@@ -1,4 +1,5 @@
 import {
+  canArriveAt,
   canHaveMap,
   ehex,
   surfaceGrid,
@@ -252,6 +253,8 @@ export interface WorldView {
   readonly happened: readonly number[];
   /** Eine Nebenwelt (2026-11-20d): Sie lässt sich jederzeit benennen; ihr Raumhafen ist ein Spaceport. */
   readonly subordinate: boolean;
+  /** Warum man hier nicht ankommt, weder mit „Hierher reisen“ noch mit „Gruppe platzieren“ (Owner, 8. Dezember 2026): Gasriesen und Ringe. */
+  readonly arriveBlocker: string | undefined;
   /** Art und Lage im System (2026-12-07, statt der Übersicht im Reiter System): „Welt · Bahn 2 · 105 Mio. km vom Stern · bewohnbar“, „Mond von Kaskad · 8 Radien“. */
   readonly place: string | undefined;
   /** Die Reisezone des Systems (2026-11-27): Amber, Red oder grün (`undefined`). */
@@ -509,12 +512,15 @@ export function worldView(hexes: readonly Hex[], column: number, row: number, ro
     happened,
     error,
     subordinate: false,
+    arriveBlocker: canArriveAt(world) ? undefined : NO_ARRIVAL,
     place: placeOf(hex, hex.worlds.find((w) => w.id === hex.main)),
     travelZone: hex.travelZone,
     npcs: [],
     missions: [],
   };
 }
+
+const NO_ARRIVAL = 'Auf einem Gasriesen oder Ring kann man nicht ankommen';
 
 const SPACEPORT_TEXT: Record<Spaceport, string> = { F: 'Good quality', G: 'Poor quality', H: 'Primitive facilities', Y: 'No spaceport' };
 
@@ -556,6 +562,7 @@ function subordinateView(hex: Hex, id: string, error: string | undefined, happen
     happened,
     error,
     subordinate: true,
+    arriveBlocker: canArriveAt(world) ? undefined : NO_ARRIVAL,
     place: placeOf(hex, world),
     travelZone: hex.travelZone,
     npcs: [],

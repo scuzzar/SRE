@@ -251,6 +251,7 @@ import {
   type CheckKind,
   MAX_TERMS,
   worldById,
+  canArriveAt,
   systemJourneyBlocker,
   journeyCraft,
   hexIdOfWorld,
@@ -476,6 +477,9 @@ function travelBlocker(campaign: Campaign, to: string): string | undefined {
       throw error;
     }
   };
+  // Auf Gasriesen und Ringen kommt man nicht an, mit keinem Mittel (Owner, 8. Dezember 2026).
+  const target = worldById(campaign.hexes, to);
+  if (target !== undefined && !canArriveAt(target)) return 'Auf einem Gasriesen oder Ring kann man nicht ankommen.';
   // Im selben System: die Reise im System (2026-11-20d), mit Ticket oder eigenem Schiff.
   const from = campaign.location?.world;
   if (from !== undefined && from !== to && hexIdOfWorld(from) === hexIdOfWorld(to)) {

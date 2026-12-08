@@ -991,3 +991,7 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Gruppengepäck erhöht die Traglast um seine Zuladung, gemietete nicht. Regeln in
 > [`shop.md`](shop.md#zuladung-der-fahrzeuge); Ausschnitt
 > [`changes/2026-12-08-zuladung-der-fahrzeuge.png`](../changes/2026-12-08-zuladung-der-fahrzeuge.png).
+
+> Am 8. Dezember 2026 vom Owner als Fehler gemeldet, ohne Änderung am Bild: **Kein Ankommen auf Gasriesen
+> und Ringen**. „Hierher reisen“, „Gruppe platzieren“ und „NSC platzieren“ sind an der Weltkarte eines
+> Gasriesen oder Rings ausgegraut. Regeln in [`reise.md`](reise.md) und [`oberflaeche.md`](oberflaeche.md).

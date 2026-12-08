@@ -1,7 +1,8 @@
 import type { Campaign } from './campaign';
 import type { MonthEnd } from './log';
 import type { Clock } from './ports';
-import { worldOf } from './sector';
+import { DomainError } from './errors';
+import { canArriveAt, worldById, worldOf } from './sector';
 import { monthlyPaymentOf, shipOf, vesselsOf, without, type Ship } from './ship';
 import { bookShip, fundsOf, isRunningCost, setLocation } from './shop';
 import { monthStartsIn, nextMonthStart } from './time';
@@ -91,7 +92,15 @@ export function landAt(campaign: Campaign, place: { readonly city: number } | { 
  */
 export function placeGroup(campaign: Campaign, id: string | undefined, clock: Clock, vessel?: string): Campaign {
   if (id === undefined || id === campaign.location?.world) return setLocation(campaign, id);
+  const blocker = placeBlocker(campaign, id);
+  if (blocker) throw new DomainError(blocker);
   return arrive(setLocation(leaveShipBehind(campaign), id), clock, vessel);
+}
+
+/** Warum die Gruppe nicht auf diese Welt gesetzt werden kann (Owner, 8. Dezember 2026): nicht auf Gasriesen und Ringe. */
+export function placeBlocker(campaign: Campaign, id: string): string | undefined {
+  const world = worldById(campaign.hexes, id);
+  return world !== undefined && !canArriveAt(world) ? 'Auf einem Gasriesen oder Ring kann man nicht ankommen.' : undefined;
 }
 
 /** Die Liegegebühr für die Tage in (from, to], die nach den ersten sechs im Hafen liegen: je eigenem Schiff und Small Craft (2026-11-21b). */

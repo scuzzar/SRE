@@ -4,7 +4,7 @@
 import { DomainError } from './errors';
 import type { Campaign } from './campaign';
 import { ref } from './reference';
-import { worldOf, worldById, type Hex } from './sector';
+import { canArriveAt, worldOf, worldById, type Hex } from './sector';
 import { landformAt } from './surface-map';
 
 export interface Place {
@@ -81,6 +81,9 @@ export function moveNpc(campaign: Campaign, id: string, place: Place): Campaign 
   const npc = campaign.characters.find((c) => c.id === id);
   if (!npc?.npc) throw new DomainError('Nur einen dauerhaften NSC kann man versetzen.');
   checkPlace(campaign.hexes, place);
+  // Auf Gasriesen und Ringen lebt kein NSC (Owner, 8. Dezember 2026).
+  const world = worldById(campaign.hexes, place.world);
+  if (world !== undefined && !canArriveAt(world)) throw new DomainError('Auf einem Gasriesen oder Ring lebt kein NSC.');
   return { ...campaign, characters: campaign.characters.map((c) => (c.id === id ? { ...c, place } : c)) };
 }
 

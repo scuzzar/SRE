@@ -178,6 +178,11 @@ export function worldById(hexes: readonly Hex[], id: string): World | undefined 
   return hexById(hexes, hexIdOfWorld(id))?.worlds.find((w) => w.id === id);
 }
 
+/** Kann man auf der Welt ankommen (Reise, „Gruppe platzieren“)? Welten, kleine Welten, Gürtel und Monde, keine Gasriesen und Ringe. */
+export function canArriveAt(world: World): boolean {
+  return world.kind !== 'giant' && world.kind !== 'ring';
+}
+
 /** Woraus der DM eines Wurfs besteht, mit Namen: „Größe 7 +7“; ohne Namen der feste Teil der Formel (−7). */
 export interface WorldDmPart {
   readonly label: string;
