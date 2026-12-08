@@ -87,7 +87,8 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Gruppengepäck | `Campaign.stash` | Was die Gruppe besitzt und nicht ausgerüstet hat: Magazine, Werkzeug, Beute, Jagdbeute, abgelegte Waffen und Rüstungen; wer es trägt, zählt nicht |
 | Ausgerüstet | `Character.possessions` eines SC | Primärwaffe, Sekundärwaffe und getragene Rüstung eines SC; mehr hat er nicht am Körper |
 | Last | `Campaign./load` | Was die Gruppe trägt, in kg: das Gepäck und die ausgerüsteten Waffen, ohne Rüstung (außer Vacc Suit) und Fahrzeuge |
-| Traglast | `Campaign./capacity` | Wie viel die Gruppe ohne Belastung trägt: die Summe der STR der lebenden SC in kg, nach der Schwerkraft des Aufenthaltsorts |
+| Traglast | `Campaign./capacity` | Wie viel die Gruppe ohne Belastung trägt: die Summe der STR der lebenden SC in kg, nach der Schwerkraft des Aufenthaltsorts, dazu die Zuladung der eigenen, nicht abgestellten Fahrzeuge |
+| Zuladung | `Vehicle.cargo` | Wie viel kg ein Fahrzeug laden kann (SR 55–57, „Plätze“); ein eigenes, nicht abgestelltes Fahrzeug erhöht damit die Traglast (2026-12-08) |
 | Belastung | `Campaign./burden` | 0, 1 oder 2: um so viel zählen STR, DEX und END aller SC niedriger, wenn die Last über der Traglast bzw. ihrem Doppelten liegt (Hausregel) |
 | Stufe (Hoch/Mittel/Gering) | `Odds` | Wie leicht etwas ist: beim Orakel je Frage auf der Karte gewählt, bei der Probe beim Würfeln (2026-11-27) |
 | Schwierigkeit (Leicht/Mittel/Schwer) | `Odds.difficulty` | Der Name der Stufe bei Proben: Leicht 6+ (Hoch), Mittel 8+, Schwer 10+ (Gering); beim Orakel heißt sie weiter Hoch, Mittel, Gering (2026-11-27) |

@@ -44,6 +44,9 @@ Hubschrauber mieten muss, und die Gruppe fährt sie Tag für Tag ab.
   großen Häfen, Doppeldecker auch auf einem einfachen Landeplatz). Sie fliegen gerade von einem
   Landepunkt zum nächsten, ohne Rücksicht auf das Gelände dazwischen; Dauer: Entfernung / `flight`.
   Ein Fahrzeug kann fahren und fliegen (Air/Raft, Grav Belt); dann gilt jeweils das Schnellere.
+- **Zuladung** (`cargo`, freigegeben am 8. Dezember 2026, 2026-12-08): wie viel kg ein Fahrzeug lädt; ein eigenes,
+  nicht abgestelltes Fahrzeug erhöht damit die Traglast der Gruppe. Regeln in
+  [`shop.md`](shop.md#zuladung-der-fahrzeuge).
 - **Mieten** (Owner, 15. November 2026): Fahrzeuge mietet man in einer Siedlung, nur bis zum TL der
   Welt. Die Miete je Tag ist **1 % des Kaufpreises** (Hausregel), je angefangenem Reisetag, an dem
   ein gemieteter Abschnitt gefahren wird. Gemietete Fahrzeuge gibt man am Ende ihres Abschnitts

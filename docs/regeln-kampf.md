@@ -931,7 +931,7 @@ Schwerelosigkeit die Kontrolle kosten.
 
 ### Traglast und Schwerkraft
 
-*SE 5, „Weight Limitations“ und „Gravitational Effects“; SR 22, „Weight“.* App: ◐ – als Hausregel für die ganze Gruppe statt je Person (Gruppengepäck, siehe Domänenmodell *Gruppengepäck und Traglast*): Traglast = Summe der STR der lebenden SC nach der Schwerkraft der Welt; darüber STR, DEX, END aller SC −1, über dem Doppelten −2 (mindestens 1), für Wunden und Bewusstlosigkeit. Triple Load (nur militärische Einheiten) und die Dichtekonstante fehlen.
+*SE 5, „Weight Limitations“ und „Gravitational Effects“; SR 22, „Weight“.* App: ◐ – als Hausregel für die ganze Gruppe statt je Person (Gruppengepäck, siehe Domänenmodell *Gruppengepäck und Traglast*): Traglast = Summe der STR der lebenden SC nach der Schwerkraft der Welt, ✱ dazu die Zuladung der eigenen, nicht abgestellten Fahrzeuge (2026-12-08, siehe *Fahrzeuge und Reisen über Land*); darüber STR, DEX, END aller SC −1, über dem Doppelten −2 (mindestens 1), für Wunden und Bewusstlosigkeit. Triple Load (nur militärische Einheiten) und die Dichtekonstante fehlen.
 
 | Last | Erlaubt | Wirkung |
 |---|---|---|
@@ -1845,7 +1845,8 @@ bis 9 ist und es keine Giftwaffe hat; essbar sind 1W6 × 5 % seines Gewichts. Ei
 Travel“, „The All Terrain Vehicle“.* App: ✔ ✱ Fahrzeuge mit Geschwindigkeit je Geländeart, Fahrt Tag
 für Tag, Miete (siehe `modell/logistik.md` unter *Fahrzeuge* und *Fahrt*; Daten in
 `src/data/vehicles.json`); ○ Pannen und Geländeschwierigkeit, Fertigkeiten, Reichweite und Tanken,
-Linienverkehr, Ereignisse unterwegs.
+Linienverkehr, Ereignisse unterwegs. ✔ ✱ Zuladung (Spalte „Plätze“) erhöht die Traglast der Gruppe
+(2026-12-08; ✱ Ground Car 250 kg, Wheeled und Tracked ATV je 1000 kg als Hausregel).
 
 **Allgemein (SR 55):** Auf Welten mit TL 0–3 reist man mit Last- und Reittieren (200–400 kg),
 Karren und Segelschiffen; Preise nach Lage, Tiere und Wagen in Hunderten, Schiffe in Tausenden bis
