@@ -2555,6 +2555,24 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
     expect(game.snapshot().globe?.id).toBe(body.id);
   });
 
+  it('Gasriesen und Ringe sind kein Ziel (Owner, 8. Dezember 2026): Hierher reisen und Gruppe platzieren gehen nicht, auch mit Beiboot', async () => {
+    const { game } = await started();
+    game.openGlobeAt(4, 5);
+    for (const kind of ['giant', 'ring'] as const) {
+      const body = systemWorlds(game).find((w) => w.kind === kind);
+      if (!body) continue;
+      game.openWorld(body.id);
+      expect(game.snapshot().world?.arriveBlocker).toBe('Auf einem Gasriesen oder Ring kann man nicht ankommen');
+      expect(game.snapshot().travel?.blocker).toBe('Auf einem Gasriesen oder Ring kann man nicht ankommen.');
+      expect(() => game.openJourney()).toThrow(/Gasriesen oder Ring/);
+      expect(() => game.stayHere()).toThrow(/Gasriesen oder Ring/);
+    }
+    expect(systemWorlds(game).some((w) => w.kind === 'giant')).toBe(true);
+    // Eine Welt bleibt ein Ziel.
+    game.openWorld(systemWorlds(game).find((w) => w.kind === 'world' && w.moonOf === undefined)!.id);
+    expect(game.snapshot().world?.arriveBlocker).toBeUndefined();
+  });
+
   it('Landeplatz (2026-11-21, auf dem Globus seit 2026-12-06): Ein Tipp auf die Kugel wählt, ein Klick auf eine Zeile landet; das Schiff steht danach dort', async () => {
     const { game } = await started();
     openWithGlobe(game, 4, 5);

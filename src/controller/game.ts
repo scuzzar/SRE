@@ -289,6 +289,7 @@ import {
   type Random,
   type WindowLock,
   worldById,
+  canArriveAt,
   withStarSystems,
   marksOf,
   flightTime,
@@ -1270,6 +1271,8 @@ export class GameController {
     const at = this.state.world;
     if (!at) throw new DomainError('Es ist keine Weltkarte offen.');
     const to = openWorldId(at);
+    const target = worldById(this.campaign.hexes, to);
+    if (target !== undefined && !canArriveAt(target)) throw new DomainError('Auf einem Gasriesen oder Ring kann man nicht ankommen.');
     // Im selben System die Reise im System (2026-11-20d). Vorgewählt ist das eigene Schiff, wenn es kann,
     // dann ein Beiboot, sonst das Ticket (Owner, 29. November 2026: „sollte die Standardauswahl sein, für alle Reisen“).
     const from = this.campaign.location?.world;

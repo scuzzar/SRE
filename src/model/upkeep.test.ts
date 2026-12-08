@@ -175,6 +175,17 @@ describe('Liegegebühren', () => {
     expect(placeGroup(scout, '0101', clock)).toEqual(scout); // dieselbe Welt: keine neue Ankunft
   });
 
+  it('Gruppe platzieren nicht auf Gasriesen und Ringe (Owner, 8. Dezember 2026)', () => {
+    const regina = hexes.hexes[0]!;
+    const withBodies = setHexes(onRegina(10_000), [
+      { ...regina, gasGiant: true, worlds: [...regina.worlds, { id: '0101-3', kind: 'giant', uwp: {}, orbit: 3, large: true, radius: 70_000 }, { id: '0101-4', kind: 'ring', uwp: {}, orbit: 1, moonOf: '0101-3' }] },
+      ...hexes.hexes.slice(1),
+    ]);
+    expect(() => placeGroup(withBodies, '0101-3', clock)).toThrow('Auf einem Gasriesen oder Ring kann man nicht ankommen.');
+    expect(() => placeGroup(withBodies, '0101-4', clock)).toThrow('Auf einem Gasriesen oder Ring kann man nicht ankommen.');
+    expect(placeGroup(withBodies, '0201', clock).location?.world).toBe('0201');
+  });
+
   it('ohne Deckung bleibt die Gebühr offen', () => {
     const scout = addShip(setLocation(hexes, '0101'), 'S', undefined).campaign;
     expect(passTime(scout, 'week', clock).bookings.at(-1)).toMatchObject({ amount: 0, text: 'Liegegebühr nicht bezahlt' });

@@ -435,7 +435,9 @@ export function WorldActions({ world, here, travel, onGlobe = false, orders, npc
   // Systemflug setzt das Schiff in die Systemkarte.
   const launch = here && ship !== undefined && !ship.flying && ship.launchFrom === world.id;
   if (!showGlobe && !world.canNote) return null;
-  const travelBlocker = here ? 'Die Gruppe ist schon hier' : travel?.blocker;
+  const travelBlocker = here ? 'Die Gruppe ist schon hier' : (world.arriveBlocker ?? travel?.blocker);
+  // Auf Gasriesen und Ringe setzt man die Gruppe nicht (Owner, 8. Dezember 2026).
+  const placeBlocker = here ? 'Die Gruppe ist schon hier' : world.arriveBlocker;
   // NSC platzieren auf die ganze Welt (2026-11-27); geholt wird von jeder Welt.
   const npcBlocker = npcTotal === 0 ? 'Noch keine NSC' : undefined;
   // Aufträge gibt es nur zu anderen Systemen: auf der eigenen Welt und im eigenen System fehlt die
@@ -487,7 +489,7 @@ export function WorldActions({ world, here, travel, onGlobe = false, orders, npc
           </button>
         )}
         {world.canNote && (
-          <button type="button" className="action note" title={here ? 'Die Gruppe ist schon hier' : 'Gruppe hierher setzen, ohne Reise und ohne Zeit'} disabled={here} onClick={() => game.stayHere()}>
+          <button type="button" className="action note" title={placeBlocker ?? 'Gruppe hierher setzen, ohne Reise und ohne Zeit'} disabled={placeBlocker !== undefined} onClick={() => game.stayHere()}>
             <PinIcon />
             Gruppe platzieren
           </button>
