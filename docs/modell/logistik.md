@@ -60,6 +60,13 @@ Hubschrauber mieten muss, und die Gruppe fährt sie Tag für Tag ab.
   Welt. Die Miete je Tag ist **1 % des Kaufpreises** (Hausregel), je angefangenem Reisetag, an dem
   ein gemieteter Abschnitt gefahren wird. Gemietete Fahrzeuge gibt man am Ende ihres Abschnitts
   ab, wo man will.
+- **Mieten in besiedeltem Gebiet** (Owner, 9. Dezember 2026, 2026-12-09b: „In besiedeltem Gebiet
+  sollte das Mieten von Autos und Booten erlaubt sein. Ohne Stadt 200 % teurer.“): Auch auf einem
+  Feld der Geländeart **besiedelt** (`settled`) ohne Siedlung mietet man, aber nur Fahrzeuge, die
+  nicht fliegen (Autos, ATVs, Boote …); ein Boot legt dort ab, wo es gemietet wurde. Mietet man
+  **nicht in einer Stadt** (`City`), also auf einem besiedelten Feld oder ⚑ in einer Kleinstadt,
+  kostet die Miete **200 % mehr** (das Dreifache, Hausregel `rentOutsideCityPercent`). Welcher Preis
+  gilt, sagt das erste Feld des Abschnitts (`Leg./rent`): mit Stadt der einfache, sonst der dreifache.
 - **Linienverkehr** (freigegeben am 15. November 2026, 2026-11-15c; ersetzt die frühere Regel „wie Miete, nur für die
   Fahrstunden“): ein Fahrzeug **ohne Gegenstand** mit **Fahrpreis** (`fare`) in Cr je Person und
   Fahrstunde; man kauft und mietet es nicht, sondern bezahlt die Fahrt. Zurzeit gibt es nur den

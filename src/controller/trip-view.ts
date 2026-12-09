@@ -137,7 +137,7 @@ export function tripView(campaign: Campaign, surface: TripSurface, trip: Trip, p
       from: leg.highport === 'start' ? highportLabel(surface) : cellLabel(surface, leg.cells[0]!),
       to: leg.highport === 'end' ? highportLabel(surface) : cellLabel(surface, leg.cells.at(-1)!),
       hours: round1(hours),
-      rentPerDay: legRent(leg),
+      rentPerDay: legRent(surface, leg),
       fare: legFare(surface, leg, persons),
       done: t <= trip.hours + 1e-9,
     };

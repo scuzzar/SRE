@@ -3,5 +3,6 @@
   "bonusFrom": 9,
   "malusUpTo": 5,
   "tripHoursPerDay": 8,
-  "rentPercent": 1
+  "rentPercent": 1,
+  "rentOutsideCityPercent": 200
 }
