@@ -123,7 +123,7 @@ dezenter lesbar sein.“
 
 ### Notiz zum Feld
 
-*Entwurf vom 9. Dezember 2026, 2026-12-09, wartet auf Freigabe.* Owner: „Ich würde gerne in den
+*freigegeben am 9. Dezember 2026, 2026-12-09.* Owner: „Ich würde gerne in den
 Feldern Notizen ablegen können. Als Knopf im Detailbild des Feldes, auch wenn ich nicht am Ort bin. In
 der Notiz sollte ich auch die Karte des Orakels nutzen können, z. B. um Details für den Ort zu
 würfeln und gleich in die Notiz zu schreiben.“

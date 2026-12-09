@@ -996,7 +996,7 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > und Ringen**. „Hierher reisen“, „Gruppe platzieren“ und „NSC platzieren“ sind an der Weltkarte eines
 > Gasriesen oder Rings ausgegraut. Regeln in [`reise.md`](reise.md) und [`oberflaeche.md`](oberflaeche.md).
 
-> Am 9. Dezember 2026 vom Owner gewünscht, **wartet auf Freigabe** (Kennzeichen **2026-12-09**):
+> Am 9. Dezember 2026 vom Owner gewünscht und **freigegeben** (Kennzeichen **2026-12-09**; Owner: „Ich gebe die Notizen frei“):
 > **Notiz zum Feld.** Jedes Oberflächenfeld kann eine Notiz tragen (`SurfaceCell.note`), auch mit
 > Stadt und auch, wenn die Gruppe nicht dort ist; geschrieben im Detailblatt, mit „Karte ziehen“ wie im
 > Charakter-Editor. Regeln in [`oberflaeche.md`](oberflaeche.md#notiz-zum-feld); Ausschnitt

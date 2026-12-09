@@ -953,7 +953,7 @@
       "id": "2026-12-09",
       "file": "2026-12-09-notiz-zum-feld",
       "title": "Notiz zum Feld: freier Text an jedem Oberflächenfeld (SurfaceCell.note), auch mit Stadt und auch, wenn die Gruppe nicht dort ist; im Detailblatt mit „Karte ziehen“",
-      "approved": false,
+      "approved": true,
       "show": [
         "World"
       ]

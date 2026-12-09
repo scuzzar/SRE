@@ -7,7 +7,7 @@ Code ([AGENTS.md](AGENTS.md)). Die Regeln stehen in den Regeldokus unter [`docs/
 
 ## Notiz zum Feld
 
-- [ ] **Notiz zum Feld bauen** (2026-12-09, Modell wartet auf Freigabe): `SurfaceMap.notes`, Knopf
+- [ ] **Notiz zum Feld bauen** (2026-12-09, Modell freigegeben): `SurfaceMap.notes`, Knopf
   „Notiz“ im Detailblatt des Felds, Kurzdialog mit „Karte ziehen“ (siehe
   [`oberflaeche.md`](docs/modell/oberflaeche.md#notiz-zum-feld)).
 
