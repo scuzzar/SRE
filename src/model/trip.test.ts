@@ -9,6 +9,8 @@ import {
   fundsOf,
   LANDFORM_CODES,
   legHours,
+  legRent,
+  dailyRent,
   flies,
   vehicleOf,
   moveParty,
@@ -142,11 +144,48 @@ describe('Route', () => {
 
   it('mietet nur, was die Kasse wenigstens für einen Tag hergibt', () => {
     const far = grid.cells - 1;
-    // Cr1 500: der Hubschrauber (Cr1 000 je Tag) ja, Air/Raft und Speeder nicht.
-    const c = campaignOn(mapWith({}, { towns: [[line[0]!, 1]] }), line[0]!, { funds: 1500 });
+    // Cr4 500 in einer Kleinstadt: der Hubschrauber (Cr3 000 je Tag mit Aufschlag) ja, Air/Raft und Speeder nicht.
+    const c = campaignOn(mapWith({}, { towns: [[line[0]!, 1]] }), line[0]!, { funds: 4500 });
     expect(planTrip(c, far, { rent: true }).legs.map((l) => l.by)).toEqual(['helicopter']);
     const broke = campaignOn(mapWith({}, { towns: [[line[0]!, 1]] }), line[0]!);
     expect(planTrip(broke, far, { rent: true }).legs.map((l) => l.by)).toEqual(['walk']);
+  });
+});
+
+describe('Mieten in besiedeltem Gebiet (Owner, 9. Dezember 2026)', () => {
+  const ora = { cell: line[0]!, name: 'Ora', population: 6, multiplier: 2, rank: 'primary' as const, port: 'C' as const };
+
+  it('mietet auf einem besiedelten Feld ohne Siedlung ein Auto, aber kein Fluggerät', () => {
+    const forms = Object.fromEntries(line.map((q) => [q, 'settled' as Landform]));
+    const c = campaignOn(mapWith(forms), line[0]!, { funds: 100000 });
+    const trip = planTrip(c, line[5]!, { rent: true });
+    expect(trip.legs.some((l) => l.rented)).toBe(true);
+    expect(trip.legs.some((l) => flies(vehicleOf(l.by)))).toBe(false);
+    expect(planTrip(c, line[5]!, { rent: true, only: 'helicopter' }).legs.map((l) => l.by)).toEqual(['walk']);
+  });
+
+  it('mietet auf offenem Land ohne Siedlung nichts', () => {
+    const c = campaignOn(mapWith(), line[0]!, { funds: 100000 });
+    expect(planTrip(c, line[5]!, { rent: true }).legs.map((l) => l.by)).toEqual(['walk']);
+  });
+
+  it('kostet in einer Stadt 1 % des Kaufpreises je Tag, außerhalb 200 % mehr', () => {
+    const settled = tripSurface(campaignOn(mapWith({ [line[0]!]: 'settled' }), line[0]!))!;
+    const inCity = tripSurface(campaignOn(mapWith({}, { cities: [ora] }), line[0]!))!;
+    const leg = { by: 'helicopter', rented: true, cells: [line[0]!, line[3]!] };
+    expect(legRent(inCity, leg)).toBe(1000);
+    expect(legRent(settled, leg)).toBe(3000);
+    expect(dailyRent('helicopter', true)).toBe(1000);
+    expect(dailyRent('helicopter', false)).toBe(3000);
+  });
+
+  it('mietet ein Boot an einem besiedelten Küstenfeld und legt dort ab', () => {
+    const land = new Set([line[0]!]);
+    const forms: Record<number, Landform> = Object.fromEntries([...Array(grid.cells).keys()].filter((q) => !land.has(q)).map((q) => [q, 'water' as Landform]));
+    forms[line[0]!] = 'settled';
+    const c = campaignOn(mapWith(forms), line[0]!, { funds: 100000 });
+    const trip = planTrip(c, line[5]!, { rent: true, only: 'motor-boat' });
+    expect(trip.legs.map((l) => [l.by, l.rented])).toEqual([['motor-boat', true]]);
   });
 });
 
@@ -207,8 +246,8 @@ describe('Fahrt Tag für Tag', () => {
     const rent = c.bookings.at(-1)!;
     expect(rent.kind).toBe('rent');
     expect(rent.rentFor).toBe(c.log.length - 1);
-    // 1 % des Kaufpreises je Tag.
-    expect(-rent.amount).toBe(Math.round(({ helicopter: 100000, 'air-raft': 600000, gcarrier: 1000000, speeder: 1000000, 'grav-belt': 100000 } as Record<string, number>)[trip.legs[0]!.by]! / 100));
+    // 1 % des Kaufpreises je Tag, in einer Kleinstadt (keine Stadt) 200 % mehr.
+    expect(-rent.amount).toBe(Math.round((({ helicopter: 100000, 'air-raft': 600000, gcarrier: 1000000, speeder: 1000000, 'grav-belt': 100000 } as Record<string, number>)[trip.legs[0]!.by]! * 3) / 100));
     expect(fundsOf(c)).toBe(100000 + rent.amount);
   });
 

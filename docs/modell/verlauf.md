@@ -1011,3 +1011,8 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Stadt und auch, wenn die Gruppe nicht dort ist; geschrieben im Detailblatt, mit „Karte ziehen“ wie im
 > Charakter-Editor. Regeln in [`oberflaeche.md`](oberflaeche.md#notiz-zum-feld); Ausschnitt
 > [`changes/2026-12-09-notiz-zum-feld.png`](../changes/2026-12-09-notiz-zum-feld.png).
+
+> Am 9. Dezember 2026 vom Owner vorgegeben, ohne Änderung am Bild: **2026-12-09b Mieten in
+> besiedeltem Gebiet**. Auf einem besiedelten Feld ohne Siedlung mietet man Fahrzeuge, die nicht
+> fliegen (Autos, Boote); außerhalb einer Stadt (besiedeltes Feld, ⚑ Kleinstadt) kostet die Miete
+> 200 % mehr. Regeln in [`logistik.md`](logistik.md#fahrzeuge).

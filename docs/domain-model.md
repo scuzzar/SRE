@@ -341,7 +341,7 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Abschnitt | `Leg`, `Trip.legs` | Ein Stück der Fahrt mit einem Fahrzeug, gemietet oder nicht, über eine Folge von Oberflächenfeldern |
 | Fahrstunden | `Trip.hours`, `TripDay.hours` | Wie viele Stunden die Fahrt schon gefahren ist bzw. an einem Reisetag; ein Reisetag hat höchstens die Fahrstunden je Tag (Hausregel) |
 | Reisetag | `TripDay` | Der Logeintrag für einen Tag der Fahrt oder das letzte Stück bis zur Ankunft |
-| Miete | `BookingKind.rent`, `Leg./rent` | Was ein gemietetes Fahrzeug je Tag kostet: 1 % seines Kaufpreises (Hausregel) |
+| Miete | `BookingKind.rent`, `Leg./rent` | Was ein gemietetes Fahrzeug je Tag kostet: 1 % seines Kaufpreises (Hausregel), außerhalb einer Stadt 200 % mehr (2026-12-09b) |
 | Linienverkehr, Linienflug | `Vehicle.fare` | Ein Fahrzeug, das man nicht kauft oder mietet, sondern mit Fahrpreis benutzt; zurzeit nur der Linienflug |
 | Fahrpreis | `Vehicle.fare`, `Leg./fare`, `TripDay.fare`, `BookingKind.fare` | Was der Linienverkehr kostet: je Person und Fahrstunde (Linienflug Cr100), für alle lebenden SC; gebucht am Reisetag, an dem der Abschnitt beginnt |
 | TL eines Fahrzeugs | `Vehicle.tl` | Ab welchem TL der Welt es ein Fahrzeug ohne Gegenstand gibt, z. B. den Linienflug ab TL 6 |

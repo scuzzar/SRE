@@ -31,6 +31,8 @@ export const HouseRulesSchema = z.object({
   tripHoursPerDay: z.number().positive(),
   /** Miete je Tag in Prozent des Kaufpreises (siehe modell/logistik.md, *Fahrzeuge*). */
   rentPercent: z.number().positive(),
+  /** Aufschlag auf die Miete in Prozent, wenn man nicht in einer Stadt mietet (siehe modell/logistik.md, *Fahrzeuge*). */
+  rentOutsideCityPercent: z.number().nonnegative(),
 });
 
 export const SkillSchema = z.object({

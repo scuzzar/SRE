@@ -42,6 +42,8 @@ export interface Trip {
 export const TRIP_HOURS_PER_DAY = ref.houseRules.tripHoursPerDay;
 /** Miete je Tag in Prozent des Kaufpreises (Hausregel). */
 export const RENT_PERCENT = ref.houseRules.rentPercent;
+/** Aufschlag auf die Miete in Prozent außerhalb einer Stadt (Hausregel, Owner, 9. Dezember 2026). */
+export const RENT_OUTSIDE_CITY_PERCENT = ref.houseRules.rentOutsideCityPercent;
 
 const EPS = 1e-9;
 /** Ein Fahrzeugwechsel kostet in der Suche ein wenig, damit sie nicht grundlos wechselt. */
@@ -152,11 +154,20 @@ export function daysLeft(surface: TripSurface, trip: Trip): number {
   return Math.ceil((totalHours(surface, trip) - trip.hours) / TRIP_HOURS_PER_DAY - EPS);
 }
 
-/** `Leg./rent`: die Miete je Tag; nur gemietete Abschnitte kosten etwas. */
-export function legRent(leg: Leg): number {
+/**
+ * Die Miete je Tag für ein Fahrzeug: 1 % des Kaufpreises in einer Stadt, außerhalb (Kleinstadt,
+ * besiedeltes Feld) 200 % mehr (Owner, 9. Dezember 2026).
+ */
+export function dailyRent(vehicle: string, inCity: boolean): number {
+  const item = vehicleOf(vehicle).item;
+  const percent = RENT_PERCENT * (inCity ? 1 : 1 + RENT_OUTSIDE_CITY_PERCENT / 100);
+  return Math.round(((item === undefined ? 0 : (itemOf(item).price ?? 0)) * percent) / 100);
+}
+
+/** `Leg./rent`: die Miete je Tag; nur gemietete Abschnitte kosten etwas, je nachdem, ob ihr Start in einer Stadt liegt. */
+export function legRent(surface: TripSurface, leg: Leg): number {
   if (!leg.rented) return 0;
-  const item = vehicleOf(leg.by).item;
-  return Math.round(((item === undefined ? 0 : (itemOf(item).price ?? 0)) * RENT_PERCENT) / 100);
+  return dailyRent(leg.by, surface.ways.cityAt.has(leg.cells[0]!));
 }
 
 /** Wie viele Personen den Fahrpreis zahlen: alle lebenden SC. */
@@ -199,7 +210,7 @@ export function rentBetween(surface: TripSurface, trip: Trip, from: number, to: 
   const times = legTimes(surface, trip);
   return trip.legs.reduce((sum, leg, i) => {
     const [start, end] = times[i]!;
-    return Math.min(end, to) - Math.max(start, from) > EPS ? sum + legRent(leg) : sum;
+    return Math.min(end, to) - Math.max(start, from) > EPS ? sum + legRent(surface, leg) : sum;
   }, 0);
 }
 
@@ -263,8 +274,11 @@ function ownVehicles(campaign: Campaign): readonly Possession[] {
 interface Mode {
   readonly vehicle: Vehicle;
   readonly rented: boolean;
-  /** Wo man das Fahrzeug bekommt: ein Feld (eigenes) oder jede Siedlung (gemietet); zu Fuß überall. */
-  readonly source: number | 'town' | 'anywhere';
+  /**
+   * Wo man das Fahrzeug bekommt: ein Feld (eigenes), in einer Stadt (`city`) oder außerhalb davon in
+   * einer Kleinstadt bzw. auf einem besiedelten Feld (`country`, gemietet); zu Fuß überall.
+   */
+  readonly source: number | 'city' | 'country' | 'anywhere';
 }
 
 /** Die Wahl beim Planen: ob die App Fahrzeuge mieten darf. */
@@ -306,15 +320,24 @@ export function shuttles(surface: TripSurface): readonly Vehicle[] {
   return surface.map.highport === undefined ? [] : vehicles.filter((v) => scheduled(v) && orbitOnly(v));
 }
 
-/** Die Fahrzeuge, die man auf dieser Welt mieten kann: in Siedlungen, bis zum TL der Welt, wo die Atmosphäre reicht. */
+/** Die Fahrzeuge, die man auf dieser Welt mieten kann: bis zum TL der Welt, wo die Atmosphäre reicht (wo genau: `rentsAt`). */
 export function rentableVehicles(surface: TripSurface): readonly Vehicle[] {
   return vehicles.filter((v) => v.item !== undefined && (itemOf(v.item).tl ?? 0) <= surface.tech && worksIn(v, surface.atmosphere));
 }
 
-/** Was man mieten kann und die Kasse wenigstens für einen Tag hergibt. */
-function affordableRentals(campaign: Campaign, surface: TripSurface): readonly Vehicle[] {
+/**
+ * Ob man das Fahrzeug auf diesem Feld mieten kann (Owner, 15. November und 9. Dezember 2026): in einer
+ * Siedlung jedes, auf einem besiedelten Feld ohne Siedlung nur Fahrzeuge, die nicht fliegen (Autos, Boote).
+ */
+export function rentsAt(surface: TripSurface, vehicle: Vehicle, cell: number): boolean {
+  if (surface.ways.town.has(cell)) return true;
+  return !flies(vehicle) && landformAt(surface.map, cell) === 'settled';
+}
+
+/** Was man mieten kann und die Kasse wenigstens für einen Tag hergibt (in einer Stadt, außerhalb mit Aufschlag). */
+function affordableRentals(campaign: Campaign, surface: TripSurface, inCity: boolean): readonly Vehicle[] {
   const funds = campaign.bookings.reduce((sum, b) => sum + b.amount, 0);
-  return rentableVehicles(surface).filter((v) => legRent({ by: v.id, rented: true, cells: [] }) <= funds);
+  return rentableVehicles(surface).filter((v) => dailyRent(v.id, inCity) <= funds);
 }
 
 /**
@@ -396,7 +419,7 @@ function groundOptions(campaign: Campaign, target: number, from?: number): reado
   // Zu Fuß allein ist immer eine eigene Variante (2026-12-09): sonst verdrängt sie etwa das eigene Boot
   // ab einer Küstenstadt, und wer nichts mieten kann, hätte nur noch das Boot zur Wahl.
   attempt({ rent: false, own: false });
-  for (const vehicle of affordableRentals(campaign, surface)) attempt({ rent: true, only: vehicle.id });
+  for (const vehicle of affordableRentals(campaign, surface, true)) attempt({ rent: true, only: vehicle.id });
   // Linienverkehr: zu Fuß und mit eigenen Fahrzeugen zum Flughafen, Linienflug, weiter.
   if (scheduledVehicles(surface).length > 0) attempt({ rent: false, scheduled: true });
   // Gemischte Varianten: mehrere Fahrzeuge nacheinander, wo es sich lohnt (Auto bis zum Fluss, dann Boot).
@@ -527,14 +550,18 @@ export function planTrip(campaign: Campaign, target: number, options: PlanOption
     const cell = p.parked === undefined ? start : p.parked.world === surface.world ? placeCell(campaign.hexes, p.parked) : undefined;
     if (cell !== undefined) modes.push({ vehicle, rented: false, source: cell });
   }
-  if (options.rent) for (const vehicle of affordableRentals(campaign, surface)) if (options.only === undefined || vehicle.id === options.only) modes.push({ vehicle, rented: true, source: 'town' });
+  if (options.rent) {
+    for (const [inCity, source] of [[true, 'city'], [false, 'country']] as const) {
+      for (const vehicle of affordableRentals(campaign, surface, inCity)) if (options.only === undefined || vehicle.id === options.only) modes.push({ vehicle, rented: true, source });
+    }
+  }
   // Den Linienflug nimmt man, wo er abfliegt: in einer Stadt mit passendem Hafen (das prüft der Flug).
   if (options.scheduled) for (const vehicle of scheduledVehicles(surface)) modes.push({ vehicle, rented: false, source: 'anywhere' });
 
   const n = surface.grid.cells;
   // Je Fahrzeug, wie schwer eine Stunde in der Suche wiegt: gemietet mit der Miete je Stunde abgewogen.
   const persons = farePayers(campaign);
-  const costPerHour = (m: Mode) => (m.rented ? legRent({ by: m.vehicle.id, rented: true, cells: [] }) / TRIP_HOURS_PER_DAY : (m.vehicle.fare ?? 0) * persons);
+  const costPerHour = (m: Mode) => (m.rented ? dailyRent(m.vehicle.id, m.source === 'city') / TRIP_HOURS_PER_DAY : (m.vehicle.fare ?? 0) * persons);
   const weight = modes.map((m) => (options.hourValue !== undefined ? 1 + costPerHour(m) / options.hourValue : 1));
   const towns = surface.ways.town;
   // Landepunkte: das Ziel, die Siedlungen nahe am Ziel (zum Umsteigen auf das letzte Stück), Start und abgestellte eigene Fahrzeuge.
@@ -552,7 +579,13 @@ export function planTrip(campaign: Campaign, target: number, options: PlanOption
       heap.push(state, c);
     }
   };
-  const available = (m: Mode, cell: number) => m.source === 'anywhere' || (m.source === 'town' ? towns.has(cell) : m.source === cell);
+  const cities = surface.ways.cityAt;
+  const available = (m: Mode, cell: number) => {
+    if (m.source === 'anywhere') return true;
+    if (m.source === 'city') return cities.has(cell);
+    if (m.source === 'country') return !cities.has(cell) && rentsAt(surface, m.vehicle, cell);
+    return m.source === cell;
+  };
   cost[start] = 0;
   heap.push(start, 0);
   let found = -1;
@@ -581,7 +614,7 @@ export function planTrip(campaign: Campaign, target: number, options: PlanOption
     } else {
       for (const q of surface.grid.neighbors[cell]!) {
         // Ein Boot, das an der Küste angelegt hat, fährt nur dort weiter, wo es lag (kein Tragen über Land).
-        if (mode.source !== cell && beached(mode.vehicle, surface.map, surface.ways, cell, q)) continue;
+        if (!available(mode, cell) && beached(mode.vehicle, surface.map, surface.ways, cell, q)) continue;
         const h = hoursBetween(surface, mode.vehicle, cell, q);
         if (h < Infinity) reach(layer * n + q, c + h * weight[m]!, state);
       }
