@@ -24,6 +24,15 @@ Hubschrauber mieten muss, und die Gruppe fährt sie Tag für Tag ab.
 - **Anlegen:** Boot und U-Boot haben eine Zeile für Siedlungen (20 km/h, der Hafen): So legen sie in
   einem Küstenort an, und dort steigt man um. Ein reines Wasserfahrzeug (keine Zeile für eine
   Geländeart an Land) fährt aber nie von Land zu Land, also nicht von Ort zu Ort über Land.
+- **Anlegen an der Küste** (Owner, 8. Dezember 2026, 2026-12-08c: „Start oder Ziel nicht in Stadt“):
+  Ein reines Wasserfahrzeug legt auch an einem **Küstenfeld ohne Siedlung** an und ab, also an einem
+  Feld an Land neben Wasser. ⚑ Der Schritt zwischen dem Wasser und diesem Feld geht so schnell wie
+  das Anlegen im Hafen (die Zeile für Siedlungen, beim Motor Boat 20 km/h), höchstens so schnell wie
+  auf dem Wasser. ⚑ **Kein Tragen über Land:** Hat es an einem solchen Feld angelegt, fährt es von
+  dort nur weiter, wenn es dort schon lag (der Start bzw. sein Abstellort) oder einem Fluss folgt;
+  sonst steigt man um (meist zu Fuß), und das eigene Boot bleibt dort stehen (siehe *Eigene
+  Fahrzeuge bleiben stehen*). So kann ein Boot keine Landenge überqueren, wohl aber an jeder Küste
+  absetzen und abholen.
 - **Ein Schritt** geht von einem Feld zum Nachbarfeld, etwa 250 km. Führt eine Straße bzw. ein Fluss
   über beide Felder und hat das Fahrzeug eine Zeile dafür, gilt diese. Sonst muss es auf beiden
   Feldern fahren können (Geländeart oder Siedlung), und es gilt die langsamere der beiden; auf einem

@@ -79,6 +79,8 @@ mit Cr 0 und ohne Buchung.
 - *Einzahlung* (`deposit`) nimmt Credits eines Charakters (`for`) in die Kasse, *Auszahlung*
   (`payout`) gibt Geld aus der Kasse an einen Charakter; seine `credits` ändern sich um denselben
   Betrag. Ein Charakter zahlt nie mehr ein, als er hat.
+  Das Geld aus der Charaktererschaffung zahlt ein neuer SC von selbst ein (siehe
+  [Erschaffung](erschaffung.md#charaktererschaffung), *Das Geld geht in die Gruppenkasse*).
 - *Kauf* (`purchase`) und *Verkauf* (`sale`) siehe [Shop](#shop).
 - Die Kasse wird nie negativ: Ausgabe, Auszahlung und Kauf gehen nur bis zum Stand. Einnahme,
   Einzahlung und Verkauf bringen Geld in die Kasse.

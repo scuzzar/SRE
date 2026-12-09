@@ -1735,8 +1735,10 @@ describe('Charaktererschaffung', () => {
     expect(after).toMatchObject({ generation: undefined, generationRunning: false, screen: 'oracle' });
     const mara = after.characters.find((c) => c.name === 'Mara Quell')!;
     expect(after.focus).toBe(mara?.id);
-    expect(mara).toMatchObject({ background: 'Ex-Other · 1 Term · 22 Jahre', credits: 50000, upp: { str: 9 }, homeworld: 'Regina', termWorlds: ['Regina'] });
+    expect(mara).toMatchObject({ background: 'Ex-Other · 1 Term · 22 Jahre', credits: 0, upp: { str: 9 }, homeworld: 'Regina', termWorlds: ['Regina'] });
     expect(mara.career).toHaveLength(12);
+    // Das Geld aus der Erschaffung liegt gleich in der Gruppenkasse.
+    expect(after.shop?.funds).toBe(50000);
   });
 
   it('fasst einen Term mit den Kürzeln der Fertigkeiten zusammen', async () => {

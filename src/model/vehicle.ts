@@ -95,7 +95,7 @@ export function cellSpeed(vehicle: Vehicle, map: SurfaceMap, ways: Ways, cell: n
   return best;
 }
 
-function alongSpeed(vehicle: Vehicle, way: 'road' | 'river'): number {
+function alongSpeed(vehicle: Vehicle, way: 'road' | 'river' | 'town'): number {
   return vehicle.speeds.reduce((best, s) => (s.along === way ? Math.max(best, s.kmh) : best), 0);
 }
 
@@ -105,12 +105,25 @@ function alongSpeed(vehicle: Vehicle, way: 'road' | 'river'): number {
  */
 export function stepSpeed(vehicle: Vehicle, map: SurfaceMap, ways: Ways, a: number, b: number): number {
   const key = pair(a, b);
-  // Ein reines Wasserfahrzeug verlässt das Wasser nur, um in einer Siedlung anzulegen: nie von Land zu Land.
-  const ashore = waterOnly(vehicle) && !isWaterLandform(landformAt(map, a)) && !isWaterLandform(landformAt(map, b));
-  let best = ashore ? 0 : Math.min(cellSpeed(vehicle, map, ways, a), cellSpeed(vehicle, map, ways, b));
+  const water = waterOnly(vehicle);
+  const [wetA, wetB] = [isWaterLandform(landformAt(map, a)), isWaterLandform(landformAt(map, b))];
+  // Ein reines Wasserfahrzeug verlässt das Wasser nur, um anzulegen: nie von Land zu Land.
+  const ashore = water && !wetA && !wetB;
+  // Anlegen an der Küste (2026-12-08c): auch an einem Feld ohne Siedlung, so schnell wie im Hafen.
+  const speedAt = (cell: number, wet: boolean) => (water && !wet ? alongSpeed(vehicle, 'town') : cellSpeed(vehicle, map, ways, cell));
+  let best = ashore ? 0 : Math.min(speedAt(a, wetA), speedAt(b, wetB));
   if (ways.road.has(key)) best = Math.max(best, alongSpeed(vehicle, 'road'));
   if (ways.river.has(key)) best = Math.max(best, alongSpeed(vehicle, 'river'));
   return best;
+}
+
+/**
+ * Ob ein reines Wasserfahrzeug von `a` nach `b` nicht weiterfahren darf, weil es an `a` an der Küste
+ * angelegt hat (2026-12-08c, kein Tragen über Land): `a` ist Land ohne Siedlung, und der Schritt folgt
+ * keinem Fluss. Wo es schon lag (Start, Abstellort), prüft der Aufrufer.
+ */
+export function beached(vehicle: Vehicle, map: SurfaceMap, ways: Ways, a: number, b: number): boolean {
+  return waterOnly(vehicle) && !isWaterLandform(landformAt(map, a)) && !ways.town.has(a) && !ways.river.has(pair(a, b));
 }
 
 /** Ein reines Wasserfahrzeug: Es fährt auf keiner Geländeart an Land (Boot, U-Boot; nicht das Hovercraft). */

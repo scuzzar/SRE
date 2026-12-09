@@ -292,6 +292,58 @@ describe('Gemischte Varianten', () => {
   });
 });
 
+describe('Anlegen an der Küste (2026-12-08c)', () => {
+  // Land an beiden Enden der Kette, ohne Siedlung, dazwischen Wasser.
+  const land = new Set([line[0]!, line[5]!]);
+  const water = Object.fromEntries([...Array(grid.cells).keys()].filter((q) => !land.has(q)).map((q) => [q, 'water' as Landform]));
+
+  it('legt das eigene Boot an einem Küstenfeld ohne Stadt ab und an', () => {
+    const c = { ...campaignOn(mapWith(water), line[0]!), stash: [{ of: 'vehicle-motor-boat', count: 1 }] };
+    const trip = planTrip(c, line[5]!, { rent: false });
+    expect(trip.legs.map((l) => l.by)).toEqual(['motor-boat']);
+    const surface = tripSurface(c)!;
+    // Ab- und Anlegen so schnell wie im Hafen (20 km/h), dazwischen 60 km/h auf dem Wasser.
+    const km = (i: number) => distanceKm(grid, 2, trip.legs[0]!.cells[i]!, trip.legs[0]!.cells[i + 1]!);
+    const cells = trip.legs[0]!.cells;
+    const expected = cells.slice(0, -1).reduce((h, _, i) => h + km(i) / (i === 0 || i === cells.length - 2 ? 20 : 60), 0);
+    expect(totalHours(surface, trip)).toBeCloseTo(expected, 5);
+    let t = startTrip(c, trip);
+    while (t.trip) t = driveDay(t, clock);
+    expect(t.location).toEqual({ world: '0101', cell: line[5] });
+    expect(t.stash).toEqual([{ of: 'vehicle-motor-boat', count: 1 }]);
+  });
+
+  it('trägt das Boot nicht über eine Landenge', () => {
+    // Wasser, ein Feld Land, Wasser: Das Boot legt an, man geht zu Fuß weiter, und es bleibt stehen.
+    const isthmus = new Set([line[0]!, line[3]!]);
+    const map = mapWith(Object.fromEntries([...Array(grid.cells).keys()].filter((q) => !isthmus.has(q)).map((q) => [q, 'water' as Landform])));
+    const c = { ...campaignOn(map, line[0]!), stash: [{ of: 'vehicle-motor-boat', count: 1 }] };
+    // Hinter der Landenge kommt man nur mit dem Boot weiter; zu Fuß geht es nicht übers Wasser.
+    const across = grid.neighbors[line[3]!]!.filter((q) => !isthmus.has(q) && !grid.neighbors[line[0]!]!.includes(q) && q !== line[0]);
+    for (const q of across) {
+      const reach = (() => {
+        try {
+          return planTrip(c, q, { rent: false });
+        } catch {
+          return undefined;
+        }
+      })();
+      if (reach) expect(reach.legs.every((l) => l.by !== 'motor-boat' || !l.cells.slice(1, -1).includes(line[3]!))).toBe(true);
+    }
+    const trip = planTrip(c, line[3]!, { rent: false });
+    expect(trip.legs.map((l) => l.by)).toEqual(['motor-boat']);
+    // Von Hand über die Landenge: Die Prüfung weist das zurück.
+    const after = grid.neighbors[line[3]!]!.find((q) => !isthmus.has(q) && q !== trip.legs[0]!.cells.at(-2))!;
+    expect(() => startTrip(c, { hours: 0, legs: [{ by: 'motor-boat', rented: false, cells: [...trip.legs[0]!.cells, after] }] })).toThrow(/nicht durch/);
+  });
+
+  it('holt das abgestellte Boot am Küstenfeld wieder ab', () => {
+    const c0 = campaignOn(mapWith(water), line[5]!);
+    const c = { ...c0, stash: [{ of: 'vehicle-motor-boat', count: 1, parked: { world: '0101', cell: line[5]! } }] };
+    expect(planTrip(c, line[0]!, { rent: false }).legs.map((l) => l.by)).toEqual(['motor-boat']);
+  });
+});
+
 describe('Linienflug (2026-11-15c)', () => {
   const far = grid.cells - 1;
   const city = (cell: number, name: string, port: 'A' | 'C' | 'D' | 'F') => ({ cell, name, population: 6, multiplier: 2, rank: 'primary' as const, port });

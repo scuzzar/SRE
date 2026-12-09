@@ -2984,7 +2984,7 @@ export class GameController {
   /** Schließt die Erschaffung mit Namen ab; der neue Charakter steht oben im Orakel-Screen. */
   finishGeneration(name: string): void {
     try {
-      this.change(finishGeneration(this.campaign, name).campaign, { generating: false, generationError: undefined, screen: 'oracle' });
+      this.change(finishGeneration(this.campaign, name, this.deps.clock).campaign, { generating: false, generationError: undefined, screen: 'oracle' });
     } catch (error) {
       if (!(error instanceof DomainError)) throw error;
       this.update({ generationError: error.message });
