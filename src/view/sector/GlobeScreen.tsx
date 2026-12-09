@@ -10,6 +10,7 @@ import { hideLoading, showLoading } from '../loading';
 import { cellAt, radiusOf, renderGlobe, screenOf, screenOfPoint, type Camera, type Viewport } from './globe-render';
 import { LogList } from '../oracle/LogList';
 import { NoteSheet } from '../oracle/NoteSheet';
+import { CellNoteSheet } from './CellNoteSheet';
 import { trayTop } from '../Tray';
 import { Touchdown, TOUCHDOWN_MS } from './Touchdown';
 
@@ -710,6 +711,8 @@ export function FieldCard({
   const [newName, setNewName] = useState('');
   // Details oder der Log dieses Felds (2026-11-29); welcher Reiter offen ist, ist reine Darstellung.
   const [part, setPart] = useState<'details' | 'log'>('details');
+  // Ob der Kurzdialog der Notiz zum Feld offen ist (2026-12-09), reine Darstellung.
+  const [noting, setNoting] = useState<number | undefined>(undefined);
   const picked = globe.picked;
   if (!picked) return null;
   return (
@@ -830,6 +833,18 @@ export function FieldCard({
             ))}
           </ul>
         </div>
+      )}
+      {/* Die Notiz zum Feld (2026-12-09): auch fern der Gruppe; eine Orbitalstadt hat kein Feld. */}
+      {!picked.orbit && picked.cell !== undefined && (
+        <div className="field-note">
+          {picked.note !== undefined && <p className="field-note-text">{picked.note}</p>}
+          <button type="button" className="ghost compact" onClick={() => setNoting(picked.cell)}>
+            <PencilIcon /> {picked.note === undefined ? 'Notiz' : 'Notiz bearbeiten'}
+          </button>
+        </div>
+      )}
+      {noting !== undefined && noting === picked.cell && (
+        <CellNoteSheet cell={noting} place={picked.cities[0]?.name ?? picked.name ?? `${picked.landform} · ${picked.position}`} note={picked.note} onClose={() => setNoting(undefined)} />
       )}
       {tripPlan && <TripPlanCard plan={tripPlan} />}
       {error && (

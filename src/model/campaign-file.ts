@@ -231,6 +231,7 @@ const MapSchema = z
       .optional(),
     highport: z.number().int().optional(),
     names: z.array(z.tuple([z.number().int(), z.string()])).optional(),
+    notes: z.array(z.tuple([z.number().int(), z.string()])).optional(),
   });
 
 const position = { column: z.number().int(), row: z.number().int(), name: z.string().optional() };
@@ -806,6 +807,7 @@ function mapOf(map: z.infer<typeof MapSchema>): SurfaceMap {
     ...(map.cities ? { cities: map.cities.map((c, i) => ({ ...(stripped(c) as City), name: c.name ?? `Stadt ${i + 1}` })) } : {}),
     ...(map.highport === undefined ? {} : { highport: map.highport }),
     ...(map.names ? { names: map.names.map(([c, n]) => [c, n] as const) } : {}),
+    ...(map.notes ? { notes: map.notes.map(([c, n]) => [c, n] as const) } : {}),
   };
 }
 

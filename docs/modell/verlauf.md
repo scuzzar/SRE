@@ -1005,3 +1005,9 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Küste**. Das eigene Motorboot konnte nur in einer Siedlung an- und ablegen, nicht an einem Küstenfeld
 > ohne Stadt. Jetzt legt ein reines Wasserfahrzeug an jedem Küstenfeld an und ab (⚑ so schnell wie im
 > Hafen), trägt aber nicht über Land. Regeln in [`logistik.md`](logistik.md#fahrzeuge).
+
+> Am 9. Dezember 2026 vom Owner gewünscht und **freigegeben** (Kennzeichen **2026-12-09**; Owner: „Ich gebe die Notizen frei“):
+> **Notiz zum Feld.** Jedes Oberflächenfeld kann eine Notiz tragen (`SurfaceCell.note`), auch mit
+> Stadt und auch, wenn die Gruppe nicht dort ist; geschrieben im Detailblatt, mit „Karte ziehen“ wie im
+> Charakter-Editor. Regeln in [`oberflaeche.md`](oberflaeche.md#notiz-zum-feld); Ausschnitt
+> [`changes/2026-12-09-notiz-zum-feld.png`](../changes/2026-12-09-notiz-zum-feld.png).

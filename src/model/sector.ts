@@ -3,7 +3,7 @@ import { EHEX, uwpKinds, type DiceExpr, type SurfaceRow, type SystemContents, ty
 import { DomainError } from './errors';
 import type { Random } from './ports';
 import { ref } from './reference';
-import { checkSurfaceMap, generateSurfaceMap, withHighport, withCellName, type SurfaceMap } from './surface-map';
+import { checkSurfaceMap, generateSurfaceMap, withHighport, withCellName, withCellNote, type SurfaceMap } from './surface-map';
 
 export { EHEX, temperatureIds, uwpKinds, type DiceExpr, type SurfaceRow, type SurfaceTable, type SystemContents, type Temperature, type TemperatureId, type TradeCode, type UwpDigit, type UwpKind } from '../data';
 
@@ -691,6 +691,14 @@ export function renameCell(hexes: readonly Hex[], id: string, cell: number, name
   return withWorld(hexes, id, (world) => {
     if (!world.map) throw new DomainError('Diese Welt hat keinen Globus.');
     return { ...world, map: withCellName(world.map, cell, name) };
+  });
+}
+
+/** Schreibt die Notiz zu einem Feld auf der Karte der Welt `id` (2026-12-09), auch mit Stadt; eine leere nimmt sie weg. */
+export function writeCellNote(hexes: readonly Hex[], id: string, cell: number, note: string): readonly Hex[] {
+  return withWorld(hexes, id, (world) => {
+    if (!world.map) throw new DomainError('Diese Welt hat keinen Globus.');
+    return { ...world, map: withCellNote(world.map, cell, note) };
   });
 }
 

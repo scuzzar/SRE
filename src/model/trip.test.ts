@@ -151,6 +151,18 @@ describe('Route', () => {
 });
 
 describe('Varianten der Route', () => {
+  it('bietet immer auch nur zu Fuß, selbst wenn das eigene Boot ab der Küstenstadt schneller ist (2026-12-09)', () => {
+    // Küstenstädte an line[0] und line[3], dazwischen Dschungel, ringsum Wasser; das Ziel liegt im Land.
+    const land = new Set(line.slice(0, 5));
+    const forms: Record<number, Landform> = Object.fromEntries([...Array(grid.cells).keys()].filter((q) => !land.has(q)).map((q) => [q, 'water' as Landform]));
+    forms[line[1]!] = 'jungle';
+    forms[line[2]!] = 'jungle';
+    const c = { ...campaignOn(mapWith(forms, { towns: [[line[0]!, 1], [line[3]!, 1]] }), line[0]!), stash: [{ of: 'vehicle-motor-boat', count: 1 }] };
+    const options = planOptions(c, line[4]!).map((t) => t.legs.map((l) => `${l.by}${l.rented ? '*' : ''}`).join(' '));
+    // Ohne Geld zum Mieten: das eigene Boot oben (es legt am Ziel an der Küste an, 2026-12-08c), darunter zu Fuß.
+    expect(options).toEqual(['motor-boat', 'walk']);
+  });
+
   it('bietet zu Fuß und je Mietfahrzeug eine Variante, die schnellste zuerst', () => {
     const road = line.slice(0, 5);
     const c = campaignOn(mapWith({}, { towns: [[line[0]!, 1]], roads: [road] }), line[0]!, { funds: 1_000_000 });

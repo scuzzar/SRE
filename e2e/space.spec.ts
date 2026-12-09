@@ -162,9 +162,9 @@ test('Beiboot im Systemflug aussetzen und mit „Andocken“ wieder an Bord (202
   await expect(card).toContainText("Beiboot 1 · Ship's Boat · 6 G");
   await expect(card).toContainText('Die Gruppe ist an Bord von Beiboot 1');
   // Am Platz des Launch-Knopfs sitzt jetzt „Andocken“: nah, freier Liegeplatz – es dockt sofort an.
-  await expect(boot(/^Andocken/)).toBeEnabled();
-  await expect(boot(/^Andocken/)).toHaveAttribute('title', /Beiboot 1 an Kestrel andocken/);
-  await boot(/^Andocken/).click();
+  await expect(boot(/^Andocken( ✓)?$/)).toBeEnabled();
+  await expect(boot(/^Andocken( ✓)?$/)).toHaveAttribute('title', /Beiboot 1 an Kestrel andocken/);
+  await boot(/^Andocken( ✓)?$/).click();
   await expect(card).toContainText('Kestrel · Yacht · 1 G');
   await expect(boot('Launch (1)')).toBeEnabled();
 
@@ -175,11 +175,13 @@ test('Beiboot im Systemflug aussetzen und mit „Andocken“ wieder an Bord (202
   const box = (await canvas.boundingBox())!;
   const [cx, cy, r] = (await canvas.getAttribute('data-coast'))!.split(',').map(Number) as [number, number, number];
   await boot('Launch (1)').click();
-  await page.mouse.click(box.x + cx + Math.max(r / 2, 18), box.y + cy);
+  // Links neben das Schiff tippen: Rechts davon steht der Name der Welt, und ein Tipp auf eine Welt im
+  // Schubkreis öffnet sie (2026-12-07g), statt das Ziel zu setzen; darunter liegt die Welt selbst.
+  await page.mouse.click(box.x + cx - Math.max(r / 2, 18), box.y + cy);
   await boot('Bewegen').click();
   await page.waitForTimeout(2200);
-  await expect(boot(/^Andocken/)).toHaveAttribute('title', /G bis Kestrel, Beiboot 1 hat 6 G/);
-  await boot(/^Andocken/).click();
+  await expect(boot(/^Andocken( ✓)?$/)).toHaveAttribute('title', /G bis Kestrel, Beiboot 1 hat 6 G/);
+  await boot(/^Andocken( ✓)?$/).click();
   await expect(boot(/^Andocken ✓/)).toBeEnabled();
   await expect(card).toContainText('Andockflug');
   await boot('Bewegen').click();

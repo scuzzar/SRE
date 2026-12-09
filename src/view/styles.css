@@ -10045,6 +10045,26 @@ button:disabled {
   min-height: 40px;
 }
 
+/* Die Notiz zum Feld im Detailblatt (2026-12-09): der Text, wie man ihn schrieb, darunter der Knopf. */
+.field-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.field-note-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note-sheet .note-card-draw {
+  align-self: flex-start;
+  margin: 4px 0;
+}
+
 .field-missions {
   display: flex;
   flex-direction: column;

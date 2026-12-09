@@ -61,6 +61,8 @@ export interface SurfaceMap {
   readonly highport?: number;
   /** Feldnamen (2026-11-29c): [Feld, Name], nur benannte Felder ohne Stadt, aufsteigend; von Hand vergeben. */
   readonly names?: readonly (readonly [number, string])[];
+  /** Notizen zum Feld (2026-12-09): [Feld, Text], nur Felder mit Notiz, auch mit Stadt, aufsteigend; von Hand geschrieben. */
+  readonly notes?: readonly (readonly [number, string])[];
 }
 
 /** Der Name eines Felds (2026-11-29c); ohne Namen keiner. */
@@ -80,6 +82,21 @@ export function withCellName(map: SurfaceMap, cell: number, name: string): Surfa
   const names = trimmed ? [...rest, [cell, trimmed] as const].sort((a, b) => a[0] - b[0]) : rest;
   const without = Object.fromEntries(Object.entries(map).filter(([key]) => key !== 'names')) as Omit<SurfaceMap, 'names'>;
   return names.length ? { ...without, names } : without;
+}
+
+/** Die Notiz zu einem Feld (2026-12-09); ohne Notiz keine. */
+export function cellNoteOf(map: SurfaceMap, cell: number): string | undefined {
+  return map.notes?.find(([c]) => c === cell)?.[1];
+}
+
+/** Schreibt die Notiz zu einem Feld (2026-12-09), auch mit Stadt; eine leere Notiz nimmt sie weg. Leerraum am Rand fällt weg. */
+export function withCellNote(map: SurfaceMap, cell: number, note: string): SurfaceMap {
+  if (!Number.isInteger(cell) || cell < 0 || cell >= map.landforms.length) throw new DomainError(`Das Feld ${cell} gibt es nicht.`);
+  const trimmed = note.trim();
+  const rest = (map.notes ?? []).filter(([c]) => c !== cell);
+  const notes = trimmed ? [...rest, [cell, trimmed] as const].sort((a, b) => a[0] - b[0]) : rest;
+  const without = Object.fromEntries(Object.entries(map).filter(([key]) => key !== 'notes')) as Omit<SurfaceMap, 'notes'>;
+  return notes.length ? { ...without, notes } : without;
 }
 
 /** Ob eine Welt einen Highport hat (2026-11-28b): Hauptwelt (kein Spaceport) mit Raumhafen A oder B. */
@@ -1563,6 +1580,11 @@ export function checkSurfaceMap(map: SurfaceMap, size: number, population: numbe
   for (const [cell, name] of map.names ?? []) {
     if (!inGrid(cell) || cell <= last || typeof name !== 'string' || !name.trim() || name !== name.trim()) return 'Die Feldnamen der Oberflächenkarte sind ungültig.';
     if (cityCells.has(cell)) return 'Ein Feld mit Stadt trägt keinen eigenen Namen.';
+    last = cell;
+  }
+  last = -1;
+  for (const [cell, note] of map.notes ?? []) {
+    if (!inGrid(cell) || cell <= last || typeof note !== 'string' || !note.trim() || note !== note.trim()) return 'Die Notizen zu den Feldern der Oberflächenkarte sind ungültig.';
     last = cell;
   }
   if (map.highport !== undefined) {

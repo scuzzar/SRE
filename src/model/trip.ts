@@ -279,6 +279,8 @@ export interface PlanOptions {
   readonly hourValue?: number;
   /** Ob der Linienverkehr mitfahren darf. */
   readonly scheduled?: boolean;
+  /** `false`: ohne eigene Fahrzeuge, für die Variante nur zu Fuß (2026-12-09). */
+  readonly own?: boolean;
 }
 
 /** Die Gewichte für die gemischten Varianten: wie viele Cr eine Fahrstunde wert ist. */
@@ -317,7 +319,7 @@ function affordableRentals(campaign: Campaign, surface: TripSurface): readonly V
 
 /**
  * Die Varianten einer Route, wie bei einer Karten-App (siehe modell/logistik.md, *Fahrt*, Planen): ohne
- * Miete (zu Fuß und eigene Fahrzeuge), je mietbarem Fahrzeug die schnellste Route damit und gemischte,
+ * Miete (zu Fuß und eigene Fahrzeuge), zu Fuß allein, je mietbarem Fahrzeug die schnellste Route damit und gemischte,
  * die Zeit gegen Miete abwägen. Je Fahrzeugfolge bleibt die schnellste; die schnellste zuerst.
  */
 export function planOptions(campaign: Campaign, target: number | 'highport'): readonly Trip[] {
@@ -391,6 +393,9 @@ function groundOptions(campaign: Campaign, target: number, from?: number): reado
     }
   };
   attempt({ rent: false });
+  // Zu Fuß allein ist immer eine eigene Variante (2026-12-09): sonst verdrängt sie etwa das eigene Boot
+  // ab einer Küstenstadt, und wer nichts mieten kann, hätte nur noch das Boot zur Wahl.
+  attempt({ rent: false, own: false });
   for (const vehicle of affordableRentals(campaign, surface)) attempt({ rent: true, only: vehicle.id });
   // Linienverkehr: zu Fuß und mit eigenen Fahrzeugen zum Flughafen, Linienflug, weiter.
   if (scheduledVehicles(surface).length > 0) attempt({ rent: false, scheduled: true });
@@ -516,7 +521,7 @@ export function planTrip(campaign: Campaign, target: number, options: PlanOption
   if (campaign.encounters.some((e) => !e.ended)) throw new DomainError('Während einer laufenden Begegnung fährt man nicht.');
 
   const modes: Mode[] = [{ vehicle: WALK, rented: false, source: 'anywhere' }];
-  for (const p of ownVehicles(campaign)) {
+  for (const p of options.own === false ? [] : ownVehicles(campaign)) {
     const vehicle = vehicleOfItem(p.of)!;
     if (!worksIn(vehicle, surface.atmosphere)) continue;
     const cell = p.parked === undefined ? start : p.parked.world === surface.world ? placeCell(campaign.hexes, p.parked) : undefined;

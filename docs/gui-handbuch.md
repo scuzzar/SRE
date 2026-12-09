@@ -307,7 +307,8 @@ Dialog                               Kurzdialog
   (2026-11-22b); sie entscheidet über den Start und steht nicht in einem Dialog.
 - **Kurzdialog** (eine kurze Eingabe oder Entscheidung): kein ✕, unten **„Abbrechen“** (`ghost`) links
   und die Hauptaktion (`primary`) rechts, beide im Daumenbereich. So gebaut: Notiz und Deutung, Name
-  von der Karte, Beute, Wahl der Begegnungsart, Würfelbühne beim Patron.
+  von der Karte, Beute, Wahl der Begegnungsart, Würfelbühne beim Patron, Notiz zum Feld (2026-12-09,
+  mit „Karte ziehen“ unter dem Text wie im Charakter-Editor).
 - In beiden schließt **Esc** wie ✕ bzw. „Abbrechen“: Der Knopf trägt `data-escape`.
 - Ein Dialog öffnet höchstens einen weiteren (die Karte über dem Editor); tiefer wird nicht gestapelt.
 - Ein Dialog, den man nur entscheiden kann (Wunden verteilen), hat weder ✕ noch „Abbrechen“; Esc

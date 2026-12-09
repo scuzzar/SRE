@@ -115,7 +115,8 @@ mehrere Tage läuft und dazwischen anderes passiert (Rasten, Begegnungen, Ausspi
   einem Fahrzeug: zu Fuß, eigene Fahrzeuge aus dem Gruppengepäck, gemietete (`rented`) oder
   Linienverkehr. Ein Fahrzeugwechsel geht nur dort, wo man es mieten kann bzw. wo das Fluggerät
   landet. **Varianten wie bei einer Karten-App** (Owner, 15. November 2026): Die App zeigt mehrere
-  Routen, je die schnellste ohne Miete (zu Fuß und eigene Fahrzeuge), je mietbarem Fahrzeug die
+  Routen, je die schnellste ohne Miete (zu Fuß und eigene Fahrzeuge), **immer auch die nur zu Fuß**
+  (Owner, 9. Dezember 2026: sonst blieb ab einer Küstenstadt mit eigenem Boot nur das Boot), je mietbarem Fahrzeug die
   schnellste damit (Ground Car mieten, ATV mieten, Hubschrauber mieten …) und **gemischte**, die
   mehrere Mietfahrzeuge nacheinander nehmen, wo sich das lohnt (Auto zum Hafen, Boot, Auto; Auto
   zum Flugplatz, Flug, Auto). Die gemischten wägen Zeit gegen Miete ab, mit vier Gewichten (eine

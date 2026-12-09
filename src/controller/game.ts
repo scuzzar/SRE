@@ -234,6 +234,7 @@ import {
   cityNamesTaken,
   renameCity,
   renameCell,
+  writeCellNote,
   mapLocked,
   moveParty,
   planOptions,
@@ -3693,6 +3694,11 @@ export class GameController {
   /** Benennt das angetippte Feld der offenen Welt (2026-11-29c); ein leerer Name nimmt ihn weg. */
   renameCell(cell: number, name: string): void {
     this.inWorld((hexes, at) => ({ hexes: renameCell(hexes, openWorldId(at), cell, name), world: at }));
+  }
+
+  /** Schreibt die Notiz zum angetippten Feld der offenen Welt (2026-12-09), auch fern der Gruppe; eine leere nimmt sie weg. */
+  writeCellNote(cell: number, note: string): void {
+    this.inWorld((hexes, at) => ({ hexes: writeCellNote(hexes, openWorldId(at), cell, note), world: at }));
   }
 
   /** Der Ort des angetippten Feldes auf dem Globus: die erste Stadt darauf, sonst das Feld. */
