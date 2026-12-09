@@ -55,10 +55,11 @@ export function pointsIntoMap(place: Place | undefined, world: string): boolean 
   return place !== undefined && place.world === world && (place.cell !== undefined || place.city !== undefined);
 }
 
-/** Ob die Oberflächenkarte dieser Welt gesperrt ist: Gruppe, ein NSC, ein Fahrzeug, ein Logeintrag oder eine Mission zeigt auf ein Feld oder eine Stadt darauf, oder ein Feld hat einen Namen (2026-11-29c). */
+/** Ob die Oberflächenkarte dieser Welt gesperrt ist: Gruppe, ein NSC, ein Fahrzeug, ein Logeintrag oder eine Mission zeigt auf ein Feld oder eine Stadt darauf, oder ein Feld hat einen Namen (2026-11-29c) oder eine Notiz (2026-12-09). */
 export function mapLocked(campaign: Campaign, world: string): boolean {
   return (
     (worldById(campaign.hexes, world)?.map?.names?.length ?? 0) > 0 ||
+    (worldById(campaign.hexes, world)?.map?.notes?.length ?? 0) > 0 ||
     pointsIntoMap(campaign.location, world) ||
     campaign.characters.some((c) => pointsIntoMap(c.place, world)) ||
     campaign.stash.some((p) => pointsIntoMap(p.parked, world)) ||

@@ -2146,6 +2146,21 @@ describe('Globus (Oberflächenkarte)', () => {
     expect(game.snapshot().globe?.map).toBe(view.globe?.map);
   });
 
+  it('Notiz zum Feld (2026-12-09): am angetippten Feld schreiben, ändern und leeren; gespeichert, ohne Logeintrag', async () => {
+    const { game, repository } = await started();
+    openWithGlobe(game, 4, 5);
+    game.pickCell(0);
+    expect(game.snapshot().globe?.picked?.note).toBeUndefined();
+    const logLength = game.snapshot().log.length;
+    game.writeCellNote(0, '  Ruinen eines Wachturms\nHändler meiden den Pass ');
+    expect(game.snapshot().globe?.picked?.note).toBe('Ruinen eines Wachturms\nHändler meiden den Pass');
+    expect(game.snapshot().log).toHaveLength(logLength);
+    await game.whenSaved();
+    expect(mainWorld(repository.saved!.hexes.find((h) => h.column === 4 && h.row === 5)!).map?.notes).toEqual([[0, 'Ruinen eines Wachturms\nHändler meiden den Pass']]);
+    game.writeCellNote(0, '   ');
+    expect(game.snapshot().globe?.picked?.note).toBeUndefined();
+  });
+
   it('ist die Grundkarte: beim Start der Globus des Aufenthaltsorts, sobald seine Karte entstanden ist; ein Tipp in die Navigationsleiste lässt das Feld los', async () => {
     const { game, repository } = await started();
     // Die Demo-Welt hat noch keine Karte: Die Grundkarte ist der Subsektor. Ein Tipp in die Navigationsleiste lässt ein

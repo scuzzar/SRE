@@ -28,7 +28,8 @@ test('Systemflug: Starten an der Weltkarte setzt das Schiff in die Systemkarte, 
   await expect(canvas).toHaveAttribute('data-coast', /\d/);
   const box = (await canvas.boundingBox())!;
   const [cx, cy, r] = (await canvas.getAttribute('data-coast'))!.split(',').map(Number) as [number, number, number];
-  await page.mouse.click(box.x + cx + Math.max(r / 2, 18), box.y + cy);
+  // Unterhalb tippen: Rechts steht der Name der Welt, und ein Tipp darauf öffnet sie (2026-12-07g).
+  await page.mouse.click(box.x + cx, box.y + cy + Math.max(r / 2, 18));
   await expect(card).toContainText(/\d,\d G/);
   await expect(card).not.toContainText('kein Schub');
 
@@ -175,7 +176,9 @@ test('Beiboot im Systemflug aussetzen und mit „Andocken“ wieder an Bord (202
   const box = (await canvas.boundingBox())!;
   const [cx, cy, r] = (await canvas.getAttribute('data-coast'))!.split(',').map(Number) as [number, number, number];
   await boot('Launch (1)').click();
-  await page.mouse.click(box.x + cx + Math.max(r / 2, 18), box.y + cy);
+  // Unterhalb des Schiffs tippen: Rechts davon steht der Name der Welt, und ein Tipp auf eine Welt im
+  // Schubkreis öffnet sie (2026-12-07g), statt das Ziel zu setzen.
+  await page.mouse.click(box.x + cx, box.y + cy + Math.max(r / 2, 18));
   await boot('Bewegen').click();
   await page.waitForTimeout(2200);
   await expect(boot(/^Andocken/)).toHaveAttribute('title', /G bis Kestrel, Beiboot 1 hat 6 G/);

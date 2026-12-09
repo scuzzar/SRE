@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { host, openTab, schwererLauf, openOracle, openSector, openPeople, openHomeGlobe, land, rollDice } from './layout';
+import { host, revealed, openTab, schwererLauf, openOracle, openSector, openPeople, openHomeGlobe, land, rollDice } from './layout';
 
 test.use({ reducedMotion: 'reduce' });
 
@@ -442,4 +442,33 @@ test('Globus: Beim angetippten Feld steht unten statt des Orakels die Aktionslei
   await expect(globe.getByRole('button', { name: /Einen Tag fahren/ })).toHaveCount(0);
   await globe.getByRole('button', { name: /^Fahrt nach .* · Tag 1\// }).click();
   await expect(dock.getByRole('button', { name: 'Weiterfahren' })).toBeVisible();
+});
+
+// Notiz zum Feld (2026-12-09): im Detailblatt eines Felds, auch fern der Gruppe; „Karte ziehen“ hängt die
+// Auswahl an den Text an, „Speichern“ legt sie ab, der Text steht danach im Detailblatt.
+test('Globus: Ein Feld bekommt eine Notiz, mit einer Zeile von der Karte', async ({ page }) => {
+  schwererLauf(90_000);
+  await page.goto('/');
+  await openHomeGlobe(page);
+  const globe = page.getByRole('region', { name: 'Globus · Kessra' });
+  const canvas = globe.getByRole('img', { name: /Globus von Kessra/ });
+  const box = (await canvas.boundingBox())!;
+  await canvas.click({ position: { x: box.width * 0.35, y: box.height * 0.4 } });
+  const field = page.getByRole('region', { name: 'Angetipptes Feld' });
+  await field.getByRole('button', { name: 'Notiz', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Notiz zum Feld' });
+  await sheet.getByLabel('Notiz zum Feld').fill('Ruinen eines Wachturms.');
+  await sheet.getByRole('button', { name: 'Karte ziehen' }).click();
+  const card = page.getByRole('dialog', { name: 'Inspirationskarte' });
+  await revealed(card);
+  await card.getByRole('group', { name: /^Orakel, W100 \d+$/ }).getByRole('button').nth(1).click();
+  await card.getByRole('button', { name: /1 Eintrag in die Notiz übernehmen/ }).click();
+  await expect(card).toBeHidden();
+  await expect(sheet.getByLabel('Notiz zum Feld')).toHaveValue(/^Ruinen eines Wachturms\.\n.+/);
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/notiz-dialog.png` });
+  await sheet.getByRole('button', { name: 'Speichern' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(field).toContainText('Ruinen eines Wachturms.');
+  await expect(field.getByRole('button', { name: 'Notiz bearbeiten' })).toBeVisible();
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/notiz-feld.png` });
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Random } from './ports';
 import { adjacent, cellCount, nearestCell, surfaceGrid } from './surface-grid';
-import { bookRow, cellTemperature, checkSurfaceMap, cityName, generateSurfaceMap, highportOf, isWaterLandform, landformAt, rollDigit19, withCellName, withHighport, type MapWorld, type SurfaceMap } from './surface-map';
+import { bookRow, cellTemperature, checkSurfaceMap, cityName, generateSurfaceMap, highportOf, isWaterLandform, landformAt, rollDigit19, withCellName, withCellNote, withHighport, type MapWorld, type SurfaceMap } from './surface-map';
 
 /** Ein kleiner Zufallsgenerator mit festem Startwert, damit die Tests gleich ausgehen. */
 function seeded(seed: number): Random {
@@ -90,6 +90,10 @@ describe('Erzeugen der Oberflächenkarte', () => {
     expect(checkSurfaceMap(withCellName(map, free, 'Glasebene'), 8, 9)).toBeUndefined();
     expect(checkSurfaceMap({ ...map, names: [[city, 'Doppelt']] }, 8, 9)).toMatch(/Stadt/);
     expect(checkSurfaceMap({ ...map, names: [[free, ' ']] }, 8, 9)).toMatch(/Feldnamen/);
+    // Notizen zum Feld (2026-12-09): auch mit Stadt, aufsteigend, nicht leer, ohne Leerraum am Rand.
+    expect(checkSurfaceMap(withCellNote(withCellNote(map, city, 'Hafen'), free, 'Pass'), 8, 9)).toBeUndefined();
+    expect(checkSurfaceMap({ ...map, notes: [[free, ' x ']] }, 8, 9)).toMatch(/Notizen/);
+    expect(checkSurfaceMap({ ...map, notes: [[free, 'a'], [free, 'b']] }, 8, 9)).toMatch(/Notizen/);
     expect(map.cities?.length).toBeGreaterThan(0);
     expect(map.cities?.[0]?.port).toBe('A');
   });
