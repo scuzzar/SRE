@@ -121,6 +121,29 @@ dezenter lesbar sein.“
   mit Namen, aufsteigend. Beim Import wird geprüft: Feld im Raster, Name nicht leer, kein Feld
   doppelt, kein Feld mit Stadt.
 
+### Notiz zum Feld
+
+*Entwurf vom 9. Dezember 2026, 2026-12-09, wartet auf Freigabe.* Owner: „Ich würde gerne in den
+Feldern Notizen ablegen können. Als Knopf im Detailbild des Feldes, auch wenn ich nicht am Ort bin. In
+der Notiz sollte ich auch die Karte des Orakels nutzen können, z. B. um Details für den Ort zu
+würfeln und gleich in die Notiz zu schreiben.“
+- Ein Oberflächenfeld kann eine **Notiz** tragen (`SurfaceCell.note`): freier, mehrzeiliger Text,
+  wie die Notiz zur Welt. Sie wird nie erzeugt, nur von Hand geschrieben, und lässt sich jederzeit
+  ändern, gleich wo die Gruppe ist. Eine leere Notiz nimmt sie wieder weg; Leerraum am Rand fällt weg.
+- **Auch ein Feld mit Stadt** hat seine Notiz (anders als beim Feldnamen): Sie gehört zum Feld, nicht
+  zur Stadt. Eine Orbitalstadt (Highport) hat kein Feld und darum keine Notiz.
+- **Wo sie steht**: im Detailblatt des Felds, Unterreiter *Details*, unter den Fakten: der Text, wenn
+  es einen gibt, und der Knopf „Notiz“ bzw. „Notiz bearbeiten“. Er öffnet einen Kurzdialog mit dem
+  Textfeld, darunter **„Karte ziehen“** wie im Charakter-Editor und bei Missionen: Die gezogene Karte
+  kommt als Kurzdialog darüber, und was man dort wählt (Orakel, Wurffelder, Namen), hängt
+  „Bestätigen“ als neue Zeile an den Text an, statt einen Logeintrag anzulegen. Gespeichert wird mit
+  „Speichern“ im Kurzdialog; „Abbrechen“ verwirft auch, was von der Karte kam.
+- **Kein Logeintrag**: Die Notiz ist Stand des Felds, kein Ereignis; wie die Notiz zur Welt.
+- **Neu würfeln**: Ein Feld mit Notiz sperrt die Karte wie ein benanntes Feld (siehe *Orte*); die
+  Notizen gingen sonst mit der alten Karte verloren.
+- **Gepackt gespeichert** wie die Feldnamen: `notes` als Liste aus Feldnummer und Text, nur Felder
+  mit Notiz, aufsteigend. Beim Import wird geprüft: Feld im Raster, Text nicht leer, kein Feld doppelt.
+
 ## Orte
 
 *freigegeben am 14. November 2026, 2026-11-14j.* Ein Ort (`Place`) ist immer eine Welt (`world`, ein Hexfeld mit

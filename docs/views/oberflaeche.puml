@@ -111,6 +111,7 @@ hide <<browser>> stereotype
   class SurfaceCell <<value>> $oberflaeche {
     towns: number
     name: string [0..1]
+    $new("2026-12-09", "note: string [0..1]")
   }
   enum Landform <<value>> $oberflaeche {
     water
@@ -230,4 +231,5 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
+class SurfaceCell #line:d0021b;line.bold
 @enduml

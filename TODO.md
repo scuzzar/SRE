@@ -5,6 +5,12 @@ immer gilt: Was das Modell berührt, geht zuerst ins Domänenmodell und wird fre
 Code ([AGENTS.md](AGENTS.md)). Die Regeln stehen in den Regeldokus unter [`docs/`](docs/) (`regeln-kampf.md`, `regeln-laufbahnen.md`,
 `regeln-schiffe.md`, `regeln-handel.md`, `regeln-sternsystem.md`).
 
+## Notiz zum Feld
+
+- [ ] **Notiz zum Feld bauen** (2026-12-09, Modell wartet auf Freigabe): `SurfaceMap.notes`, Knopf
+  „Notiz“ im Detailblatt des Felds, Kurzdialog mit „Karte ziehen“ (siehe
+  [`oberflaeche.md`](docs/modell/oberflaeche.md#notiz-zum-feld)).
+
 ## Tests
 
 - [ ] **GUI-Test „Beiboot im Systemflug aussetzen“ scheitert** (`e2e/space.spec.ts:155`, Projekt mobil):
