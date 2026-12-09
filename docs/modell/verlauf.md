@@ -996,6 +996,16 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > und Ringen**. „Hierher reisen“, „Gruppe platzieren“ und „NSC platzieren“ sind an der Weltkarte eines
 > Gasriesen oder Rings ausgegraut. Regeln in [`reise.md`](reise.md) und [`oberflaeche.md`](oberflaeche.md).
 
+> Am 8. Dezember 2026 vom Owner vorgegeben, ohne Änderung am Bild: **2026-12-08b Geld aus der
+> Erschaffung in die Gruppenkasse**. Beim Abschließen der Charaktererschaffung zahlt der neue SC sein
+> Geld als Einzahlung in die Gruppenkasse; seine Credits stehen danach auf 0. Regeln in
+> [`erschaffung.md`](erschaffung.md#charaktererschaffung).
+
+> Am 8. Dezember 2026 vom Owner als Fehler gemeldet, ohne Änderung am Bild: **2026-12-08c Anlegen an der
+> Küste**. Das eigene Motorboot konnte nur in einer Siedlung an- und ablegen, nicht an einem Küstenfeld
+> ohne Stadt. Jetzt legt ein reines Wasserfahrzeug an jedem Küstenfeld an und ab (⚑ so schnell wie im
+> Hafen), trägt aber nicht über Land. Regeln in [`logistik.md`](logistik.md#fahrzeuge).
+
 > Am 9. Dezember 2026 vom Owner gewünscht und **freigegeben** (Kennzeichen **2026-12-09**; Owner: „Ich gebe die Notizen frei“):
 > **Notiz zum Feld.** Jedes Oberflächenfeld kann eine Notiz tragen (`SurfaceCell.note`), auch mit
 > Stadt und auch, wenn die Gruppe nicht dort ist; geschrieben im Detailblatt, mit „Karte ziehen“ wie im

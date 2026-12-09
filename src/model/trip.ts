@@ -15,7 +15,7 @@ import { cosAngle, nearestCell, surfaceGrid, type SurfaceGrid } from './surface-
 import { isWaterLandform, landformAt, type SurfaceMap } from './surface-map';
 import { dayOf } from './time';
 import { afterTime } from './upkeep';
-import { distanceKm, flies, landsAt, orbitOnly, radiusKm, stepSpeed, vehicleOf, vehicleOfItem, vehicles, WALK, waysOf, worksIn, scheduled, type Vehicle, type Ways } from './vehicle';
+import { beached, distanceKm, flies, landsAt, orbitOnly, radiusKm, stepSpeed, vehicleOf, vehicleOfItem, vehicles, WALK, waysOf, worksIn, scheduled, type Vehicle, type Ways } from './vehicle';
 import { shipDesignOf } from './reference';
 import { gravityOf } from './star-system';
 
@@ -580,6 +580,8 @@ export function planTrip(campaign: Campaign, target: number, options: PlanOption
       }
     } else {
       for (const q of surface.grid.neighbors[cell]!) {
+        // Ein Boot, das an der Küste angelegt hat, fährt nur dort weiter, wo es lag (kein Tragen über Land).
+        if (mode.source !== cell && beached(mode.vehicle, surface.map, surface.ways, cell, q)) continue;
         const h = hoursBetween(surface, mode.vehicle, cell, q);
         if (h < Infinity) reach(layer * n + q, c + h * weight[m]!, state);
       }
@@ -639,7 +641,9 @@ export function checkTrip(campaign: Campaign, trip: Trip): void {
     if (leg.rented && vehicle.item === undefined) throw new DomainError('Zu Fuß mietet man nicht.');
     if (flies(vehicle)) {
       if (leg.cells.length !== 2 || !landsAt(vehicle, surface.map, surface.ways, leg.cells[0]!) || !landsAt(vehicle, surface.map, surface.ways, leg.cells[1]!)) throw new DomainError(`${vehicle.name} fliegt nur von Landepunkt zu Landepunkt.`);
-    } else if (legHours(surface, leg) === Infinity) throw new DomainError(`${vehicle.name} kommt auf diesem Abschnitt nicht durch.`);
+    } else if (legHours(surface, leg) === Infinity || leg.cells.slice(1, -1).some((c, j) => beached(vehicle, surface.map, surface.ways, c, leg.cells[j + 2]!))) {
+      throw new DomainError(`${vehicle.name} kommt auf diesem Abschnitt nicht durch.`);
+    }
   });
   if (!Number.isFinite(trip.hours) || trip.hours < 0 || trip.hours >= totalHours(surface, trip) - EPS) throw new DomainError('Die gefahrenen Stunden passen nicht zur Fahrt.');
 }

@@ -1889,6 +1889,10 @@ Oberflächenkarte; leer heißt: fährt dort nicht). Straße, Fluss und Siedlung 
 | Submersible | | 20 (Hafen) | | | | 40 (nur `water`) | |
 | Hovercraft | 60 | 40 | 60 | (nur `swamp`, `landIce`: 30) | | 60 | 60 |
 
+✱ **Anlegen an der Küste** (2026-12-08c): Motor Boat und Submersible legen auch an einem Küstenfeld
+ohne Siedlung an und ab, so schnell wie im Hafen (20); über Land tragen sie nicht (Einzelheiten in
+`modell/logistik.md`, *Anlegen an der Küste*).
+
 **Linienflug** ✱ (Owner, 15. November 2026; Linienverkehr, kein Fahrzeug aus den Charts): 600 km/h
 wie das Fixed Wing Aircraft, zwischen Städten mit Raumhafen A–C oder Landeplatz F, ab TL 6 und
 Atmosphäre 4, Cr100 je Person und Flugstunde, ohne Fahrplan.
