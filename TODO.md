@@ -5,6 +5,12 @@ immer gilt: Was das Modell berührt, geht zuerst ins Domänenmodell und wird fre
 Code ([AGENTS.md](AGENTS.md)). Die Regeln stehen in den Regeldokus unter [`docs/`](docs/) (`regeln-kampf.md`, `regeln-laufbahnen.md`,
 `regeln-schiffe.md`, `regeln-handel.md`, `regeln-sternsystem.md`).
 
+## Tests
+
+- [ ] **GUI-Test „Beiboot im Systemflug aussetzen“ scheitert** (`e2e/space.spec.ts:155`, Projekt mobil):
+  wartet nach „Launch (1)“ und dem Tipp neben das Schiff vergeblich auf „Bewegen“. Seit 9. Dezember 2026
+  auch einzeln und auf dem Stand 0.22.1; am 8. Dezember bestand er noch im zweiten Anlauf.
+
 ## Zoomstufen: Sektor, System, Globus
 
 Gebaut am 7. Dezember 2026 (Stufen A bis C, [`docs/konzept-zoomstufen.md`](docs/konzept-zoomstufen.md)); am
