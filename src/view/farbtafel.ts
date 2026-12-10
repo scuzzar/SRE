@@ -13,7 +13,7 @@
 /** Die Farben, die der Canvas malt, in den Familien des GUI-Handbuchs. */
 export const FARBTAFEL = {
   // Grund und Schrift: dasselbe Dunkel und Hell wie in den Blättern.
-  void: '#04060b', // der Raum zwischen den Körpern (--void)
+  void: '#000000', // der Raum zwischen den Körpern (--void)
   ink: '#111111', // Ziffern in einem hellen Abzeichen (--ink)
   onFill: '#ffffff', // helles Zeichen auf dunklem Grund (--on-fill)
   papier: '#ffffff', // der Grund eines Deckplans als JPEG (--papier)
