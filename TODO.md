@@ -138,11 +138,9 @@ im Modell.
 
 ## Psionik
 
-- [ ] **Regeln übertragen**: Psionik ist noch in keinem Regeldoku; SE 24 steht in
-  `docs/regeln-kampf.md` nur unter „nicht übernommen“; den Text dazu vermutlich im Regelheft (SR) suchen.
-  Erst das PDF lesen und ein eigenes Regeldoku `docs/regeln-psionik.md` anlegen (etwa
-  Psi-Stärke, Test und Training, Talente, Kosten und Erholung, Drogen – was die Quellen
-  hergeben), in AGENTS.md bei den Regeldokus nachtragen, dann ins Domänenmodell.
+- [ ] **Konzept abstimmen**: Entwurf in `docs/konzept-psionik.md` (Stufen 1–3, Oberfläche, acht
+  Fragen unter *Zu entscheiden*); die Regeln stehen in `docs/regeln-psionik.md`. Nach den Antworten
+  ein Klick-Modell `docs/mock/psionik.html`, dann Stufe 1 als Änderung ins Domänenmodell.
 - [ ] **Psionik bei Tieren und Begegnungen**: die Tier-Psionik (offen unter *Tierbegegnungen, Rest*)
   und die *Psionic Assaulters* aus den Ereignissen (`regeln-kampf.md`), sobald es Psi-Werte gibt.
 
