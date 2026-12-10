@@ -69,7 +69,8 @@ Danach, ebenfalls am 10. Dezember 2026, zum ersten Entwurf des Modells:
     an der SC-Karte und an seinem Ort. Den Wurf auf die Strafen bei Entdeckung gibt es nicht
     („Entdeckt lassen wir einfach weg“).
 19. **Den Suchenden wählt die App**: den SC mit dem besten DM, der auf dieser Welt noch nicht
-    gescheitert ist; kein Dialog.
+    gescheitert ist; kein Dialog. Der Knopf heißt **„PI suchen“** (PI = Psionic Institute) und
+    nennt darunter, wer sucht, mit Zielwert und DM, ohne Prozent.
 
 ## Grundsätze
 
@@ -109,12 +110,13 @@ Danach, ebenfalls am 10. Dezember 2026, zum ersten Entwurf des Modells:
 ## Stufe 1: Institut, Prüfung, Training, Erfahrung, Einsatz
 
 **Institut suchen** (SR 57; Entscheidung 16). Eine **Aktion an der Welt**: auf der Weltkarte des
-Aufenthaltsorts der Knopf **Zweigstelle suchen** in ihrer Aktionsleiste.
+Aufenthaltsorts der Knopf **PI suchen** in ihrer Aktionsleiste.
 
 - **Wer sucht, wählt die App** (Entscheidung 19): den lebenden SC mit dem besten DM (Streetwise +
-  Admin), der hier noch nicht gescheitert ist. Der Knopf heißt **„Zweigstelle suchen“**, darunter
-  klein Zielwert und DM des Suchenden (**„9+ · DM +2“**), ohne Prozent (Owner, 10. Dezember 2026);
-  ein Tipp würfelt, ohne Dialog, und die Würfelbühne nennt, wer sucht. Scheitert er, ist beim
+  Admin), der hier noch nicht gescheitert ist. Der Knopf heißt **„PI suchen“** (PI = Psionic
+  Institute; kurz, damit der Name Platz hat), darunter klein der Vorname des Suchenden und in einer
+  zweiten Zeile Zielwert und DM (**„Mira“ / „9+ · DM +2“**), ohne Prozent (Owner, 10. Dezember
+  2026); ein Tipp würfelt, ohne Dialog, und die Würfelbühne nennt, wer sucht. Scheitert er, ist beim
   nächsten Mal der Nächstbeste dran.
 - ⚑ Den Knopf gibt es nur an der Welt, auf der die Gruppe ist, mit Bevölkerung 9+, und solange die
   Gruppe dort weder gefunden hat noch weiß, dass es keine gibt. Haben alle SC dort schon gesucht, ist
