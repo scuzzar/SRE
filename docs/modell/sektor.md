@@ -320,9 +320,8 @@ zeigt jede Welt an ihrem heutigen Ort. Dafür braucht jede Welt eine Lage auf ih
   Uhrzeigersinn; ein Mond steht am Ort seiner Welt plus seinem Ort um sie. Ringe haben keinen Ort.
   ⚑ Kreisbahnen, keine Exzentrizität; die Bahnen liegen alle in einer Ebene.
 - **Masse des Hauptsterns** (`Star./mass`, in Sonnenmassen) aus den Sterndaten nach Book 6
-  (`StarData`, Referenzdaten je Typ, Zehntel und Größe, B6 42–46). ⚠ Die Tabelle ist noch nicht
-  aus dem PDF übertragen (siehe [`regeln-sternsystem.md`](../regeln-sternsystem.md#bahnen-der-welten-um-den-stern));
-  bis dahin kann dieser Teil nicht gebaut werden. Begleiter bekommen ihre Masse mit, wirken aber
+  (`StarData`, Referenzdaten je Typ, Zehntel und Größe, B6 45; Zehntel dazwischen interpoliert,
+  siehe [`regeln-sternsystem.md`](../regeln-sternsystem.md#bahnen-der-welten-um-den-stern)). Begleiter bekommen ihre Masse mit, wirken aber
   nicht auf die Bahnen (⚑ nur um den Hauptstern, wie die Bahnen selbst).
 - **Begleitsterne auf der Systemkarte** (Owner): nahe Begleiter dicht neben dem Hauptstern, solche
   mit Bahnnummer als Stern auf ihrer Bahn, ferne (`farAu`) als Pfeil am Rand mit dem Abstand in AU.
