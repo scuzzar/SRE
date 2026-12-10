@@ -158,7 +158,7 @@ function AttackTable({ combat }: { combat: CombatView }) {
                       className={['cell-button', cell.odds.chance <= 0 ? 'impossible' : '', cell.odds.chance >= 100 ? 'sure' : ''].filter(Boolean).join(' ')}
                       aria-pressed={cell.chosen}
                       disabled={!cell.open}
-                      aria-label={`${armorText[row.armor]}, ${rangeText[cell.range]}: braucht ${cell.odds.need}+, ${Math.round(cell.odds.chance)} %`}
+                      aria-label={`${armorText[row.armor]}, ${rangeText[cell.range]}: braucht ${cell.odds.need}+`}
                       onClick={() => {
                         haptic('pick');
                         game.chooseTarget(row.armor, cell.range);

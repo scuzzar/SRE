@@ -71,6 +71,9 @@ Danach, ebenfalls am 10. Dezember 2026, zum ersten Entwurf des Modells:
 19. **Den Suchenden wählt die App**: den SC mit dem besten DM, der auf dieser Welt noch nicht
     gescheitert ist; kein Dialog. Der Knopf heißt **„PI suchen“** (PI = Psionic Institute) und
     nennt darunter, wer sucht, mit Zielwert und DM, ohne Prozent.
+20. **Zielwert und DM, nie Prozent**: Überall, wo die App einen Wurf anbietet, stehen Zielwert und
+    DM, nie eine Chance in Prozent (Owner, 10. Dezember 2026). Das gilt für die ganze App und steht
+    im GUI-Handbuch unter *Texte*.
 
 ## Grundsätze
 
@@ -168,8 +171,8 @@ Wahl des Charakters ist der aus Ansicht 3.
 - Mit der Buchung vergehen die 4 Monate; dann die Würfe **Schritt für Schritt** (Entscheidung 11):
   Der Spieler wählt ein Talent, die Würfelbühne würfelt es, dann wählt er das nächste unter denen,
   die noch fehlen. Der erste Wurf hat DM −1, der sechste −6, jeder gegen seinen Wert (Telepathy 5+ …
-  Special 9+). Neben jedem Talent steht die Chance beim nächsten DM; wer Teleportation will, nimmt
-  sie zuerst.
+  Special 9+). Neben jedem Talent stehen sein Zielwert und der DM des nächsten Wurfs, keine Prozent
+  (Entscheidung 20); wer Teleportation will, nimmt sie zuerst.
 - Jeder Wurf wird gleich gespeichert. Schließt man den Dialog vorher, bleibt das Training **offen**
   und geht an der SC-Karte mit *Training offen ›* weiter.
 - Danach hat jedes gewonnene Talent **Stufe 1**, Teleportation **Stufe 5**. Mit Special öffnet sich
@@ -322,7 +325,7 @@ Im Kampf zeigt die Karte kein UPP; dort steht die Zahl in der Zeile *Psionik* ü
   würfelt die App von selbst am Monatsende; ein Datum zeigt sie nicht.
 - **Training**: ein Dialog. Zuerst die sechs Talente mit Zielwert und Kosten, unten
   **„Trainieren · Cr 100.000“** bzw. **„Stipendium · Cr 41.800“**. Danach oben die schon
-  gewürfelten Talente mit Ergebnis, darunter die fehlenden mit Zielwert und Chance beim nächsten DM;
+  gewürfelten Talente mit Ergebnis, darunter die fehlenden mit Zielwert und dem DM des nächsten Wurfs;
   ein Talent antippen wählt es, unten **„Würfeln · Telepathy 5+ DM −3“**. Nach dem sechsten Wurf
   die Zusammenfassung und **Fertig**.
 - **Charakter-Editor**: ein Abschnitt Psionik mit PSR, Tag der Prüfung, trainiert, Talenten mit Stufe

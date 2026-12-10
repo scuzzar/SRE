@@ -29,9 +29,9 @@ test('Probe auf der Detailseite: Fertigkeit, dann Attribute, die Schwierigkeit w
   await kira.getByRole('button', { name: /^DEX A/ }).click();
   await expect(kira.getByRole('button', { name: /^DEX A: gewählt/ })).toHaveAttribute('aria-pressed', 'true');
 
-  // Über den Knöpfen: die Probe mit nötigem Wurf und Chance je Schwierigkeit.
+  // Über den Knöpfen: die Probe mit nötigem Wurf je Schwierigkeit, ohne Prozent.
   await expect(dock(page)).toContainText('Kira Vant · Pilot-2');
-  await expect(dock(page)).toContainText('2W6 +3 (DEX +1) · Leicht 3+ 97 % · Mittel 5+ 83 % · Schwer 7+ 58 %');
+  await expect(dock(page)).toContainText('2W6 +3 (DEX +1) · Leicht 3+ · Mittel 5+ · Schwer 7+');
   await dock(page).getByRole('button', { name: 'Probe Schwer 10+' }).click();
   await expect(taskPage(page)).toBeHidden();
   const result = page.getByRole('alertdialog');
@@ -58,7 +58,7 @@ test('Eine Fertigkeit eines anderen Charakters holt ihn nach oben; ohne Fertigke
   // Die Wahl wechselt zu Jonas: Kiras Attribute sind wieder eine Zeile.
   await expect(taskCard(page, 'Kira Vant').getByRole('button', { name: /^DEX A/ })).toHaveCount(0);
   await expect(dock(page)).toContainText('Jonas Reyl · Ohne Fertigkeit');
-  await expect(dock(page)).toContainText('2W6 −3 · Leicht 9+ 28 % · Mittel 11+ 8 % · Schwer unmöglich');
+  await expect(dock(page)).toContainText('2W6 −3 · Leicht 9+ · Mittel 11+ · Schwer unmöglich');
   await dock(page).getByRole('button', { name: 'Probe Schwer 10+' }).click();
   await expect(page.getByRole('alertdialog').getByRole('heading')).toHaveText('FEHLSCHLAG');
   await page.getByRole('alertdialog').getByRole('button', { name: 'Weiter' }).click();

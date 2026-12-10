@@ -33,7 +33,7 @@ test('Orakel auf der Karte: Frage auf die Karte, je Stufe eine Antwort, die gew�
   const oracleField = card.getByRole('group', { name: /^Orakel, W100 \d+$/ });
   const choices = oracleField.getByRole('button');
   await expect(choices).toHaveCount(3);
-  for (const [i, name] of ['Hoch, 75 %', 'Mittel, 50 %', 'Gering, 25 %'].entries()) {
+  for (const [i, name] of ['Hoch, Ja bis 75', 'Mittel, Ja bis 50', 'Gering, Ja bis 25'].entries()) {
     await expect(choices.nth(i)).toHaveAccessibleName(new RegExp(`^${name}: (JA|NEIN)[!?]?$`));
   }
   await expect(card.getByRole('button', { name: /in den Log übernehmen/ })).toBeDisabled();
@@ -201,7 +201,7 @@ test('Notiz und Deutung im eigenen Blatt; Deuten am Ergebnis, ältere klappt man
   const card = page.getByRole('dialog', { name: 'Inspirationskarte' });
   await revealed(card);
   await card.getByPlaceholder(/Frage an die Karte/).fill('Ist Halvek ehrlich?');
-  await card.getByRole('button', { name: /^Mittel, 50 %/ }).click();
+  await card.getByRole('button', { name: /^Mittel, Ja bis 50/ }).click();
   await card.getByRole('button', { name: /in den Log übernehmen/ }).click();
   await rollDice(page);
   await expect(page.locator('.dice-roll')).toBeHidden();

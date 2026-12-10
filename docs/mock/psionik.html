@@ -271,8 +271,8 @@ Zeile. Neu ist der vierte Platz <b>Psi-Schild</b> unter der Rüstung (Stufe 2).<
 <figcaption><b>2 · Training (klickbar, Schritt für Schritt).</b> Geöffnet am Feld der Zweigstelle mit
 <i>Training</i>, nach der Wahl des Charakters (Ansicht 9). Erst <i>Stipendium</i>: Die Kasse wird
 gebucht, vier Monate vergehen. Dann ein Talent antippen und <i>Würfeln</i>; nach jedem Wurf wählt man das
-nächste unter denen, die noch fehlen (Owner, 10. Dezember 2026). Daneben Zielwert und Chance beim nächsten
-DM. Jeder Wurf ist gleich gespeichert; <i>Später</i> lässt das Training offen; an der SC-Karte geht es
+nächste unter denen, die noch fehlen (Owner, 10. Dezember 2026). Daneben Zielwert und der DM des nächsten
+Wurfs, keine Prozent. Jeder Wurf ist gleich gespeichert; <i>Später</i> lässt das Training offen; an der SC-Karte geht es
 mit <i>Training offen ›</i> weiter, von überall. Jedes gewonnene Talent beginnt auf Stufe 1, Teleportation auf 5. Der
 Mock würfelt zufällig und ohne Würfelbühne.</figcaption>
 </figure>
@@ -347,7 +347,7 @@ zu teuer ist, ist grau mit Grund. <i>Booster</i> nimmt eine Dosis ein (+3 bei vo
   <div class="nav"><span>Log</span><span class="on">Begegnung</span><span>Charaktere</span><span>Schiff</span><span>Missionen</span></div>
 </div>
 <figcaption><b>4 · Kampf (Stufe 2).</b> Mira hat Telepathy 10: neben den Waffen der Knopf <b>Assault</b>
-mit Kosten (10 + Short 1) und Chance. Ezra ist ungeschirmt, also sicher; gegen Ulrich (Psi-Schild) stünde
+mit Kosten (10 + Short 1) und Zielwert. Ezra ist ungeschirmt, also sicher; gegen Ulrich (Psi-Schild) stünde
 dort „7+ · DM +11“. Gelingt er: bewusstlos und 2W6+6 Wunden. <b>Awareness +</b> erhöht STR oder END für
 diese Begegnung, ohne Zug. Höchstens fünf Knöpfe: Hände weichen, wenn Assault da ist.</figcaption>
 </figure>
@@ -518,7 +518,6 @@ Gruppe dort steht; dann fragt ein Kurzdialog wen und öffnet Prüfung bzw. Train
 const talents = [
   ['Telepathy', 5, 1], ['Clairvoyance', 6, 1], ['Telekinesis', 6, 1], ['Awareness', 7, 1], ['Teleportation', 9, 5], ['Special', 9, 1],
 ];
-const chance = need => { let n = 0; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (a + b >= need) n++; return Math.round(n / 36 * 100); };
 let paid = false;
 let rolls = [];
 let pick = null;
@@ -540,7 +539,7 @@ function drawTraining() {
   rest.forEach(([name, target]) => {
     const row = document.createElement('div');
     row.className = 'orow' + (paid && pick === name ? ' pick' : '') + (paid ? '' : ' wait');
-    row.innerHTML = `<span class="no">${paid && pick === name ? '●' : '·'}</span><span>${name}</span><span class="dm">${paid ? sign(dm) : ''}</span><span class="tg">${target}+</span><span class="ch">${paid ? chance(target - dm) + ' %' : ''}</span>`;
+    row.innerHTML = `<span class="no">${paid && pick === name ? '●' : '·'}</span><span>${name}</span><span class="dm">${paid ? sign(dm) : ''}</span><span class="tg">${target}+</span><span class="ch"></span>`;
     row.onclick = () => { if (paid) { pick = name; drawTraining(); } };
     box.appendChild(row);
   });

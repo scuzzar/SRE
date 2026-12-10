@@ -157,9 +157,9 @@ function capitalized(text: string): string {
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }
 
-/** Der nötige Wurf einer Stufe mit Chance: „8+ 42 %“; bis 2 sicher, über 12 unmöglich. */
+/** Der nötige Wurf einer Stufe: „8+“; bis 2 sicher, über 12 unmöglich. Nie eine Chance in Prozent (GUI-Handbuch, Texte). */
 function stepNeed(need: number, chance: number): string {
   if (chance >= 100) return 'sicher';
   if (chance <= 0) return 'unmöglich';
-  return `${need}+ ${Math.round(chance)} %`;
+  return `${need}+`;
 }

@@ -58,7 +58,7 @@ test('Charaktererschaffung: Attribute einzeln, Laufbahn, Terms, Abmusterung, Nam
   const asked = page.getByRole('dialog', { name: 'Inspirationskarte' });
   await asked.locator('.sheet-foot .count').click();
   await asked.getByPlaceholder(/Frage an die Karte/).fill('Ist die Musterung gerecht?');
-  await asked.getByRole('button', { name: /^Mittel, 50 %/ }).click();
+  await asked.getByRole('button', { name: /^Mittel, Ja bis 50/ }).click();
   await asked.getByRole('button', { name: /in den Log übernehmen/ }).click();
   await expect(dialog.locator('.generation-oracle-answer')).toContainText(/(JA|NEIN)[!?]?/);
   await expect(dialog.locator('.generation-oracle-answer')).toContainText('Ist die Musterung gerecht?');
