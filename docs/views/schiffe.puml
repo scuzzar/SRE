@@ -79,6 +79,7 @@ hide <<browser>> stereotype
   class Campaign $kampagne
   class Booking $shop
   class Character $charakter
+  class Possession $shop
 
 ' Schiffe
   class Ship $schiffe {
@@ -316,6 +317,7 @@ SystemJourney "*" --> "0..1" Ship : ship
 
 ' Subsektor und Welten
 Vehicle "*" --> "0..1" ShipDesign : craft
+Possession "*" -$newArrow("2026-12-10")-> "0..1" Ship : leftIn
 
 ' Charakter
 

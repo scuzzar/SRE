@@ -206,7 +206,8 @@ Vehicle "*" --> "*" Landform : landsOn
 Vehicle "*" --> "*" Port : landsAt
 Leg "*" --> "1..*" SurfaceCell : cells {ordered}
 Trip "*" --> "0..1" SurfaceCell : /at
-Possession "1" *-- "0..1" Place : parked
+Possession "1" *-$goneArrow("2026-12-10")- "0..1" Place : parked
+Possession "1" *-$newArrow("2026-12-10")- "0..1" Place : leftAt
 
 ' Charakter
 

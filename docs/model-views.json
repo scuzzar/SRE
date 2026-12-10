@@ -957,6 +957,18 @@
       "show": [
         "World"
       ]
+    },
+    {
+      "id": "2026-12-10",
+      "file": "2026-12-10-zuruecklassen",
+      "title": "Zurücklassen: jeder Besitz aus dem Gruppengepäck lässt sich auf einem Feld bzw. in einer Stadt (Possession.leftAt, ersetzt parked) oder in einem eigenen Schiff (Possession.leftIn) zurücklassen; das Abstellen eines Fahrzeugs ist ein Fall davon",
+      "approved": false,
+      "show": [
+        "Campaign",
+        "Ship",
+        "Place",
+        "Item"
+      ]
     }
   ]
 }

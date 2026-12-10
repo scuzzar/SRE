@@ -37,6 +37,51 @@ Anzahl.
 - **Ältere Spielstände**: Alles, was ein SC besitzt und nicht ausgerüstet hat, kommt ins Gepäck;
   gleiche Gegenstände zählen zusammen.
 
+## Zurücklassen
+
+*Wartet auf Freigabe, Kennzeichen 2026-12-10.* Der Owner (10. Dezember 2026): „Man sollte
+Gegenstände in Feldern und in seinem Schiff ablegen können. Auch sollte das Zurücklassen eines
+Fahrzeuges darüber geregelt werden.“ Das Wort *ablegen* ist schon vergeben (eine Waffe oder Rüstung
+vom SC ins Gepäck, siehe *Gruppengepäck und Traglast*), darum heißt es hier **zurücklassen**.
+- **Was.** Jeder Besitz aus dem Gruppengepäck, ganz oder ein Teil der Anzahl: Magazine, Beute,
+  Jagdbeute, Werkzeug, abgelegte Waffen, Fahrzeuge … Was ein SC ausgerüstet hat, legt er erst ab.
+  NSC lassen nichts zurück (ihr Besitz bleibt bei ihnen).
+- **Wo.** Entweder **an einem Ort der Oberfläche** (`Possession.leftAt`, ein Ort mit Welt und Feld
+  bzw. Stadt): dort, wo die Gruppe gerade ist; sie braucht einen Aufenthaltsort mit Feld oder Stadt.
+  Oder **in einem eigenen Schiff** (`Possession.leftIn`, auch einem Small Craft, nicht ausgeblendet),
+  wenn die Gruppe beim Schiff ist (⚑ es liegt an ihrem Aufenthaltsort, oder sie sitzt darin, auch
+  im Systemflug). Nie beides; fehlen beide, ist der Besitz bei der Gruppe.
+- **Teilen.** Wie beim Abstellen: Bleibt nur ein Teil zurück, wird der Besitz geteilt, je Ort bzw.
+  Schiff ein Eintrag mit Anzahl. Gleiches am selben Ort zählt zusammen. Eine Schusswaffe nimmt ihre
+  Schuss (`rounds`) mit.
+- **Gehört weiter der Gruppe.** Zurückgelassenes bleibt im Gruppengepäck (`Campaign.stash`), zählt
+  aber nicht zur Last (`/load`), und ein zurückgelassenes Fahrzeug nicht zur Traglast (siehe
+  *Zuladung der Fahrzeuge*). Man kann es nicht ausrüsten, nicht verkaufen und nicht benutzen
+  (kein Magazin zum Nachladen, kein Medical Kit), bis man es abholt.
+- **Abholen.** Ist die Gruppe am Ort bzw. beim Schiff, holt sie Zurückgelassenes ganz oder teilweise
+  zurück; `leftAt` bzw. `leftIn` fällt weg und es zählt mit dem übrigen Gepäck zusammen.
+- **Im Schiff reist es mit.** Was im Schiff liegt, ist, wo das Schiff ist: bei Sprung, Reise im
+  System und Systemflug fliegt es mit, und es liegt im Beiboot, solange dieses an Bord ist. ⚑ Es
+  braucht keinen Platz im Laderaum (`Ship./cargo` bleibt die Fracht des Handels); Fahrzeuge haben in
+  der App keine Tonnage.
+- **Fahrzeuge** sind ein Fall davon (das frühere `Possession.parked` heißt jetzt `leftAt`):
+  - Die Fahrt stellt ein eigenes Fahrzeug weiter von selbst ab, wenn die Gruppe wechselt (siehe
+    [Eigene Fahrzeuge bleiben stehen](logistik.md#fahrt)); jetzt lässt es sich auch von Hand
+    zurücklassen und abholen.
+  - Ein Fahrzeug **im Schiff** kann man nur fahren, wenn man es abholt; das geht, wo das Schiff
+    gelandet ist oder angedockt hat (⚑ am Highport nur ein Fahrzeug, das den Orbit erreicht). Die
+    Suche der Fahrt rechnet es wie ein abgestelltes Fahrzeug am Ort des Schiffs.
+  - ⚑ **Reise zu einer anderen Welt mit eigenem Schiff:** Eigene Fahrzeuge, die nicht zurückgelassen
+    sind, kommen von selbst ins Schiff (`leftIn`) und fliegen mit, statt am Aufenthaltsort stehen zu
+    bleiben. Ohne eigenes Schiff (Passage, Linienflug ins All) bleiben sie wie bisher am
+    Aufenthaltsort stehen (`leftAt`).
+- ⚑ **Schiff verkauft:** Was darin liegt, kommt zurück ins Gepäck der Gruppe (sie ist beim Verkauf am
+  Schiff). **Schiff zerstört:** Was darin liegt, ist verloren (der Besitz fällt weg).
+- **Anzeige.** Das Gepäck zeigt Zurückgelassenes getrennt mit seinem Ort bzw. Schiff; der Globus
+  markiert Felder, auf denen etwas liegt (bisher nur abgestellte Fahrzeuge), und der Bereich Schiff
+  zeigt, was im Schiff liegt. Wie genau, kommt vor dem Bau ins GUI-Handbuch.
+- **Ältere Spielstände:** `parked` wird `leftAt`.
+
 ## Zuladung der Fahrzeuge
 
 *freigegeben am 8. Dezember 2026, 2026-12-08, mit den Hausregeln ⚑.* Der Owner: Fahrzeuge sollen
@@ -48,7 +93,7 @@ Traglast hinzufügen.
   250 kg, Wheeled und Tracked ATV je 1000 kg. Zu Fuß, Grav Belt, Linienflug und Shuttle haben keine
   (fehlt: 0).
 - **Traglast**: Jedes eigene Fahrzeug im Gruppengepäck, das **nicht abgestellt** ist
-  (`Possession.parked` fehlt), erhöht die Traglast um seine Zuladung, je Stück (Anzahl des Besitzes).
+  (`Possession.leftAt` und `leftIn` fehlen, 2026-12-10; vorher `parked`), erhöht die Traglast um seine Zuladung, je Stück (Anzahl des Besitzes).
   Abgestellte Fahrzeuge tragen nichts, bis die Gruppe sie wieder abholt. **Gemietete Fahrzeuge und
   Linienverkehr zählen nicht** (Owner, 8. Dezember 2026).
 - ⚑ Die Zuladung gilt unabhängig von der Schwerkraft; nur die STR der SC wird nach der Größe der Welt

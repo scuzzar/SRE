@@ -345,7 +345,8 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Linienverkehr, Linienflug | `Vehicle.fare` | Ein Fahrzeug, das man nicht kauft oder mietet, sondern mit Fahrpreis benutzt; zurzeit nur der Linienflug |
 | Fahrpreis | `Vehicle.fare`, `Leg./fare`, `TripDay.fare`, `BookingKind.fare` | Was der Linienverkehr kostet: je Person und Fahrstunde (Linienflug Cr100), für alle lebenden SC; gebucht am Reisetag, an dem der Abschnitt beginnt |
 | TL eines Fahrzeugs | `Vehicle.tl` | Ab welchem TL der Welt es ein Fahrzeug ohne Gegenstand gibt, z. B. den Linienflug ab TL 6 |
-| Abgestelltes Fahrzeug | `Possession.parked` | Ein eigenes Fahrzeug, das nicht mitgefahren ist und an einem Ort steht, bis die Gruppe es dort wieder abholt |
+| Abgestelltes Fahrzeug | `Possession.leftAt` | Ein eigenes Fahrzeug, das nicht mitgefahren ist und an einem Ort steht, bis die Gruppe es dort wieder abholt; ein Fall von *Zurückgelassen* (bis 2026-12-10 `parked`) |
+| Zurückgelassen | `Possession.leftAt`, `Possession.leftIn` | (2026-12-10) Besitz der Gruppe, der nicht bei ihr ist: an einem Ort der Oberfläche (Feld oder Stadt) oder in einem eigenen Schiff; zählt nicht zur Last, bis die Gruppe ihn dort abholt. Nicht zu verwechseln mit *ablegen* (vom SC ins Gepäck) |
 | Feldname | `SurfaceCell.name` | (2026-11-29c) Ein von Hand vergebener Name eines Oberflächenfelds ohne Stadt, z. B. „Halveks Pass“; steht dezent auf dem Globus und überall, wo die App das Feld nennt |
 | Notiz zum Feld | `SurfaceCell.note` | (2026-12-09) Freier Text an einem Oberflächenfeld, auch mit Stadt, z. B. „Ruinen eines Wachturms, Händler meiden den Pass“; lässt sich jederzeit ändern, auch wenn die Gruppe nicht dort ist |
 | Kleinstadt | `SurfaceCell.towns` | Ob auf einem Oberflächenfeld ohne Stadt eine Kleinstadt liegt (1) oder nicht (0); höchstens eine je Feld, ohne Namen |

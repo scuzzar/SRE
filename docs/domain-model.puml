@@ -1831,7 +1831,9 @@ Leg --> LegEnd
 Trip "*" --> "0..1" SurfaceCell : /at
 LogEntry <|-- TripDay
 Booking "*" --> "0..1" TripDay : rentFor
-Possession "1" *-- "0..1" Place : parked
+Possession "1" *-$goneArrow("2026-12-10")- "0..1" Place : parked
+Possession "1" *-$newArrow("2026-12-10")- "0..1" Place : leftAt
+Possession "*" -$newArrow("2026-12-10")-> "0..1" Ship : leftIn
 SurfaceRow --> SurfaceTable
 SurfaceRow -[hidden]- DiceExpr
 WorldRoll --> WorldRollKind
