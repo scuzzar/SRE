@@ -451,13 +451,29 @@ export function temperatureOfWorld(hex: Hex, world: World): TemperatureId {
   return mainOf(hex)?.temperature ?? 'temperate';
 }
 
-/** Die Masse eines Sterns in Sonnenmassen aus den Sterndaten (`StarData`, 2026-12-07); O wie B, fehlt die Größe, die der Hauptreihe. */
+/**
+ * Die Masse eines Sterns in Sonnenmassen aus den Sterndaten (`StarData`, B6 45): Book 6 nennt die
+ * Zehntel 0 und 5 (bei M auch 9), dazwischen wird gerade interpoliert (B6 41), über die Typgrenze
+ * hinweg (G7 zwischen G5 und K0). O zählt wie B. Fehlt der Größe einer der beiden Tabellenwerte (etwa
+ * K3 IV zwischen K0 IV und dem fehlenden K5 IV), gilt der andere; fehlen beide, die Hauptreihe V.
+ * Weiße Zwerge je Typ.
+ */
 export function starMass(star: Pick<Star, 'type' | 'decimal' | 'size'>): number {
   const all = tables().masses;
-  if (star.size === 'D') return all.find((m) => m.size === 'D' && m.type === star.type)!.mass;
-  const decimal = (star.decimal ?? 0) >= 5 ? 5 : 0;
-  const find = (size: Star['size']) => all.find((m) => m.type === star.type && m.decimal === decimal && m.size === size);
-  return (find(star.size) ?? find('V')!).mass;
+  const type = star.type === 'O' ? 'B' : star.type;
+  if (star.size === 'D') return all.find((m) => m.size === 'D' && m.type === type)!.mass;
+  const at = (row: { type: Star['type']; decimal?: number | undefined }) => 10 * 'BAFGKM'.indexOf(row.type === 'O' ? 'B' : row.type) + (row.decimal ?? 0);
+  const here = at({ type, decimal: star.decimal });
+  const columns = [...new Set(all.filter((m) => m.size !== 'D').map(at))].sort((a, b) => a - b);
+  const low = columns.filter((c) => c <= here).at(-1) ?? columns[0]!;
+  const high = columns.find((c) => c >= here) ?? columns.at(-1)!;
+  const massFor = (size: Star['size']): number | undefined => {
+    const below = all.find((m) => m.size === size && at(m) === low)?.mass;
+    const above = all.find((m) => m.size === size && at(m) === high)?.mass;
+    if (below === undefined || above === undefined || high === low) return below ?? above;
+    return below + ((above - below) * (here - low)) / (high - low);
+  };
+  return massFor(star.size) ?? massFor('V')!;
 }
 
 /** Der Radius einer Welt in km: Größe × 800, kleine Welt halber Durchmesser, Gasriese sein Radius; Gürtel und Ring keinen. */

@@ -35,10 +35,17 @@ describe('Systemkarte: Lage der Welten im System (2026-12-07)', () => {
     expect(withOrbitAngles(once, seededRandom(1))).toBe(once);
   });
 
-  it('nimmt die Masse des Hauptsterns aus den Sterndaten', () => {
-    expect(starMass({ type: 'G', decimal: 0, size: 'V' })).toBeCloseTo(1.05);
-    expect(starMass({ type: 'M', decimal: 5, size: 'V' })).toBeLessThan(starMass({ type: 'G', decimal: 5, size: 'V' }));
-    expect(starMass({ type: 'K', size: 'D' })).toBe(0.6);
+  it('nimmt die Masse des Hauptsterns aus den Sterndaten nach Book 6 und interpoliert die Zehntel', () => {
+    expect(starMass({ type: 'G', decimal: 0, size: 'V' })).toBeCloseTo(1.04);
+    expect(starMass({ type: 'G', decimal: 2, size: 'V' })).toBeCloseTo(1.0);
+    expect(starMass({ type: 'G', decimal: 7, size: 'V' })).toBeCloseTo(0.94 + ((0.825 - 0.94) * 2) / 5);
+    expect(starMass({ type: 'M', decimal: 9, size: 'V' })).toBeCloseTo(0.215);
+    expect(starMass({ type: 'M', decimal: 7, size: 'V' })).toBeCloseTo(0.331 + ((0.215 - 0.331) * 2) / 4);
+    expect(starMass({ type: 'B', decimal: 3, size: 'Ia' })).toBeCloseTo(42);
+    expect(starMass({ type: 'O', decimal: 5, size: 'V' })).toBe(starMass({ type: 'B', decimal: 5, size: 'V' }));
+    expect(starMass({ type: 'K', decimal: 3, size: 'IV' })).toBeCloseTo(2.3);
+    expect(starMass({ type: 'A', decimal: 0, size: 'VI' })).toBeCloseTo(3.2);
+    expect(starMass({ type: 'K', size: 'D' })).toBeCloseTo(0.83);
   });
 
   it('läuft nach Kepler: Bahn 3 um einen Stern von etwa einer Sonnenmasse braucht etwa ein Jahr', () => {
