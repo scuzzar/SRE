@@ -1,4 +1,4 @@
-import { anyCharacterOf, livingCharacters, possessionKey, replaceCharacter, withArms, type Campaign, type Character, type CharacterId, type Possession } from './campaign';
+import { anyCharacterOf, livingCharacters, possessionKey, replaceCharacter, withArms, withGroup, type Campaign, type Character, type CharacterId, type Possession } from './campaign';
 import { DomainError } from './errors';
 import { itemOf, itemOfWeapon, weaponOf } from './reference';
 import { worldOf } from './sector';
@@ -136,7 +136,7 @@ export function equip(campaign: Campaign, id: CharacterId, slot: EquipSlot, sour
   let characters = campaign.characters;
   if ('key' in source) {
     const had = stash.find((p) => possessionKey(p) === source.key);
-    if (!had) throw new DomainError('Das ist nicht im Gepäck.');
+    if (!had || !withGroup(had)) throw new DomainError('Das ist nicht im Gepäck.');
     if (!fits(had.of, slot)) throw new DomainError(`${itemOf(had.of).name} passt nicht an diese Stelle.`);
     const taken = takeFromStash(stash, source.key, 1);
     stash = taken.stash;
@@ -205,9 +205,9 @@ function carriers(campaign: Campaign): readonly Character[] {
   return livingCharacters(campaign).filter(isPc);
 }
 
-/** `/load`: das Gewicht von allem im Gepäck und allem, was die lebenden SC ausgerüstet haben, in kg. */
+/** `/load`: das Gewicht von allem im Gepäck bei der Gruppe (nicht Zurückgelassenes, 2026-12-10) und allem, was die lebenden SC ausgerüstet haben, in kg. */
 export function loadOf(campaign: Campaign): number {
-  return Math.round((weightOf(campaign.stash) + carriers(campaign).reduce((sum, c) => sum + weightOf(c.possessions), 0)) * 100) / 100;
+  return Math.round((weightOf(campaign.stash.filter(withGroup)) + carriers(campaign).reduce((sum, c) => sum + weightOf(c.possessions), 0)) * 100) / 100;
 }
 
 /** Der Anteil der Normallast je Größe der Welt (SE 5): Größe 8 = 100 %, je Stufe 12,5 %. */
@@ -217,9 +217,9 @@ export function gravityFactor(campaign: Campaign): number {
   return size === undefined ? 1 : 1 + (8 - size) * 0.125;
 }
 
-/** Die Zuladung der eigenen Fahrzeuge im Gepäck, die nicht abgestellt sind, in kg (2026-12-08); gemietete zählen nicht. */
+/** Die Zuladung der eigenen Fahrzeuge im Gepäck, die nicht zurückgelassen sind, in kg (2026-12-08); gemietete zählen nicht. */
 export function vehicleCargoOf(campaign: Campaign): number {
-  return campaign.stash.reduce((sum, p) => (p.parked === undefined ? sum + (vehicleOfItem(p.of)?.cargo ?? 0) * p.count : sum), 0);
+  return campaign.stash.reduce((sum, p) => (withGroup(p) ? sum + (vehicleOfItem(p.of)?.cargo ?? 0) * p.count : sum), 0);
 }
 
 /** `/capacity`: die Summe der STR der lebenden SC (UPP, ohne Wunden) in kg, nach der Schwerkraft des Aufenthaltsorts, dazu die Zuladung der eigenen Fahrzeuge. */

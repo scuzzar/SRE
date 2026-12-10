@@ -45,6 +45,10 @@ import {
   type OrderKind,
   type PriceRoll,
   type TradeGood,
+  groupShip,
+  itemOf,
+  possessionKey,
+  stowageOf,
 } from '../model';
 
 /** Was der Controller auf Markt- und Auftragsseiten flüchtig hält: Auswahl, Menge, Makler, Häkchen. */
@@ -346,6 +350,11 @@ export interface HoldView {
   readonly fares: readonly { readonly id: string; readonly label: string; readonly detail: string }[];
   readonly mailContract: boolean;
   readonly mailBlocker: string | undefined;
+  /** Gepäck und Zurückgelassenes (2026-12-10): die Tonnen über die 0,5 t der Kabine und was im Schiff liegt. */
+  readonly stowage: number;
+  readonly stowed: readonly { readonly key: string; readonly label: string; readonly count: number }[];
+  /** Ob das Gepäck der Gruppe in diesem Schiff zählt (sie ist bei ihm). */
+  readonly groupAboard: boolean;
   /** Die Kabinen und Niedrigbetten (2026-11-27): wer drin ist und wohin er will. */
   readonly cabins: { readonly staterooms: number; readonly used: number; readonly lowBerths: number; readonly usedLow: number; readonly group: readonly string[]; readonly groupCabins: number };
 }
@@ -376,7 +385,10 @@ export function holdView(campaign: Campaign): HoldView | undefined {
   const group = livingCharacters(campaign).map((c) => c.name);
   return {
     capacity: plan.cargo - holdTonsOf(campaign, ship),
-    used: cargoOf(ship),
+    used: Math.round((cargoOf(ship) + stowageOf(campaign, ship)) * 100) / 100,
+    stowage: stowageOf(campaign, ship),
+    stowed: campaign.stash.filter((p) => p.leftIn === ship.id).map((p) => ({ key: possessionKey(p), label: itemOf(p.of).name, count: p.count })),
+    groupAboard: groupShip(campaign)?.id === ship.id,
     lots,
     fares,
     mailContract: ship.mailContract === true,

@@ -113,6 +113,7 @@ hide <<browser>> stereotype
     fare: number [0..1]
     orbit: boolean
     cargo: number [0..1]
+    tons: number [0..1]
   }
   class VehicleSpeed <<value>> $logistik {
     kmh: number

@@ -1016,3 +1016,11 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > besiedeltem Gebiet**. Auf einem besiedelten Feld ohne Siedlung mietet man Fahrzeuge, die nicht
 > fliegen (Autos, Boote); außerhalb einer Stadt (besiedeltes Feld, ⚑ Kleinstadt) kostet die Miete
 > 200 % mehr. Regeln in [`logistik.md`](logistik.md#fahrzeuge).
+
+> Am 10. Dezember 2026 vom Owner gewünscht und **freigegeben** (Kennzeichen **2026-12-10**; Owner: „Ja freigegeben.“): **Zurücklassen.**
+> Jeder Besitz aus dem Gruppengepäck lässt sich an einem Ort der Oberfläche (`Possession.leftAt`,
+> ersetzt `parked`) oder in einem eigenen Schiff (`Possession.leftIn`) zurücklassen und dort wieder
+> abholen; abgestellte Fahrzeuge sind ein Fall davon. Was über 0,5 t je Schiff im Schiff liegt oder
+> mit der Gruppe an Bord ist, belegt Laderaum (`Ship./stowage`, Fahrzeuge nach `Vehicle.tons`); zu voll
+> ist nur eine Warnung. Die offenen Punkte hat der Owner einzeln entschieden. Regeln in [`shop.md`](shop.md#zurücklassen);
+> Ausschnitt [`changes/2026-12-10-zuruecklassen.png`](../changes/2026-12-10-zuruecklassen.png).

@@ -79,6 +79,7 @@ hide <<browser>> stereotype
   class Campaign $kampagne
   class Booking $shop
   class Character $charakter
+  class Possession $shop
 
 ' Schiffe
   class Ship $schiffe {
@@ -86,6 +87,7 @@ hide <<browser>> stereotype
     fuel: number
     unrefined: number
     /cargo: number
+    /stowage: number
     price: number
     initialLoan: number [0..1]
     loanBalance: number [0..1]
@@ -316,6 +318,7 @@ SystemJourney "*" --> "0..1" Ship : ship
 
 ' Subsektor und Welten
 Vehicle "*" --> "0..1" ShipDesign : craft
+Possession "*" --> "0..1" Ship : leftIn
 
 ' Charakter
 

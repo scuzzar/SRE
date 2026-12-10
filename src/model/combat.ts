@@ -1,4 +1,4 @@
-import { activeSkills, anyCharacterOf, isPlayerCharacter, replaceCharacter, type Campaign, type Character, type CharacterId, type Possession, type SkillLevel, type Upp } from './campaign';
+import { activeSkills, anyCharacterOf, isPlayerCharacter, replaceCharacter, withGroup, type Campaign, type Character, type CharacterId, type Possession, type SkillLevel, type Upp } from './campaign';
 import { isPc } from './stash';
 import { DomainError } from './errors';
 import { damageRollsOf, isSuccess, volleyOf, type AttackResult, type DamageRoll, type LogEntry } from './log';
@@ -327,7 +327,8 @@ export function ammoOf(character: Character, stash: readonly Possession[] = []):
   if (weapon.rounds === undefined || weapon.ammo === undefined) return undefined;
   const item = itemOfWeapon(weapon.id)!;
   const rounds = character.possessions.find((p) => p.of === item.id)?.rounds ?? weapon.rounds;
-  const magazines = (isPc(character) ? stash : character.possessions).find((p) => p.of === weapon.ammo)?.count ?? 0;
+  // Zurückgelassene Magazine zählen nicht (2026-12-10).
+  const magazines = (isPc(character) ? stash.filter(withGroup) : character.possessions).find((p) => p.of === weapon.ammo)?.count ?? 0;
   return { rounds, capacity: weapon.rounds, ammo: weapon.ammo, magazines };
 }
 
@@ -360,7 +361,7 @@ export function reload(campaign: Campaign, id: string): Campaign {
   if (!ammo) throw new DomainError(`${wieldedWeapon(character).name} lädt man nicht nach.`);
   if (ammo.magazines === 0) throw new DomainError(`${isPc(character) ? 'Im Gepäck ist' : `${character.name} hat`} kein ${itemOf(ammo.ammo).name} mehr.`);
   const item = itemOfWeapon(wieldedWeapon(character).id)!.id;
-  const spend = (possessions: readonly Possession[]) => possessions.flatMap((p) => (p.of !== ammo.ammo ? [p] : p.count > 1 ? [{ ...p, count: p.count - 1 }] : []));
+  const spend = (possessions: readonly Possession[]) => possessions.flatMap((p) => (p.of !== ammo.ammo || !withGroup(p) ? [p] : p.count > 1 ? [{ ...p, count: p.count - 1 }] : []));
   const loaded = character.possessions.map((p) => (p.of === item ? { ...p, rounds: ammo.capacity } : p));
   if (isPc(character)) return { ...replaceCharacter(campaign, { ...character, possessions: loaded }), stash: spend(campaign.stash) };
   return replaceCharacter(campaign, { ...character, possessions: spend(loaded) });

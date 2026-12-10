@@ -2,8 +2,6 @@ import {
   deadNpcs,
   isClient,
   isThreadInLog,
-  landformAt,
-  surfaceGrid,
   missionPlaceBlocker,
   missionsIn,
   missionsOnWorld,
@@ -88,7 +86,6 @@ import {
   shipOf,
   shipDepartureBlocker,
   whereIs,
-  cellNameOf,
   retiredCharacters,
   type DeckPlan,
   sectionOfSlot,
@@ -255,7 +252,6 @@ import {
   systemJourneyBlocker,
   journeyCraft,
   hexIdOfWorld,
-  gridSize,
   needsLanding,
   portCities,
   freeLanding,
@@ -263,6 +259,11 @@ import {
   worldOf,
   manualEncounterBlocker,
   encounterBlocker,
+  freeCargoOf,
+  leaveBlocker,
+  leaveHereBlocker,
+  shipsAtGroup,
+  withGroup,
 } from '../model';
 import { liftoffView, type Liftoff, type LiftoffView } from './liftoff';
 import {
@@ -301,7 +302,7 @@ import { careerLines, generationView, itemLabel, worldChoices, worldName, type C
 import { buildShipView, type ShipView } from './ship-view';
 import { sectorView, selectedView, worldList, worldView, type HexView, type SelectedHexView, type WorldListItem, type WorldView } from './world-view';
 import { spaceView, type OpenSpace, type SpaceView } from './space-view';
-import { globeView, LANDFORM_NAMES, position, type GlobeView } from './globe-view';
+import { globeView, leftGroups, placeWhere, type GlobeView, type StashLeftGroup } from './globe-view';
 import { activeTripView, tripDayItem, tripPlanOf, type TripDayItem, type TripPlanView, type TripView } from './trip-view';
 import { tradeView, holdView, settlementView, type TradePage, type TradeView, type HoldView, type SettlementView } from './trade-view';
 import { tradeLogItem, type TradeLogItem } from './trade-log';
@@ -1430,12 +1431,20 @@ export interface StashView {
     /** Wohin es passt: Waffe auf Primär oder Sekundär, Rüstung auf Rüstung; sonst nirgends. */
     readonly fits: readonly EquipSlot[];
     readonly rounds: string | undefined;
+    /** Warum gerade dieses Stück nicht zurückbleiben kann (ein Fahrzeug während einer Fahrt); sonst `undefined`. */
+    readonly leaveBlocker: string | undefined;
   }[];
   readonly members: readonly { readonly id: string; readonly name: string; readonly slots: readonly EquipSlotView[] }[];
   readonly load: number;
   readonly capacity: number;
   /** Was die eigenen, nicht abgestellten Fahrzeuge zur Traglast beitragen, in kg (2026-12-08). */
   readonly vehicleCargo: number;
+  /** Zurücklassen (2026-12-10): hier, am Aufenthaltsort; `blocker`, wenn es nicht geht. */
+  readonly here: { readonly label: string | undefined; readonly blocker: string | undefined };
+  /** Die eigenen Schiffe, bei denen die Gruppe ist, mit dem Platz im Laderaum (Tonnen belegt von Fracht, Beibooten und Gepäck, und Laderaum des Entwurfs). */
+  readonly ships: readonly { readonly id: string; readonly name: string; readonly used: number; readonly space: number }[];
+  /** Was zurückgelassen ist, je Ort bzw. Schiff; zuerst, was erreichbar ist. */
+  readonly left: readonly StashLeftGroup[];
   /** 0, 1 oder 2: um so viel zählen STR, DEX und END der SC niedriger. */
   readonly burden: number;
   readonly error: string | undefined;
@@ -1916,16 +1925,6 @@ function missionPlaceView(campaign: Campaign, place: Place, label?: string): Mis
   const name = worldById(campaign.hexes, place.world)?.name ?? place.world;
   const where = placeWhere(campaign, place);
   return { place, label, text: [where, name].filter((t) => t !== undefined).join(' · '), world: place.world, cell: placeCell(campaign.hexes, place) };
-}
-
-/** Wo genau auf der Welt ein Ort ist: die Stadt bzw. Geländeart und Lage des Felds; die ganze Welt: nichts. */
-function placeWhere(campaign: Campaign, place: Place): string | undefined {
-  const hex = worldById(campaign.hexes, place.world);
-  const cell = placeCell(campaign.hexes, place);
-  const city = place.city === undefined ? undefined : hex?.map?.cities?.[place.city]?.name;
-  const grid = hex && gridSize(hex);
-  const named = cell !== undefined && hex?.map ? cellNameOf(hex.map, cell) : undefined;
-  return city ?? named ?? (cell !== undefined && hex?.map && grid !== undefined ? `${LANDFORM_NAMES[landformAt(hex.map, cell)]} · ${position(surfaceGrid(grid), cell)}` : undefined);
 }
 
 function missionPersonView(campaign: Campaign, id: string, label?: string): MissionPersonView {
@@ -2776,8 +2775,9 @@ function slotView(c: Character, slot: EquipSlot): EquipSlotView {
 }
 
 function stashView(campaign: Campaign, error: string | undefined): StashView {
+  const hereBlocker = leaveHereBlocker(campaign);
   return {
-    items: campaign.stash.map((p) => {
+    items: campaign.stash.filter(withGroup).map((p) => {
       const item = itemOf(p.of);
       const weight = loadOf({ ...campaign, stash: [p], characters: [] });
       const label = p.from === undefined ? itemLabel(item) : `${itemLabel(item)} · ${animalName(animalRowOf(campaign.hexes, p.from))}`;
@@ -2790,8 +2790,16 @@ function stashView(campaign: Campaign, error: string | undefined): StashView {
         weight: weight > 0 ? weight : undefined,
         fits: (['primary', 'secondary', 'wears'] as const).filter((slot) => fits(p.of, slot)),
         rounds: roundsOf(p),
+        // Was nur dieses Stück sperrt (ein Fahrzeug während einer Fahrt); was hier überhaupt sperrt, steht bei `here`.
+        leaveBlocker: leaveBlocker(campaign, p, 'here') === hereBlocker ? undefined : leaveBlocker(campaign, p, 'here'),
       };
     }),
+    here: { label: campaign.location === undefined ? undefined : placeWhere(campaign, campaign.location), blocker: hereBlocker },
+    ships: shipsAtGroup(campaign).map((s) => {
+      const space = shipDesignOf(s.design).cargo;
+      return { id: s.id, name: s.name, used: Math.round((space - freeCargoOf(campaign, s)) * 100) / 100, space };
+    }),
+    left: leftGroups(campaign),
     members: livingCharacters(campaign)
       .filter(isPc)
       .map((c) => ({ id: c.id, name: c.name, slots: (['primary', 'secondary', 'wears'] as const).map((slot) => slotView(c, slot)) })),
@@ -3142,7 +3150,7 @@ export function buildSnapshot(state: ControllerState): Snapshot {
   const base = { sync: state.sync, conflicts: state.conflicts.map((c) => conflictView(c, state.campaigns)), persistent: state.persistent, durable: state.durable, storageError: state.storageError, elsewhere: state.elsewhere, notice: state.notice, liftoff: state.liftoff && state.campaign ? liftoffView(state.campaign, state.liftoff) : undefined, screen: state.screen, stripCollapsed: state.stripCollapsed, hiddenHints: state.hiddenHints, trayStop: state.trayStop, difficulties, skills, items };
   if (!campaign) {
     return { ...base, ready: false, campaign: { id: '', name: '' }, campaigns: [], campaignSheet: undefined, taskPage: false, log: [], logDays: [], time: undefined, checks: undefined, legal: undefined, journey: undefined, systemJourney: undefined, trip: undefined, tripPlan: undefined, tripNote: undefined, encounterRoll: undefined, encounterChoice: undefined, travel: undefined, shipAway: undefined, card: undefined, names: undefined, characters: [], focus: undefined, dead: [], npcRun: undefined,
-    npcs: { all: false, here: undefined, worlds: [], dead: [], total: 0, roles: [], services: [], generateBlocker: undefined, termsGoal: [], placing: undefined }, missions: { open: [], done: [], failed: [], retired: [], editor: undefined, picking: undefined, here: undefined, hereBlocker: undefined, persons: [], clients: [] }, retired: [], task: undefined, combat: undefined, patron: undefined, rumor: undefined, shop: undefined, trade: undefined, hold: undefined, settlement: undefined, marketBlocker: undefined, orders: undefined, ship: undefined, stash: { items: [], members: [], load: 0, capacity: 0, vehicleCargo: 0, burden: 0, error: undefined }, location: undefined, result: undefined, editor: undefined, generation: undefined, generationRunning: false, sector: [], worlds: [], world: undefined, globe: undefined, worldCard: false, landing: undefined, shipCheck: undefined, shipEncounter: undefined, space: undefined, systemMap: undefined, zoom: { level: 'sector', sector: undefined, system: 'Erst ein System wählen', globe: 'Erst eine Welt wählen' }, spaceVolley: undefined, globeFocus: undefined, selected: undefined, picking: undefined };
+    npcs: { all: false, here: undefined, worlds: [], dead: [], total: 0, roles: [], services: [], generateBlocker: undefined, termsGoal: [], placing: undefined }, missions: { open: [], done: [], failed: [], retired: [], editor: undefined, picking: undefined, here: undefined, hereBlocker: undefined, persons: [], clients: [] }, retired: [], task: undefined, combat: undefined, patron: undefined, rumor: undefined, shop: undefined, trade: undefined, hold: undefined, settlement: undefined, marketBlocker: undefined, orders: undefined, ship: undefined, stash: { items: [], members: [], load: 0, capacity: 0, vehicleCargo: 0, here: { label: undefined, blocker: undefined }, ships: [], left: [], burden: 0, error: undefined }, location: undefined, result: undefined, editor: undefined, generation: undefined, generationRunning: false, sector: [], worlds: [], world: undefined, globe: undefined, worldCard: false, landing: undefined, shipCheck: undefined, shipEncounter: undefined, space: undefined, systemMap: undefined, zoom: { level: 'sector', sector: undefined, system: 'Erst ein System wählen', globe: 'Erst eine Welt wählen' }, spaceVolley: undefined, globeFocus: undefined, selected: undefined, picking: undefined };
   }
   // Solange die Gruppe einen Landeplatz wählen muss, hängt die Seite Landeplatz an die Kugel (2026-12-06).
   const landing = landingView(campaign, state.landingPick);

@@ -11,6 +11,7 @@ import type { CrewPost } from './crew';
 import { packageOf, type SoftwareSlot } from './software';
 import { placePortOf, SHIPYARD_PORTS } from './armament';
 import type { Cargo, Fare } from './trade';
+import { releaseShips, stowageOf } from './left';
 
 /** Ein Turret auf einem Hardpoint (Domänenmodell: `Turret`, 2026-11-21g): Turmart und Waffen, höchstens so viele wie Plätze. */
 export interface Turret {
@@ -214,9 +215,12 @@ export function cargoOf(ship: Ship): number {
   return (ship.hold ?? []).filter((c) => !c.retired).reduce((sum, c) => sum + c.tons, 0) + (ship.mailContract ? MAIL_TONS : 0) + ammoTonsOf(ship);
 }
 
-/** Der freie Laderaum: Laderaum des Entwurfs minus Ladungen minus die Rümpfe der Beiboote im Laderaum. */
+/**
+ * Der freie Laderaum: Laderaum des Entwurfs minus Ladungen minus die Rümpfe der Beiboote im Laderaum
+ * minus Gepäck und Zurückgelassenes über 0,5 t (`/stowage`, 2026-12-10). Kann unter 0 fallen (nur Warnung).
+ */
 export function freeCargoOf(campaign: Campaign, ship: Ship): number {
-  return shipDesignOf(ship.design).cargo - cargoOf(ship) - holdTonsOf(campaign, ship);
+  return Math.round((shipDesignOf(ship.design).cargo - cargoOf(ship) - holdTonsOf(campaign, ship) - stowageOf(campaign, ship)) * 100) / 100;
 }
 
 /** Der Name des nächsten Beiboots eines Schiffs: „Beiboot n“ mit der nächsten freien Nummer. */
@@ -342,7 +346,9 @@ export function addShip(campaign: Campaign, design: string, initialLoan: number 
     const boat = shipDesignOf(craft);
     ships.push({ id: nextShipId(ships), design: boat.id, name: nextCraftName(ships, ship.id), fuel: boat.fuel, unrefined: 0, price: 0, builtDay, retired: false, software: [], turrets: designTurrets(boat.id), mother: ship.id, aboard: true });
   });
-  return { campaign: { ...campaign, ships }, ship };
+  // Was im ersetzten Schiff liegt, kommt ins Gepäck der Gruppe (2026-12-10, wie beim Verkauf).
+  const replaced = new Set(campaign.ships.filter((s) => !s.retired && s.id !== keep?.id).map((s) => s.id));
+  return { campaign: releaseShips({ ...campaign, ships }, replaced), ship };
 }
 
 /**
@@ -495,7 +501,8 @@ function settleSale(campaign: Campaign, sale: ShipSale, clock: Clock): Campaign 
   }
   const gone = new Set(sale.vessels.map((v) => v.id));
   const paid = new Set(sale.lines.map((l) => l.ship.id));
-  return { ...after, ships: after.ships.map((s) => (!gone.has(s.id) ? s : { ...(paid.has(s.id) ? without(s, 'loanBalance', 'nextPaymentDay') : s), retired: true })) };
+  // Was im verkauften Schiff liegt, kommt ins Gepäck der Gruppe (2026-12-10).
+  return releaseShips({ ...after, ships: after.ships.map((s) => (!gone.has(s.id) ? s : { ...(paid.has(s.id) ? without(s, 'loanBalance', 'nextPaymentDay') : s), retired: true })) }, gone);
 }
 
 /** Der freie Tankraum in Tonnen. */
@@ -572,7 +579,9 @@ export function retireShip(campaign: Campaign): Campaign {
   const blocker = retireShipBlocker(campaign);
   if (blocker) throw new DomainError(blocker);
   const ship = activeShip(campaign);
-  return { ...campaign, ships: campaign.ships.map((s) => (s.id === ship.id || s.mother === ship.id ? { ...s, retired: true } : s)) };
+  const gone = new Set(campaign.ships.filter((s) => s.id === ship.id || s.mother === ship.id).map((s) => s.id));
+  // Was darin liegt, kommt ins Gepäck der Gruppe (2026-12-10).
+  return releaseShips({ ...campaign, ships: campaign.ships.map((s) => (gone.has(s.id) ? { ...s, retired: true } : s)) }, gone);
 }
 
 /** Der noch nicht entschiedene Ship-Vorteil: Entwurf und ob er schuldenfrei wäre. */

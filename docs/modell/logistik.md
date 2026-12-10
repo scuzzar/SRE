@@ -168,9 +168,11 @@ mehrere Tage läuft und dazwischen anderes passiert (Rasten, Begegnungen, Ausspi
 - **Eigene Fahrzeuge bleiben stehen** (Owner, 15. November 2026): Ein eigenes Fahrzeug fährt
   nur in den Abschnitten mit, in denen es das Fahrzeug ist. Wechselt die Gruppe auf ein anderes
   (sie fliegt, nimmt ein Boot, geht zu Fuß weiter), bleibt es am Anfang des neuen Abschnitts stehen
-  (`Possession.parked`, mit Feld bzw. Stadt). Abgestellte Fahrzeuge gehören weiter zum
+  (`Possession.leftAt`, mit Feld bzw. Stadt; bis 2026-12-10 `parked`, jetzt ein Fall von
+  [Zurücklassen](shop.md#zurücklassen)). Abgestellte Fahrzeuge gehören weiter zum
   Gruppengepäck, fahren aber nicht mit, bis die Gruppe an ihrem Ort ist; dort kann ein Abschnitt
-  mit ihnen beginnen, dann fällt `parked` weg. Hat die Gruppe mehrere gleiche und stellt nur einen
+  mit ihnen beginnen, dann fällt `leftAt` weg. Hat die Gruppe mehrere gleiche und stellt nur einen
   Teil ab, wird der Besitz geteilt (je Ort ein Eintrag mit Anzahl). Reist die Gruppe zu einer
   anderen Welt (`Journey`), bleiben alle Fahrzeuge, die nicht abgestellt sind, am Aufenthaltsort
-  stehen. Der Shop zählt abgestellte Fahrzeuge beim Abzeichen mit; der Globus zeigt sie.
+  stehen; mit eigenem Schiff fliegen sie mit und belegen Laderaum (2026-12-10, siehe
+  [Zurücklassen](shop.md#zurücklassen)). Der Shop zählt abgestellte Fahrzeuge beim Abzeichen mit; der Globus zeigt sie.

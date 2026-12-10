@@ -1,6 +1,6 @@
 import Dexie, { type EntityTable, type Table } from 'dexie';
 import { cryptoKeys } from './keys';
-import { hexFromFlat, hexFromRolls, keepFocus, withHighports, type FlatHex, START_DAY, settleStash, storedTurrets, legacyHold, legacyServiceShip, firstWorldOf, upgradeDistances, upgradeNpcs, upgradeOracle, upgradeWritings, legacyElapsed, HINT_IDS, type Campaign, type CampaignId, type CampaignRepository, type DeckMark, type DeckPlan, type Encounter, type Hex, type HintId, type LegacyWorldRoll, type Ship, type SyncMark, type TrayStop, TRAY_STOPS } from '../model';
+import { hexFromFlat, hexFromRolls, keepFocus, withHighports, type FlatHex, START_DAY, settleStash, upgradeStash, storedTurrets, legacyHold, legacyServiceShip, firstWorldOf, upgradeDistances, upgradeNpcs, upgradeOracle, upgradeWritings, legacyElapsed, HINT_IDS, type Campaign, type CampaignId, type CampaignRepository, type DeckMark, type DeckPlan, type Encounter, type Hex, type HintId, type LegacyWorldRoll, type Ship, type SyncMark, type TrayStop, TRAY_STOPS } from '../model';
 
 /** Eine Kampagne liegt unter ihrer Id. */
 interface StoredCampaign {
@@ -187,7 +187,7 @@ export class DexieCampaignRepository implements CampaignRepository {
  * Vor den Orten (2026-11-14j) waren Aufenthaltsort und Ort eines NSC nur die Welt als Text (0304);
  * heute sind sie ein Ort. Vor den Städtenamen (2026-11-14k) hatten Städte keinen Namen; sie heißen
  * „Stadt 1“, „Stadt 2“ usw. Vor 2026-11-27 merkte sich eine Kampagne die gewählte Stufe (`odds`);
- * die fällt weg.
+ * die fällt weg. Ein abgestelltes Fahrzeug hatte bis 2026-12-10 `parked`; das heißt jetzt `leftAt`.
  */
 export function upgraded(stored: Campaign): Campaign {
   const campaign = { ...stored } as Campaign & { odds?: string };
@@ -243,7 +243,7 @@ export function upgraded(stored: Campaign): Campaign {
   // die Zeit des Flugs keine Zahl, und die Systemkarte bleibt schwarz).
   const flight = campaign.flight === undefined ? {} : { flight: { ...campaign.flight, elapsed: (campaign.flight as Partial<typeof campaign.flight>).elapsed ?? legacyElapsed(campaign.flight.round, campaign.flight.phase) } };
   // Spielstände von vor dem Gruppengepäck: Was ein SC nicht ausgerüstet hat, kommt ins Gepäck (settleStash).
-  const upgraded = settleStash(upgradeDistances(upgradeNpcs(upgradeOracle({ ...campaign, ...location, ...flight, characters, log, hexes, bookings: campaign.bookings ?? [], ships, encounters, stash: campaign.stash ?? [], day: (campaign as Partial<Campaign>).day ?? START_DAY, missions: ((campaign as Partial<Campaign>).missions ?? []).map((m) => ({ ...m, people: (m as Partial<typeof m>).people ?? [] })) }))));
+  const upgraded = settleStash(upgradeDistances(upgradeNpcs(upgradeOracle({ ...campaign, ...location, ...flight, characters, log, hexes, bookings: campaign.bookings ?? [], ships, encounters, stash: upgradeStash(campaign.stash ?? []), day: (campaign as Partial<Campaign>).day ?? START_DAY, missions: ((campaign as Partial<Campaign>).missions ?? []).map((m) => ({ ...m, people: (m as Partial<typeof m>).people ?? [] })) }))));
   return keepFocus(upgraded, upgraded);
 }
 

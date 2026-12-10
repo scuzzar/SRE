@@ -62,7 +62,7 @@ export function mapLocked(campaign: Campaign, world: string): boolean {
     (worldById(campaign.hexes, world)?.map?.notes?.length ?? 0) > 0 ||
     pointsIntoMap(campaign.location, world) ||
     campaign.characters.some((c) => pointsIntoMap(c.place, world)) ||
-    campaign.stash.some((p) => pointsIntoMap(p.parked, world)) ||
+    campaign.stash.some((p) => pointsIntoMap(p.leftAt, world)) ||
     campaign.log.some((e) => pointsIntoMap(e.place, world)) ||
     campaign.missions.some((m) => m.places.some((p) => pointsIntoMap(p.place, world)))
   );

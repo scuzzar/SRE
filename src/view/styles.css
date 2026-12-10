@@ -2817,6 +2817,116 @@ button:disabled {
   margin: 0;
 }
 
+/* Zurücklassen (2026-12-10): die Ablagen unter dem Gepäck, nebeneinander, und die Liste darunter. */
+.left-drops {
+  display: grid;
+  grid-template-columns: repeat(var(--seg-cols, 2), minmax(0, 1fr));
+  gap: 6px;
+}
+
+.left-drop {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 48px;
+  padding: 6px 8px;
+  border: 1px dashed var(--line-strong);
+  font-size: 13px;
+}
+
+.left-drop.droppable {
+  border-color: var(--gold);
+}
+
+.left-drop.blocked {
+  opacity: 0.45;
+}
+
+.left-drop.over {
+  background: var(--gold-wash);
+  border-style: solid;
+}
+
+.left-drop-label {
+  font-weight: 600;
+}
+
+.left-hint {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* Überzogener Laderaum: nur eine Warnung (Owner, 10. Dezember 2026). */
+.left-hint.over {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.left-list summary {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.left-where {
+  margin: 8px 0 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.left-pickup {
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.left-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 12px;
+  padding: 0 16px;
+}
+
+.left-count input {
+  width: 5em;
+  min-height: 40px;
+  text-align: center;
+}
+
+.left-count button {
+  min-width: 44px;
+  min-height: 40px;
+  font-size: 18px;
+}
+
+.left-sheet .segmented button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 2px;
+}
+
+.left-sheet .segmented button[aria-checked='true'] .left-hint {
+  color: var(--ink);
+}
+
+.left-reason {
+  margin: 8px 0 0;
+  padding: 0 16px;
+  font-size: 13px;
+}
+
+.left-sheet .segmented {
+  margin: 10px 16px 0;
+}
+
 .ghost.compact {
   min-height: 36px;
   padding: 4px 10px;
@@ -11984,4 +12094,10 @@ button.tile-open {
   0% { opacity: 0; transform: translateY(8px); }
   25% { opacity: 1; transform: translateY(0); }
   100% { opacity: 1; }
+}
+
+/* Überladener Laderaum (2026-12-10): nur eine Warnung, rot. */
+.tile-text.over,
+.trade-hold-sum.over {
+  color: var(--danger);
 }

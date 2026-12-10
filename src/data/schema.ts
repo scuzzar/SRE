@@ -129,6 +129,8 @@ export const VehicleSchema = z.object({
   fare: z.number().positive().optional(),
   /** Zuladung in kg (SR 55–57, „Plätze“); ein eigenes, nicht abgestelltes Fahrzeug erhöht die Traglast (2026-12-08). */
   cargo: z.number().positive().optional(),
+  /** Tonnage an Bord eines Schiffs (SE 11, sonst Hausregel); belegt Laderaum (2026-12-10). */
+  tons: z.number().positive().optional(),
   speeds: z.array(VehicleSpeedSchema),
   landsOn: z.array(LandformSchema).default([]),
   landsAt: z.array(PortSchema).default([]),

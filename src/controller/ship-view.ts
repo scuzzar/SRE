@@ -85,6 +85,7 @@ import {
   shipAgeOf,
   shipSaleBlocker,
   shipSaleOf,
+  stowageOf,
 } from '../model';
 import { hitZoneNames } from './time-view';
 
@@ -383,7 +384,7 @@ export interface ShipView {
         readonly fuelMax: number;
         /** Davon unraffiniert, aus einem Gasriesen geschöpft (2026-11-21f). */
         readonly unrefined: number;
-        /** Fracht im Laderaum und Laderaumgröße ohne die Beiboote im Laderaum, in Tonnen (2026-11-21c). */
+        /** Fracht im Laderaum (mit Gepäck und Zurückgelassenem, 2026-12-10) und Laderaumgröße ohne die Beiboote im Laderaum, in Tonnen (2026-11-21c). */
         readonly cargo: number;
         readonly cargoMax: number;
         /** Belegte Kabinen: immer die Gruppe zuerst; Passagiere kommen mit dem Handel. */
@@ -629,7 +630,8 @@ export function buildShipView(campaign: Campaign, deckPlans: readonly DeckPlan[]
             fuel: ship.fuel,
             fuelMax: plan.fuel,
             unrefined: ship.unrefined,
-            cargo: cargoOf(ship),
+            // Mit Gepäck und Zurückgelassenem über 0,5 t (2026-12-10); kann den Laderaum überziehen (nur Warnung).
+            cargo: Math.round((cargoOf(ship) + stowageOf(campaign, ship)) * 100) / 100,
             cargoMax: plan.cargo - holdTonsOf(campaign, ship),
             cabins: cabinsOf(campaign, ship).usedStaterooms,
             cabinsMax: plan.staterooms,

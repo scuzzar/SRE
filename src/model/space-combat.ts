@@ -1,3 +1,4 @@
+import { loseShips } from './left';
 import type { Campaign, Character } from './campaign';
 import { DomainError } from './errors';
 import type { Clock, Random } from './ports';
@@ -1148,7 +1149,9 @@ export function settleBattle(campaign: Campaign, clock: Clock): { readonly campa
     // Der Systemflug endet wie mit „beenden“ (was sonst fliegt, ist danach in der Umlaufbahn); das Schiff der Gruppe ist ausgeblendet.
     const ended = endFlight(result);
     // Mit dem Mutterschiff werden auch seine Beiboote ausgeblendet (2026-11-21b).
-    return { campaign: { ...ended, ships: ended.ships.map((s) => (s.id === ship.id || s.mother === ship.id ? { ...s, retired: true } : s)) }, lost: true };
+    // Was im Schiff und seinen Beibooten lag, ist verloren (2026-12-10).
+    const gone = new Set(ended.ships.filter((s) => s.id === ship.id || s.mother === ship.id).map((s) => s.id));
+    return { campaign: loseShips({ ...ended, ships: ended.ships.map((s) => (gone.has(s.id) ? { ...s, retired: true } : s)) }, gone), lost: true };
   }
   const units: SpaceUnit[] = [];
   for (const u of flight.units) {

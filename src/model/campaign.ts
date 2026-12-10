@@ -57,14 +57,25 @@ export interface Possession {
   readonly rounds?: number;
   /** Bei Jagdbeute (Fleisch, Fell): die Zeile der Tiertabelle, aus der sie stammt; sie bestimmt den Preis. */
   readonly from?: AnimalRef;
-  /** Bei eigenen Fahrzeugen im Gruppengepäck: der Ort, an dem es abgestellt ist; fehlt, fährt es mit der Gruppe (siehe `trip.ts`). */
-  readonly parked?: Place;
+  /**
+   * Im Gruppengepäck: der Ort der Oberfläche, an dem es zurückgelassen ist (2026-12-10, vorher `parked`
+   * nur für abgestellte Fahrzeuge); fehlt mit `leftIn`, ist es bei der Gruppe (siehe `left.ts`).
+   */
+  readonly leftAt?: Place;
+  /** Im Gruppengepäck: das eigene Schiff, in dem es zurückgelassen ist, seine Id (2026-12-10). Nie mit `leftAt`. */
+  readonly leftIn?: string;
+}
+
+/** Ob ein Besitz des Gruppengepäcks bei der Gruppe ist: weder an einem Ort noch in einem Schiff zurückgelassen (2026-12-10). */
+export function withGroup(p: Pick<Possession, 'leftAt' | 'leftIn'>): boolean {
+  return p.leftAt === undefined && p.leftIn === undefined;
 }
 
 /** Ein Besitz ist eindeutig nach Gegenstand und, bei Jagdbeute, Herkunft. */
-export function possessionKey(p: { readonly of: string; readonly from?: AnimalRef; readonly parked?: Place }): string {
+export function possessionKey(p: { readonly of: string; readonly from?: AnimalRef; readonly leftAt?: Place; readonly leftIn?: string }): string {
   const base = p.from === undefined ? p.of : `${p.of}|${p.from.in}|${p.from.terrain}|${p.from.roll}`;
-  return p.parked === undefined ? base : `${base}@${p.parked.world}|${p.parked.cell ?? ''}|${p.parked.city ?? ''}`;
+  if (p.leftIn !== undefined) return `${base}#${p.leftIn}`;
+  return p.leftAt === undefined ? base : `${base}@${p.leftAt.world}|${p.leftAt.cell ?? ''}|${p.leftAt.city ?? ''}`;
 }
 
 export interface Character {
@@ -662,7 +673,7 @@ function pullFromStash(stash: readonly Possession[], possessions: readonly Posse
   const wanted = [input.primary, input.secondary].flatMap((w) => (w === undefined ? [] : [itemOfWeapon(w)?.id ?? ''])).concat(input.wears === undefined ? [] : [input.wears]);
   for (const item of wanted) {
     if (own.some((p) => p.of === item)) continue;
-    const had = pack.find((p) => p.of === item && p.from === undefined);
+    const had = pack.find((p) => p.of === item && p.from === undefined && withGroup(p));
     if (!had) continue;
     pack = pack.flatMap((p) => (p !== had ? [p] : p.count > 1 ? [{ ...p, count: p.count - 1 }] : []));
     own = [...own, { ...had, count: 1 }];
