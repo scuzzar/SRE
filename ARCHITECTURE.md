@@ -107,7 +107,7 @@ den `controller/*-view.ts`.
 | Tiere (Tabellen, Ereignisse, Fallen, Beute) | `animals.ts`, `events.ts`, `hold.ts`, `loot.ts` | `game.ts` | `combat/LootDialogs.tsx` |
 | Kampf (Angriff, Kampfsimulation, Moral und Flucht, Wunden, Heilung) | `combat.ts`, `fight.ts`, `morale.ts`, `stamina.ts`, `wounds.ts`, `draft/attack.ts`, `draft/wounding.ts`; `data/weapons.json` | `game.ts` | `combat/CombatScreen.tsx`, `FightScreen.tsx`, `Arena.tsx` |
 | Charaktere und Erschaffung | `campaign.ts`, `generation.ts`, `career.ts`, `npcs.ts`; `data/services.json`, `skills.json` | `generation-view.ts` | `characters/` |
-| Shop, Kasse, Gepäck | `shop.ts`, `stash.ts`; `data/items.json` | `game.ts` | `shop/`, `characters/FundsScreen.tsx`, `StashPanel.tsx` |
+| Shop, Kasse, Gepäck, Zurücklassen | `shop.ts`, `stash.ts`, `left.ts`; `data/items.json` | `game.ts` | `shop/`, `characters/FundsScreen.tsx`, `StashPanel.tsx`, `LeftItems.tsx` |
 | Missionen | `mission.ts` | `game.ts` | `missions/` |
 | Subsektor, Welten, Sternsystem | `sector.ts`, `star-system.ts`, `orbits.ts` (Umlauf und Ort im System), `draft/world-roll.ts`; `data/worlds.json`, `stars.json` | `world-view.ts`, `system-view.ts` (Systemkarte, Zoomstufen) | `sector/SectorScreen.tsx`, `SystemScreen.tsx` (Systemkarte als SVG, linear in km), `ZoomLevels.tsx`, `WorldSheet.tsx`; Geometrie der Karte in `hex-geometry.ts`, Rand des Sprungbereichs in `reach.ts` |
 | Globus und Orte | `surface-grid.ts`, `surface-map.ts`, `place.ts` | `globe-view.ts` | `sector/GlobeScreen.tsx`, `FieldDock.tsx`; gezeichnet mit WebGL 2 in `globe-gl.ts`, ohne auf dem Prozessor in `globe-render.ts` |

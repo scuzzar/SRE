@@ -68,6 +68,8 @@ import {
   anyCharacterOf,
   equip,
   unequip,
+  leave,
+  pickUp,
   type EquipSlot,
   type HintId,
   type TrayStop,
@@ -2398,6 +2400,16 @@ export class GameController {
   /** Legt ab, was ein SC an einer Stelle ausgerüstet hat: Es kommt ins Gepäck. */
   unequip(character: string, slot: EquipSlot): void {
     this.inShop(() => unequip(this.campaign, character, slot));
+  }
+
+  /** Lässt `count` Stück eines Besitzes aus dem Gepäck hier oder in einem eigenen Schiff zurück (2026-12-10). */
+  leave(key: string, count: number, target: 'here' | { readonly ship: string }): void {
+    this.inShop(() => leave(this.campaign, key, count, target));
+  }
+
+  /** Holt `count` Stück eines zurückgelassenen Besitzes zurück ins Gepäck (2026-12-10). */
+  pickUp(key: string, count: number): void {
+    this.inShop(() => pickUp(this.campaign, key, count));
   }
 
   // --- Schiff ----------------------------------------------------------------------------------

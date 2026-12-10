@@ -560,10 +560,6 @@ des Bereichs (siehe die Tabelle oben). Hier stehen nur die, die für alle Bereic
 Der Code für Version 1 liegt unter `src/` (siehe [ARCHITECTURE.md](../ARCHITECTURE.md)). Er folgt dem
 Diagramm mit diesen Ausnahmen:
 
-- **Zurücklassen** (2026-12-10, [`modell/shop.md`](modell/shop.md#zurücklassen)) ist noch nicht
-  gebaut: Der Code kennt nur `Possession.parked` für abgestellte Fahrzeuge, weder `leftAt` für
-  andere Gegenstände noch `leftIn`, `Ship./stowage` oder `Vehicle.tons`; Fahrzeuge bleiben beim
-  Sprung mit eigenem Schiff noch stehen.
 - **Handel** (2026-11-27, 2026-11-27b, 2026-11-27c, [`modell/handel.md`](modell/handel.md)) ist
   gebaut (`model/trade.ts`, Tabellen in `src/data/trade.json`, Markt und Aufträge in
   `view/trade/TradeScreen.tsx`, Laderaum in `view/ship/HoldTab.tsx`). Abweichungen:

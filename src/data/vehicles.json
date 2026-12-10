@@ -67,7 +67,8 @@
     "on": "settled",
     "kmh": 50
    }
-  ]
+  ],
+  "tons": 4
  },
  {
   "id": "wheeled-atv",
@@ -119,7 +120,8 @@
     "on": "mountain",
     "kmh": 10
    }
-  ]
+  ],
+  "tons": 10
  },
  {
   "id": "tracked-atv",
@@ -175,7 +177,8 @@
     "on": "waterIce",
     "kmh": 30
    }
-  ]
+  ],
+  "tons": 10
  },
  {
   "id": "motor-boat",
@@ -195,7 +198,8 @@
     "along": "town",
     "kmh": 20
    }
-  ]
+  ],
+  "tons": 10
  },
  {
   "id": "submersible",
@@ -211,7 +215,8 @@
     "along": "town",
     "kmh": 20
    }
-  ]
+  ],
+  "tons": 20
  },
  {
   "id": "hovercraft",
@@ -264,7 +269,8 @@
     "along": "river",
     "kmh": 60
    }
-  ]
+  ],
+  "tons": 10
  },
  {
   "id": "primitive-biplane",
@@ -283,7 +289,8 @@
    "F",
    "G",
    "H"
-  ]
+  ],
+  "tons": 6
  },
  {
   "id": "fixed-wing-aircraft",
@@ -298,7 +305,8 @@
    "B",
    "C",
    "F"
-  ]
+  ],
+  "tons": 30
  },
  {
   "id": "helicopter",
@@ -318,7 +326,8 @@
    "swamp",
    "open",
    "settled"
-  ]
+  ],
+  "tons": 10
  },
  {
   "id": "air-raft",
@@ -340,7 +349,8 @@
    "swamp",
    "open",
    "settled"
-  ]
+  ],
+  "tons": 4
  },
  {
   "id": "gcarrier",
@@ -362,7 +372,8 @@
    "swamp",
    "open",
    "settled"
-  ]
+  ],
+  "tons": 8
  },
  {
   "id": "speeder",
@@ -384,7 +395,8 @@
    "swamp",
    "open",
    "settled"
-  ]
+  ],
+  "tons": 6
  },
  {
   "id": "grav-belt",
@@ -404,7 +416,8 @@
    "swamp",
    "open",
    "settled"
-  ]
+  ],
+  "tons": 0.1
  },
  {
   "id": "airline",

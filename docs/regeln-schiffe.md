@@ -437,7 +437,10 @@ durch Treffer auf ein Feld mit „–“, arbeitet der Antrieb nicht mehr (SR 41
 
 **Standard Vehicles** (SE 11), Tonnage an Bord: ATV 10, Air/Raft 4, Speeder 6, G-Carrier 8,
 Launch 20, Ship's Boat 30, Slow Boat 30, Pinnace 40, Slow Pinnace 40, Cutter 50 (Module je 30:
-Fuel, ATV, Open), Shuttle 95, Fighter 10.
+Fuel, ATV, Open), Shuttle 95, Fighter 10. **Stand in der App** (2026-12-10, `Vehicle.tons` in
+`src/data/vehicles.json`, `model/left.ts`): ATV, Air/Raft, Speeder und GCarrier mit diesen Tonnen ✔; die
+übrigen Fahrzeuge als Hausregel ⚑ (siehe [`modell/shop.md`](modell/shop.md#zurücklassen)). Ein eigenes
+Fahrzeug an Bord belegt Laderaum, wenn Gepäck und Zurückgelassenes zusammen über 0,5 t kommen.
 
 **Stand in der App** (2026-11-22d, `model/crew.ts`, Bereich Schiff → **Crew**): die Posten des
 Schiffs stehen als Karten untereinander, zuerst die besetzten, dann die freien als schmale Zeile,

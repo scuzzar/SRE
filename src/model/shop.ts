@@ -1,5 +1,5 @@
 import { worldPlace } from './place';
-import { characterOf, livingCharacters, possessionKey, withArms, type Campaign, type CharacterId, type Possession } from './campaign';
+import { characterOf, livingCharacters, possessionKey, withArms, withGroup, type Campaign, type CharacterId, type Possession } from './campaign';
 import { addToStash, equipNew, isPc, type EquipSlot } from './stash';
 import { DomainError } from './errors';
 import type { Clock } from './ports';
@@ -219,7 +219,7 @@ export function sell(campaign: Campaign, itemId: string, count: number, price: n
   if (salePrice(item) === undefined) throw new DomainError(`${item.name} lässt sich nicht verkaufen.`);
   checkAmount(price);
   if (character === undefined) {
-    const inStash = campaign.stash.find((p) => p.of === itemId && p.from === undefined);
+    const inStash = campaign.stash.find((p) => p.of === itemId && p.from === undefined && withGroup(p));
     if (!inStash) throw new DomainError(`Im Gepäck ist kein ${item.name}.`);
     if (!Number.isInteger(count) || count < 1 || count > inStash.count) throw new DomainError(`Im Gepäck sind ${inStash.count} × ${item.name}.`);
     const booked = withBooking(campaign, { at: clock.now(), kind: 'sale', amount: price * count, sold: itemId, count, in: campaign.location!.world });
@@ -248,7 +248,7 @@ export function sellGame(campaign: Campaign, key: string, kg: number, total: num
   if (!world || campaign.location === undefined) throw new DomainError('Die Gruppe ist auf keiner Welt; erst auf der Sektorkarte den Aufenthaltsort wählen.');
   checkAmount(total);
   const had = campaign.stash.find((p) => possessionKey(p) === key);
-  if (!had || itemOf(had.of).kind !== 'game') throw new DomainError('Diese Jagdbeute ist nicht im Gepäck.');
+  if (!had || itemOf(had.of).kind !== 'game' || !withGroup(had)) throw new DomainError('Diese Jagdbeute ist nicht im Gepäck.');
   if (!Number.isInteger(kg) || kg < 1 || kg > had.count) throw new DomainError(`Im Gepäck sind ${had.count} kg.`);
   const booked = withBooking(campaign, { at: clock.now(), kind: 'sale', amount: total, sold: had.of, count: kg, in: campaign.location!.world });
   return { ...booked, stash: booked.stash.flatMap((p) => (p !== had ? [p] : p.count > kg ? [{ ...p, count: p.count - kg }] : [])) };

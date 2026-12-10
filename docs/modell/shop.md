@@ -102,8 +102,8 @@ es hier **zurücklassen**.
   weg).
 - **Anzeige.** Das Gepäck zeigt Zurückgelassenes getrennt mit seinem Ort bzw. Schiff; der Globus
   markiert Felder, auf denen etwas liegt (bisher nur abgestellte Fahrzeuge), und der Bereich Schiff
-  zeigt, was im Schiff liegt, und den Platz im Laderaum. Wie genau, kommt vor dem Bau ins
-  GUI-Handbuch.
+  zeigt, was im Schiff liegt, und den Platz im Laderaum. Wie genau, steht im GUI-Handbuch unter
+  [*Gepäck: Zurücklassen und Abholen*](../gui-handbuch.md#gepäck-zurücklassen-und-abholen).
 - **Ältere Spielstände:** `parked` wird `leftAt`.
 
 ## Zuladung der Fahrzeuge

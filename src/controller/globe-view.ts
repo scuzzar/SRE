@@ -30,7 +30,20 @@ import {
   distanceKm,
   diameterKm,
   shipOf,
+  animalName,
+  animalRowOf,
+  atShip,
+  groupAt,
+  itemOf,
+  pickUpBlocker,
+  pickUpPlace,
+  possessionKey,
+  vehicleOfItem,
+  withGroup,
+  type Place,
+  type Possession,
 } from '../model';
+import { itemLabel } from './generation-view';
 import { systemLook, type WorldLook } from './world-view';
 
 /** Die Geländearten in Worten. */
@@ -153,6 +166,10 @@ export interface GlobeView {
   readonly route: readonly { readonly cells: readonly number[]; readonly flight: boolean }[];
   /** Felder mit abgestellten eigenen Fahrzeugen und wie viele. */
   readonly vehicles: readonly { readonly cell: number; readonly count: number }[];
+  /** Felder mit anderen zurückgelassenen Gegenständen und wie viele Stück (Abzeichen „K“, 2026-12-10). */
+  readonly crates: readonly { readonly cell: number; readonly count: number }[];
+  /** Was auf dieser Welt zurückgelassen ist, je Ort bzw. Schiff, mit Feld; für die Detailseite eines Felds. */
+  readonly left: readonly StashLeftGroup[];
   /** Felder, auf denen eine offene Mission einen Ort hat (Fahnen, 2026-11-18). */
   readonly missionCells: readonly number[];
   /** Der Modus „Wo ich war“: Die Reise zählt bei den Einträgen, und ihre Strecken stehen auf dem Globus. */
@@ -339,7 +356,9 @@ export function globeView(campaign: Campaign, worldId: string, picked: number | 
     events: [...counts.entries()].map(([cell, { count, latest }]) => ({ cell, count, latest, label: cellName(cell) })).sort((a, b) => b.latest - a.latest),
     rerollBlocker: mapLocked(campaign, worldId) ? 'Gruppe, NSC, Logeinträge, Missionen oder Feldnamen stehen auf dieser Karte; neu würfeln geht nicht mehr.' : undefined,
     route: routeOf(partyHere ? (plan ?? campaign.trip) : undefined),
-    vehicles: parkedVehicles(campaign, id),
+    vehicles: leftOnGlobe(campaign, id, true),
+    crates: leftOnGlobe(campaign, id, false),
+    left: leftGroups(campaign, (p) => pickUpPlace(campaign, p)?.world === id),
     missionCells: missionCells(campaign, id),
     trace,
     traceSegments: trace ? travelTrace(campaign, id) : [],
@@ -350,12 +369,79 @@ function routeOf(trip: Trip | undefined): GlobeView['route'] {
   return (trip?.legs ?? []).map((leg) => ({ cells: leg.cells, flight: flies(vehicleOf(leg.by)) }));
 }
 
-function parkedVehicles(campaign: Campaign, world: string): GlobeView['vehicles'] {
+/** Felder dieser Welt, an denen zurückgelassen ist (2026-12-10): Fahrzeuge (`vehicles`) bzw. andere Gegenstände (`crates`), je wie viele Stück. */
+function leftOnGlobe(campaign: Campaign, world: string, vehicles: boolean): GlobeView['vehicles'] {
   const counts = new Map<number, number>();
   for (const p of campaign.stash) {
-    if (p.parked?.world !== world) continue;
-    const cell = placeCell(campaign.hexes, p.parked);
+    if (p.leftAt?.world !== world || (vehicleOfItem(p.of) !== undefined) !== vehicles) continue;
+    const cell = placeCell(campaign.hexes, p.leftAt);
     if (cell !== undefined) counts.set(cell, (counts.get(cell) ?? 0) + p.count);
   }
   return [...counts].map(([cell, count]) => ({ cell, count }));
+}
+
+/** Wo genau auf der Welt ein Ort ist: die Stadt bzw. Geländeart und Lage des Felds; die ganze Welt: nichts. */
+export function placeWhere(campaign: Campaign, place: Place): string | undefined {
+  const hex = worldById(campaign.hexes, place.world);
+  const cell = placeCell(campaign.hexes, place);
+  const city = place.city === undefined ? undefined : hex?.map?.cities?.[place.city]?.name;
+  const grid = hex && gridSize(hex);
+  const named = cell !== undefined && hex?.map ? cellNameOf(hex.map, cell) : undefined;
+  return city ?? named ?? (cell !== undefined && hex?.map && grid !== undefined ? `${LANDFORM_NAMES[landformAt(hex.map, cell)]} · ${position(surfaceGrid(grid), cell)}` : undefined);
+}
+
+export interface StashLeftGroup {
+  readonly key: string;
+  /** Wo: der Ort bzw. „Schiffsname“, dazu die Welt, wenn es nicht die der Gruppe ist. */
+  readonly label: string;
+  /** `here`: am Ort der Gruppe; `ship`: im Schiff, bei dem sie ist; `away`: nicht erreichbar. */
+  readonly reach: 'here' | 'ship' | 'away';
+  /** Das Feld des Orts auf dem Globus seiner Welt, wenn es eins gibt. */
+  readonly world: string | undefined;
+  readonly cell: number | undefined;
+  /** Die Stadt des Orts, wenn er eine ist (für eine Orbitalstadt ohne Feld, etwa den Highport). */
+  readonly city: number | undefined;
+  readonly items: readonly { readonly key: string; readonly label: string; readonly count: number; readonly blocker: string | undefined }[];
+}
+
+/** Was zurückgelassen ist, gruppiert nach Ort bzw. Schiff; zuerst am Ort der Gruppe, dann in ihren Schiffen, dann der Rest. */
+export function leftGroups(campaign: Campaign, only?: (p: Possession) => boolean): readonly StashLeftGroup[] {
+  const groups = new Map<string, { label: string; reach: StashLeftGroup['reach']; world: string | undefined; cell: number | undefined; city: number | undefined; items: StashLeftGroup['items'][number][] }>();
+  for (const p of campaign.stash) {
+    if (withGroup(p) || (only && !only(p))) continue;
+    const blocker = pickUpBlocker(campaign, p);
+    let key: string;
+    let label: string;
+    let world: string | undefined;
+    let cell: number | undefined;
+    let city: number | undefined;
+    let reach: StashLeftGroup['reach'];
+    if (p.leftIn !== undefined) {
+      const ship = campaign.ships.find((s) => s.id === p.leftIn);
+      key = `ship:${p.leftIn}`;
+      label = ship?.name ?? p.leftIn;
+      reach = ship !== undefined && atShip(campaign, ship) ? 'ship' : 'away';
+      const at = pickUpPlace(campaign, p);
+      world = at?.world;
+      cell = at && placeCell(campaign.hexes, at);
+      city = at?.city;
+    } else {
+      const at = p.leftAt!;
+      cell = placeCell(campaign.hexes, at);
+      city = at.city;
+      world = at.world;
+      key = `at:${at.world}|${cell ?? `c${at.city ?? ''}`}`;
+      const where = placeWhere(campaign, at);
+      const worldName = worldById(campaign.hexes, at.world)?.name ?? at.world;
+      label = at.world === campaign.location?.world ? (where ?? worldName) : [where, worldName].filter((t) => t !== undefined).join(', ');
+      reach = groupAt(campaign, at) ? 'here' : 'away';
+    }
+    const item = itemOf(p.of);
+    const itemLabelText = p.from === undefined ? itemLabel(item) : `${itemLabel(item)} · ${animalName(animalRowOf(campaign.hexes, p.from))}`;
+    const group = groups.get(key) ?? { label, reach, world, cell, city, items: [] };
+    group.items.push({ key: possessionKey(p), label: itemLabelText, count: p.count, blocker });
+    groups.set(key, group);
+  }
+  const order = { here: 0, ship: 1, away: 2 } as const;
+  return [...groups.entries()].map(([key, g]) => ({ key, ...g })).sort((a, b) => order[a.reach] - order[b.reach]);
 }

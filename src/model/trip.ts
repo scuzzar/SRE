@@ -1,9 +1,11 @@
 // Die Fahrt über die Oberfläche einer Welt (Domänenmodell: Trip, Leg, TripDay; siehe
 // docs/modell/logistik.md, *Fahrt*): die schnellste Route suchen, sie Tag für Tag abfahren, abbrechen.
-// Eigene Fahrzeuge, die nicht mitfahren, bleiben stehen (Possession.parked).
+// Eigene Fahrzeuge, die nicht mitfahren, bleiben stehen (Possession.leftAt, siehe `left.ts`); im eigenen
+// Schiff zurückgelassene fährt man ab dem Ort des Schiffs (2026-12-10).
 
 import type { Campaign, Possession } from './campaign';
-import { livingCharacters, possessionKey } from './campaign';
+import { livingCharacters, possessionKey, withGroup } from './campaign';
+import { pickUpPlace } from './left';
 import { DomainError } from './errors';
 import type { TripDay } from './log';
 import { placeCell, withPlaceTerrain, type Place } from './place';
@@ -373,7 +375,8 @@ function orbitOptions(campaign: Campaign, target: number | 'highport'): readonly
   for (const p of ownVehicles(campaign)) {
     const vehicle = vehicleOfItem(p.of)!;
     if (vehicle.orbit !== true || !worksIn(vehicle, surface.atmosphere)) continue;
-    const there = p.parked === undefined || (p.parked.world === surface.world && (here ? p.parked.city === hp : placeCell(campaign.hexes, p.parked) === start));
+    const at = pickUpPlace(campaign, p);
+    const there = withGroup(p) || (at !== undefined && at.world === surface.world && (here ? at.city === hp : placeCell(campaign.hexes, at) === start));
     if (!there) continue;
     if (up) found.push({ hours: 0, legs: [{ by: vehicle.id, rented: false, cells: [start!], highport: 'end' }] });
     else if (landsAt(vehicle, surface.map, surface.ways, target)) found.push({ hours: 0, legs: [{ by: vehicle.id, rented: false, cells: [target], highport: 'start' }] });
@@ -470,9 +473,9 @@ export function leftBehind(campaign: Campaign, trip: Trip): readonly LeftBehind[
   });
   const before = new Map(campaign.stash.map((p) => [possessionKey(p), p.count]));
   return after.stash.flatMap((p) => {
-    if (p.parked === undefined) return [];
+    if (p.leftAt === undefined) return [];
     const count = p.count - (before.get(possessionKey(p)) ?? 0);
-    return count > 0 ? [{ item: p.of, count, place: p.parked }] : [];
+    return count > 0 ? [{ item: p.of, count, place: p.leftAt }] : [];
   });
 }
 
@@ -547,7 +550,8 @@ export function planTrip(campaign: Campaign, target: number, options: PlanOption
   for (const p of options.own === false ? [] : ownVehicles(campaign)) {
     const vehicle = vehicleOfItem(p.of)!;
     if (!worksIn(vehicle, surface.atmosphere)) continue;
-    const cell = p.parked === undefined ? start : p.parked.world === surface.world ? placeCell(campaign.hexes, p.parked) : undefined;
+    const at = pickUpPlace(campaign, p);
+    const cell = withGroup(p) ? start : at?.world === surface.world ? placeCell(campaign.hexes, at) : undefined;
     if (cell !== undefined) modes.push({ vehicle, rented: false, source: cell });
   }
   if (options.rent) {
@@ -715,7 +719,7 @@ function moveOne(stash: readonly Possession[], from: Possession, to: Possession)
 }
 
 function unparked(p: Possession): Possession {
-  return Object.fromEntries(Object.entries(p).filter(([key]) => key !== 'parked')) as unknown as Possession;
+  return Object.fromEntries(Object.entries(p).filter(([key]) => key !== 'leftAt' && key !== 'leftIn')) as unknown as Possession;
 }
 
 /**
@@ -727,36 +731,43 @@ function settleVehiclesAt(campaign: Campaign, surface: TripSurface, leg: Leg): C
   const fromHighport = leg.highport === 'start' ? highportPlace(surface) : undefined;
   const here = fromHighport ?? placeAtCell(surface, leg.cells[0]!);
   const cell = leg.cells[0]!;
-  const isHere = (p: Possession) => p.parked !== undefined && p.parked.world === surface.world && (fromHighport ? p.parked.city === fromHighport.city : placeCell(campaign.hexes, p.parked) === cell);
+  const isHere = (p: Possession) => {
+    const at = withGroup(p) ? undefined : pickUpPlace(campaign, p);
+    return at !== undefined && at.world === surface.world && (fromHighport ? at.city === fromHighport.city : placeCell(campaign.hexes, at) === cell);
+  };
   let stash = campaign.stash;
   let used: Possession | undefined;
   if (!leg.rented && leg.by !== WALK.id && !scheduled(vehicleOf(leg.by))) {
     const item = vehicleOf(leg.by).item!;
     const parkedHere = stash.find((p) => p.of === item && isHere(p));
-    const withGroup = stash.find((p) => p.of === item && p.parked === undefined);
-    if (parkedHere && !withGroup) {
+    const along = stash.find((p) => p.of === item && withGroup(p));
+    if (parkedHere && !along) {
       stash = moveOne(stash, parkedHere, unparked(parkedHere));
-      used = stash.find((p) => p.of === item && p.parked === undefined);
-    } else used = withGroup;
+      used = stash.find((p) => p.of === item && withGroup(p));
+    } else used = along;
   }
-  for (const p of stash.filter((q) => q.parked === undefined && vehicleOfItem(q.of) !== undefined)) {
+  for (const p of stash.filter((q) => withGroup(q) && vehicleOfItem(q.of) !== undefined)) {
     const keep = p === used ? 1 : 0;
     if (p.count <= keep) continue;
     const rest = stash.flatMap((q) => (q !== p ? [q] : keep > 0 ? [{ ...q, count: keep }] : []));
-    stash = addParked(rest, { ...p, count: p.count - keep, parked: here });
+    stash = addParked(rest, { ...p, count: p.count - keep, leftAt: here });
   }
   return { ...campaign, stash };
 }
 
-/** Vor einer Reise zu einer anderen Welt: Alle eigenen Fahrzeuge, die mit der Gruppe unterwegs sind, bleiben am Aufenthaltsort. */
-export function parkVehicles(campaign: Campaign): Campaign {
+/**
+ * Vor einer Reise zu einer anderen Welt: Ohne eigenes Schiff bleiben alle eigenen Fahrzeuge, die mit der
+ * Gruppe unterwegs sind, am Aufenthaltsort; mit eigenem Schiff (`ship`) fliegen sie mit und belegen
+ * Laderaum (Owner, 10. Dezember 2026). Eine Fahrt fällt weg.
+ */
+export function parkVehicles(campaign: Campaign, ship = false): Campaign {
   const here = campaign.location;
-  if (!here) return campaign;
+  if (!here || ship) return withoutTrip(campaign);
   let stash = campaign.stash;
-  for (const p of stash.filter((q) => q.parked === undefined && vehicleOfItem(q.of) !== undefined)) {
+  for (const p of stash.filter((q) => withGroup(q) && vehicleOfItem(q.of) !== undefined)) {
     stash = addParked(
       stash.filter((q) => q !== p),
-      { ...p, parked: here },
+      { ...p, leftAt: here },
     );
   }
   return { ...withoutTrip(campaign), stash };

@@ -18,8 +18,8 @@ export function HoldTab({ hold, error }: { hold: HoldView | undefined; error: st
           {error}
         </p>
       )}
-      <p className="trade-hold-sum mono">
-        {hold.used.toLocaleString('de-DE')} / {hold.capacity.toLocaleString('de-DE')} t belegt
+      <p className={hold.used > hold.capacity ? 'trade-hold-sum mono over' : 'trade-hold-sum mono'}>
+        {hold.used.toLocaleString('de-DE')} / {hold.capacity.toLocaleString('de-DE')} t belegt{hold.used > hold.capacity ? ' · überladen' : ''}
       </p>
       <h2 className="section-title">Ladungen</h2>
       {hold.lots.length === 0 && <p className="log-empty">Der Laderaum ist leer. Ware gibt es am Markt einer Stadt, Fracht und Botschaften an einer Welt im Subsektor.</p>}
@@ -45,6 +45,25 @@ export function HoldTab({ hold, error }: { hold: HoldView | undefined; error: st
           </li>
         ))}
       </ul>
+      <h2 className="section-title">Gepäck und Zurückgelassenes</h2>
+      <p className="muted trade-note">
+        {hold.stowage.toLocaleString('de-DE')} t im Laderaum; 0,5 t kommen in die Kabine.{hold.groupAboard ? ' Das Gepäck der Gruppe zählt mit, solange sie beim Schiff ist.' : ''}
+      </p>
+      {hold.stowed.length > 0 && (
+        <ul className="trade-list">
+          {hold.stowed.map((s) => (
+            <li key={s.key} className="trade-row">
+              <span className="trade-row-main">
+                <b>
+                  {s.count > 1 ? `${s.count} × ` : ''}
+                  {s.label}
+                </b>
+                <span className="muted">zurückgelassen im Schiff</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
       <h2 className="section-title">Postvertrag</h2>
       <p className="muted trade-note">5 t Laderaum fest reserviert; je Sprung Cr 25.000, wenn das Schiff bewaffnet ist und ein Gunner auf Posten steht.</p>
       <button type="button" className={hold.mailContract ? 'ghost' : 'primary'} disabled={hold.mailBlocker !== undefined} title={hold.mailBlocker} onClick={() => game.toggleMailContract()}>

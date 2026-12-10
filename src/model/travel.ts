@@ -1,4 +1,4 @@
-import { livingCharacters, type Campaign, type Character, type CharacterId, type Possession } from './campaign';
+import { livingCharacters, withGroup, type Campaign, type Character, type CharacterId, type Possession } from './campaign';
 import { DomainError } from './errors';
 import type { Journey, LowBerth, Passenger } from './log';
 import type { Clock, Random } from './ports';
@@ -127,7 +127,7 @@ export function journeyCost(campaign: Campaign, choice: Readonly<Record<Characte
 
 /** Wie viele Stück dieser Passage im Gruppengepäck liegen. */
 export function ticketsOf(campaign: Campaign, item: string): number {
-  return campaign.stash.filter((p) => p.of === item && p.from === undefined).reduce((n, p) => n + p.count, 0);
+  return campaign.stash.filter((p) => p.of === item && p.from === undefined && withGroup(p)).reduce((n, p) => n + p.count, 0);
 }
 
 /** Der DM beim Aufwachen eines Charakters: +1 mit Medic-2 unter den Wachen, −1 bei END 6 oder weniger (SE S. 9). */
@@ -178,7 +178,7 @@ function roll2(random: Random): Dice {
 
 /** Nimmt eine Passage aus dem Gepäck: ein Stück weniger. */
 function takeTicket(stash: readonly Possession[], item: string): readonly Possession[] {
-  const at = stash.findIndex((p) => p.of === item && p.from === undefined && p.count > 0);
+  const at = stash.findIndex((p) => p.of === item && p.from === undefined && withGroup(p) && p.count > 0);
   return stash.flatMap((p, i) => (i !== at ? [p] : p.count > 1 ? [{ ...p, count: p.count - 1 }] : []));
 }
 
@@ -253,8 +253,8 @@ export function lifeSupportOf(campaign: Campaign): number {
 export function travelShip(campaign: Campaign, to: string, random: Random, clock: Clock, options: { readonly departureRoll?: Dice } = {}): Campaign {
   const blocker = shipJourneyBlocker(campaign, to);
   if (blocker) throw new DomainError(blocker);
-  // Eigene Fahrzeuge bleiben am Aufenthaltsort, eine Fahrt fällt weg (siehe modell/logistik.md, *Fahrt*).
-  campaign = parkVehicles(campaign);
+  // Eigene Fahrzeuge fliegen mit dem eigenen Schiff mit (2026-12-10), eine Fahrt fällt weg (siehe modell/logistik.md, *Fahrt*).
+  campaign = parkVehicles(campaign, true);
   const from = campaign.location!.world;
   const ship = shipOf(campaign)!;
   const per = jumpFuelOf(ship.design);

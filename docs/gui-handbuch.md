@@ -469,6 +469,57 @@ und ein Satz.
   „+ Neuer Charakter“, „+ Nach Regeln erschaffen“, „+ Neuer NSC“, „+ Neue Mission“. Er gehört zur
   Liste, nicht in die Aktionsleiste.
 
+### Gepäck: Zurücklassen und Abholen
+
+Vom Owner am 10. Dezember 2026 so gewählt („1 und die Info, was am Ort ist, im Detailbild des Feldes
++ ein Icon, dass da was liegt“). Regeln in [`modell/shop.md`](modell/shop.md#zurücklassen).
+
+```
+Gepäck (Bereich Charaktere)
+┌────────────────────────────────────────┐
+│ Magazin (Auto Rifle)   × 4    3,2 kg   │  ← antippen: Kurzdialog
+│ Air/Raft               × 1             │  ← ziehen: auf eine Ablage
+├──────────────────┬─────────────────────┤
+│ ⤓ Hier lassen    │ ⤓ Ins Schiff        │  ← Ablagen, nur wenn möglich
+│   Halveks Pass   │   Lookout  12/40 t  │
+├──────────────────┴─────────────────────┤
+│ ▸ Zurückgelassen (3)                   │  ← eingeklappt
+│   Halveks Pass · hier                  │
+│     Fell × 20 kg            [Abholen]  │
+│   Lookout · Schiff                     │
+│     Air/Raft × 1            [Abholen]  │
+│   Startown, Regina                     │  ← nicht erreichbar: ohne Knopf
+│     Ground Car × 1                     │
+└────────────────────────────────────────┘
+```
+
+- **Antippen** eines Stücks im Gepäck öffnet einen **Kurzdialog** *Zurücklassen*: oben, was es ist,
+  darunter die **Anzahl** (Plus/Minus, vorbelegt alles; bei Jagdbeute in kg), dann die Ziele als
+  Umschalter: *Hier* (Name des Felds bzw. der Stadt) und *Ins Schiff* (je eigenes Schiff, bei dem
+  die Gruppe ist, mit seinem Namen). Unten „Abbrechen“ und **Zurücklassen**. Ein Ziel, das nicht
+  geht, steht vergraut mit dem Grund darunter („Die Gruppe steht nicht auf einem Feld.“,
+  „Lookout steht nicht hier.“).
+- **Ziehen** wie beim Ausrüsten (Finger kurz halten, Maus gleich): Unter der Liste stehen die
+  **Ablagen** *Hier lassen* und *Ins Schiff* (je erreichbares Schiff eine), nur die, die gehen. Losgelassen
+  darauf bleibt das ganze Stück dort; für einen Teil nimmt man den Kurzdialog. Was ein SC ausgerüstet
+  hat, lässt sich nicht direkt zurücklassen, erst ablegen.
+- Die Ablage *Ins Schiff* zeigt den **Platz im Laderaum** („12/40 t“); ist er überzogen, steht die
+  Zahl rot (`--danger`), die Ablage nimmt trotzdem an (nur Warnung).
+- **Zurückgelassen** steht darunter als eingeklappte Liste mit der Anzahl, gruppiert nach Ort bzw.
+  Schiff; zuerst, was erreichbar ist (mit „hier“ bzw. „Schiff“), dann der Rest mit Welt und Ort.
+  Erreichbares hat rechts **Abholen** (ein Tipp holt alles; langes Drücken fragt die Anzahl im
+  selben Kurzdialog). Nicht Erreichbares hat keinen Knopf.
+- **Am angetippten Feld** (Unterreiter *Details*) steht ein Abschnitt **Zurückgelassen** mit allem,
+  was auf diesem Feld bzw. in seiner Stadt liegt, und wie im Gepäck **Abholen**, wenn die Gruppe dort
+  ist. Ein eigenes Schiff, das dort steht, nennt darunter, was darin liegt.
+- **Auf dem Globus** trägt ein Feld, auf dem Gegenstände zurückgelassen sind, ein **Abzeichen „K“**
+  (Kiste) unten links, in der Farbe des Fahrzeugabzeichens „F“ (`weltFahrzeug`, beides Eigenes der
+  Gruppe); mit Anzahl der Stücke statt „K“, wenn es mehr als eins sind (bis „9+“). Abgestellte
+  Fahrzeuge behalten ihr „F“ unten rechts.
+- **Im Bereich Schiff**, Unterreiter Laderaum: eine Zeile *Gepäck und Zurückgelassenes* mit den
+  Tonnen über dem Freibetrag von 0,5 t, darunter klein, was im Schiff liegt. Der freie Laderaum
+  rechnet sie ab; überzogen wird er rot.
+
 ### Handel: Markt und Aufträge
 
 *Vorschlag des Owners, freigegeben am 27. November 2026.* Regeln in

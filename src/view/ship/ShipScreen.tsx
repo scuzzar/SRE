@@ -206,8 +206,8 @@ export function ShipScreen({ view }: { view: Snapshot }) {
                 </span>
                 <button type="button" className="duo-col tile-open" aria-label="Laderaum: was an Bord ist und wohin es soll" onClick={() => setSheet({ kind: 'hold' })}>
                   <span className="tile-label">Fracht ›</span>
-                  <span className="tile-text">
-                    {boat.cargo} / {boat.cargoMax} t
+                  <span className={boat.cargo > boat.cargoMax ? 'tile-text over' : 'tile-text'}>
+                    {boat.cargo.toLocaleString('de-DE')} / {boat.cargoMax} t
                   </span>
                 </button>
                 {boat.unrefined > 0 && <span className="tile-sub">davon {boat.unrefined} t unraffiniert (Sprung DM +1)</span>}

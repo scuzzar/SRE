@@ -11,6 +11,7 @@ import { cellAt, radiusOf, renderGlobe, screenOf, screenOfPoint, type Camera, ty
 import { LogList } from '../oracle/LogList';
 import { NoteSheet } from '../oracle/NoteSheet';
 import { CellNoteSheet } from './CellNoteSheet';
+import { LeftGroups } from '../characters/LeftItems';
 import { trayTop } from '../Tray';
 import { Touchdown, TOUCHDOWN_MS } from './Touchdown';
 
@@ -715,6 +716,8 @@ export function FieldCard({
   const [noting, setNoting] = useState<number | undefined>(undefined);
   const picked = globe.picked;
   if (!picked) return null;
+  // Was auf diesem Feld bzw. in seiner Stadt zurückgelassen ist, auch in einem Schiff, das hier steht (2026-12-10).
+  const fieldLeft = globe.left.filter((g) => (picked.orbit ? g.cell === undefined && g.city === picked.city : g.cell === picked.cell));
   return (
     <section className={part === 'log' ? 'field-card field-log' : 'field-card scroll'} aria-label="Angetipptes Feld">
       <div className="globe-sheet-head" data-tray-peek>
@@ -806,7 +809,6 @@ export function FieldCard({
         {picked.road && <li>Straße</li>}
         {(picked.orbit ? globe.partyOrbit === picked.city : globe.partyCell === picked.cell) && <li>Die Gruppe ist hier</li>}
         {picked.orbit ? globe.shipOrbit === picked.city && <li>Das Schiff ist hier angedockt</li> : globe.shipCell === picked.cell && <li>Das Schiff steht hier</li>}
-        {!picked.orbit && globe.vehicles.some((v) => v.cell === picked.cell) && <li>Eigene Fahrzeuge stehen hier</li>}
         {picked.npcs.map((n) => (
           <li key={n.id}>
             <button type="button" className="link-button" aria-label={`NSC ${n.name} (${roleText[n.role]}) öffnen`} onClick={() => game.editCharacter(n.id)}>
@@ -816,6 +818,12 @@ export function FieldCard({
           </li>
         ))}
       </ul>
+      {fieldLeft.length > 0 && (
+        <div className="field-left">
+          <h4 className="section-title">Zurückgelassen</h4>
+          <LeftGroups groups={fieldLeft} />
+        </div>
+      )}
       {picked.missions.length > 0 && (
         <div className="field-missions">
           <h4 className="section-title">Missionen hier ({picked.missions.length})</h4>
@@ -1070,6 +1078,8 @@ function drawMarkers(ctx: CanvasRenderingContext2D, globe: GlobeView, camera: Ca
   }
   ctx.setLineDash([]);
   for (const v of globe.vehicles) badge(v.cell, 8, 8, mitDeckkraft(FARBTAFEL.weltFahrzeug, 0.95), v.count > 1 ? String(v.count) : 'F');
+  // Zurückgelassene Gegenstände (2026-12-10): „K“ wie Kiste, unten links, mit Anzahl der Stücke.
+  for (const k of globe.crates) badge(k.cell, -8, 8, mitDeckkraft(FARBTAFEL.weltFahrzeug, 0.95), k.count > 9 ? '9+' : k.count > 1 ? String(k.count) : 'K');
   for (const e of globe.events) badge(e.cell, 8, -8, mitDeckkraft(FARBTAFEL.weltEreignis, 0.95), e.count > 9 ? '9+' : String(e.count));
   const npcCells = new Map<number, number>();
   for (const n of globe.npcs) if (n.cell !== undefined) npcCells.set(n.cell, (npcCells.get(n.cell) ?? 0) + 1);

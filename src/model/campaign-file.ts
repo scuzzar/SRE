@@ -30,8 +30,7 @@ import { legacyServiceShip, storedTurrets, withLoaded } from './ship';
 import { checkTrip } from './trip';
 import { battlePhases, checkFlight, legacyElapsed, type Departure, type SystemFlight } from './flight';
 import { checkVoyage } from './voyage';
-import { vehicleOfItem } from './vehicle';
-import { settleStash } from './stash';
+import { addToStash, settleStash } from './stash';
 import type { City, SurfaceMap } from './surface-map';
 import { checkPlace, type Place } from './place';
 import { hexFromFlat, hexFromRolls, temperatureIds, travelZones, uwpKinds, validateHexes, withHighports, worldById, worldOf, type Hex, type LegacyWorldRoll, type World } from './sector';
@@ -67,6 +66,16 @@ const writing = z
   .refine((w) => (w.text === undefined) !== (w.ink === undefined), 'Schriftliches ist Text oder Schreibspur, nie beides und nie keins.');
 /** Der Spieltag eines Eintrags; fehlt bei Einträgen von vor der Spielzeit. */
 const day = z.number().int().min(0).optional();
+
+/** Das Gruppengepäck aus der Datei: `parked` (bis 2026-12-10) heißt jetzt `leftAt`; Gleiches am selben Ort zählt zusammen. */
+function stashFromFile(stash: readonly z.infer<typeof StashPossessionSchema>[]): readonly Possession[] {
+  let out: readonly Possession[] = [];
+  for (const { parked, leftAt, ...p } of stash) {
+    const at = leftAt ?? parked;
+    out = addToStash(out, stripped({ ...p, ...(at === undefined || p.leftIn !== undefined ? {} : { leftAt: placeFromFile(at) }) }) as Possession);
+  }
+  return out;
+}
 
 /** Ein Ort (2026-11-14j); Dateien von davor nennen nur die Welt als Text (0304). */
 const PlaceSchema = z.union([z.string().min(1), z.object({ world: z.string().min(1), cell: z.number().int().optional(), city: z.number().int().optional() })]);
@@ -350,8 +359,8 @@ const HexSchema = z.union([
 
 const value = z.number();
 const PossessionSchema = z.object({ of: z.string(), count: z.number(), rounds: z.number().optional(), from: z.object({ in: z.string().min(1), terrain: z.string().min(1), roll: z.number().int().min(2).max(12) }).optional() });
-/** Im Gruppengepäck: dazu der Ort eines abgestellten Fahrzeugs (2026-11-15). */
-const StashPossessionSchema = PossessionSchema.extend({ parked: PlaceSchema.optional() });
+/** Im Gruppengepäck: dazu, wo es zurückgelassen ist (2026-12-10); `parked` ist der alte Name für abgestellte Fahrzeuge (2026-11-15). */
+const StashPossessionSchema = PossessionSchema.extend({ leftAt: PlaceSchema.optional(), leftIn: z.string().min(1).optional(), parked: PlaceSchema.optional() });
 /** Die Fahrt der Gruppe (2026-11-15). */
 const TripSchema = z.object({
   hours: z.number().min(0),
@@ -741,7 +750,7 @@ function readCampaignFile(text: string, id: CampaignId, stampOf: (file: { readon
         return stripped({ ...ship, hold: hold.length === 0 ? undefined : hold, fares: s.fares?.length ? s.fares.map((f) => ({ ...f })) : undefined, mailContract: s.mailContract === true ? true : undefined, missiles: s.missiles ? s.missiles : undefined, sand: s.sand ? s.sand : undefined, builtDay: s.builtDay ?? file.day, serviceShip: s.serviceShip === true || (s.builtDay === undefined && legacyServiceShip(s)) ? true : undefined, turrets: turretsFromFile(s), software: softwareFromFile(s), crew: crewFromFile(s, characters), aboard: s.aboard === true ? true : undefined, inOrbit: s.inOrbit === true ? true : undefined, inHold: s.inHold === true ? true : undefined, ...(s.place === undefined ? {} : { place: placeFromFile(s.place) }) }) as Ship;
       }),
       ...(file.markets === undefined || file.markets.length === 0 ? {} : { markets: file.markets.map((m) => ({ ...m, goods: [...m.goods], purchases: [...m.purchases], sales: [...m.sales], bought: m.bought.map((b) => ({ ...b })), freight: m.freight.map((f) => ({ to: f.to, dice: f.dice.map((d) => (d === null ? null : [...d])), dm: f.dm, lots: f.lots.map((l) => ({ ...l })) })), passengers: m.passengers.map((p) => ({ ...p, highDice: [...p.highDice], middleDice: [...p.middleDice], lowDice: [...p.lowDice] })), messages: m.messages.map((x) => ({ to: x.to, dice: [x.dice[0], x.dice[1]] as const, die: x.die, taken: x.taken })) })) as Market[] }),
-      stash: file.stash.map((p) => stripped({ ...p, ...(p.parked === undefined ? {} : { parked: placeFromFile(p.parked) }) }) as Possession),
+      stash: stashFromFile(file.stash),
       ...(file.trip === undefined ? {} : { trip: { hours: file.trip.hours, legs: file.trip.legs.map((l) => ({ by: l.by, rented: l.rented, cells: [...l.cells], ...(l.highport === undefined ? {} : { highport: l.highport }) })) } }),
       ...(file.flight === undefined ? {} : { flight: flightFromFile(file.flight) }),
       ...(file.voyage === undefined ? {} : { voyage: { entry: file.voyage.entry, days: file.voyage.days } }),
@@ -1097,11 +1106,11 @@ function validate(campaign: Campaign): void {
   }
   if (campaign.ships.filter((s) => !s.retired && s.mother === undefined).length > 1) throw new DomainError('Es gibt mehr als ein aktives Schiff.');
   checkCraft(campaign);
-  // Abgestellt werden nur eigene Fahrzeuge, an einem Ort; die Fahrt passt zur Karte der Welt der Gruppe.
+  // Zurückgelassen wird an einem Ort mit Feld oder Stadt oder in einem eigenen Schiff, nie beides (2026-12-10).
   for (const p of campaign.stash) {
-    if (p.parked === undefined) continue;
-    if (vehicleOfItem(p.of) === undefined) throw new DomainError(`${itemOf(p.of).name} ist kein Fahrzeug und lässt sich nicht abstellen.`);
-    checkPlace(campaign.hexes, p.parked);
+    if (p.leftAt !== undefined && p.leftIn !== undefined) throw new DomainError(`${itemOf(p.of).name} liegt zugleich an einem Ort und in einem Schiff.`);
+    if (p.leftAt !== undefined) checkPlace(campaign.hexes, p.leftAt);
+    if (p.leftIn !== undefined && !campaign.ships.some((s) => s.id === p.leftIn)) throw new DomainError(`${itemOf(p.of).name} liegt in einem Schiff, das es nicht gibt.`);
   }
   if (campaign.trip !== undefined) checkTrip(campaign, campaign.trip);
   if (campaign.flight !== undefined) checkFlight(campaign, campaign.flight);

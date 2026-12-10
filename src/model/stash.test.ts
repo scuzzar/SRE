@@ -15,7 +15,7 @@ describe('Zuladung der Fahrzeuge (2026-12-08)', () => {
   it('ein abgestelltes Fahrzeug trägt nichts, ebenso eines ohne Zuladung', () => {
     const c: Campaign = {
       ...base,
-      stash: [...base.stash, { of: 'vehicle-ground-car', count: 1, parked: { world: '0101' } }, { of: 'vehicle-grav-belt', count: 1 }],
+      stash: [...base.stash, { of: 'vehicle-ground-car', count: 1, leftAt: { world: '0101' } }, { of: 'vehicle-grav-belt', count: 1 }],
     };
     expect(vehicleCargoOf(c)).toBe(0);
     expect(capacityOf(c)).toBe(strength);

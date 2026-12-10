@@ -209,7 +209,8 @@ export function travelInSystem(campaign: Campaign, to: string, mode: SystemJourn
   const blocker = systemJourneyBlocker(campaign, to, mode, craft);
   if (blocker) throw new DomainError(blocker);
   // Mit Ticket oder Beiboot bleibt das eigene Schiff, wo es steht (2026-11-21, 2026-11-21b).
-  campaign = mode === 'ship' ? parkVehicles(campaign) : leaveShipBehind(parkVehicles(campaign));
+  // Eigene Fahrzeuge fliegen mit dem eigenen Schiff oder Beiboot mit, mit Ticket bleiben sie hier (2026-12-10).
+  campaign = mode === 'ship' ? parkVehicles(campaign, true) : leaveShipBehind(parkVehicles(campaign, mode === 'craft'));
   const from = campaign.location!.world;
   const travellers = travellersOf(campaign).map((c) => c.id);
   const today = dayOf(campaign);

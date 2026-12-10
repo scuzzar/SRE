@@ -1,4 +1,4 @@
-import { activeSkills, anyCharacterOf, characterOf, isCampaignCharacter, isPlayerCharacter, keepFocus, livingCharacters, type Campaign, type CharacterId, type Upp } from './campaign';
+import { activeSkills, anyCharacterOf, characterOf, isCampaignCharacter, isPlayerCharacter, keepFocus, livingCharacters, withGroup, type Campaign, type CharacterId, type Upp } from './campaign';
 import { DomainError } from './errors';
 import { damageDiceOf, damageOf, damageVictim, physical, type AttackResult, type DamageRoll, type LogEntry, type PhysicalCharacteristic, type Recovery, type RecoveryKind } from './log';
 import { animalRowOf } from './animals';
@@ -353,7 +353,7 @@ export function recoveryOptions(campaign: Campaign, who: CharacterId): RecoveryO
     const awake = canFight(woundStateOf(campaign, c.id));
     const needs = history.serious ? 3 : 1;
     // Das Medical Kit liegt im Gruppengepäck (oder hat ein SC noch bei sich, in Spielständen von vorher).
-    const kit = history.serious || campaign.stash.some((p) => p.of === MEDICAL_KIT) || c.possessions.some((p) => p.of === MEDICAL_KIT);
+    const kit = history.serious || campaign.stash.some((p) => p.of === MEDICAL_KIT && withGroup(p)) || c.possessions.some((p) => p.of === MEDICAL_KIT);
     const why = !awake ? 'ist bewusstlos' : level < needs ? `braucht Medical-${needs}` : !kit ? 'braucht ein Medical Kit' : undefined;
     return { id: c.id, name: c.name, able: why === undefined, ...(why === undefined ? {} : { why }) };
   });

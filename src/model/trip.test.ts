@@ -263,7 +263,7 @@ describe('Fahrt Tag für Tag', () => {
     const trip = planTrip(c0, grid.cells - 1, { rent: true });
     expect(trip.legs[0]!.rented).toBe(true);
     const c = driveDay(startTrip(c0, trip), clock);
-    expect(c.stash).toEqual([{ of: 'vehicle-ground-car', count: 1, parked: { world: '0101', cell: line[0] } }]);
+    expect(c.stash).toEqual([{ of: 'vehicle-ground-car', count: 1, leftAt: { world: '0101', cell: line[0] } }]);
     const read = fromCampaignFile(toCampaignFile(c), c.id);
     expect(read.stash).toEqual(c.stash);
     expect(read.trip).toEqual(c.trip);
@@ -271,7 +271,7 @@ describe('Fahrt Tag für Tag', () => {
 
   it('holt ein abgestelltes Auto wieder ab', () => {
     const road = line.slice(0, 5);
-    const c0 = { ...campaignOn(mapWith({}, { roads: [road] }), line[0]!), stash: [{ of: 'vehicle-ground-car', count: 1, parked: { world: '0101', cell: line[0]! } }] };
+    const c0 = { ...campaignOn(mapWith({}, { roads: [road] }), line[0]!), stash: [{ of: 'vehicle-ground-car', count: 1, leftAt: { world: '0101', cell: line[0]! } }] };
     const trip = planTrip(c0, line[4]!, { rent: false });
     expect(trip.legs.map((l) => l.by)).toEqual(['ground-car']);
     const c = driveDay(startTrip(c0, trip), clock);
@@ -300,7 +300,7 @@ describe('Fahrt Tag für Tag', () => {
 
   it('vor einer Reise zu einer anderen Welt bleiben die Fahrzeuge am Aufenthaltsort', () => {
     const c0 = { ...campaignOn(mapWith(), line[0]!), stash: [{ of: 'vehicle-ground-car', count: 2 }] };
-    expect(parkVehicles(c0).stash).toEqual([{ of: 'vehicle-ground-car', count: 2, parked: { world: '0101', cell: line[0] } }]);
+    expect(parkVehicles(c0).stash).toEqual([{ of: 'vehicle-ground-car', count: 2, leftAt: { world: '0101', cell: line[0] } }]);
   });
 });
 
@@ -390,7 +390,7 @@ describe('Anlegen an der Küste (2026-12-08c)', () => {
 
   it('holt das abgestellte Boot am Küstenfeld wieder ab', () => {
     const c0 = campaignOn(mapWith(water), line[5]!);
-    const c = { ...c0, stash: [{ of: 'vehicle-motor-boat', count: 1, parked: { world: '0101', cell: line[5]! } }] };
+    const c = { ...c0, stash: [{ of: 'vehicle-motor-boat', count: 1, leftAt: { world: '0101', cell: line[5]! } }] };
     expect(planTrip(c, line[0]!, { rent: false }).legs.map((l) => l.by)).toEqual(['motor-boat']);
   });
 });

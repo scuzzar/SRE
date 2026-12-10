@@ -4,13 +4,17 @@ import { useGame } from '../game-context';
 import { haptic } from '../haptics';
 import { CloseIcon } from '../icons';
 import { dragActive, PICK_MS } from '../drag';
+import { LeaveSheet, LeftGroups, leaveTargets, type LeaveTarget } from './LeftItems';
 
 type Slot = EquipSlotView['slot'];
 
 const slotNames: Record<Slot, string> = { primary: 'Primär', secondary: 'Sekundär', wears: 'Rüstung' };
 
-/** Was gerade gezogen wird: ein Stück aus dem Gepäck oder was ein SC an einer Stelle hat. Reine Anzeige. */
-type Dragged = ({ readonly key: string } | { readonly from: string; readonly fromSlot: Slot }) & { readonly fits: readonly Slot[]; readonly label: string };
+/**
+ * Was gerade gezogen wird: ein Stück aus dem Gepäck (mit seiner Anzahl und ob es zurückbleiben kann,
+ * 2026-12-10) oder was ein SC an einer Stelle hat. Reine Anzeige.
+ */
+type Dragged = ({ readonly key: string; readonly count: number; readonly leavable: boolean } | { readonly from: string; readonly fromSlot: Slot }) & { readonly fits: readonly Slot[]; readonly label: string };
 
 /** So weit bewegt sich die Maus, bevor sie zieht; so lange hält der Finger, bevor er zieht (sonst scrollt er). */
 const MOUSE_SLOP = 4;
@@ -20,7 +24,7 @@ function kg(value: number): string {
   return value.toLocaleString('de-DE', { maximumFractionDigits: 2 });
 }
 
-/** Ein Ziel unter dem Zeiger: eine Stelle („c1:primary“) oder das Gepäck („stash“). */
+/** Ein Ziel unter dem Zeiger: eine Stelle („c1:primary“), das Gepäck („stash“) oder eine Ablage („leave:here“, „leave:ship:s1“). */
 function targetAt(x: number, y: number): string | undefined {
   const el = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-drop]');
   return el?.dataset.drop;
@@ -30,6 +34,7 @@ function targetAt(x: number, y: number): string | undefined {
 function accepts(dragged: Dragged, target: string | undefined): boolean {
   if (target === undefined) return false;
   if (target === 'stash') return 'from' in dragged;
+  if (target.startsWith('leave:')) return 'key' in dragged && dragged.leavable;
   const slot = target.split(':')[1] as Slot;
   return dragged.fits.includes(slot) && !('from' in dragged && `${dragged.from}:${dragged.fromSlot}` === target);
 }
@@ -39,6 +44,8 @@ interface DragState {
   readonly over: string | undefined;
   /** Die Zeiger-Handler für etwas, das sich ziehen lässt. */
   readonly bind: (what: Dragged) => { onPointerDown: (event: ReactPointerEvent) => void; onContextMenu: (event: ReactMouseEvent) => void };
+  /** Ob gerade ein Ziehen endete: Das folgende Klicken ist dann kein Antippen. */
+  readonly justDragged: () => boolean;
 }
 
 const DragContext = createContext<DragState | undefined>(undefined);
@@ -62,6 +69,7 @@ export function StashDrag({ children }: { children: ReactNode }) {
   const [over, setOver] = useState<string | undefined>(undefined);
   const [ghost, setGhost] = useState<{ x: number; y: number } | undefined>(undefined);
   const cleanup = useRef<() => void>(() => undefined);
+  const dropped = useRef(false);
   useEffect(() => () => cleanup.current(), []);
 
   const bind = (what: Dragged) => ({
@@ -104,7 +112,10 @@ export function StashDrag({ children }: { children: ReactNode }) {
           if (accepts(what, at)) {
             haptic('pick');
             if (at === 'stash' && 'from' in what) game.unequip(what.from, what.fromSlot);
-            else if (at !== undefined && at !== 'stash') {
+            else if (at?.startsWith('leave:') && 'key' in what) {
+              const target: LeaveTarget = at === 'leave:here' ? 'here' : { ship: at.slice('leave:ship:'.length) };
+              game.leave(what.key, what.count, target);
+            } else if (at !== undefined && at !== 'stash') {
               const [member, slot] = at.split(':') as [string, Slot];
               game.equip(member, slot, 'key' in what ? { key: what.key } : { from: what.from, fromSlot: what.fromSlot });
             }
@@ -113,6 +124,10 @@ export function StashDrag({ children }: { children: ReactNode }) {
         stop();
       };
       const stop = () => {
+        if (active) {
+          dropped.current = true;
+          window.setTimeout(() => (dropped.current = false), 0);
+        }
         window.clearTimeout(timer);
         window.removeEventListener('pointermove', move);
         window.removeEventListener('pointerup', up);
@@ -133,7 +148,7 @@ export function StashDrag({ children }: { children: ReactNode }) {
   });
 
   return (
-    <DragContext.Provider value={{ dragged, over, bind }}>
+    <DragContext.Provider value={{ dragged, over, bind, justDragged: () => dropped.current }}>
       {children}
       {dragged && ghost && (
         <div className={accepts(dragged, over) ? 'drag-ghost ok' : 'drag-ghost'} style={{ '--ghost-x': `${Math.min(Math.max(ghost.x, 90), window.innerWidth - 90)}px`, '--ghost-y': `${ghost.y}px` } as CSSProperties} aria-hidden="true">
@@ -194,7 +209,11 @@ export function EquipSlots({ member, name, slots }: { member: string; name: stri
  */
 export function StashPack({ stash }: { stash: StashView }) {
   const game = useGame();
-  const { dragged, over, bind } = useDrag();
+  const { dragged, over, bind, justDragged } = useDrag();
+  const [leaving, setLeaving] = useState<string | undefined>(undefined);
+  const targets = leaveTargets(stash);
+  const leftCount = stash.left.reduce((n, g) => n + g.items.length, 0);
+  const leavingItem = stash.items.find((i) => i.key === leaving);
   const ratio = stash.capacity > 0 ? stash.load / stash.capacity : stash.load > 0 ? 3 : 0;
   const takes = dragged !== undefined && accepts(dragged, 'stash');
   return (
@@ -228,7 +247,16 @@ export function StashPack({ stash }: { stash: StashView }) {
         ) : (
           <ul className="stash-items" aria-label="Gepäck">
             {stash.items.map((item) => (
-              <li key={item.key} className={item.fits.length > 0 ? 'stash-item equipable' : 'stash-item'} {...(item.fits.length > 0 ? bind({ key: item.key, fits: item.fits, label: item.label }) : {})}>
+              <li
+                key={item.key}
+                className={item.fits.length > 0 || targets.length > 0 ? 'stash-item equipable' : 'stash-item'}
+                {...(item.fits.length > 0 || targets.length > 0 ? bind({ key: item.key, count: item.count, leavable: item.leaveBlocker === undefined, fits: item.fits, label: item.label }) : {})}
+                onClick={(e) => {
+                  // Antippen öffnet den Kurzdialog Zurücklassen; nicht nach einem Ziehen und nicht auf der Auswahl.
+                  if (justDragged() || (e.target as HTMLElement).closest('button, select')) return;
+                  setLeaving(item.key);
+                }}
+              >
                 <span className="stash-item-name">
                   {item.count > 1 && <span className="mono">{item.count} × </span>}
                   {item.label}
@@ -260,7 +288,27 @@ export function StashPack({ stash }: { stash: StashView }) {
             ))}
           </ul>
         )}
+        {targets.length > 0 && stash.items.length > 0 && (
+          <div className="left-drops" style={{ '--seg-cols': targets.length } as CSSProperties}>
+            {targets.map((t) => {
+              const takes = dragged !== undefined && accepts(dragged, t.id);
+              return (
+                <div key={t.id} className={['left-drop', dragged ? (takes ? 'droppable' : 'blocked') : '', over === t.id && takes ? 'over' : ''].filter(Boolean).join(' ')} data-drop={t.id} aria-label={`${t.label}: ${t.hint}`}>
+                  <span className="left-drop-label">⤓ {t.label}</span>
+                  <span className={t.over ? 'left-hint over' : 'left-hint'}>{t.hint}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {leftCount > 0 && (
+          <details className="left-list">
+            <summary>Zurückgelassen ({leftCount})</summary>
+            <LeftGroups groups={stash.left} />
+          </details>
+        )}
       </div>
+      {leavingItem && <LeaveSheet stash={stash} item={leavingItem} onClose={() => setLeaving(undefined)} />}
     </section>
   );
 }
