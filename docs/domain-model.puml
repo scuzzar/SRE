@@ -171,6 +171,7 @@ hide <<browser>> stereotype
     fuel: number
     unrefined: number
     /cargo: number
+    $new("2026-12-10", "/stowage: number")
     price: number
     initialLoan: number [0..1]
     loanBalance: number [0..1]
@@ -1417,6 +1418,7 @@ hide <<browser>> stereotype
     fare: number [0..1]
     orbit: boolean
     cargo: number [0..1]
+    $new("2026-12-10", "tons: number [0..1]")
   }
   class VehicleSpeed <<value>> $logistik {
     kmh: number

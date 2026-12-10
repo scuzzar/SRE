@@ -174,5 +174,5 @@ mehrere Tage läuft und dazwischen anderes passiert (Rasten, Begegnungen, Ausspi
   mit ihnen beginnen, dann fällt `leftAt` weg. Hat die Gruppe mehrere gleiche und stellt nur einen
   Teil ab, wird der Besitz geteilt (je Ort ein Eintrag mit Anzahl). Reist die Gruppe zu einer
   anderen Welt (`Journey`), bleiben alle Fahrzeuge, die nicht abgestellt sind, am Aufenthaltsort
-  stehen; ⚑ mit eigenem Schiff kommen sie ins Schiff (2026-12-10, siehe
+  stehen; mit eigenem Schiff fliegen sie mit und belegen Laderaum (2026-12-10, siehe
   [Zurücklassen](shop.md#zurücklassen)). Der Shop zählt abgestellte Fahrzeuge beim Abzeichen mit; der Globus zeigt sie.

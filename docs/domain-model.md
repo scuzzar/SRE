@@ -347,6 +347,8 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | TL eines Fahrzeugs | `Vehicle.tl` | Ab welchem TL der Welt es ein Fahrzeug ohne Gegenstand gibt, z. B. den Linienflug ab TL 6 |
 | Abgestelltes Fahrzeug | `Possession.leftAt` | Ein eigenes Fahrzeug, das nicht mitgefahren ist und an einem Ort steht, bis die Gruppe es dort wieder abholt; ein Fall von *Zurückgelassen* (bis 2026-12-10 `parked`) |
 | Zurückgelassen | `Possession.leftAt`, `Possession.leftIn` | (2026-12-10) Besitz der Gruppe, der nicht bei ihr ist: an einem Ort der Oberfläche (Feld oder Stadt) oder in einem eigenen Schiff; zählt nicht zur Last, bis die Gruppe ihn dort abholt. Nicht zu verwechseln mit *ablegen* (vom SC ins Gepäck) |
+| Platz im Schiff | `Ship./stowage` | (2026-12-10) Wie viele Tonnen Laderaum Zurückgelassenes im Schiff und das Gepäck der Gruppe bei ihm belegen: alles über 0,5 t je Schiff, das in die Kabine kommt; Gegenstände nach Gewicht (1000 kg = 1 t), Fahrzeuge nach Tonnage |
+| Tonnage eines Fahrzeugs | `Vehicle.tons` | (2026-12-10) Wie viele Tonnen ein Fahrzeug im Schiff belegt (SE 11, sonst Hausregel), z. B. Air/Raft 4 t, ATV 10 t |
 | Feldname | `SurfaceCell.name` | (2026-11-29c) Ein von Hand vergebener Name eines Oberflächenfelds ohne Stadt, z. B. „Halveks Pass“; steht dezent auf dem Globus und überall, wo die App das Feld nennt |
 | Notiz zum Feld | `SurfaceCell.note` | (2026-12-09) Freier Text an einem Oberflächenfeld, auch mit Stadt, z. B. „Ruinen eines Wachturms, Händler meiden den Pass“; lässt sich jederzeit ändern, auch wenn die Gruppe nicht dort ist |
 | Kleinstadt | `SurfaceCell.towns` | Ob auf einem Oberflächenfeld ohne Stadt eine Kleinstadt liegt (1) oder nicht (0); höchstens eine je Feld, ohne Namen |

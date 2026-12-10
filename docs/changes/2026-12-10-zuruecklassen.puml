@@ -47,7 +47,7 @@
 !return ""
 !endfunction
 !pragma layout smetana
-title Änderung 2026-12-10: Zurücklassen: jeder Besitz aus dem Gruppengepäck lässt sich auf einem Feld bzw. in einer Stadt (Possession.leftAt, ersetzt parked) oder in einem eigenen Schiff (Possession.leftIn) zurücklassen; das Abstellen eines Fahrzeugs ist ein Fall davon
+title Änderung 2026-12-10: Zurücklassen: jeder Besitz aus dem Gruppengepäck lässt sich auf einem Feld bzw. in einer Stadt (Possession.leftAt, ersetzt parked) oder in einem eigenen Schiff (Possession.leftIn) zurücklassen; das Abstellen eines Fahrzeugs ist ein Fall davon. Was über 0,5 t im Schiff liegt oder mitfliegt, belegt Laderaum (Ship./stowage, Vehicle.tons)
 hide empty members
 hide methods
 skinparam classAttributeIconSize 0
@@ -94,6 +94,7 @@ hide <<browser>> stereotype
     fuel: number
     unrefined: number
     /cargo: number
+    $new("2026-12-10", "/stowage: number")
     price: number
     initialLoan: number [0..1]
     loanBalance: number [0..1]
@@ -142,6 +143,18 @@ hide <<browser>> stereotype
   class Place <<value>> $oberflaeche {
   }
 ' Fahrzeuge und Wege auf der Oberfläche
+  class Vehicle <<reference>> $logistik {
+    name: string
+    flight: number [0..1]
+    atmosphere: number [0..1]
+    tl: number [0..1]
+    fare: number [0..1]
+    orbit: boolean
+    cargo: number [0..1]
+    $new("2026-12-10", "tons: number [0..1]")
+  }
+  class VehicleSpeed <<value>> $logistik
+  class Leg <<value>> $logistik
   ' Was ein verworfener Lauf eines NSC gab; die Wartenscheibe zählt mit.
 
 ' Kampagne
@@ -170,6 +183,10 @@ ShipRepair "*" --> "1" Ship : ship
 ' Subsektor und Welten
 Place "*" --> "0..1" SurfaceCell : cell
 Place "*" --> "0..1" City : city
+Item "0..1" --> "0..1" Vehicle : vehicle
+Vehicle "1" *-- "*" VehicleSpeed : speeds
+Vehicle "*" --> "0..1" ShipDesign : craft
+Leg "*" --> "1" Vehicle : by
 Possession "1" *-$goneArrow("2026-12-10")- "0..1" Place : parked
 Possession "1" *-$newArrow("2026-12-10")- "0..1" Place : leftAt
 Possession "*" -$newArrow("2026-12-10")-> "0..1" Ship : leftIn
@@ -198,4 +215,6 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
+class Ship #line:d0021b;line.bold
+class Vehicle #line:d0021b;line.bold
 @enduml

@@ -1020,5 +1020,7 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Am 10. Dezember 2026 vom Owner gewünscht, **wartet auf Freigabe** (Kennzeichen **2026-12-10**): **Zurücklassen.**
 > Jeder Besitz aus dem Gruppengepäck lässt sich an einem Ort der Oberfläche (`Possession.leftAt`,
 > ersetzt `parked`) oder in einem eigenen Schiff (`Possession.leftIn`) zurücklassen und dort wieder
-> abholen; abgestellte Fahrzeuge sind ein Fall davon. Regeln in [`shop.md`](shop.md#zurücklassen);
+> abholen; abgestellte Fahrzeuge sind ein Fall davon. Was über 0,5 t je Schiff im Schiff liegt oder
+> mit der Gruppe an Bord ist, belegt Laderaum (`Ship./stowage`, Fahrzeuge nach `Vehicle.tons`); zu voll
+> ist nur eine Warnung. Die offenen Punkte hat der Owner einzeln entschieden. Regeln in [`shop.md`](shop.md#zurücklassen);
 > Ausschnitt [`changes/2026-12-10-zuruecklassen.png`](../changes/2026-12-10-zuruecklassen.png).

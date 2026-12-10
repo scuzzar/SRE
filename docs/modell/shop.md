@@ -39,18 +39,20 @@ Anzahl.
 
 ## Zurücklassen
 
-*Wartet auf Freigabe, Kennzeichen 2026-12-10.* Der Owner (10. Dezember 2026): „Man sollte
-Gegenstände in Feldern und in seinem Schiff ablegen können. Auch sollte das Zurücklassen eines
-Fahrzeuges darüber geregelt werden.“ Das Wort *ablegen* ist schon vergeben (eine Waffe oder Rüstung
-vom SC ins Gepäck, siehe *Gruppengepäck und Traglast*), darum heißt es hier **zurücklassen**.
+*Wartet auf Freigabe, Kennzeichen 2026-12-10; die Fragen hat der Owner am 10. Dezember 2026 einzeln
+beantwortet.* Der Owner: „Man sollte Gegenstände in Feldern und in seinem Schiff ablegen können. Auch
+sollte das Zurücklassen eines Fahrzeuges darüber geregelt werden.“ Das Wort *ablegen* ist schon
+vergeben (eine Waffe oder Rüstung vom SC ins Gepäck, siehe *Gruppengepäck und Traglast*), darum heißt
+es hier **zurücklassen**.
 - **Was.** Jeder Besitz aus dem Gruppengepäck, ganz oder ein Teil der Anzahl: Magazine, Beute,
   Jagdbeute, Werkzeug, abgelegte Waffen, Fahrzeuge … Was ein SC ausgerüstet hat, legt er erst ab.
   NSC lassen nichts zurück (ihr Besitz bleibt bei ihnen).
 - **Wo.** Entweder **an einem Ort der Oberfläche** (`Possession.leftAt`, ein Ort mit Welt und Feld
   bzw. Stadt): dort, wo die Gruppe gerade ist; sie braucht einen Aufenthaltsort mit Feld oder Stadt.
   Oder **in einem eigenen Schiff** (`Possession.leftIn`, auch einem Small Craft, nicht ausgeblendet),
-  wenn die Gruppe beim Schiff ist (⚑ es liegt an ihrem Aufenthaltsort, oder sie sitzt darin, auch
-  im Systemflug). Nie beides; fehlen beide, ist der Besitz bei der Gruppe.
+  wenn die Gruppe **beim Schiff** ist (Owner): Das Schiff liegt an ihrem Aufenthaltsort (gleiche Welt
+  und Feld bzw. Stadt, auch am Highport), oder die Gruppe sitzt darin, auch im Systemflug. Nie
+  beides; fehlen beide, ist der Besitz bei der Gruppe.
 - **Teilen.** Wie beim Abstellen: Bleibt nur ein Teil zurück, wird der Besitz geteilt, je Ort bzw.
   Schiff ein Eintrag mit Anzahl. Gleiches am selben Ort zählt zusammen. Eine Schusswaffe nimmt ihre
   Schuss (`rounds`) mit.
@@ -61,25 +63,47 @@ vom SC ins Gepäck, siehe *Gruppengepäck und Traglast*), darum heißt es hier *
 - **Abholen.** Ist die Gruppe am Ort bzw. beim Schiff, holt sie Zurückgelassenes ganz oder teilweise
   zurück; `leftAt` bzw. `leftIn` fällt weg und es zählt mit dem übrigen Gepäck zusammen.
 - **Im Schiff reist es mit.** Was im Schiff liegt, ist, wo das Schiff ist: bei Sprung, Reise im
-  System und Systemflug fliegt es mit, und es liegt im Beiboot, solange dieses an Bord ist. ⚑ Es
-  braucht keinen Platz im Laderaum (`Ship./cargo` bleibt die Fracht des Handels); Fahrzeuge haben in
-  der App keine Tonnage.
+  System und Systemflug fliegt es mit, und es liegt im Beiboot, solange dieses an Bord ist.
+- **Platz im Schiff** (`Ship./stowage`, Tonnen; Owner: „Es sollte ein Kontingent geben, das in die
+  Kabine kommt. Sagen wir mal 0,5 t. Alles darüber – also auch Fahrzeuge – belegt Laderaum. Das gilt
+  auch, wenn man die Dinge im Inventar hat.“):
+  - Gezählt wird, was im Schiff zurückgelassen ist, und das **Gepäck der Gruppe, solange sie beim
+    Schiff ist** (alles, was weder an einem Ort noch in einem anderen Schiff liegt, auch das, was die
+    SC ausgerüstet haben). ⚑ Ist die Gruppe bei mehreren eigenen Schiffen zugleich (Mutterschiff und
+    gelandetes Beiboot am selben Ort), zählt ihr Gepäck in dem, in dem sie sitzt, sonst im aktiven
+    Schiff (`Campaign./ship`).
+  - **Wie viel:** ein Fahrzeug mit seiner Tonnage (`Vehicle.tons`, je Stück), jeder andere Gegenstand
+    nach Gewicht, 1000 kg = 1 t (Owner); Gegenstände ohne Gewicht zählen 0.
+  - **Kontingent:** 0,5 t je Schiff (Owner, auch im Beiboot) kommen in die Kabine und kosten nichts;
+    `/stowage` ist alles darüber (mindestens 0).
+  - `/stowage` belegt Laderaum wie Fracht: Freier Laderaum ist jetzt Entwurf minus Beiboote im
+    Laderaum minus `/cargo` minus `/stowage` (siehe [Handel](handel.md)).
+  - **Zu voll ist nur eine Warnung** (Owner): Die App zeigt den überladenen Laderaum rot, verbietet
+    aber weder Abflug noch Ins-Schiff-Legen. Fracht kaufen und laden geht weiter nur, soweit Laderaum
+    frei ist (wie bisher), jetzt gerechnet mit `/stowage`.
 - **Fahrzeuge** sind ein Fall davon (das frühere `Possession.parked` heißt jetzt `leftAt`):
   - Die Fahrt stellt ein eigenes Fahrzeug weiter von selbst ab, wenn die Gruppe wechselt (siehe
     [Eigene Fahrzeuge bleiben stehen](logistik.md#fahrt)); jetzt lässt es sich auch von Hand
     zurücklassen und abholen.
-  - Ein Fahrzeug **im Schiff** kann man nur fahren, wenn man es abholt; das geht, wo das Schiff
-    gelandet ist oder angedockt hat (⚑ am Highport nur ein Fahrzeug, das den Orbit erreicht). Die
-    Suche der Fahrt rechnet es wie ein abgestelltes Fahrzeug am Ort des Schiffs.
-  - ⚑ **Reise zu einer anderen Welt mit eigenem Schiff:** Eigene Fahrzeuge, die nicht zurückgelassen
-    sind, kommen von selbst ins Schiff (`leftIn`) und fliegen mit, statt am Aufenthaltsort stehen zu
-    bleiben. Ohne eigenes Schiff (Passage, Linienflug ins All) bleiben sie wie bisher am
-    Aufenthaltsort stehen (`leftAt`).
-- ⚑ **Schiff verkauft:** Was darin liegt, kommt zurück ins Gepäck der Gruppe (sie ist beim Verkauf am
-  Schiff). **Schiff zerstört:** Was darin liegt, ist verloren (der Besitz fällt weg).
+  - **Tonnage** (`Vehicle.tons`) nach SE 11: Wheeled und Tracked ATV je 10 t, Air/Raft 4 t,
+    Speeder 6 t, GCarrier 8 t. ⚑ Hausregel für die übrigen: Ground Car 4 t, Motor Boat 10 t,
+    Hovercraft 10 t, Submersible 20 t, Primitive Biplane 6 t, Helicopter 10 t, Fixed Wing Aircraft
+    30 t, Grav Belt 0,1 t. Zu Fuß, Linienflug und Shuttle haben keine.
+  - **Herausholen** (Owner): Ein Fahrzeug im Schiff holt man heraus, wo das Schiff gelandet ist (Feld
+    oder Stadt) oder am Highport angedockt hat; am Highport nur ein Fahrzeug, das den Orbit erreicht
+    (`Vehicle.orbit`). Nicht aus der Umlaufbahn. Die Suche der Fahrt rechnet es wie ein abgestelltes
+    Fahrzeug am Ort des Schiffs.
+  - **Reise zu einer anderen Welt mit eigenem Schiff** (Owner): Eigene Fahrzeuge im Gepäck, die nicht
+    zurückgelassen sind, **fliegen mit**; sie bleiben im Gepäck der Gruppe und belegen Laderaum (siehe
+    *Platz im Schiff*). Wer sie nicht mitnehmen will, lässt sie vorher am Boden zurück. Ohne eigenes
+    Schiff (Passage) bleiben sie wie bisher am Aufenthaltsort stehen (`leftAt`).
+- **Schiff weg** (Owner): Wird das Schiff **verkauft**, kommt, was darin liegt, zurück ins Gepäck der
+  Gruppe (sie ist beim Verkauf am Schiff). Wird es **zerstört**, ist es verloren (der Besitz fällt
+  weg).
 - **Anzeige.** Das Gepäck zeigt Zurückgelassenes getrennt mit seinem Ort bzw. Schiff; der Globus
   markiert Felder, auf denen etwas liegt (bisher nur abgestellte Fahrzeuge), und der Bereich Schiff
-  zeigt, was im Schiff liegt. Wie genau, kommt vor dem Bau ins GUI-Handbuch.
+  zeigt, was im Schiff liegt, und den Platz im Laderaum. Wie genau, kommt vor dem Bau ins
+  GUI-Handbuch.
 - **Ältere Spielstände:** `parked` wird `leftAt`.
 
 ## Zuladung der Fahrzeuge

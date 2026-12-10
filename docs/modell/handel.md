@@ -97,7 +97,8 @@ Fracht, `message` private Botschaft mit 0 t und Honorar `fee`), Tonnen, bei Stü
 Stückzahl (`count`, Tonnen = Stück × `tonsPerItem`), bei Ware der bezahlte Preis (`paid`), woher
 (`from`), bei Fracht das Ziel (`to`). `Ship./cargo` ist jetzt die **Summe der Tonnen** aller nicht
 ausgeblendeten Ladungen (und 5 t bei einem Postvertrag); das bisher frei einzugebende Feld `cargo`
-entfällt. Freier Laderaum ist Entwurf minus Beiboote im Laderaum minus `/cargo`.
+entfällt. Freier Laderaum ist Entwurf minus Beiboote im Laderaum minus `/cargo`, ab 2026-12-10
+auch minus `/stowage` (Gepäck und Zurückgelassenes über 0,5 t, siehe [Zurücklassen](shop.md#zurücklassen)).
 - **Über Bord geben**: Jede Ladung lässt sich ausblenden (`retired`), ohne Geld; Fracht mit Ziel
   ist dann verloren und bringt kein Geld.
 - **Alte Stände** (Owner, 27. November 2026): Ein frei eingetragener Wert `cargo` über 0 wird beim
