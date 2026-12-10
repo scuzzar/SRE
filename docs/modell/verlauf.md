@@ -1024,3 +1024,11 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > mit der Gruppe an Bord ist, belegt Laderaum (`Ship./stowage`, Fahrzeuge nach `Vehicle.tons`); zu voll
 > ist nur eine Warnung. Die offenen Punkte hat der Owner einzeln entschieden. Regeln in [`shop.md`](shop.md#zurücklassen);
 > Ausschnitt [`changes/2026-12-10-zuruecklassen.png`](../changes/2026-12-10-zuruecklassen.png).
+
+> Am 10. Dezember 2026 als Entwurf vorgelegt, **wartet auf Freigabe** (Kennzeichen **2026-12-10b**):
+> **Psionik.** Psionik am Charakter (PSR, Talente, Psi-Punkte), Zweigstelle an der Welt, Suchen,
+> Prüfung, Training, Erfahrung am Monatsende, Einsatz über die Probe, Assault im Kampf, Psi-Schild,
+> Entdeckung, Psi-Drogen, NSC und Tiere mit Psionik. Die acht Fragen des ersten Konzepts hat der Owner
+> am selben Tag einzeln entschieden; er will alle drei Stufen sehen und dann Feedback geben. Regeln in
+> [`psionik.md`](psionik.md); Konzept in [`konzept-psionik.md`](../konzept-psionik.md); Ausschnitt
+> [`changes/2026-12-10b-psionik.png`](../changes/2026-12-10b-psionik.png).

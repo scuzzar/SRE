@@ -1,13 +1,17 @@
 # Konzept: Psionik
 
-> **Stand: Entwurf, zur Abstimmung** (10. Dezember 2026). Nichts davon steht schon im
-> [Domänenmodell](domain-model.md). Erst wenn der Owner eine Stufe freigibt, kommen ihre Begriffe in
-> die Tabelle „Begriffe“ und ihre Klassen als Änderung mit Ausschnitt in `docs/changes/` ins Diagramm;
-> neue Muster der Oberfläche kommen vorher ins [GUI-Handbuch](gui-handbuch.md).
+> **Stand: Entwurf, wartet auf das Feedback des Owners** (10. Dezember 2026). Die acht Fragen des
+> ersten Entwurfs hat der Owner am 10. Dezember 2026 beantwortet (siehe *Entscheidungen*); gebaut
+> werden sollen **alle drei Stufen**, danach gibt er Feedback zu allem. Das Modell dazu steht als
+> offene Änderung **2026-12-10b** im [Domänenmodell](domain-model.md), Ausschnitt
+> [`changes/2026-12-10b-psionik.png`](changes/2026-12-10b-psionik.png), Regeln in
+> [`modell/psionik.md`](modell/psionik.md). Ein Klick-Modell liegt unter
+> [`mock/psionik.html`](mock/psionik.html) (im Browser öffnen).
 >
 > Die Regeln stehen vollständig in [`regeln-psionik.md`](regeln-psionik.md) (SR 57–61, SE 24). Wie in
 > den anderen Konzepten trägt jede Stelle, an der wir von den Regeln abweichen oder etwas ergänzen,
-> das Zeichen **⚑**. Die offenen Fragen stehen gesammelt am Ende unter *Zu entscheiden*.
+> das Zeichen **⚑**. Was der Owner noch nicht entschieden hat und ich vorschlage, steht am Ende unter
+> *Fürs Feedback*.
 
 ## Worum es geht
 
@@ -15,217 +19,305 @@ Ein SC soll seine psionische Begabung entdecken und nutzen können, wie es die S
 vorsieht: auf einer Welt mit Bevölkerung 9+ eine Zweigstelle des **Psionic Institute** suchen, sich
 **prüfen** lassen (PSR), **trainieren** (sechs Talentwürfe), mit der Zeit **Erfahrung** sammeln und
 dann **Tätigkeiten** wie Life Detection, Clairvoyance oder Telekinesis gegen **Psi-Punkte**
-einsetzen, die mit Ruhe zurückkommen.
+einsetzen. Im Kampf greift ein starker Telepath mit **Assault** an, ein Psi-Schild schützt, Awareness
+macht stärker und heilt, Psi-Drogen helfen nach. Auch NSC und Tiere können Psionik haben.
 
 Die Regeln lassen vieles der Spielleitung. In einer Solo-App übernimmt das wie überall das Orakel:
-Was eine Life Detection findet oder was man per Clairvoyance sieht, deutet man am Ergebnis im Log.
-Die App rechnet, was die Regeln rechnen (wer was darf, was es kostet, was übrig ist), und würfelt,
-was sie würfeln.
+Was eine Clairvoyance zeigt oder was ein Telepath liest, deutet man am Ergebnis im Log. Die App
+rechnet, was die Regeln rechnen (wer was darf, was es kostet, was übrig ist, was es anrichtet), und
+würfelt, was sie würfeln.
+
+## Entscheidungen
+
+Owner, 10. Dezember 2026, auf die acht Fragen des ersten Entwurfs:
+
+1. **DM für das Alter** nach SE 24: −1 je Term nach 18 (nicht SR 57 mit 4-Jahres-Blöcken).
+2. **Zeit**: Ein Monat sind 28 Tage. Suche, Prüfung und Training lassen die Zeit für die ganze
+   Gruppe vergehen.
+3. **Geld**: alles über die Gruppenkasse; das Stipendium nimmt 95 % der Gruppenkasse; die freie
+   Prüfung gibt es nur bei einer Kasse unter Cr 5000.
+4. **Suche nach dem Institut**: Gelingt sie, sagt sie die Wahrheit – gefunden, oder: hier gibt es
+   keine. Misslingt sie, heißt es nur: Wir konnten sie nicht finden.
+5. **Erholung**: Jeder neue Tag lädt die Punkte voll auf. Keine Stunden, kein Rasten.
+6. **Altern der PSR**: weglassen.
+7. **Ort**: Die Detailseite Psionik (aus der SC-Karte) ist für Training und Überblick. Benutzt wird
+   Psionik dort, wo es sinnvoll ist: Tätigkeiten in der **Probe** neben den Fertigkeiten,
+   **Assault** im **Kampf** neben den Waffen, und so weiter.
+8. **Umfang**: alle drei Stufen, dann Feedback zu allem.
 
 ## Grundsätze
 
-1. **Kein neuer Bereich.** Psionik gehört zum Charakter. Sie bekommt eine **Detailseite Psionik** im
-   Bereich *Charaktere*, wie die Probe eine eigene Detailseite hat (Handbuch: „Etwas Neues wird kein
-   sechster Bereich“).
+1. **Kein neuer Bereich.** Psionik gehört zum Charakter. Überblick, Institut und Training haben die
+   **Detailseite Psionik** im Bereich *Charaktere*; eingesetzt wird sie an den Stellen, an denen man
+   ohnehin handelt (Probe, Kampf, Heilung, Shop).
 2. **Jeder Wurf und jeder Einsatz ist ein Logeintrag**, mit Würfeln, DM und Zielwert zum Zeitpunkt
    des Wurfs, wie bei der Probe. Man kann ihn deuten.
-3. **PSR und Talente stehen am Charakter**, wie UPP und Fertigkeiten: Prüfung, Training und
-   Erfahrung schreiben sie dorthin, und im Charakter-Editor lassen sie sich von Hand ändern (für
-   Charaktere aus anderen Quellen und fürs Special-Talent). Einen Logeintrag zu löschen ändert den
-   Charakter nicht.
-4. **Die Punkte folgen aus dem Log**, wie die Wunden: PSR minus die Einsätze seit der letzten
-   Erholung, plus Rast und Drogen.
+3. **PSR und Talente stehen am Charakter**, wie UPP und Fertigkeiten: Prüfung, Training, Erfahrung
+   und dauerhafte Verluste schreiben sie dorthin, und im Charakter-Editor lassen sie sich von Hand
+   ändern (für Charaktere aus anderen Quellen und fürs Special-Talent). Einen Logeintrag zu löschen
+   ändert den Charakter nicht.
+4. **Die Punkte folgen aus dem Log**, wie die Wunden: Psi-Stärke plus Drogen von heute minus die
+   Kosten der Einsätze von heute.
 5. **Vertraulich, wie auf dem Charakterbogen.** Wer nicht geprüft ist, hat auf seiner Karte keine
    Psionik-Zeile; die App drängt niemandem Psionik auf.
 
-## Was gebaut wird, in Stufen
+## Psionik am Charakter
 
-### Stufe 1: Institut, Prüfung, Training, Erfahrung, Einsatz
+- **PSR** (`rating`): bei der Prüfung gewürfelt, 0–11; sinkt nur dauerhaft (Drogen). Die
+  **Psi-Stärke** (`/strength`), mit der gerechnet wird, ist die PSR, aber nie mehr als STR + DEX +
+  END + INT des UPP (*Verfall*, ohne Wunden). ⚑ Altern gibt es nicht (Entscheidung 6).
+- **Trainiert** (`trained`): der Tag, an dem das Training endete (Block 23b des Bogens); geprüft
+  (`tested`): der Tag der Prüfung (Block 21).
+- **Talente** (`talents`): je gewonnenem Talent seine Stufe. Nach dem Training Stufe 1,
+  Teleportation 5; die Erfahrung hebt sie bis zur Psi-Stärke.
+- **Special** (`special`): ⚑ Was das Spezialtalent kann und an welchen **Fokus** es gebunden ist,
+  schreibt der Spieler als Text (die Spielleitung fehlt); eine Inspirationskarte hilft. Es hat keine
+  Tätigkeiten, die die App kennt; ein Einsatz kostet, was der Spieler angibt.
+- **Punkte** (`/points`): Psi-Stärke + der Bonus der Drogen von heute − die Kosten der Einsätze von
+  heute. Jeder neue Tag beginnt voll (Entscheidung 5). Eine Tätigkeit darf nur, wer **Stufe im
+  Talent und Psi-Stärke** mindestens auf ihrer Stufe hat (Drogen helfen dabei nicht) und genug
+  Punkte.
+- **Shield**: Wer Telepathy hat, ist **abgeschirmt**, ebenso, wer den Psi-Schild trägt.
 
-Das Gerüst; danach kann ein SC Psionik haben und nutzen, ohne dass Kampf oder Heilung sie schon kennen.
+## Stufe 1: Institut, Prüfung, Training, Erfahrung, Einsatz
 
-**Institut suchen** (SR 57). Auf der Detailseite Psionik, für den Charakter oben, am Aufenthaltsort.
+**Institut suchen** (SR 57). Auf der Detailseite Psionik, für den Charakter, am Aufenthaltsort.
 
-- Nur auf einer Welt mit Bevölkerung 9 oder mehr; sonst ausgegraut mit dem Grund („Regina hat
+- Nur auf einer Welt mit Bevölkerung 9 oder mehr; sonst ausgegraut mit Grund („Regina hat
   Bevölkerung 8: Das Institut sitzt nur auf Welten ab 9“).
-- **Ob es eine Zweigstelle gibt**, würfelt die App einmal je Welt (11+, DM +1 je Bevölkerung über 9),
-  beim ersten Suchen, und merkt es sich an der Welt. ⚑ Das Ergebnis bleibt verdeckt: Der Log sagt
-  nur „gefunden“ oder „nicht gefunden“, nicht, ob es gar keine gibt.
-- **Suche**: 9+, DM +Streetwise +Admin des Suchenden, dauert **eine Woche** (siehe *Zeit*). Ohne
-  Zweigstelle misslingt sie immer. Misslungen gibt dieser Charakter die Suche auf dieser Welt auf; ein
-  anderer SC darf es noch versuchen.
-- ⚑ Gefunden kennt **die ganze Gruppe** die Zweigstelle (SR: er darf es den Gefährten sagen). Der
-  Wurf „7+, sonst liegt sie weit weg“ steht als Zeile im Log zum Deuten, ohne eigene Reise.
+- **Ob es eine Zweigstelle gibt**, würfelt die App beim ersten Suchen auf der Welt (11+, DM +1 je
+  Bevölkerung über 9) und merkt es sich an der Welt (`World.institute`). Man sieht es nicht.
+- **Suche**: 9+, DM +Streetwise +Admin des Suchenden; eine **Woche** vergeht (siehe *Zeit*).
+  - *Gelungen* sagt sie die Wahrheit: „Zweigstelle gefunden“ oder „Auf Efate gibt es keine
+    Zweigstelle“. Beides weiß danach die ganze Gruppe; gesucht wird dort nicht mehr.
+  - *Misslungen*: „Wir konnten sie nicht finden.“ Dieser Charakter gibt die Suche auf dieser Welt
+    auf (SR 57); ein anderer SC darf es noch versuchen.
+  - Gefunden würfelt die App das „7+, sonst liegt sie weit weg“ (SR 57) mit; ⚑ es steht nur zum
+    Deuten im Eintrag, ohne eigene Reise.
 
-**Prüfung** (SR 57, SE 24). Nur wo die Gruppe die Zweigstelle kennt, je Charakter einmal im Leben.
+**Prüfung** (SR 57, SE 24). Nur wo die Gruppe die Zweigstelle gefunden hat, je Charakter einmal.
 
-- Kostet **Cr 5000** aus der Gruppenkasse (Buchung) und dauert **zwei Wochen**.
-- ⚑ *Freie Prüfung*: nur wenn die Kasse weniger als Cr 5000 hat („wirklich mittellos“); dann 10+, und
-  misslingt sie, gibt es keine Prüfung.
-- **PSR** = 2D + DM für das Alter (siehe *Zu entscheiden*, Frage 1), mindestens 0, höchstens 11 und
-  höchstens STR + DEX + END + INT (*Verfall*). Das Alter kommt aus dem Lebenslauf (`Career./age`);
-  hat der Charakter keinen (von Hand angelegt), fragt der Dialog danach.
-- Auf der Würfelbühne: zwei Würfel, DM, PSR.
+- Kostet **Cr 5000** aus der Gruppenkasse (Buchung der Art *Psionik*), **zwei Wochen** vergehen.
+- **Freie Prüfung**: nur bei einer Kasse unter Cr 5000; 10+. Misslingt sie, gibt es keine Prüfung
+  (⚑ man darf es später mit Geld versuchen).
+- **PSR** = 2D − Terms (Entscheidung 1), mindestens 0. Die Terms kommen aus dem Lebenslauf
+  (`Career./terms`); ⚑ hat der Charakter keinen, fragt der Dialog nach dem Alter und rechnet
+  ⌊(Alter − 18) ÷ 4⌋ Terms. Die Würfelbühne zeigt zwei Würfel, DM und PSR.
 
-**Training** (SR 57–58). Nur nach der Prüfung, an der Zweigstelle, einmal.
+**Training** (SR 57–58). Nach der Prüfung, wo die Gruppe die Zweigstelle gefunden hat, einmal.
 
-- Kostet **Cr 100.000** und dauert **4 Monate**. Bei PSR 9+ geht stattdessen das **Stipendium**: ⚑
-  das Institut nimmt 95 % der **Gruppenkasse** (seit dem 8. Dezember 2026 liegt das Geld der SC
-  dort) und erlässt den Rest.
-- Vor dem Würfeln legt der Spieler die **Reihenfolge der sechs Talente** fest (vorgegeben: von
-  schwer nach leicht, also Teleportation und Special zuerst). Dann sechs Würfe mit DM −1 bis −6 auf
-  der Würfelbühne, jeder gegen seinen Wert (Telepathy 5+ … Special 9+).
-- Danach hat jedes gewonnene Talent **Stufe 1**, Teleportation **Stufe 5**. Der Charakter gilt als
-  trainiert (Datum des Endes, Block 23b des Bogens).
-- *Special*: ⚑ Was es kann, beschreibt der Spieler selbst als Text mit seinem **Fokus**
-  (Gegenstand, an den es gebunden ist); eine Inspirationskarte hilft. Die App rechnet dafür nichts.
+- Kostet **Cr 100.000**; **4 Monate (112 Tage)** vergehen. Bei PSR 9+ geht stattdessen das
+  **Stipendium**: Das Institut nimmt 95 % der Gruppenkasse und erlässt den Rest (Entscheidung 3).
+- Vor dem Würfeln legt der Spieler die **Reihenfolge der sechs Talente** fest (vorgegeben: von schwer
+  nach leicht, Teleportation und Special zuerst). Dann sechs Würfe auf der Würfelbühne, DM −1 bis
+  −6, jeder gegen seinen Wert (Telepathy 5+ … Special 9+).
+- Danach hat jedes gewonnene Talent **Stufe 1**, Teleportation **Stufe 5**. Mit Special öffnet sich
+  gleich das Textfeld für das Spezialtalent.
 
-**Erfahrung** (SR 60). Je Talent **einmal im Monat** 2D: 8+ (Telepathy, Clairvoyance, Telekinesis),
-10+ (Awareness), 12 (Teleportation); gelungen steigt die Stufe um 1, höchstens bis zur PSR.
+**Erfahrung** (SR 60). Je Talent einmal im Monat 2D: 8+ (Telepathy, Clairvoyance, Telekinesis), 10+
+(Awareness), 12 (Teleportation); gelungen steigt die Stufe um 1, höchstens bis zur Psi-Stärke.
 
-- ⚑ Ein Knopf **Üben** würfelt alle fälligen Monate seit dem Training bzw. dem letzten Üben auf
-  einmal, je Monat und Talent ein Wurf. Darunter steht, was fällig ist („2 Monate fällig“, „nächster
-  in 12 Tagen“).
-- ⚑ *Woche beenden* erinnert daran, wie an die wöchentlichen Tests, wenn ein Monat fällig ist.
+- ⚑ Die App würfelt sie **von selbst an jedem Monatsende**, wie die Monatsabrechnung, für jeden
+  trainierten SC (SR: „im Spiel genügt, dass die Zeit vergeht“). Das erste Mal am ersten
+  Monatsende, das mindestens vier Wochen nach dem Training liegt (wie die erste Rate eines
+  Schiffs). Ein Talent, das schon auf der Psi-Stärke steht, wird nicht mehr gewürfelt.
+- Im Log steht je Charakter ein Eintrag „Psionik: Erfahrung“ mit den Würfen; Gelungenes hervorgehoben.
+- ⚑ Special hat keine Erfahrung (SR: nach Ermessen der Spielleitung).
 
-**Einsatz** (SE 24). Auf der Detailseite stehen die Tätigkeiten der eigenen Talente.
+**Einsatz in der Probe.** Die Detailseite Probe (hinter „2W6“) zeigt bei einem trainierten
+Charakter unter seinen Fertigkeiten eine zweite Zeile **Psionik** mit seinen Tätigkeiten als Chips.
 
-- Wählbar ist eine Tätigkeit nur, wenn **Stufe im Talent und PSR** (ohne Drogen) mindestens ihre
-  Stufe sind; sonst ausgegraut mit Grund („Clairvoyance Stufe 5 – du hast Stufe 3“).
-- Antippen öffnet einen **Kurzdialog**: Reichweite als Chips mit den Gesamtkosten (Telekinesis nur bis
-  Very Long, Awareness ohne Reichweite, dort stattdessen wie viele Punkte), unten
-  **„Einsetzen · 3 Punkte“**. Reicht der Vorrat nicht, ist der Knopf ausgegraut, mit Grund.
-- Der Einsatz ist ein Logeintrag (Tätigkeit, Reichweite, Kosten) und ein **Ergebnis**: Man deutet
-  ihn wie eine Orakelantwort („Life Detection, Medium: drei Menschen hinter der Tür“).
-- **Shield** und **Direction** sind ständig da und brauchen keinen Einsatz (Direction kostet nur die
-  Reichweite, wenn man sie einsetzt).
-- Teleportation auf Distant: ⚑ die App würfelt die 8+ fürs Stolpern gleich mit und schreibt es in den
-  Eintrag; Sprünge ab Regional sind auf einer Welt nicht wählbar.
+- Wählbar ist eine Tätigkeit nur, wenn Stufe und Psi-Stärke reichen; sonst ausgegraut, mit Grund in
+  der Zeile darüber („Clairvoyance Stufe 5 – Mira hat Stufe 3“).
+- Gewählt erscheinen die **Reichweiten** als Chips mit den Gesamtkosten (Telekinesis nur bis Very
+  Long, Teleportation auf einer Welt nur bis Very Distant, weil SR 60 dort Sprünge ab Regional
+  verbietet), bei Awareness stattdessen **wie viele Punkte**. Die Aktionsleiste zeigt statt *2W6,
+  Leicht, Mittel, Schwer* einen breiten Knopf **„Einsetzen · 3 Punkte“**; darüber die Punkte („7 von 9
+  Punkten“). Reicht der Vorrat nicht, ist er ausgegraut, mit Grund.
+- Der Einsatz ist ein Logeintrag und ein **Ergebnis**: Man deutet ihn wie eine Orakelantwort.
+- **Shield** und **Direction** brauchen keinen Einsatz; sie stehen nicht als Chip da.
+- Teleportation auf Distant: ⚑ die App würfelt die 8+ fürs Stolpern gleich mit.
+- Telekinesis mit Wurfkraft kostet doppelt (SR 59): ein Schalter **„werfen“** am Chip.
 
-**Erholung** (SR 60). Die Punkte kommen 3 Stunden nach dem letzten Einsatz zurück, 1 je Stunde.
+## Stufe 2: Psionik wirkt im Spiel
 
-- ⚑ Die App führt keine Stunden. Deshalb: **Jeder vergangene Tag erholt voll** (mehr als 14 Stunden
-  braucht niemand, PSR höchstens 11).
-- ⚑ Innerhalb eines Tages gibt es **Rasten** mit Stunden: Rast von *n* Stunden gibt *n* − 3 Punkte.
-  Die Rast lässt keine Zeit vergehen, wie die 30 Minuten einer Behandlung (Heilung).
+**Assault im Kampf** (SR 58–59). Im Zug eines SC mit Telepathy 10 steht neben den Waffen ein Knopf
+**Assault** mit den Kosten (10 + Reichweite des Bands zum Ziel; Telepathy-Spalte). Er greift das
+Ziel an, das die Karten zeigen, wie eine Waffe.
 
-**Verfall** (SR 57). Die PSR ist nie größer als STR + DEX + END + INT (UPP ohne Wunden). Ändert man
-das UPP im Editor, folgt die PSR. ⚑ **Altern** gibt es nicht: Im Spiel altert in der App niemand,
-also auch die PSR eines Untrainierten nicht.
+- Gegen einen **Ungeschirmten** gelingt er immer.
+- Gegen einen **Abgeschirmten** (Telepath oder Psi-Schild) 7+ mit DM = Psi-Stärke des Angreifers −
+  Psi-Stärke des Verteidigers; ⚑ der Träger eines Psi-Schilds ohne Psionik zählt 0.
+- Gelungen ist das Ziel sofort **bewusstlos** und bekommt **2D+6 Wunden**; ⚑ auch gegen einen
+  Abgeschirmten (SR sagt dazu nichts). ⚑ Die 2D+6 verteilen sich nach den Wundregeln wie ein Treffer:
+  zwei Würfel und eine 6 als dritter Block; bewusstlos ist das Ziel, auch wenn kein Attribut auf 0
+  steht, bis es aufwacht (*Aufwachen* der Heilung).
+- Ein NSC mit Telepathy 10 und genug Punkten greift ⚑ in seinem Zug lieber mit Assault an als mit
+  seiner Waffe, wenn er einen Ungeschirmten in Reichweite hat.
+- Mit Psi-Stärke 10–11 reicht es nur bis Short (11 Punkte); weiter geht es nur mit Drogen.
 
-### Stufe 2: Psionik wirkt im Spiel
+**Psi-Schild tragen** (SR 53). Den *Artificial Psi Shield* (gibt es schon im Shop) kann ein SC
+**tragen**, als vierten Platz am Körper neben Primär-, Sekundärwaffe und Rüstung (`Character.shield`),
+per Ziehen oder Auswählen wie die Rüstung. Wer ihn trägt, ist abgeschirmt: Life Detection findet ihn
+nicht, Assault braucht den Wurf, ein psionischer Köder wirkt nicht. ⚑ Er stört die eigene Psionik
+nicht (SR sagt nichts).
 
-Jetzt greifen Talente in Kampf, Heilung und Begegnung ein.
+**Awareness** (SR 59).
 
-- **Assault im Kampf** (Telepathy 10): ein eigener Angriffsknopf im Zug, Kosten 10 + Reichweite des
-  Bands. Gegen einen Ungeschirmten: bewusstlos und 2D+6 Wunden. Gegen einen Abgeschirmten (Telepath
-  oder Psi-Schild): 7+ mit DM = PSR des Angreifers − PSR des Verteidigers. ⚑ Was die Regeln offen
-  lassen: Der Träger eines Psi-Schilds ohne Psionik zählt PSR 0; ein gelungener Angriff gegen einen
-  Abgeschirmten wirkt wie gegen einen Ungeschirmten; die 2D+6 verteilen sich nach den Wundregeln
-  wie ein Treffer (zwei Würfel, die 6 als dritter Block).
-- **Psi-Schild tragen**: Der *Artificial Psi Shield* (gibt es schon im Shop) wird ein vierter
-  Platz zum Ausrüsten am SC, neben Primär-, Sekundärwaffe und Rüstung.
-- **Awareness**: *Enhanced Strength/Endurance* heben STR bzw. END für die laufende Begegnung (⚑ statt
-  60 Minuten), mit allem, was daran hängt (DMs der Waffe, Combat-Schläge, Traglast). *Regeneration*
-  wird eine Art der Heilung: 1 Punkt je Wundpunkt, ohne Medical Kit. *Suspended Animation* ersetzt
-  auf einer Reise die Low Passage ohne Low Lottery.
-- **Life Detection in der Begegnung**: Läuft eine Begegnung, nennt sie Zahl und Art der NSC
-  (Tier/Mensch) in Reichweite; abgeschirmte zählen nicht.
-- **Entdeckt** (SE 24): ein Wurf auf der Detailseite, 2D auf die Strafen (Ausweisung bis
-  Lobotomie), als Ergebnis im Log. ⚑ Wann man ihn würfelt, entscheidet man selbst (oder das Orakel).
+- *Enhanced Strength/Endurance*: im Kampf ein Knopf **Awareness** im Zug, mit der Zahl der Punkte
+  (höchstens die Stufe in Awareness, der Wert nie über 15). STR bzw. END steigen ⚑ **für die laufende
+  Begegnung** (statt 60 Minuten), mit allem, was daran hängt: DMs der Waffe, Combat-Schläge,
+  Wunden bis 0. ⚑ Es kostet keinen Zug, wie Bewegen. Außerhalb des Kampfs in der Probe; ⚑ dann gilt
+  es für den heutigen Tag (zählt für Proben mit STR bzw. END und für die Traglast).
+- *Regeneration*: in der **Heilung** eine vierte Art neben Aufwachen, Behandlung und Ruhe, nur für den
+  Charakter selbst (Awareness wirkt nie auf andere). Je Punkt ein Wundpunkt; ⚑ geheilt wird zuerst
+  das Attribut, das am niedrigsten steht. Reicht es nicht, geht es morgen weiter.
+- *Suspended Animation*: ⚑ nur als Einsatz zum Deuten; die Low Passage ändert sich nicht.
 
-### Stufe 3: Drogen, NSC und Tiere
+**Life Detection in der Begegnung.** Läuft eine Begegnung, nennt der Einsatz Zahl und Art (Tier,
+Mensch) der NSC in Reichweite, ohne die Abgeschirmten, und hält die Zahl im Eintrag fest.
 
-- **Psi-Drogen**: Händler suchen (8+ nach zwei Tagen, DM +Streetwise), Booster, Double und Special
-  mit Dosen und Preisen; Wirkung auf die Punkte, Überdosis und dauerhafte PSR-Verluste.
-- **Psionik bei NSC**: Ein NSC aus einer Begegnung oder der Erschaffung hat mit 12 Psionik, dann wie
-  bei einem SC; mit gleicher Chance ist er Informant (⚑ als Zeile zum Deuten).
-- **Tiere**: Das Ereignis *Psionic Assaulters* greift alle SC mit *Assault* an (⚑ PSR der Tiere
-  festlegen, etwa 2D); den psionischen Köder der Siren.
+**Entdeckt** (SE 24). Auf der Detailseite Psionik ein Knopf **Entdeckt**: 2D auf die Strafen, als
+Ergebnis im Log. ⚑ Wann man ihn würfelt, entscheidet man selbst (oder das Orakel); die Folgen
+(Haft, Tod …) deutet man und trägt sie wie sonst ein (etwa *tot* im Editor).
 
-## Oberfläche (Stufe 1)
+## Stufe 3: Drogen, NSC und Tiere
 
-**Wo man hinkommt.** Im Bereich *Charaktere*, Unterreiter *SC*: Ist ein SC geprüft, trägt seine
-Karte eine Zeile **Psionik** („PSR 9 · Tel 2, Awa 1 · 7/9 Punkte“). Vorher steht nur in der
-**aufgeklappten** Karte ein kleiner Knopf **„Psionik ›“**. Beides öffnet die **Detailseite
-Psionik** für diesen Charakter, der damit Charakter oben wird; oben steht die **Charakterleiste**,
-Wischen wechselt den Charakter wie im Shop.
+**Psi-Drogen** (SR 60–61).
 
-Die Seite zeigt je nach Stand etwas anderes:
+- **Händler suchen** auf der Detailseite: 8+ nach **zwei Tagen** (die Zeit vergeht), DM +Streetwise.
+  Gefunden würfelt die App das Angebot: Booster immer (1D Dosen), Double bei 10+ (1D − 2), Special
+  bei 12+ (1D − 4). Ein Kurzdialog verkauft bis zu so vielen Dosen zum Grundpreis (Cr 1000, 4000,
+  10.000; ⚑ nie höher), als Kauf aus der Gruppenkasse ins Gruppengepäck. Das Angebot gilt nur in
+  diesem Dialog.
+- Die Drogen sind **Gegenstände** (neue Art *Droge*), nicht im normalen Shop.
+- **Einnehmen** in der Probe neben den Punkten (Knopf „Booster ×2“) oder auf der Detailseite; die
+  Dosis kommt aus dem Gepäck. Booster +3 Punkte, wenn heute noch nichts ausgegeben ist, sonst +2;
+  Double +6 bzw. +4; ⚑ je Droge wirkt **eine Dosis am Tag**, der Bonus gilt bis zum nächsten Tag.
+  Special hebt die Punkte ⚑ sofort auf 15 bis zum nächsten Tag; bei jeder Einnahme mit 11+ PSR −1
+  auf Dauer.
+- **Überdosis**: Die dritte Dosis (gleich welcher Droge) innerhalb von drei Tagen: 9+ Überdosis,
+  bewusstlos und **3D Wunden** (Schadenswurf); dann der Rettungswurf 10+, sonst PSR −1 auf Dauer.
+  ⚑ Die App würfelt alles gleich beim Einnehmen.
+
+**Psionik bei NSC** (SR 61). ⚑ Wenn die App einen NSC erzeugt (Begegnung, Patron als NSC, NSC aus
+einer Laufbahn), würfelt sie 12 auf 2D für Psionik. Dann: PSR = 2D − Terms (ohne Lebenslauf 2D − 1),
+trainiert, Talente wie im Training in zufälliger Reihenfolge, je Talent die Anfangsstufe + 1D − 1,
+höchstens die Psi-Stärke. Ebenso 12 auf 2D, dass er ein **Informant** ist (SR: „gleiche Chance“);
+seine Karte zeigt beides. Ein NSC mit Telepathy ist abgeschirmt.
+
+**Psionik bei Tieren** (SR 48–49).
+
+- **Psionic Assaulters** (Ereignis der Tiere): ⚑ Die App würfelt die Psi-Stärke der Tiere (2D + 4)
+  und greift **jeden lebenden SC** einmal mit Assault an, wie oben (Ungeschirmte immer, Abgeschirmte
+  7+ mit DM). Jeder Angriff ist ein Eintrag, die Wunden ein Schadenswurf. ⚑ Ist danach der größte
+  Teil der Gruppe bewusstlos, bietet der Eintrag **„Tiere kommen heraus“** an: eine Tierbegegnung
+  mit dem ersten Fleischfresser der Tiertabelle, auf Medium.
+- **Psionischer Köder** der Siren: ⚑ beim Köderwurf eine 12 (ein Fall der 11+); er wirkt auf alle
+  Ungeschirmten, auf Abgeschirmte nicht.
+
+## Oberfläche
+
+**Detailseite Psionik** (Überblick, Institut, Training). Im Bereich *Charaktere*, Unterreiter *SC*:
+Ist ein SC geprüft, trägt seine Karte eine Zeile **Psionik** („PSR 9 · Tel 2, Awa 1 · 7/9 Punkte“).
+Vorher steht nur in der **aufgeklappten** Karte ein kleiner Knopf **„Psionik ›“**. Beides öffnet die
+Detailseite für diesen Charakter; oben die **Charakterleiste**, Wischen wechselt den SC wie im Shop.
 
 ```
 Nicht geprüft                         Trainiert
 ┌──────────────────────────────┐      ┌──────────────────────────────┐
 │ Psionik                    ✕ │      │ Psionik                    ✕ │
 │ ◀ Mira Okafor · 7A8986     ▶ │      │ ◀ Mira Okafor · 7A8986     ▶ │
-│                              │      │ PSR 9          Punkte ▮▮▮▮▮▮▮▯▯ 7/9
+│                              │      │ PSR 9     Punkte ▮▮▮▮▮▮▮▯▯ 7/9│
 │ Noch nicht geprüft.          │      │ Trainiert 233-1105           │
 │                              │      │──────────────────────────────│
 │ Zweigstelle auf Efate        │      │ Telepathy 2                  │
-│ ✔ gefunden (Jon, 112-1105)   │      │  Shield            ständig   │
-│                              │      │  Life detection    1+R     › │
-│ Prüfung: Cr 5000, 2 Wochen   │      │  Telempathy        1+R     › │
-│ PSR = 2W6 − 4 (34 Jahre)     │      │  Read surface th.  Stufe 4 ░ │
-│                              │      │ Awareness 1                  │
+│ ✔ gefunden (Jon, 112-1105)   │      │  Life detection    1+R     › │
+│                              │      │  Telempathy        1+R     › │
+│ Prüfung: Cr 5000, 2 Wochen   │      │  Read surface th.  Stufe 4 ░ │
+│ PSR = 2W6 − 4 (4 Terms)      │      │ Awareness 1                  │
 │                              │      │  Suspended anim.   Stufe 2 ░ │
+│                              │      │ Gepäck: Booster ×2           │
 │──────────────────────────────│      │──────────────────────────────│
-│ [Suchen] [Prüfen] [Frei]     │      │ [Rasten]  [Üben]             │
-│          Cr 5000   10+       │      │ +n−3     2 Monate fällig     │
+│ [Suchen]  [Prüfen]           │      │ [Händler] [Entdeckt]         │
+│  9+ · 1 Woche  Cr 5000       │      │  8+ · 2 Tage                 │
 └──────────────────────────────┘      └──────────────────────────────┘
 ```
 
-- **Aktionsleiste** je nach Stand: *Suchen · Prüfen · Frei prüfen* (nicht geprüft), *Training ·
-  Stipendium* (geprüft), *Rasten · Üben* (trainiert). Was nicht geht, bleibt ausgegraut mit Grund
-  darüber (Handbuch, *Aktionsleiste*).
-- **Würfe** (Suche, Prüfung, die sechs Talentwürfe, Üben) laufen über die **Würfelbühne**.
-- **Training**: ein Dialog mit den sechs Talenten als Liste, die man in die Reihenfolge zieht (oder
-  der Reihe nach antippt), mit dem DM daneben (−1 … −6) und dem Zielwert; unten **„Trainieren ·
-  Cr 100.000“** bzw. **„Stipendium · Cr 41.800“**.
-- **Charakter-Editor**: ein Abschnitt Psionik mit PSR, trainiert ja/nein, Talenten mit Stufe und dem
-  Text des Special-Talents, zum Ändern von Hand.
-- Im **Log** stehen Suche, Prüfung, Training, Üben, Einsatz und Rast wie andere Ergebnisse, mit Deuten.
+- **Aktionsleiste** je nach Stand: *Suchen · Prüfen* (bei einer Kasse unter Cr 5000 *Frei prüfen*),
+  *Training* bzw. *Stipendium*, trainiert *Händler · Entdeckt*. Was nicht geht, bleibt ausgegraut mit
+  Grund darüber (Handbuch, *Aktionsleiste*).
+- Eine Tätigkeit antippen (›) öffnet die **Probe** mit ihr gewählt.
+- **Training**: ein Dialog mit den sechs Talenten als Liste, die man in die Reihenfolge zieht, mit dem
+  DM daneben (−1 … −6) und dem Zielwert; unten **„Trainieren · Cr 100.000“** bzw.
+  **„Stipendium · Cr 41.800“**.
+- **Charakter-Editor**: ein Abschnitt Psionik mit PSR, Tag der Prüfung, trainiert, Talenten mit Stufe
+  und dem Text des Special-Talents.
 
-Ein Klick-Modell (`docs/mock/psionik.html`, wie bei der Werft) baue ich, sobald die Fragen unten
-entschieden sind.
+**Probe**: unter den Fertigkeiten die Zeile *Psionik* (siehe *Einsatz in der Probe*).
+
+```
+┌──────────────────────────────┐
+│ Mira Okafor  7A8986          │
+│ Pil-1 Gun-2 Str-1 [ohne]     │
+│ Psionik · 7 von 9 Punkten    │
+│ [Life det.] [Telempathy]     │
+│ [Booster ×2]                 │
+│ Reichweite                   │
+│ (Close 1)(Short 2)[Medium 3] │
+│ (Long 4)(V Long 5)(Distant 5)│
+│──────────────────────────────│
+│ [      Einsetzen · 3 Punkte ]│
+└──────────────────────────────┘
+```
+
+**Kampf**: im Zug neben den Waffen **Assault** (Kosten, bei Abgeschirmten der nötige Wurf) und
+**Awareness** (Punkte wählen). **Heilung**: *Regeneration* als vierte Art. **Shop/Gepäck**: Psi-Schild
+tragen, Drogen im Gepäck. **Log**: alle Einträge wie andere Ergebnisse, mit Deuten.
 
 ## Zeit
 
-⚑ Der Imperiale Kalender hat keine Monate. **Ein Monat sind 4 Wochen (28 Tage)**, das Training also
-16 Wochen (112 Tage). Suche (7 Tage), Prüfung (14 Tage) und Training (112 Tage) lassen die Zeit für
-die **ganze Gruppe** vergehen, als `TimePassed` wie *Tage vergehen*, mit denselben Sperren (nicht
-während einer Begegnung, nicht unterwegs). Die Gruppe wartet also mit; wer in der Zeit etwas anderes
-erleben will, würfelt Begegnungen wie sonst.
+Ein **Monat** ist der Monat, den die App schon kennt (4 Wochen, 13 im Jahr, mit Monatsende; siehe
+[`modell/schiffe.md`](modell/schiffe.md), *Laufende Kosten und Monatsabrechnung*). Suche (7 Tage),
+Prüfung (14 Tage), Training (4 Monate = 112 Tage) und Händlersuche (2 Tage) lassen die Zeit für die
+**ganze Gruppe** vergehen, als `TimePassed` wie *Tage vergehen*, mit denselben Sperren (nicht während
+einer Begegnung, nicht unterwegs) und mit allem, was dabei geschieht (Monatsende, Raten, Liegegebühren).
+Wer in der Zeit etwas erleben will, würfelt Begegnungen wie sonst.
 
-## Was das Modell bekäme (Vorschlag, Stufe 1)
+## Modell
 
-Nur zur Orientierung; ins Diagramm kommt es erst mit der Freigabe, als Änderung mit Ausschnitt.
+Steht als offene Änderung **2026-12-10b** im Diagramm (Ausschnitt
+[`changes/2026-12-10b-psionik.png`](changes/2026-12-10b-psionik.png)), mit einem neuen Bereich
+*Psionik* ([`modell/psionik.md`](modell/psionik.md)). Kurz:
 
-| Was | Vorschlag |
+| Was | Im Modell |
 |---|---|
-| Psionik eines Charakters | `Psionics` am `Character` (0..1): Tag der Prüfung, PSR (`rating`), Tag des Trainingsendes (0..1), Talente (`PsiTalentLevel`: Talent, Stufe), Text des Special-Talents; abgeleitet `/points` (aus dem Log) und `/cap` (STR + DEX + END + INT) |
-| Talente und Tätigkeiten | Referenzdaten `PsiTalent` (Wurf im Training, Wurf der Erfahrung, Anfangsstufe, Kosten je Reichweite) und `PsiAbility` (Talent, Stufe, Name, Dauer, Kosten, „je Punkt“) aus SE 24 |
-| Psionische Reichweite | `PsiRange`: Close bis Planetary (zehn Stufen; die ersten fünf sind die `Range` des Kampfs) |
-| Zweigstelle | an der `World`: ob es eine gibt (0..1, leer = noch nicht gewürfelt) und ob die Gruppe sie kennt |
-| Logeinträge | `PsiSearch`, `PsiTest`, `PsiTraining` (sechs Würfe in Reihenfolge), `PsiPractice` (Erfahrung), `PsiUse` (Tätigkeit, Reichweite, Kosten), `PsiRest` (Stunden) |
-| Kasse | Buchungen für Prüfung, Training, Stipendium (eigene Art oder *Ausgabe* mit Text) |
+| Psionik eines Charakters | `Psionics` am `Character` (0..1): `tested`, `rating`, `trained`, `special`, `/strength`, `/points`, `/shielded`; Talente als `PsiTalentLevel` (Talent, Stufe) |
+| Talente und Tätigkeiten | Referenzdaten `PsiTalent` und `PsiAbility` aus SE 24; Reichweiten `PsiRange` |
+| Zweigstelle | `World.institute` (leer = noch nicht gewürfelt) |
+| Logeinträge | `PsiSearch`, `PsiTest`, `PsiTraining`, `PsiPractice` (mit `PsiTalentRoll`), `PsiUse`, `PsiDiscovery`, `PsiDealer`, `PsiDrug` |
+| Einsatz vorbereiten | die Probe (`Task`) kann statt einer Fertigkeit eine Tätigkeit wählen, mit Reichweite und Punkten |
+| Kampf und Heilung | `PsiUse` mit Ziel und Duellwurf; Schadenswurf nach einem Assault oder einer Überdosis; Regeneration ist ein `PsiUse` |
+| Schild, Drogen, Geld | `Character.shield` (Item); `ItemKind.drug`; `BookingKind.psionics` |
+| NSC | `Character.informant` |
 
-## Zu entscheiden
+## Fürs Feedback
 
-1. **DM für das Alter bei der Prüfung**: SR 57 rechnet je 4-Jahres-Block ab 18 (18–21: −1, 22–25: −2;
-   ein Charakter aus der Erschaffung mit 3 Terms, 30 Jahre: −4), SE 24 je Term nach 18 (derselbe:
-   −3). **Vorschlag: SR**, weil es der Regeltext mit Beispiel ist und auch für Charaktere ohne
-   Laufbahn gilt.
-2. **Zeit**: Monat = 28 Tage, und Suche, Prüfung und Training lassen die Zeit der ganzen Gruppe
-   vergehen? **Vorschlag: ja.**
-3. **Geld**: Prüfung und Training aus der Gruppenkasse; Stipendium = 95 % der Gruppenkasse; freie
-   Prüfung nur bei Kasse unter Cr 5000? **Vorschlag: ja.**
-4. **Zweigstelle verdeckt**: Der Log sagt nicht, ob es auf einer Welt gar keine gibt? **Vorschlag:
-   verdeckt**, das hält die Spannung, wie bei einer Spielleitung.
-5. **Erholung**: jeder vergangene Tag erholt voll, dazu Rasten mit *n* − 3 Punkten? **Vorschlag: ja.**
-6. **Altern der PSR** weglassen, solange niemand im Spiel altert? **Vorschlag: ja.**
-7. **Ort in der Oberfläche**: Detailseite Psionik aus der SC-Karte im Bereich Charaktere (oben skizziert)
-   – oder lieber ein vierter Unterreiter *Psi* neben *SC · Kasse · NSC*? **Vorschlag: Detailseite**,
-   weil Psionik zu einem Charakter gehört und die meisten SC nie welche haben.
-8. **Umfang der ersten Umsetzung**: nur Stufe 1, oder Stufe 1 mit dem *Assault* im Kampf und dem
-   Psi-Schild aus Stufe 2? **Vorschlag: nur Stufe 1**; Assault braucht Telepathy 10 und damit
-   Monate an Übung, der Kampf kann warten.
+Was ich ohne Entscheidung des Owners vorschlage (alle ⚑ oben), die wichtigsten zuerst:
+
+1. **Erfahrung von selbst am Monatsende** statt eines Knopfs *Üben*.
+2. **Assault**: gelungen auch gegen Abgeschirmte voll wirksam; Schildträger ohne Psionik zählen PSR 0;
+   2D+6 als zwei Würfel und ein Block 6; bewusstlos bis zum Aufwachen.
+3. **Awareness** gilt für die laufende Begegnung bzw. den Tag statt 60 Minuten und kostet keinen Zug.
+4. **Drogen**: eine Dosis je Droge und Tag, Bonus bis zum nächsten Tag; Special sofort auf 15;
+   Überdosis ab der dritten Dosis in drei Tagen.
+5. **NSC**: 12 auf 2D für Psionik und für Informant, Stufen Anfangsstufe + 1D − 1.
+6. **Tiere**: Psi-Stärke der Psionic Assaulters 2D + 4; danach „Tiere kommen heraus“; psionischer
+   Köder bei 12.
+7. **Regeneration** heilt zuerst das niedrigste Attribut.
+8. **Ohne Lebenslauf**: Terms aus dem Alter, ⌊(Alter − 18) ÷ 4⌋.
+9. **Special** als freier Text mit Fokus; Einsatz kostet, was man angibt; keine Erfahrung.
+10. **Vorgegebene Reihenfolge im Training**: von schwer nach leicht, wie SR es Teleportation-Jägern
+    rät. Mit PSR 9 ergibt das aber kleine Chancen hinten (Telepathy an sechster Stelle 8 %); von
+    leicht nach schwer hätte Telepathy 72 %, Teleportation 3 %. Man kann jede Reihenfolge wählen;
+    es geht nur um die Vorgabe.

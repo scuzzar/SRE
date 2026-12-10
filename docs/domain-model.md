@@ -27,6 +27,7 @@ Bereiche und Änderungen stehen in [`model-views.json`](model-views.json).
 |---|---|---|
 | Kampagne | [views/kampagne.png](views/kampagne.png) | [modell/kampagne.md](modell/kampagne.md) |
 | Charaktere | [views/charakter.png](views/charakter.png) | [modell/charakter.md](modell/charakter.md) |
+| Psionik (offen) | [views/psionik.png](views/psionik.png) | [modell/psionik.md](modell/psionik.md) |
 | Shop, Kasse und Besitz | [views/shop.png](views/shop.png) | [modell/shop.md](modell/shop.md) |
 | Charaktererschaffung und Laufbahnen | [views/erschaffung.png](views/erschaffung.png) | [modell/erschaffung.md](modell/erschaffung.md) |
 | Subsektor und Welten | [views/sektor.png](views/sektor.png) | [modell/sektor.md](modell/sektor.md) |
@@ -43,7 +44,8 @@ Bereiche und Änderungen stehen in [`model-views.json`](model-views.json).
 | Handel | [views/handel.png](views/handel.png) | [modell/handel.md](modell/handel.md) |
 
 Die Änderungen, offen und freigegeben, liegen unter [`changes/`](changes/); offen ist derzeit
-keine.
+**2026-12-10b Psionik** ([Ausschnitt](changes/2026-12-10b-psionik.png), Regeln in
+[`modell/psionik.md`](modell/psionik.md), Konzept in [`konzept-psionik.md`](konzept-psionik.md)).
 
 Das Diagramm zeigt den **gespeicherten Stand** und die Referenzdaten, auf die er verweist: Daten und
 Beziehungen, keine Operationen. **Blau** ist der Spielstand, den die App speichert. **Grau mit
@@ -75,6 +77,23 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Charakter | `Character` | Ein Spielercharakter mit seiner Charakterkarte |
 | Charakter oben | `Campaign.focus` | Der Charakter, für den man Proben würfelt und mit der Waffentabelle angreift |
 | Tot | `Character.dead` | Der Charakter ist in der Geschichte gestorben; er bleibt in der Kampagne |
+| Psionik | `Psionics` | Die psionische Begabung eines Charakters: PSR, geprüft, trainiert, Talente (offen, 2026-12-10b) |
+| PSR | `Psionics.rating` | *Psionic Strength Rating*, bei der Prüfung gewürfelt (2W6 − Terms, 0–11) (offen, 2026-12-10b) |
+| Psi-Stärke | `Psionics./strength` | Die PSR, höchstens STR + DEX + END + INT (Verfall); mit ihr wird gerechnet (offen, 2026-12-10b) |
+| Psi-Punkte | `Psionics./points` | Was ein Charakter heute noch einsetzen kann: Psi-Stärke + Drogen − Einsätze von heute; jeder Tag lädt voll auf (offen, 2026-12-10b) |
+| Talent | `PsiTalent`, `PsiTalentLevel` | Telepathy, Clairvoyance, Telekinesis, Awareness, Teleportation, Special, mit der Stufe des Charakters darin (offen, 2026-12-10b) |
+| Tätigkeit | `PsiAbility` | Was ein Talent auf einer Stufe kann, mit Kosten, z. B. Life Detection (Telepathy 1, 1 + Reichweite) (offen, 2026-12-10b) |
+| Psionische Reichweite | `PsiRange` | Close bis Planetary (SE 24); die ersten fünf sind die Reichweiten des Kampfs (offen, 2026-12-10b) |
+| Zweigstelle | `World.institute` | Ob eine Welt eine Zweigstelle des Psionic Institute hat; beim ersten Suchen gewürfelt (offen, 2026-12-10b) |
+| Suchen, Prüfung, Training | `PsiSearch`, `PsiTest`, `PsiTraining` | Die Logeinträge auf dem Weg zur Psionik: Zweigstelle suchen (9+), PSR würfeln, sechs Talentwürfe (offen, 2026-12-10b) |
+| Erfahrung | `PsiPractice` | Die Würfe an jedem Monatsende, mit denen die Talente eines Trainierten steigen (offen, 2026-12-10b) |
+| Einsatz | `PsiUse` | Eine Tätigkeit, die ein Charakter einsetzt; ein Ergebnis zum Deuten (offen, 2026-12-10b) |
+| Assault | `PsiUse` mit Tätigkeit Assault | Der telepathische Angriff (Telepathy 10): bewusstlos und 2W6+6 Wunden (offen, 2026-12-10b) |
+| Abgeschirmt | `Character./shielded` | Wer Telepathy hat oder einen Psi-Schild trägt; Assault braucht dann 7+ (offen, 2026-12-10b) |
+| Psi-Schild | `Character.shield` | Der *Artificial Psi Shield*, den ein SC als vierten Platz trägt (offen, 2026-12-10b) |
+| Entdeckung | `PsiDiscovery` | Der Wurf auf die Strafen, wenn ein Psioniker entdeckt wird (SE 24) (offen, 2026-12-10b) |
+| Psi-Droge | `Item` der Art `drug`, `PsiDealer`, `PsiDrug` | Booster, Double, Special: beim Händler gesucht, eingenommen für mehr Punkte (offen, 2026-12-10b) |
+| Informant | `Character.informant` | Ein NSC, der Psioniker verraten würde (SR 61) (offen, 2026-12-10b) |
 | UPP | `Upp` | Die sechs Attributwerte |
 | Attribut | `Characteristic` | STR, DEX, END, INT, EDU, SOC |
 | Fertigkeit | `Skill` | Eine Fertigkeit aus der Liste, z. B. Pilot |

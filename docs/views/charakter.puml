@@ -92,6 +92,8 @@ hide <<browser>> stereotype
     /hurt: number [0..1]
     /state: WoundState
     /blows: number [0..1]
+    $new("2026-12-10b", "informant: boolean [0..1]")
+    $new("2026-12-10b", "/shielded: boolean")
   }
   enum NpcRole <<value>> $charakter {
     patron
@@ -145,6 +147,17 @@ hide <<browser>> stereotype
 ' Missionen
   class Mission $mission
   class MissionPerson <<value>> $mission
+
+' Psionik
+  class Psionics $psionik $newClass("2026-12-10b")
+  class PsiSearch $psionik $newClass("2026-12-10b")
+  class PsiTest $psionik $newClass("2026-12-10b")
+  class PsiTraining $psionik $newClass("2026-12-10b")
+  class PsiPractice $psionik $newClass("2026-12-10b")
+  class PsiUse $psionik $newClass("2026-12-10b")
+  class PsiDiscovery $psionik $newClass("2026-12-10b")
+  class PsiDealer $psionik $newClass("2026-12-10b")
+  class PsiDrug $psionik $newClass("2026-12-10b")
 
 ' Verlauf
   class Butchering $begegnung
@@ -285,6 +298,19 @@ Character "*" --> "0..1" Item : wears
 ' Karte
 
 
+' Psionik
+Character "1" *-$newArrow("2026-12-10b")- "0..1" Psionics : psionics
+Character "*" -$newArrow("2026-12-10b")-> "0..1" Item : shield
+PsiSearch "*" -$newArrow("2026-12-10b")-> "1" Character : for
+PsiTest "*" -$newArrow("2026-12-10b")-> "1" Character : for
+PsiTraining "*" -$newArrow("2026-12-10b")-> "1" Character : for
+PsiPractice "*" -$newArrow("2026-12-10b")-> "1" Character : for
+PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" Character : for
+PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" Character : against
+PsiDiscovery "*" -$newArrow("2026-12-10b")-> "1" Character : for
+PsiDealer "*" -$newArrow("2026-12-10b")-> "1" Character : for
+PsiDrug "*" -$newArrow("2026-12-10b")-> "1" Character : for
+
 legend right
   |<#e8ecfb> <color:#5b64b8>████</color> | Spielstand, wird gespeichert |
   |<#f4f4f4> <color:#8a8a8a>╌╌╌╌</color> | Flüchtig: zwischen zwei Eingaben da, nie gespeichert |
@@ -292,4 +318,7 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
+class Character #line:d0021b;line.bold
+class World #line:d0021b;line.bold
+class Task #line:d0021b;line.bold
 @enduml

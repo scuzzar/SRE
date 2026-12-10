@@ -92,6 +92,10 @@ hide <<browser>> stereotype
 
 ' Missionen
 
+' Psionik
+  class PsiUse $psionik $newClass("2026-12-10b")
+  class PsiDrug $psionik $newClass("2026-12-10b")
+
 ' Verlauf
   abstract class LogEntry $probe
   class SaveRoll $begegnung
@@ -276,6 +280,11 @@ WoundState -[hidden]- Wounds
 ' Karte
 
 
+' Psionik
+DamageRoll "0..1" -$newArrow("2026-12-10b")-> "0..1" PsiUse : assault
+DamageRoll "0..1" -$newArrow("2026-12-10b")-> "0..1" PsiDrug : overdose
+Attack ..$newArrow("2026-12-10b")> PsiUse : on assault
+
 legend right
   |<#e8ecfb> <color:#5b64b8>████</color> | Spielstand, wird gespeichert |
   |<#f4f4f4> <color:#8a8a8a>╌╌╌╌</color> | Flüchtig: zwischen zwei Eingaben da, nie gespeichert |
@@ -283,4 +292,5 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
+class Character #line:d0021b;line.bold
 @enduml

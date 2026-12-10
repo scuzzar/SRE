@@ -138,11 +138,12 @@ im Modell.
 
 ## Psionik
 
-- [ ] **Konzept abstimmen**: Entwurf in `docs/konzept-psionik.md` (Stufen 1–3, Oberfläche, acht
-  Fragen unter *Zu entscheiden*); die Regeln stehen in `docs/regeln-psionik.md`. Nach den Antworten
-  ein Klick-Modell `docs/mock/psionik.html`, dann Stufe 1 als Änderung ins Domänenmodell.
-- [ ] **Psionik bei Tieren und Begegnungen**: die Tier-Psionik (offen unter *Tierbegegnungen, Rest*)
-  und die *Psionic Assaulters* aus den Ereignissen (`regeln-kampf.md`), sobald es Psi-Werte gibt.
+- [ ] **Feedback des Owners einholen**: Konzept `docs/konzept-psionik.md` (die acht Fragen sind
+  entschieden, offen die Punkte unter *Fürs Feedback*), Klick-Modell `docs/mock/psionik.html`,
+  Modelländerung 2026-12-10b (Ausschnitt `docs/changes/2026-12-10b-psionik.png`). Danach freigeben
+  und alle drei Stufen bauen (Regeldoku `regeln-psionik.md` beim Bauen nachziehen).
+- [ ] **Psionik bei Tieren und Begegnungen**: in Stufe 3 des Konzepts enthalten (Psionic Assaulters,
+  psionischer Köder, NSC mit Psionik); auch in `regeln-kampf.md` unter *Tierbegegnungen* nachziehen.
 
 ## Stift und Handschrift
 

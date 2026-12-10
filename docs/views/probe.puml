@@ -102,6 +102,17 @@ hide <<browser>> stereotype
 
 ' Missionen
 
+' Psionik
+  class PsiAbility <<reference>> $psionik $newClass("2026-12-10b")
+  class PsiSearch $psionik $newClass("2026-12-10b")
+  class PsiTest $psionik $newClass("2026-12-10b")
+  class PsiTraining $psionik $newClass("2026-12-10b")
+  class PsiPractice $psionik $newClass("2026-12-10b")
+  class PsiUse $psionik $newClass("2026-12-10b")
+  class PsiDiscovery $psionik $newClass("2026-12-10b")
+  class PsiDealer $psionik $newClass("2026-12-10b")
+  class PsiDrug $psionik $newClass("2026-12-10b")
+
 ' Verlauf
   abstract class LogEntry $probe {
     at: datetime
@@ -143,6 +154,9 @@ hide <<browser>> stereotype
 ' Entwürfe: flüchtig, zwischen zwei Eingaben da, nie gespeichert (im Code: model/draft/)
   class Task <<transient>> $probe {
     unskilled: boolean
+    $new("2026-12-10b", "psiRange: PsiRange [0..1]")
+    $new("2026-12-10b", "psiPoints: number [0..1]")
+    $new("2026-12-10b", "psiThrow: boolean")
     /dm: number
     /need: number[3]
     /chance: number[3]
@@ -250,6 +264,18 @@ LogEntry <|-- SaveRoll
 ' Karte
 
 
+' Psionik
+LogEntry <|-$newArrow("2026-12-10b")- PsiSearch
+LogEntry <|-$newArrow("2026-12-10b")- PsiTest
+LogEntry <|-$newArrow("2026-12-10b")- PsiTraining
+LogEntry <|-$newArrow("2026-12-10b")- PsiPractice
+LogEntry <|-$newArrow("2026-12-10b")- PsiUse
+LogEntry <|-$newArrow("2026-12-10b")- PsiDiscovery
+LogEntry <|-$newArrow("2026-12-10b")- PsiDealer
+LogEntry <|-$newArrow("2026-12-10b")- PsiDrug
+Task "*" -$newArrow("2026-12-10b")-> "0..1" PsiAbility : psi
+Task ..$newArrow("2026-12-10b")> PsiUse : on use
+
 legend right
   |<#e8ecfb> <color:#5b64b8>████</color> | Spielstand, wird gespeichert |
   |<#f4f4f4> <color:#8a8a8a>╌╌╌╌</color> | Flüchtig: zwischen zwei Eingaben da, nie gespeichert |
@@ -257,4 +283,6 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
+class Character #line:d0021b;line.bold
+class Task #line:d0021b;line.bold
 @enduml
