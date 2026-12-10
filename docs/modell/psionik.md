@@ -101,10 +101,19 @@ deren Zweigstelle die Gruppe gefunden hat; nicht während einer Begegnung, nicht
 - *Bezahlt*: Cr 100.000 aus der Kasse (`fee`, Art `psionics`). *Stipendium* (`scholarship`): nur
   bei Psi-Stärke 9+ und einer Kasse unter Cr 100.000; die Buchung nimmt 95 % der Kasse, abgerundet
   (Owner, 10. Dezember 2026).
-- Sechs Würfe (`rolls`, `PsiTalentRoll`), in der Reihenfolge, die der Spieler gewählt hat, je
-  Talent genau einer: der n-te mit DM −n, Zielwert `training` des Talents.
-- Danach: `trained` = Tag des Endes; je gelungenem Wurf das Talent mit seiner Anfangsstufe.
-- Danach vergehen 112 Tage (4 Monate). Das Training endet am letzten dieser Tage.
+- Mit der Buchung beginnt das Training: Gleich danach vergehen 112 Tage (4 Monate), und `trained`
+  wird der letzte dieser Tage. Die Würfe kommen danach; was der Charakter in den vier Monaten über
+  sich lernt, würfelt die App in einem Zug nach.
+- **Schritt für Schritt** (Owner, 10. Dezember 2026): Nach jedem Wurf wählt der Spieler das nächste
+  Talent unter denen, die noch fehlen; eine Reihenfolge vorab gibt es nicht. Je Talent genau ein Wurf
+  (`rolls`, `PsiTalentRoll`), der n-te mit DM −n, Zielwert `training` des Talents.
+- **Jeder Wurf wird sofort gespeichert**, wie in der Erschaffung Wurf für Wurf: Gelingt er, hat der
+  Charakter das Talent gleich mit seiner Anfangsstufe. Einen Wurf zurücknehmen oder wiederholen geht
+  nicht.
+- **Offen** (`/open`) ist ein Training mit weniger als sechs Würfen. Schließt man den Dialog vorher
+  (oder die App), geht es auf der Detailseite mit *Weiter trainieren* dort weiter, wo es stand, mit
+  dem nächsten DM. Ein offenes Training sperrt sonst nichts: Erfahrung, Einsatz und Zeit laufen für
+  die schon gewonnenen Talente wie für ein fertiges.
 
 ## Erfahrung
 

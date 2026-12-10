@@ -1030,7 +1030,8 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Prüfung, Training, Erfahrung am Monatsende, Einsatz über die Probe, Assault im Kampf, Psi-Schild,
 > Entdeckung, Psi-Drogen, NSC und Tiere mit Psionik. Die acht Fragen des ersten Konzepts hat der Owner
 > am selben Tag einzeln entschieden; er will alle drei Stufen sehen und dann Feedback geben. Nach der
-> ersten Durchsicht: Suchen heißt `PsiBranchSearch`; statt eines Händlerwurfs gibt es die NSC-Rolle
+> ersten Durchsicht: Suchen heißt `PsiBranchSearch`; im Training wählt der Spieler nach jedem Wurf
+> das nächste Talent (Würfe 0..6, sofort gespeichert, `PsiTraining./open`); statt eines Händlerwurfs gibt es die NSC-Rolle
 > **Drogenhändler** (`NpcRole.drugDealer`) und die Drogen als eigene Kategorie im Shop, den Kauf
 > regelt der Owner von Hand. Regeln in
 > [`psionik.md`](psionik.md); Konzept in [`konzept-psionik.md`](../konzept-psionik.md); Ausschnitt

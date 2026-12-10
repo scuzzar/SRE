@@ -178,8 +178,8 @@ figcaption b { color: var(--gold); font-weight: 600; }
   <h1>Psionik · Entwurf zum Feedback</h1>
   <p>Zum <b>Konzept</b> <code>docs/konzept-psionik.md</code> und zur offenen Modelländerung
   <b>2026-12-10b</b>. Neun Ansichten mit Beispielwerten. <b>Klickbar</b> sind die Probe (Ansicht 5:
-  Tätigkeit und Reichweite wählen, der Knopf rechnet mit) und das Training (Ansicht 3: die Talente
-  der Reihe nach antippen legt die Reihenfolge fest).</p>
+  Tätigkeit und Reichweite wählen, der Knopf rechnet mit) und das Training (Ansicht 3: bezahlen,
+  dann Schritt für Schritt ein Talent wählen und würfeln).</p>
   <p>Grundgedanke (Owner, 10. Dezember 2026): Die <b>Detailseite Psionik</b> ist für Überblick, Institut und
   Training; <b>benutzt</b> wird Psionik dort, wo man ohnehin handelt – in der Probe, im Kampf, in der
   Heilung.</p>
@@ -262,18 +262,21 @@ keine</i> (Entscheidung 4). Ist die Kasse unter Cr 5000, heißt der zweite Knopf
   <div class="scrim"></div>
   <div class="dialog" id="training">
     <h3><span>Training · Kira Vant</span><span class="muted">✕</span></h3>
-    <div class="sub">PSR 9 · Die Talente in der Reihenfolge antippen, in der gewürfelt wird. Der erste Wurf hat DM −1, der sechste −6.</div>
+    <div class="sub" id="trsub"></div>
+    <div class="order" id="done"></div>
+    <div class="sect" id="resthead" style="margin-top:4px"></div>
     <div class="order" id="order"></div>
     <div class="sub" id="ordhint"></div>
-    <div class="sub">Kasse Cr 44.000 – reicht nicht für Cr 100.000. PSR 9: <b style="color:var(--text)">Stipendium</b>, das Institut nimmt 95 % der Kasse.</div>
-    <div class="btns"><span>Abbrechen</span><span class="primary">Stipendium · Cr 41.800<br><small style="font-weight:400">4 Monate</small></span></div>
+    <div class="btns" id="trbtns"><span id="trcancel">Abbrechen</span><span class="primary" id="trgo"></span></div>
   </div>
   <div class="nav" style="position:absolute;left:0;right:0;bottom:0"><span>Log</span><span>Begegnung</span><span class="on">Charaktere</span><span>Schiff</span><span>Missionen</span></div>
 </div>
-<figcaption><b>3 · Training (klickbar).</b> Die Reihenfolge ist vorgegeben von schwer nach leicht; der erste
-Tipp fängt eine neue Reihenfolge an, jeder weitere setzt ein Talent an die nächste freie Stelle. Daneben DM, Zielwert und
-Chance. Danach sechs Würfe auf der Würfelbühne; jedes gewonnene Talent beginnt auf Stufe 1, Teleportation
-auf 5. Mit Special öffnet sich das Textfeld für das Spezialtalent und seinen Fokus.</figcaption>
+<figcaption><b>3 · Training (klickbar, Schritt für Schritt).</b> Erst <i>Stipendium</i>: Die Kasse wird
+gebucht, vier Monate vergehen. Dann ein Talent antippen und <i>Würfeln</i>; nach jedem Wurf wählt man das
+nächste unter denen, die noch fehlen (Owner, 10. Dezember 2026). Daneben Zielwert und Chance beim nächsten
+DM. Jeder Wurf ist gleich gespeichert; <i>Später</i> lässt das Training offen, auf der Detailseite geht es
+mit <i>Weiter trainieren</i> weiter. Jedes gewonnene Talent beginnt auf Stufe 1, Teleportation auf 5. Der
+Mock würfelt zufällig und ohne Würfelbühne.</figcaption>
 </figure>
 
 <!-- 4 · Detailseite, trainiert -->
@@ -475,38 +478,78 @@ zeigt die NSC-Psionik aus Stufe 3: Er ist <i>Informant</i>.</figcaption>
 </div>
 
 <script>
-// Ansicht 3: Reihenfolge der Talente durch Antippen
+// Ansicht 3: Training Schritt für Schritt
 const talents = [
-  ['Teleportation', 9], ['Special', 9], ['Awareness', 7], ['Clairvoyance', 6], ['Telekinesis', 6], ['Telepathy', 5],
+  ['Telepathy', 5, 1], ['Clairvoyance', 6, 1], ['Telekinesis', 6, 1], ['Awareness', 7, 1], ['Teleportation', 9, 5], ['Special', 9, 1],
 ];
 const chance = need => { let n = 0; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (a + b >= need) n++; return Math.round(n / 36 * 100); };
-let picked = talents.map(t => t[0]);
-let fresh = false;
-function drawOrder() {
-  const box = document.getElementById('order');
-  const rest = talents.map(t => t[0]).filter(n => !picked.includes(n));
-  const rows = picked.concat(rest);
-  box.innerHTML = '';
-  rows.forEach((name, i) => {
-    const target = talents.find(t => t[0] === name)[1];
-    const inOrder = i < picked.length;
-    const dm = -(i + 1);
+let paid = false;
+let rolls = [];
+let pick = null;
+const d6 = () => 1 + Math.floor(Math.random() * 6);
+const sign = n => (n < 0 ? '−' : '+') + Math.abs(n);
+function drawTraining() {
+  const dm = -(rolls.length + 1);
+  const done = document.getElementById('done');
+  done.innerHTML = '';
+  rolls.forEach((r, i) => {
     const row = document.createElement('div');
-    row.className = 'orow' + (inOrder ? ' pick' : ' wait');
-    row.innerHTML = `<span class="no">${inOrder ? i + 1 : '·'}</span><span>${name}</span><span class="dm">${inOrder ? dm : ''}</span><span class="tg">${target}+</span><span class="ch">${inOrder ? chance(target - dm) + ' %' : ''}</span>`;
-    row.onclick = () => {
-      if (!fresh) { picked = []; fresh = true; }
-      if (!picked.includes(name)) picked.push(name);
-      if (picked.length === talents.length) fresh = false;
-      drawOrder();
-    };
+    row.className = 'orow' + (r.ok ? ' pick' : ' wait');
+    row.innerHTML = `<span class="no">${i + 1}</span><span>${r.name}</span><span class="dm">${sign(-(i + 1))}</span><span class="tg">${r.a}+${r.b}</span><span class="ch" style="color:${r.ok ? 'var(--gold)' : 'var(--muted)'}">${r.ok ? '✓ Stufe ' + r.start : '✗'}</span>`;
+    done.appendChild(row);
+  });
+  const rest = talents.filter(t => !rolls.some(r => r.name === t[0]));
+  const box = document.getElementById('order');
+  box.innerHTML = '';
+  rest.forEach(([name, target]) => {
+    const row = document.createElement('div');
+    row.className = 'orow' + (paid && pick === name ? ' pick' : '') + (paid ? '' : ' wait');
+    row.innerHTML = `<span class="no">${paid && pick === name ? '●' : '·'}</span><span>${name}</span><span class="dm">${paid ? sign(dm) : ''}</span><span class="tg">${target}+</span><span class="ch">${paid ? chance(target - dm) + ' %' : ''}</span>`;
+    row.onclick = () => { if (paid) { pick = name; drawTraining(); } };
     box.appendChild(row);
   });
-  document.getElementById('ordhint').textContent = picked.length === talents.length
-    ? 'Antippen ordnet neu, beginnend mit Platz 1.'
-    : `Noch ${talents.length - picked.length} Talente antippen.`;
+  const sub = document.getElementById('trsub');
+  const head = document.getElementById('resthead');
+  const hint = document.getElementById('ordhint');
+  const go = document.getElementById('trgo');
+  const cancel = document.getElementById('trcancel');
+  if (!paid) {
+    sub.innerHTML = 'PSR 9 · Kasse Cr 44.000 – reicht nicht für Cr 100.000. PSR 9: <b style="color:var(--text)">Stipendium</b>, das Institut nimmt 95 % der Kasse. Danach vergehen 4 Monate.';
+    head.textContent = 'Die sechs Talente';
+    hint.textContent = 'Nach dem Bezahlen wählst du Wurf für Wurf, welches Talent als nächstes dran ist: der erste mit DM −1, der sechste mit −6.';
+    go.innerHTML = 'Stipendium · Cr 41.800<br><small style="font-weight:400">4 Monate</small>';
+    cancel.textContent = 'Abbrechen';
+  } else if (rest.length) {
+    sub.textContent = `Stipendium gebucht · trainiert 252-1105 · Wurf ${rolls.length + 1} von 6, DM ${sign(dm)}`;
+    head.textContent = rolls.length ? 'Noch offen' : 'Welches Talent zuerst?';
+    hint.textContent = pick ? '' : 'Ein Talent antippen.';
+    go.innerHTML = pick ? `Würfeln · ${pick}<br><small style="font-weight:400">${talents.find(t => t[0] === pick)[1]}+ · DM ${sign(dm)}</small>` : 'Würfeln';
+    go.style.opacity = pick ? 1 : .4;
+    cancel.textContent = 'Später';
+  } else {
+    const won = rolls.filter(r => r.ok);
+    sub.textContent = 'Training fertig · trainiert 252-1105';
+    head.textContent = '';
+    hint.textContent = won.length ? 'Gewonnen: ' + won.map(r => `${r.name} ${r.start}`).join(', ') + '.' : 'Kein Talent gewonnen.';
+    go.innerHTML = 'Fertig';
+    go.style.opacity = 1;
+    cancel.textContent = 'Nochmal (nur im Mock)';
+  }
 }
-drawOrder();
+document.getElementById('trgo').onclick = () => {
+  if (!paid) { paid = true; drawTraining(); return; }
+  if (rolls.length === 6) return;
+  if (!pick) return;
+  const t = talents.find(x => x[0] === pick);
+  const a = d6(), b = d6();
+  rolls.push({ name: pick, a, b, ok: a + b - (rolls.length + 1) >= t[1], start: t[2] });
+  pick = null;
+  drawTraining();
+};
+document.getElementById('trcancel').onclick = () => {
+  if (rolls.length === 6) { paid = false; rolls = []; pick = null; drawTraining(); }
+};
+drawTraining();
 
 // Ansicht 5: Tätigkeit und Reichweite wählen
 const ranges = [['Close', 0], ['Short', 1], ['Medium', 2], ['Long', 3], ['V Long', 4], ['Distant', 4], ['V Distant', 4], ['Regional', 5], ['Continental', 5], ['Planetary', 6]];

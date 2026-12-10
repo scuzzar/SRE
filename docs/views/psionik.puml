@@ -153,6 +153,7 @@ hide <<browser>> stereotype
   }
   class PsiTraining $psionik $newClass("2026-12-10b") {
     scholarship: boolean
+    /open: boolean
   }
   class PsiPractice $psionik $newClass("2026-12-10b") {
   }
@@ -258,7 +259,7 @@ PsiTest "*" -$newArrow("2026-12-10b")-> "1" Character : for
 PsiTest "0..1" -$newArrow("2026-12-10b")-> "0..1" Booking : fee
 PsiTraining "*" -$newArrow("2026-12-10b")-> "1" Character : for
 PsiTraining "0..1" -$newArrow("2026-12-10b")-> "0..1" Booking : fee
-PsiTraining "1" *-$newArrow("2026-12-10b")- "6" PsiTalentRoll : rolls {ordered}
+PsiTraining "1" *-$newArrow("2026-12-10b")- "0..6" PsiTalentRoll : rolls {ordered}
 PsiPractice "*" -$newArrow("2026-12-10b")-> "1" Character : for
 PsiPractice "1" *-$newArrow("2026-12-10b")- "1..6" PsiTalentRoll : rolls {ordered}
 PsiTalentRoll "*" -$newArrow("2026-12-10b")-> "1" PsiTalent : of

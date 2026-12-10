@@ -51,6 +51,8 @@ Danach, ebenfalls am 10. Dezember 2026, zum ersten Entwurf des Modells:
 10. **Kein Händlerwurf**: Die App würfelt weder die Suche nach einem Drogenhändler noch sein Angebot.
     Es gibt die NSC-Rolle **Drogenhändler**, und die Drogen bekommen im Shop eine eigene **Kategorie**;
     den Rest macht der Owner von Hand.
+11. **Training Schritt für Schritt**: Nach jedem Wurf wählt der Spieler das nächste Talent; keine
+    Reihenfolge vorab.
 
 ## Grundsätze
 
@@ -115,9 +117,13 @@ Danach, ebenfalls am 10. Dezember 2026, zum ersten Entwurf des Modells:
 
 - Kostet **Cr 100.000**; **4 Monate (112 Tage)** vergehen. Bei PSR 9+ geht stattdessen das
   **Stipendium**: Das Institut nimmt 95 % der Gruppenkasse und erlässt den Rest (Entscheidung 3).
-- Vor dem Würfeln legt der Spieler die **Reihenfolge der sechs Talente** fest (vorgegeben: von schwer
-  nach leicht, Teleportation und Special zuerst). Dann sechs Würfe auf der Würfelbühne, DM −1 bis
-  −6, jeder gegen seinen Wert (Telepathy 5+ … Special 9+).
+- Mit der Buchung vergehen die 4 Monate; dann die Würfe **Schritt für Schritt** (Entscheidung 11):
+  Der Spieler wählt ein Talent, die Würfelbühne würfelt es, dann wählt er das nächste unter denen,
+  die noch fehlen. Der erste Wurf hat DM −1, der sechste −6, jeder gegen seinen Wert (Telepathy 5+ …
+  Special 9+). Neben jedem Talent steht die Chance beim nächsten DM; wer Teleportation will, nimmt
+  sie zuerst.
+- Jeder Wurf wird gleich gespeichert. Schließt man den Dialog vorher, bleibt das Training **offen**
+  und geht auf der Detailseite mit *Weiter trainieren* weiter.
 - Danach hat jedes gewonnene Talent **Stufe 1**, Teleportation **Stufe 5**. Mit Special öffnet sich
   gleich das Textfeld für das Spezialtalent.
 
@@ -253,12 +259,14 @@ Nicht geprüft                         Trainiert
 ```
 
 - **Aktionsleiste** je nach Stand: *Suchen · Prüfen* (bei einer Kasse unter Cr 5000 *Frei prüfen*),
-  *Training* bzw. *Stipendium*, trainiert *Entdeckt*. Was nicht geht, bleibt ausgegraut mit
+  *Training* bzw. *Stipendium*, bei einem offenen Training *Weiter trainieren*, trainiert *Entdeckt*. Was nicht geht, bleibt ausgegraut mit
   Grund darüber (Handbuch, *Aktionsleiste*).
 - Eine Tätigkeit antippen (›) öffnet die **Probe** mit ihr gewählt.
-- **Training**: ein Dialog mit den sechs Talenten als Liste, die man in die Reihenfolge zieht, mit dem
-  DM daneben (−1 … −6) und dem Zielwert; unten **„Trainieren · Cr 100.000“** bzw.
-  **„Stipendium · Cr 41.800“**.
+- **Training**: ein Dialog. Zuerst die sechs Talente mit Zielwert und Kosten, unten
+  **„Trainieren · Cr 100.000“** bzw. **„Stipendium · Cr 41.800“**. Danach oben die schon
+  gewürfelten Talente mit Ergebnis, darunter die fehlenden mit Zielwert und Chance beim nächsten DM;
+  ein Talent antippen wählt es, unten **„Würfeln · Telepathy 5+ DM −3“**. Nach dem sechsten Wurf
+  die Zusammenfassung und **Fertig**.
 - **Charakter-Editor**: ein Abschnitt Psionik mit PSR, Tag der Prüfung, trainiert, Talenten mit Stufe
   und dem Text des Special-Talents.
 
@@ -295,7 +303,7 @@ Tippen springt zum Urteil, noch eins schließt. Folgen mehrere Würfe aufeinande
 | Zweigstelle suchen | 9+, DM *Streetwise* und *Admin*; Urteil „Zweigstelle gefunden“ bzw. „Hier gibt es keine“ (gelungen) oder „Nicht gefunden“. Der Wurf, ob es eine gibt, läuft **verdeckt** und kommt nicht auf die Bühne. Gefunden folgt die 7+ „liegt nah“ / „liegt weit weg“ |
 | Freie Prüfung | 10+, Urteil „frei geprüft“ bzw. „keine freie Prüfung“; gelungen folgt die Prüfung |
 | Prüfung | kein Zielwert: zwei Würfel, DM *Terms* (−3), als Urteil die **PSR** groß in Gold |
-| Training | **sechs Würfe in der Reihenfolge, die der Spieler gewählt hat**, je Talent mit Zielwert und DM (−1 … −6); Urteil „Talent gewonnen“ / „kein Talent“. Am Ende eine Zusammenfassung: die gewonnenen Talente mit Anfangsstufe |
+| Training | **ein Wurf je Schritt**: das gewählte Talent mit Zielwert und DM (−1 beim ersten … −6 beim sechsten); Urteil „Talent gewonnen“ / „kein Talent“, danach zurück zur Auswahl des nächsten. Nach dem sechsten die Zusammenfassung: die gewonnenen Talente mit Anfangsstufe |
 | Erfahrung (Monatsende) | nach dem Vergehen der Zeit, hinter der Monatsabrechnung: je Talent ein Wurf, gelungen „Telepathy 2 → 3“; ⚑ mehrere trainierte SC nacheinander |
 | Assault | gegen einen Abgeschirmten wie ein Angriff: 7+, DM *Psi-Stärke Mira 11*, *Psi-Stärke Ulrich 0*; gegen einen Ungeschirmten ohne Würfel nur „gelingt: ungeschirmt“. Gelungen folgt der **Schaden** (2W6+6) wie nach einem Treffer |
 | Teleportation auf Distant | 8+ fürs Stolpern; Urteil „gestolpert“ (rot) bzw. „sicher gelandet“ |
@@ -348,7 +356,5 @@ Was ich ohne Entscheidung des Owners vorschlage (alle ⚑ oben), die wichtigsten
 7. **Regeneration** heilt zuerst das niedrigste Attribut.
 8. **Ohne Lebenslauf**: Terms aus dem Alter, ⌊(Alter − 18) ÷ 4⌋.
 9. **Special** als freier Text mit Fokus; Einsatz kostet, was man angibt; keine Erfahrung.
-10. **Vorgegebene Reihenfolge im Training**: von schwer nach leicht, wie SR es Teleportation-Jägern
-    rät. Mit PSR 9 ergibt das aber kleine Chancen hinten (Telepathy an sechster Stelle 8 %); von
-    leicht nach schwer hätte Telepathy 72 %, Teleportation 3 %. Man kann jede Reihenfolge wählen;
-    es geht nur um die Vorgabe.
+10. **Training**: Buchung und die 4 Monate gleich zu Beginn, dann die Würfe; jeder wird sofort
+    gespeichert, ein abgebrochenes Training geht später mit dem nächsten DM weiter.
