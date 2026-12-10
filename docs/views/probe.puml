@@ -109,7 +109,6 @@ hide <<browser>> stereotype
   class PsiTraining $psionik $newClass("2026-12-10b")
   class PsiPractice $psionik $newClass("2026-12-10b")
   class PsiUse $psionik $newClass("2026-12-10b")
-  class PsiDiscovery $psionik $newClass("2026-12-10b")
   class PsiDrug $psionik $newClass("2026-12-10b")
 
 ' Verlauf
@@ -139,6 +138,7 @@ hide <<browser>> stereotype
   class PatronRoll $begegnung
   class Butchering $begegnung
   class RumorRoll $begegnung
+  class DiscoveryRoll $begegnung $newClass("2026-12-10b")
   class EventResult $begegnung
   class SaveRoll $begegnung
 
@@ -269,7 +269,7 @@ LogEntry <|-$newArrow("2026-12-10b")- PsiTest
 LogEntry <|-$newArrow("2026-12-10b")- PsiTraining
 LogEntry <|-$newArrow("2026-12-10b")- PsiPractice
 LogEntry <|-$newArrow("2026-12-10b")- PsiUse
-LogEntry <|-$newArrow("2026-12-10b")- PsiDiscovery
+LogEntry <|-$newArrow("2026-12-10b")- DiscoveryRoll
 LogEntry <|-$newArrow("2026-12-10b")- PsiDrug
 Task "*" -$newArrow("2026-12-10b")-> "0..1" PsiAbility : psi
 Task ..$newArrow("2026-12-10b")> PsiUse : on use

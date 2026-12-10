@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   UI-Mock: Psionik (Konzept docs/konzept-psionik.md, Modelländerung 2026-12-10b, Entwurf vom
-  10. Dezember 2026). Neun Handy-Ansichten mit Beispielwerten; die Probe (Ansicht 5) und das Training
+  10. Dezember 2026). Zehn Handy-Ansichten mit Beispielwerten; die Probe (Ansicht 5) und das Training
   (Ansicht 3) sind klickbar, sonst nichts. Kein App-Code. Farben und Maße folgen styles.css (:root)
   und den Screenshots der App vom 10. Dezember 2026; die Bausteine dem GUI-Handbuch (Detailseite,
   Aktionsleiste, Chips, Kurzdialog, Charakterleiste, Zug im Kampf).
@@ -171,13 +171,24 @@ figcaption b { color: var(--gold); font-weight: 600; }
 .group { color: var(--muted); font-size: 12px; padding-top: 4px; }
 .chev { color: var(--muted); font-size: 18px; }
 .newtag { color: var(--ink); background: var(--gold); font-size: 10px; letter-spacing: .05em; padding: 1px 5px; margin-left: 4px; text-transform: uppercase; }
+.actions.c7 { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.actions.c7 .act, .actions.c2t .act { min-height: 54px; font-size: 11px; padding: 4px 2px; }
+.actions.c7 .act small { font-size: 10px; }
+.actions.c2t { grid-template-columns: 1fr 1fr; gap: 4px; }
+.stage { position: absolute; left: 14px; right: 14px; top: 120px; border: 1px solid var(--line-strong); background: var(--panel); border-radius: 14px; padding: 16px; display: grid; gap: 10px; text-align: center; }
+.stage .kick { color: var(--muted); font-size: 12px; letter-spacing: .04em; }
+.stage .dice { display: flex; justify-content: center; gap: 10px; }
+.stage .dice span { width: 46px; height: 46px; border: 1px solid var(--line-strong); display: grid; place-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 22px; background: var(--card); }
+.stage .verdict { font-size: 26px; font-weight: 700; color: var(--accent-text); }
+.stage .ptable { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); }
+.stage .ptable b { color: var(--text); }
 </style>
 </head>
 <body>
 <div class="intro">
   <h1>Psionik · Entwurf zum Feedback</h1>
   <p>Zum <b>Konzept</b> <code>docs/konzept-psionik.md</code> und zur offenen Modelländerung
-  <b>2026-12-10b</b>. Neun Ansichten mit Beispielwerten. <b>Klickbar</b> sind die Probe (Ansicht 5:
+  <b>2026-12-10b</b>. Zehn Ansichten mit Beispielwerten. <b>Klickbar</b> sind die Probe (Ansicht 5:
   Tätigkeit und Reichweite wählen, der Knopf rechnet mit) und das Training (Ansicht 3: bezahlen,
   dann Schritt für Schritt ein Talent wählen und würfeln).</p>
   <p>Grundgedanke (Owner, 10. Dezember 2026): Die <b>Detailseite Psionik</b> ist für Überblick, Institut und
@@ -303,16 +314,12 @@ Mock würfelt zufällig und ohne Würfelbühne.</figcaption>
     <div class="info muted">Nächste Erfahrung am Monatsende 280-1105, von selbst.</div>
     <div class="info">Gepäck: <b>Booster ×2</b> <span class="muted">· einnehmen in der Probe</span></div>
   </div>
-  <div class="dockwrap">
-    <div class="actions c1">
-      <span class="act">Entdeckt<small>2W6 Strafen</small></span>
-    </div>
-  </div>
   <div class="nav"><span>Log</span><span>Begegnung</span><span class="on">Charaktere</span><span>Schiff</span><span>Missionen</span></div>
 </div>
 <figcaption><b>4 · Detailseite, trainiert.</b> PSR, Punkte von heute (jeder neue Tag lädt voll auf), Talente mit
 allen Tätigkeiten; was die Stufe noch nicht erlaubt, ist grau mit der nötigen Stufe. Ein Tipp auf eine Tätigkeit
-(›) öffnet die Probe mit ihr. Die Erfahrung würfelt die App am Monatsende. Unten <i>Entdeckt</i> (Stufe 2).</figcaption>
+(›) öffnet die Probe mit ihr. Die Erfahrung würfelt die App am Monatsende. Trainiert hat die Seite keine Aktionsleiste; die
+Entdeckung ist eine Begegnungsart (Ansicht 10).</figcaption>
 </figure>
 
 <!-- 5 · Probe mit Psionik -->
@@ -464,6 +471,52 @@ Probe.</figcaption>
 bekannten Händler legt man als dauerhaften NSC an; was er führt, steht in seiner Notiz. Inspektor Daal
 zeigt die NSC-Psionik aus Stufe 3: Er ist <i>Informant</i>.</figcaption>
 </figure>
+
+<!-- 10 · Entdeckung als Begegnungsart -->
+<figure>
+<div class="phone">
+  <div class="grip"></div>
+  <div class="sheet">
+    <div class="tabs"><span class="on">Begegnung</span><span>Karte</span><span>Liste</span></div>
+    <div class="sect">Efate · Stadt · Gesetz 6</div>
+    <div class="info muted">Keine laufende Begegnung.</div>
+  </div>
+  <div class="scrim"></div>
+  <div class="stage">
+    <div class="kick">ENTDECKUNG (SE 24) · NACH BEDARF</div>
+    <div><b>Kira Vant</b> <span class="muted">· trainiert 252-1105</span></div>
+    <div class="dice"><span>4</span><span>3</span></div>
+    <div class="verdict">Haft</div>
+    <div class="ptable">
+      <span>2–3 nichts</span><span>4–5 Ausweisung</span>
+      <b>6–7 Haft</b><span>8–9 Teeren u. Federn</span>
+      <span>10–11 Lynchmord</span><span>12 Lobotomie</span>
+    </div>
+    <div class="sub muted" style="font-size:12px">Steht im Log. Was daraus folgt, trägst du selbst ein.</div>
+  </div>
+  <div class="dockwrap">
+    <div class="actions c7">
+      <span class="act">Zufall<small>1/1</small></span>
+      <span class="act">Tiere<small>0/2</small></span>
+      <span class="act">Patron<small>0/1</small></span>
+      <span class="act">Gerücht<small>0/1</small></span>
+      <span class="act">Polizei<small>1/1</small></span>
+      <span class="act">Schiff</span>
+      <span class="act goldline">Entdeckt<small>neu</small></span>
+    </div>
+    <div class="actions c2t">
+      <span class="act">Tage vergehen</span>
+      <span class="act">Woche beenden</span>
+    </div>
+  </div>
+  <div class="nav"><span>Log</span><span class="on">Begegnung</span><span>Charaktere</span><span>Schiff</span><span>Missionen</span></div>
+</div>
+<figcaption><b>10 · Entdeckung als Begegnungsart.</b> Neben Zufall, Tiere, Patron, Gerücht und Polizei der
+Knopf <i>Entdeckt</i>, nur wenn ein SC trainiert ist. Kein Test, keine Zählung: man würfelt, wenn es passt
+(Owner, 10. Dezember 2026). Mit mehreren trainierten SC fragt erst ein Kurzdialog, wen es trifft. Hier mit
+eigenem Schiff: dann sind es sieben Knöpfe (offene Frage, siehe Konzept, <i>Fürs Feedback</i> 11).</figcaption>
+</figure>
+
 
 </div>
 

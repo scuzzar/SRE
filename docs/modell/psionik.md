@@ -183,9 +183,9 @@ dieser Gegenstand; Ausrüsten und Ablegen wie bei der Rüstung. Ein NSC trägt i
 
 ## Entdeckung
 
-Eine **Entdeckung** (`PsiDiscovery`) eines trainierten Charakters: 2D auf die Strafen (SE 24):
-12 Lobotomie, 10–11 Lynchmord, 8–9 Teeren und Federn, 6–7 Haft, 4–5 Ausweisung, sonst nichts
-(`/penalty` leer). ⚑ Keine Folgen von selbst; sie ist ein Ergebnis zum Deuten.
+Die **Entdeckung** ist eine Begegnungsart im Bereich Begegnung (`DiscoveryRoll`, Owner,
+10. Dezember 2026); ihre Regeln stehen in [Begegnung](begegnung.md), *Entdeckung*. Hier nur: Sie gilt
+einem trainierten Charakter, und die Detailseite Psionik hat dafür keinen Knopf.
 
 ## Psi-Drogen
 

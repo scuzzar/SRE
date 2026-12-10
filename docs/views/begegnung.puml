@@ -113,6 +113,17 @@ hide <<browser>> stereotype
   class RumorRoll $begegnung {
     dice: number[2]
   }
+  class DiscoveryRoll $begegnung $newClass("2026-12-10b") {
+    dice: number[2]
+    /penalty: PsiPenalty [0..1]
+  }
+  enum PsiPenalty <<value>> $begegnung $newClass("2026-12-10b") {
+    deportation
+    imprisonment
+    tarring
+    lynching
+    lobotomy
+  }
   class EventResult $begegnung {
     tableDice: number[2]
   }
@@ -408,7 +419,10 @@ Encounter "*" --> "*" Character : evading
 
 
 ' Psionik
+LogEntry <|-$newArrow("2026-12-10b")- DiscoveryRoll
 PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" EventResult : by
+DiscoveryRoll "*" -$newArrow("2026-12-10b")-> "1" Character : for
+DiscoveryRoll -$newArrow("2026-12-10b")-> PsiPenalty
 
 legend right
   |<#e8ecfb> <color:#5b64b8>████</color> | Spielstand, wird gespeichert |

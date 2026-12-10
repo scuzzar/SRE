@@ -91,7 +91,7 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Assault | `PsiUse` mit Tätigkeit Assault | Der telepathische Angriff (Telepathy 10): bewusstlos und 2W6+6 Wunden (offen, 2026-12-10b) |
 | Abgeschirmt | `Character./shielded` | Wer Telepathy hat oder einen Psi-Schild trägt; Assault braucht dann 7+ (offen, 2026-12-10b) |
 | Psi-Schild | `Character.shield` | Der *Artificial Psi Shield*, den ein SC als vierten Platz trägt (offen, 2026-12-10b) |
-| Entdeckung | `PsiDiscovery` | Der Wurf auf die Strafen, wenn ein Psioniker entdeckt wird (SE 24) (offen, 2026-12-10b) |
+| Entdeckung | `DiscoveryRoll`, `PsiPenalty` | Begegnungsart: der Wurf auf die Strafen, wenn ein trainierter Psioniker entdeckt wird (SE 24), ohne Test (offen, 2026-12-10b) |
 | Psi-Droge | `Item` der Art `drug`, `PsiDrug` | Booster, Double, Special: im Shop in der Kategorie Drogen gekauft, eingenommen für mehr Punkte (offen, 2026-12-10b) |
 | Drogenhändler | `NpcRole.drugDealer` | Die Rolle eines dauerhaften NSC, der Psi-Drogen verkauft; nach *Makler* in der Liste der Rollen (offen, 2026-12-10b) |
 | Informant | `Character.informant` | Ein NSC, der Psioniker verraten würde (SR 61) (offen, 2026-12-10b) |
@@ -257,7 +257,7 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Block | `DamageRoll.points`, `DamageRoll.to` | Ein Stück eines Schadenswürfels, das ganz auf ein Attribut geht; ein Würfel ist ein Block oder, wenn er ein Attribut auf 0 bringt, mehrere |
 | Überlauf | (Regel) | Was ein Würfel über 0 hinaus bringt, geht als neuer Block auf ein anderes Attribut über 0 (SR 21) |
 | NSC dazunehmen | (`startNpcJoining`) | Dauerhafte NSC vom Aufenthaltsort zur nächsten Zufallsbegegnung dazunehmen (`Encounter.joined`); sie würfelt dann ohne Test |
-| Begegnungsart | – | Eine Art von Begegnungen nach SE S. 20 mit ihren Einstellungen und ihrem Wurf: Zufallsbegegnung, Patron, Gerücht, später Gesetz, Tiere. Nicht zu verwechseln mit der *Art der Begegnung* (`EncounterType`), einer Zeile der Random Encounter List |
+| Begegnungsart | – | Eine Art von Begegnungen nach SE S. 20 mit ihren Einstellungen und ihrem Wurf: Zufallsbegegnung, Patron, Gerücht, später Gesetz, Tiere; dazu die Entdeckung eines Psionikers (SE 24; offen, 2026-12-10b). Nicht zu verwechseln mit der *Art der Begegnung* (`EncounterType`), einer Zeile der Random Encounter List |
 | Zufallsbegegnung | (Begegnungsart) | Personen nach der Random Encounter List (S. 21); ergibt eine Begegnung (`Encounter`) |
 | Patron | `Patron` | Ein Auftraggeber nach seinem Beruf, z. B. „Smuggler“: eine Zeile einer der beiden Patron-Listen (SE, Charts S. 20) |
 | Patron-Liste | `Patron.list` | Liste eins oder Liste zwei der Patron Encounters Matrix, je 36 Zeilen von 11 bis 66 |

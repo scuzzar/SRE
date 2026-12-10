@@ -156,11 +156,11 @@ hide <<browser>> stereotype
   class PsiTraining $psionik $newClass("2026-12-10b")
   class PsiPractice $psionik $newClass("2026-12-10b")
   class PsiUse $psionik $newClass("2026-12-10b")
-  class PsiDiscovery $psionik $newClass("2026-12-10b")
   class PsiDrug $psionik $newClass("2026-12-10b")
 
 ' Verlauf
   class Butchering $begegnung
+  class DiscoveryRoll $begegnung $newClass("2026-12-10b")
   class SaveRoll $begegnung
 
 ' Zeit und Reisen
@@ -307,7 +307,7 @@ PsiTraining "*" -$newArrow("2026-12-10b")-> "1" Character : for
 PsiPractice "*" -$newArrow("2026-12-10b")-> "1" Character : for
 PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" Character : for
 PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" Character : against
-PsiDiscovery "*" -$newArrow("2026-12-10b")-> "1" Character : for
+DiscoveryRoll "*" -$newArrow("2026-12-10b")-> "1" Character : for
 PsiDrug "*" -$newArrow("2026-12-10b")-> "1" Character : for
 
 legend right

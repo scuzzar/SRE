@@ -53,6 +53,8 @@ Danach, ebenfalls am 10. Dezember 2026, zum ersten Entwurf des Modells:
     den Rest macht der Owner von Hand.
 11. **Training Schritt für Schritt**: Nach jedem Wurf wählt der Spieler das nächste Talent; keine
     Reihenfolge vorab.
+12. **Entdeckung als Begegnungsart**: Der Wurf auf die Strafen gehört in den Bereich Begegnung, neben
+    Patron, Gerücht und Polizei (`DiscoveryRoll` statt `PsiDiscovery`).
 
 ## Grundsätze
 
@@ -190,9 +192,15 @@ nicht (SR sagt nichts).
 **Life Detection in der Begegnung.** Läuft eine Begegnung, nennt der Einsatz Zahl und Art (Tier,
 Mensch) der NSC in Reichweite, ohne die Abgeschirmten, und hält die Zahl im Eintrag fest.
 
-**Entdeckt** (SE 24). Auf der Detailseite Psionik ein Knopf **Entdeckt**: 2D auf die Strafen, als
-Ergebnis im Log. ⚑ Wann man ihn würfelt, entscheidet man selbst (oder das Orakel); die Folgen
-(Haft, Tod …) deutet man und trägt sie wie sonst ein (etwa *tot* im Editor).
+**Entdeckung** (SE 24; Entscheidung 12). Eine **Begegnungsart** im Bereich Begegnung, wie Patron,
+Gerücht und Polizei: 2W6 auf die Strafen (2–3 nichts, 4–5 Ausweisung, 6–7 Haft, 8–9 Teeren und
+Federn, 10–11 Lynchmord, 12 Lobotomie), als Ergebnis im Log.
+- ⚑ **Kein Test**: Die Regeln sagen nicht, wie oft es dazu kommt. Man würfelt die Entdeckung, wenn
+  sie passt (Einsatz vor Zeugen, schlechte Reaktion der Polizei, das Orakel sagt ja).
+- ⚑ **Für wen**: einen trainierten SC; gibt es mehrere, wählt man ihn vorher in einem Kurzdialog.
+  Ohne trainierten SC gibt es den Knopf nicht.
+- ⚑ **Folgen** deutet man und trägt sie wie sonst ein (etwa *tot* im Editor); die App ändert nichts
+  von selbst.
 
 ## Stufe 3: Drogen, NSC und Tiere
 
@@ -252,21 +260,25 @@ Nicht geprüft                         Trainiert
 │ PSR = 2W6 − 4 (4 Terms)      │      │ Awareness 1                  │
 │                              │      │  Suspended anim.   Stufe 2 ░ │
 │                              │      │ Gepäck: Booster ×2           │
-│──────────────────────────────│      │──────────────────────────────│
-│ [Suchen]  [Prüfen]           │      │ [Entdeckt]                   │
-│  9+ · 1 Woche  Cr 5000       │      │  2W6 Strafen                 │
+│──────────────────────────────│      │ Nächste Erfahrung 280-1105   │
+│ [Suchen]  [Prüfen]           │      │                              │
+│  9+ · 1 Woche  Cr 5000       │      │                              │
 └──────────────────────────────┘      └──────────────────────────────┘
 ```
 
 - **Aktionsleiste** je nach Stand: *Suchen · Prüfen* (bei einer Kasse unter Cr 5000 *Frei prüfen*),
-  *Training* bzw. *Stipendium*, bei einem offenen Training *Weiter trainieren*, trainiert *Entdeckt*. Was nicht geht, bleibt ausgegraut mit
-  Grund darüber (Handbuch, *Aktionsleiste*).
+  *Training* bzw. *Stipendium*, bei einem offenen Training *Weiter trainieren*; trainiert keine.
+  Was nicht geht, bleibt ausgegraut mit Grund darüber (Handbuch, *Aktionsleiste*).
 - Eine Tätigkeit antippen (›) öffnet die **Probe** mit ihr gewählt.
 - **Training**: ein Dialog. Zuerst die sechs Talente mit Zielwert und Kosten, unten
   **„Trainieren · Cr 100.000“** bzw. **„Stipendium · Cr 41.800“**. Danach oben die schon
   gewürfelten Talente mit Ergebnis, darunter die fehlenden mit Zielwert und Chance beim nächsten DM;
   ein Talent antippen wählt es, unten **„Würfeln · Telepathy 5+ DM −3“**. Nach dem sechsten Wurf
   die Zusammenfassung und **Fertig**.
+- **Bereich Begegnung**: In der oberen Aktionsleiste (*Zufall, Tiere, Patron, Gerücht, Polizei*)
+  kommt **Entdeckt** dazu, nur wenn ein SC trainiert ist, so wie *Schiff* nur mit eigenem Schiff.
+  Der Knopf zählt nichts (kein Test). Mit Schiff und trainiertem SC wären es sieben Knöpfe; siehe
+  *Fürs Feedback*.
 - **Charakter-Editor**: ein Abschnitt Psionik mit PSR, Tag der Prüfung, trainiert, Talenten mit Stufe
   und dem Text des Special-Talents.
 
@@ -307,7 +319,7 @@ Tippen springt zum Urteil, noch eins schließt. Folgen mehrere Würfe aufeinande
 | Erfahrung (Monatsende) | nach dem Vergehen der Zeit, hinter der Monatsabrechnung: je Talent ein Wurf, gelungen „Telepathy 2 → 3“; ⚑ mehrere trainierte SC nacheinander |
 | Assault | gegen einen Abgeschirmten wie ein Angriff: 7+, DM *Psi-Stärke Mira 11*, *Psi-Stärke Ulrich 0*; gegen einen Ungeschirmten ohne Würfel nur „gelingt: ungeschirmt“. Gelungen folgt der **Schaden** (2W6+6) wie nach einem Treffer |
 | Teleportation auf Distant | 8+ fürs Stolpern; Urteil „gestolpert“ (rot) bzw. „sicher gelandet“ |
-| Entdeckt | 2W6 auf die Strafen, wie ein Begegnungstest: Würfel, dann die Strafe als Urteil |
+| Entdeckung | die Bühne der Begegnungswürfe (wie Patron und Polizei), Überschrift „Entdeckung (SE 24) · nach Bedarf“: zwei Würfel, dann die Strafe als Urteil („Haft“, „nichts passiert“) |
 | Droge nehmen | nur Special: 11+ „PSR −1“; ab der dritten Dosis in drei Tagen die Überdosis 9+, dann der Schaden 3W6 und der Rettungswurf 10+ |
 | Psionic Assaulters | je SC ein Assault wie oben, nacheinander |
 
@@ -334,7 +346,7 @@ Steht als offene Änderung **2026-12-10b** im Diagramm (Ausschnitt
 | Psionik eines Charakters | `Psionics` am `Character` (0..1): `tested`, `rating`, `trained`, `special`, `/strength`, `/points`, `/shielded`; Talente als `PsiTalentLevel` (Talent, Stufe) |
 | Talente und Tätigkeiten | Referenzdaten `PsiTalent` und `PsiAbility` aus SE 24; Reichweiten `PsiRange` |
 | Zweigstelle | `World.institute` (leer = noch nicht gewürfelt) |
-| Logeinträge | `PsiBranchSearch`, `PsiTest`, `PsiTraining`, `PsiPractice` (mit `PsiTalentRoll`), `PsiUse`, `PsiDiscovery`, `PsiDrug` |
+| Logeinträge | `PsiBranchSearch`, `PsiTest`, `PsiTraining`, `PsiPractice` (mit `PsiTalentRoll`), `PsiUse`, `PsiDrug`; im Bereich Begegnung `DiscoveryRoll` (Entdeckung) |
 | Einsatz vorbereiten | die Probe (`Task`) kann statt einer Fertigkeit eine Tätigkeit wählen, mit Reichweite und Punkten |
 | Kampf und Heilung | `PsiUse` mit Ziel und Duellwurf; Schadenswurf nach einem Assault oder einer Überdosis; Regeneration ist ein `PsiUse` |
 | Schild, Drogen, Geld | `Character.shield` (Item); `ItemKind.drug` (Kategorie im Shop); `NpcRole.drugDealer`; `BookingKind.psionics` |
@@ -358,3 +370,8 @@ Was ich ohne Entscheidung des Owners vorschlage (alle ⚑ oben), die wichtigsten
 9. **Special** als freier Text mit Fokus; Einsatz kostet, was man angibt; keine Erfahrung.
 10. **Training**: Buchung und die 4 Monate gleich zu Beginn, dann die Würfe; jeder wird sofort
     gespeichert, ein abgebrochenes Training geht später mit dem nächsten DM weiter.
+11. **Platz in der Aktionsleiste Begegnung**: Das Handbuch erlaubt fünf Knöpfe; mit eigenem Schiff
+    sind es heute schon sechs (*Schiff* steht da, sobald die Gruppe ein Schiff hat). *Entdeckt* kommt
+    nur mit trainiertem SC dazu; mit Schiff wären es dann **sieben**, je etwa 48 px breit. Vorschlag:
+    die sieben in diesem Fall hinnehmen und das Handbuch so ändern („fünf, mit Schiff und Psionik bis
+    sieben“). Anders ginge: *Entdeckt* in die untere Leiste zur Zeit, die nur zwei Knöpfe hat.

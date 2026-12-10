@@ -263,17 +263,6 @@ hide <<browser>> stereotype
     minds: number [0..1]
     /success: boolean [0..1]
   }
-  class PsiDiscovery $psionik $newClass("2026-12-10b") {
-    dice: number[2]
-    /penalty: PsiPenalty [0..1]
-  }
-  enum PsiPenalty <<value>> $psionik $newClass("2026-12-10b") {
-    deportation
-    imprisonment
-    tarring
-    lynching
-    lobotomy
-  }
   class PsiDrug $psionik $newClass("2026-12-10b") {
     lossDice: number[0..2]
     overdoseDice: number[0..2]
@@ -290,6 +279,17 @@ hide <<browser>> stereotype
   }
   class DiceRoll $probe
   class Note $probe
+  class DiscoveryRoll $begegnung $newClass("2026-12-10b") {
+    dice: number[2]
+    /penalty: PsiPenalty [0..1]
+  }
+  enum PsiPenalty <<value>> $begegnung $newClass("2026-12-10b") {
+    deportation
+    imprisonment
+    tarring
+    lynching
+    lobotomy
+  }
   class EventResult $begegnung {
     tableDice: number[2]
   }
@@ -453,7 +453,7 @@ LogEntry <|-$newArrow("2026-12-10b")- PsiTest
 LogEntry <|-$newArrow("2026-12-10b")- PsiTraining
 LogEntry <|-$newArrow("2026-12-10b")- PsiPractice
 LogEntry <|-$newArrow("2026-12-10b")- PsiUse
-LogEntry <|-$newArrow("2026-12-10b")- PsiDiscovery
+LogEntry <|-$newArrow("2026-12-10b")- DiscoveryRoll
 LogEntry <|-$newArrow("2026-12-10b")- PsiDrug
 PsiBranchSearch "*" -$newArrow("2026-12-10b")-> "1" Character : for
 PsiBranchSearch "*" -$newArrow("2026-12-10b")-> "1" World : on
@@ -470,8 +470,8 @@ PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" PsiAbility : ability
 PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" Character : against
 PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" EventResult : by
 PsiUse -$newArrow("2026-12-10b")-> PsiRange
-PsiDiscovery "*" -$newArrow("2026-12-10b")-> "1" Character : for
-PsiDiscovery -$newArrow("2026-12-10b")-> PsiPenalty
+DiscoveryRoll "*" -$newArrow("2026-12-10b")-> "1" Character : for
+DiscoveryRoll -$newArrow("2026-12-10b")-> PsiPenalty
 PsiDrug "*" -$newArrow("2026-12-10b")-> "1" Character : for
 PsiDrug "*" -$newArrow("2026-12-10b")-> "1" Item : drug
 DamageRoll "0..1" -$newArrow("2026-12-10b")-> "0..1" PsiUse : assault
