@@ -142,6 +142,9 @@ im Modell.
   entschieden, offen die Punkte unter *Fürs Feedback*), Klick-Modell `docs/mock/psionik.html`,
   Modelländerung 2026-12-10b (Ausschnitt `docs/changes/2026-12-10b-psionik.png`). Danach freigeben
   und alle drei Stufen bauen (Regeldoku `regeln-psionik.md` beim Bauen nachziehen).
+- [ ] **Entdeckt zu versteckt?** Der Knopf für die Entdeckung (Begegnungsart, `DiscoveryRoll`) steht
+  vorerst auf der Detailseite Psionik (Owner, 10. Dezember 2026). Später prüfen, ob er in den Bereich
+  Begegnung gehört; dort wären es mit eigenem Schiff sieben Knöpfe in der Aktionsleiste.
 - [ ] **Psionik bei Tieren und Begegnungen**: in Stufe 3 des Konzepts enthalten (Psionic Assaulters,
   psionischer Köder, NSC mit Psionik); auch in `regeln-kampf.md` unter *Tierbegegnungen* nachziehen.
 

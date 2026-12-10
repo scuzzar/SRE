@@ -57,6 +57,8 @@ Danach, ebenfalls am 10. Dezember 2026, zum ersten Entwurf des Modells:
     Patron, Gerücht und Polizei (`DiscoveryRoll` statt `PsiDiscovery`).
 13. **Psi-Punkte im UPP**: Die Punkte, die heute noch übrig sind, stehen in **Blau als letzte Stelle
     des UPP**, überall, wo das UPP steht.
+14. **Entdeckt vorerst auf der Detailseite**: Der Knopf für die Entdeckung steht auf der Detailseite
+    Psionik, nicht im Bereich Begegnung. Ob das zu versteckt ist, überlegen wir später.
 
 ## Grundsätze
 
@@ -194,13 +196,12 @@ nicht (SR sagt nichts).
 **Life Detection in der Begegnung.** Läuft eine Begegnung, nennt der Einsatz Zahl und Art (Tier,
 Mensch) der NSC in Reichweite, ohne die Abgeschirmten, und hält die Zahl im Eintrag fest.
 
-**Entdeckung** (SE 24; Entscheidung 12). Eine **Begegnungsart** im Bereich Begegnung, wie Patron,
-Gerücht und Polizei: 2W6 auf die Strafen (2–3 nichts, 4–5 Ausweisung, 6–7 Haft, 8–9 Teeren und
+**Entdeckung** (SE 24; Entscheidungen 12 und 14). Eine **Begegnungsart** wie Patron, Gerücht und
+Polizei, gewürfelt aber vorerst mit dem Knopf **Entdeckt** auf der Detailseite Psionik: 2W6 auf die Strafen (2–3 nichts, 4–5 Ausweisung, 6–7 Haft, 8–9 Teeren und
 Federn, 10–11 Lynchmord, 12 Lobotomie), als Ergebnis im Log.
 - ⚑ **Kein Test**: Die Regeln sagen nicht, wie oft es dazu kommt. Man würfelt die Entdeckung, wenn
   sie passt (Einsatz vor Zeugen, schlechte Reaktion der Polizei, das Orakel sagt ja).
-- ⚑ **Für wen**: einen trainierten SC; gibt es mehrere, wählt man ihn vorher in einem Kurzdialog.
-  Ohne trainierten SC gibt es den Knopf nicht.
+- **Für wen**: den Charakter der Detailseite; den Knopf gibt es erst, wenn er trainiert ist.
 - ⚑ **Folgen** deutet man und trägt sie wie sonst ein (etwa *tot* im Editor); die App ändert nichts
   von selbst.
 
@@ -270,14 +271,14 @@ Nicht geprüft                         Trainiert (·7 = blaue siebte Stelle)
 │ PSR = 2W6 − 4 (4 Terms)      │      │ Awareness 1                  │
 │                              │      │  Suspended anim.   Stufe 2 ░ │
 │                              │      │ Gepäck: Booster ×2           │
-│──────────────────────────────│      │ Nächste Erfahrung 280-1105   │
-│ [Suchen]  [Prüfen]           │      │                              │
-│  9+ · 1 Woche  Cr 5000       │      │                              │
+│──────────────────────────────│      │──────────────────────────────│
+│ [Suchen]  [Prüfen]           │      │ [Entdeckt]                   │
+│  9+ · 1 Woche  Cr 5000       │      │  2W6 Strafen                 │
 └──────────────────────────────┘      └──────────────────────────────┘
 ```
 
 - **Aktionsleiste** je nach Stand: *Suchen · Prüfen* (bei einer Kasse unter Cr 5000 *Frei prüfen*),
-  *Training* bzw. *Stipendium*, bei einem offenen Training *Weiter trainieren*; trainiert keine.
+  *Training* bzw. *Stipendium*, bei einem offenen Training *Weiter trainieren*, trainiert *Entdeckt*.
   Was nicht geht, bleibt ausgegraut mit Grund darüber (Handbuch, *Aktionsleiste*).
 - Eine Tätigkeit antippen (›) öffnet die **Probe** mit ihr gewählt.
 - **Training**: ein Dialog. Zuerst die sechs Talente mit Zielwert und Kosten, unten
@@ -285,10 +286,9 @@ Nicht geprüft                         Trainiert (·7 = blaue siebte Stelle)
   gewürfelten Talente mit Ergebnis, darunter die fehlenden mit Zielwert und Chance beim nächsten DM;
   ein Talent antippen wählt es, unten **„Würfeln · Telepathy 5+ DM −3“**. Nach dem sechsten Wurf
   die Zusammenfassung und **Fertig**.
-- **Bereich Begegnung**: In der oberen Aktionsleiste (*Zufall, Tiere, Patron, Gerücht, Polizei*)
-  kommt **Entdeckt** dazu, nur wenn ein SC trainiert ist, so wie *Schiff* nur mit eigenem Schiff.
-  Der Knopf zählt nichts (kein Test). Mit Schiff und trainiertem SC wären es sieben Knöpfe; siehe
-  *Fürs Feedback*.
+- **Entdeckt** würfelt auf der Würfelbühne der Begegnungen (Überschrift „Entdeckung (SE 24) · nach
+  Bedarf“). Im Bereich Begegnung gibt es den Knopf vorerst nicht (Entscheidung 14): Dort wären es mit
+  eigenem Schiff sieben Knöpfe, das Handbuch erlaubt fünf.
 - **Charakter-Editor**: ein Abschnitt Psionik mit PSR, Tag der Prüfung, trainiert, Talenten mit Stufe
   und dem Text des Special-Talents.
 
@@ -380,8 +380,3 @@ Was ich ohne Entscheidung des Owners vorschlage (alle ⚑ oben), die wichtigsten
 9. **Special** als freier Text mit Fokus; Einsatz kostet, was man angibt; keine Erfahrung.
 10. **Training**: Buchung und die 4 Monate gleich zu Beginn, dann die Würfe; jeder wird sofort
     gespeichert, ein abgebrochenes Training geht später mit dem nächsten DM weiter.
-11. **Platz in der Aktionsleiste Begegnung**: Das Handbuch erlaubt fünf Knöpfe; mit eigenem Schiff
-    sind es heute schon sechs (*Schiff* steht da, sobald die Gruppe ein Schiff hat). *Entdeckt* kommt
-    nur mit trainiertem SC dazu; mit Schiff wären es dann **sieben**, je etwa 48 px breit. Vorschlag:
-    die sieben in diesem Fall hinnehmen und das Handbuch so ändern („fünf, mit Schiff und Psionik bis
-    sieben“). Anders ginge: *Entdeckt* in die untere Leiste zur Zeit, die nur zwei Knöpfe hat.

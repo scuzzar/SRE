@@ -183,9 +183,9 @@ dieser Gegenstand; Ausrüsten und Ablegen wie bei der Rüstung. Ein NSC trägt i
 
 ## Entdeckung
 
-Die **Entdeckung** ist eine Begegnungsart im Bereich Begegnung (`DiscoveryRoll`, Owner,
-10. Dezember 2026); ihre Regeln stehen in [Begegnung](begegnung.md), *Entdeckung*. Hier nur: Sie gilt
-einem trainierten Charakter, und die Detailseite Psionik hat dafür keinen Knopf.
+Die **Entdeckung** ist eine Begegnungsart (`DiscoveryRoll`, Owner, 10. Dezember 2026); ihre Regeln
+stehen in [Begegnung](begegnung.md), *Entdeckung*. Hier nur: Sie gilt einem trainierten Charakter und
+wird vorerst auf seiner Detailseite Psionik gewürfelt.
 
 ## Psi-Drogen
 
