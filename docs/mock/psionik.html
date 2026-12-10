@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   UI-Mock: Psionik (Konzept docs/konzept-psionik.md, Modelländerung 2026-12-10b, Entwurf vom
-  10. Dezember 2026). Acht Handy-Ansichten mit Beispielwerten; die Probe (Ansicht 5) und das Training
+  10. Dezember 2026). Neun Handy-Ansichten mit Beispielwerten; die Probe (Ansicht 5) und das Training
   (Ansicht 3) sind klickbar, sonst nichts. Kein App-Code. Farben und Maße folgen styles.css (:root)
   und den Screenshots der App vom 10. Dezember 2026; die Bausteine dem GUI-Handbuch (Detailseite,
   Aktionsleiste, Chips, Kurzdialog, Charakterleiste, Zug im Kampf).
@@ -162,13 +162,22 @@ figcaption b { color: var(--gold); font-weight: 600; }
 .entry.big { border: 1px solid var(--line-strong); padding: 10px; background: var(--card); }
 .entry .deuten { float: right; border: 1px solid var(--line-strong); padding: 2px 10px; font-size: 12px; }
 .day { color: var(--muted); font-size: 11px; letter-spacing: .1em; text-align: center; padding: 6px 0 0; }
+.list { display: grid; }
+.li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.li .t { flex: 1; min-width: 0; }
+.li .t b { font-weight: 600; }
+.li .t .m { color: var(--muted); font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+.price { min-width: 100px; min-height: 44px; border: 1px solid var(--line-strong); padding: 4px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace; display: grid; align-content: center; font-size: 14px; }
+.group { color: var(--muted); font-size: 12px; padding-top: 4px; }
+.chev { color: var(--muted); font-size: 18px; }
+.newtag { color: var(--ink); background: var(--gold); font-size: 10px; letter-spacing: .05em; padding: 1px 5px; margin-left: 4px; text-transform: uppercase; }
 </style>
 </head>
 <body>
 <div class="intro">
   <h1>Psionik · Entwurf zum Feedback</h1>
   <p>Zum <b>Konzept</b> <code>docs/konzept-psionik.md</code> und zur offenen Modelländerung
-  <b>2026-12-10b</b>. Acht Ansichten mit Beispielwerten. <b>Klickbar</b> sind die Probe (Ansicht 5:
+  <b>2026-12-10b</b>. Neun Ansichten mit Beispielwerten. <b>Klickbar</b> sind die Probe (Ansicht 5:
   Tätigkeit und Reichweite wählen, der Knopf rechnet mit) und das Training (Ansicht 3: die Talente
   der Reihe nach antippen legt die Reihenfolge fest).</p>
   <p>Grundgedanke (Owner, 10. Dezember 2026): Die <b>Detailseite Psionik</b> ist für Überblick, Institut und
@@ -292,8 +301,7 @@ auf 5. Mit Special öffnet sich das Textfeld für das Spezialtalent und seinen F
     <div class="info">Gepäck: <b>Booster ×2</b> <span class="muted">· einnehmen in der Probe</span></div>
   </div>
   <div class="dockwrap">
-    <div class="actions c2">
-      <span class="act goldline">Händler<small>8+ · 2 Tage</small></span>
+    <div class="actions c1">
       <span class="act">Entdeckt<small>2W6 Strafen</small></span>
     </div>
   </div>
@@ -301,8 +309,7 @@ auf 5. Mit Special öffnet sich das Textfeld für das Spezialtalent und seinen F
 </div>
 <figcaption><b>4 · Detailseite, trainiert.</b> PSR, Punkte von heute (jeder neue Tag lädt voll auf), Talente mit
 allen Tätigkeiten; was die Stufe noch nicht erlaubt, ist grau mit der nötigen Stufe. Ein Tipp auf eine Tätigkeit
-(›) öffnet die Probe mit ihr. Die Erfahrung würfelt die App am Monatsende. Unten <i>Händler</i> (Psi-Drogen,
-Stufe 3) und <i>Entdeckt</i> (Stufe 2).</figcaption>
+(›) öffnet die Probe mit ihr. Die Erfahrung würfelt die App am Monatsende. Unten <i>Entdeckt</i> (Stufe 2).</figcaption>
 </figure>
 
 <!-- 5 · Probe mit Psionik -->
@@ -402,28 +409,57 @@ ein Ergebnis zum Deuten; Life Detection in einer Begegnung nennt die Zahl der Ge
 Der Assault würfelt seinen Schaden nach den Wundregeln.</figcaption>
 </figure>
 
-<!-- 8 · Händler -->
+<!-- 8 · Shop mit Kategorie Drogen -->
 <figure>
 <div class="phone">
   <div class="grip"></div>
   <div class="sheet">
-    <div class="head"><h2>Psionik</h2><span class="x">✕</span></div>
-    <div class="strip"><span class="arr">◀</span><b>Kira Vant</b><span class="uppline">7A8975</span><span class="arr">▶</span></div>
+    <div class="head"><h2>Einkaufen · Efate</h2><span class="x">✕</span></div>
+    <div class="strip"><span class="arr">◀</span><b>Kira Vant</b><span class="uppline">Kasse Cr 44.000</span><span class="arr">▶</span></div>
+    <div class="sect">Ausrüstung</div>
+    <div class="list">
+      <div class="li"><div class="t"><b>Artificial Psi Shield</b><div class="m">TL 8 · 1 kg</div></div><span class="price"><span>Cr 4000</span></span></div>
+      <div class="li"><div class="t"><b>Medical Kit</b><div class="m">TL 8 · 1 kg</div></div><span class="price"><span>Cr 1000</span></span></div>
+    </div>
+    <div class="sect">Drogen <span class="newtag">neu</span></div>
+    <div class="list">
+      <div class="li"><div class="t"><b>Booster</b><div class="m">+3 Punkte, verbraucht +2 · bis morgen</div></div><span class="price"><span>Cr 1000</span></span></div>
+      <div class="li"><div class="t"><b>Double</b><div class="m">+6 Punkte, verbraucht +4 · bis morgen</div></div><span class="price"><span>Cr 4000</span></span></div>
+      <div class="li"><div class="t"><b>Special</b><div class="m">Punkte auf 15 · 11+: PSR −1</div></div><span class="price"><span>Cr 10.000</span></span></div>
+    </div>
+    <div class="info muted">Dritte Dosis in drei Tagen: Überdosis bei 9+ (3W6 Wunden, PSR −1 außer 10+).</div>
   </div>
-  <div class="scrim"></div>
-  <div class="dialog short">
-    <h3><span>Händler gefunden</span><span class="muted">✕</span></h3>
-    <div class="sub">Kira Vant, 2 Tage gesucht: 4 + 5 = 9, 8+ ✔ · Kasse Cr 44.000</div>
-    <div class="offer"><span>Booster<small>+3 Punkte heute · 4 Dosen</small></span><span class="mono">Cr 1000</span><span class="step"><span>−</span>2<span>+</span></span></div>
-    <div class="offer"><span>Double<small>+6 Punkte heute · 10+: 6+5 ✔ · 1 Dose</small></span><span class="mono">Cr 4000</span><span class="step"><span>−</span>0<span>+</span></span></div>
-    <div class="offer no"><span>Special<small>auf 15 · 12+: 3+4 ✘</small></span><span class="mono">Cr 10.000</span><span></span></div>
-    <div class="sub">Die dritte Dosis in drei Tagen: Überdosis bei 9+ (3W6 Wunden, PSR −1 außer 10+).</div>
-    <div class="btns"><span>Nichts kaufen</span><span class="primary">Kaufen · Cr 2000</span></div>
-  </div>
-  <div class="nav" style="position:absolute;left:0;right:0;bottom:0"><span>Log</span><span>Begegnung</span><span class="on">Charaktere</span><span>Schiff</span><span>Missionen</span></div>
+  <div class="nav"><span>Log</span><span>Begegnung</span><span>Charaktere</span><span>Schiff</span><span>Missionen</span></div>
 </div>
-<figcaption><b>8 · Psi-Drogen (Stufe 3).</b> <i>Händler</i> sucht 2 Tage (8+, DM Streetwise) und würfelt das
-Angebot gleich mit. Gekauft wird nur in diesem Kurzdialog, ins Gruppengepäck; eingenommen in der Probe.</figcaption>
+<figcaption><b>8 · Drogen im Shop (Stufe 3).</b> Die Drogen sind eine eigene Kategorie im Shop, zum
+Grundpreis, auf jeder Welt. Ob es auf Efate wirklich einen Händler gibt, entscheidest du selbst; die App
+würfelt keine Händlersuche (Owner, 10. Dezember 2026). Gekauft wird ins Gruppengepäck, eingenommen in der
+Probe.</figcaption>
+</figure>
+
+<!-- 9 · NSC-Liste mit Drogenhändler -->
+<figure>
+<div class="phone">
+  <div class="grip"></div>
+  <div class="sheet">
+    <div class="tabs"><span>SC</span><span>Kasse</span><span class="on">NSC</span></div>
+    <div class="sect">NSC auf Efate · nach Rolle</div>
+    <div class="group">Patron</div>
+    <div class="li"><div class="t"><b>Dr. Halvek</b><div class="m">Ex-Scientist · 5 Terms</div></div><span class="chev">›</span></div>
+    <div class="group">Kontakt</div>
+    <div class="li"><div class="t"><b>Sela Morrow</b><div class="m">Ex-Merchant · 2 Terms</div></div><span class="chev">›</span></div>
+    <div class="group">Behörde</div>
+    <div class="li"><div class="t"><b>Inspektor Daal</b><div class="m">Ex-Army · 6 Terms · <span style="color:var(--accent-text)">Informant</span></div></div><span class="chev">›</span></div>
+    <div class="group">Makler</div>
+    <div class="li"><div class="t"><b>Ibb Tarrow</b><div class="m">Ex-Other · 3 Terms</div></div><span class="chev">›</span></div>
+    <div class="group" style="color:var(--gold)">Drogenhändler <span class="newtag">neu</span></div>
+    <div class="li"><div class="t"><b>Vex Marrow</b><div class="m">Ex-Rogue · 4 Terms · Booster, Double</div></div><span class="chev">›</span></div>
+  </div>
+  <div class="nav"><span>Log</span><span>Begegnung</span><span class="on">Charaktere</span><span>Schiff</span><span>Missionen</span></div>
+</div>
+<figcaption><b>9 · NSC-Rolle Drogenhändler.</b> Neue Rolle in der Liste der Rollen, nach <i>Makler</i>. Einen
+bekannten Händler legt man als dauerhaften NSC an; was er führt, steht in seiner Notiz. Inspektor Daal
+zeigt die NSC-Psionik aus Stufe 3: Er ist <i>Informant</i>.</figcaption>
 </figure>
 
 </div>

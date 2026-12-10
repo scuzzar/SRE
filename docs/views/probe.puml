@@ -110,7 +110,6 @@ hide <<browser>> stereotype
   class PsiPractice $psionik $newClass("2026-12-10b")
   class PsiUse $psionik $newClass("2026-12-10b")
   class PsiDiscovery $psionik $newClass("2026-12-10b")
-  class PsiDrugDealer $psionik $newClass("2026-12-10b")
   class PsiDrug $psionik $newClass("2026-12-10b")
 
 ' Verlauf
@@ -271,7 +270,6 @@ LogEntry <|-$newArrow("2026-12-10b")- PsiTraining
 LogEntry <|-$newArrow("2026-12-10b")- PsiPractice
 LogEntry <|-$newArrow("2026-12-10b")- PsiUse
 LogEntry <|-$newArrow("2026-12-10b")- PsiDiscovery
-LogEntry <|-$newArrow("2026-12-10b")- PsiDrugDealer
 LogEntry <|-$newArrow("2026-12-10b")- PsiDrug
 Task "*" -$newArrow("2026-12-10b")-> "0..1" PsiAbility : psi
 Task ..$newArrow("2026-12-10b")> PsiUse : on use

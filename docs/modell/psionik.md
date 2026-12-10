@@ -180,13 +180,14 @@ Eine **Entdeckung** (`PsiDiscovery`) eines trainierten Charakters: 2D auf die St
 
 ## Psi-Drogen
 
-- **Händler** (`PsiDrugDealer`): ein Charakter sucht am Aufenthaltsort; 8+ (`dice`, `dm` Streetwise),
-  danach vergehen 2 Tage. Gelungen: Booster 1D Dosen (`boosterDie`), Double bei 10+
-  (`doubleDice`) 1D − 2 (`doubleDie`), Special bei 12+ (`specialDice`) 1D − 4 (`specialDie`);
-  `/doses` je Droge, nie unter 0. Gekauft wird gleich danach, höchstens so viele Dosen, als
-  *Kauf* ins Gruppengepäck zum Grundpreis; das Angebot verfällt mit dem Dialog.
-- Die drei Drogen sind Gegenstände (`Item`, Art `drug`): Booster Cr 1000, Double Cr 4000, Special
-  Cr 10.000, ohne Gewicht; der Shop führt sie nicht.
+- **Kaufen** (Owner, 10. Dezember 2026: „das mache ich manuell“): Die drei Drogen sind Gegenstände
+  (`Item`, Art `drug`): Booster Cr 1000, Double Cr 4000, Special Cr 10.000, ohne TL und ohne Gewicht.
+  Der Shop führt sie als eigene **Kategorie Drogen**, auf jeder Welt; gekauft wird wie jeder
+  Gegenstand, ins Gruppengepäck. Die Suche nach einem Händler und sein Angebot (SR 61: 8+ nach zwei
+  Tagen, Dosen je Droge) würfelt die App nicht: Ob es auf der Welt einen gibt und wie viel er hat,
+  entscheidet der Spieler. Einen Händler, den man kennt, legt man als dauerhaften NSC mit der Rolle
+  **Drogenhändler** an (`NpcRole.drugDealer`, siehe [Begegnung](begegnung.md), *Rolle eines NSC*;
+  in der Liste der Rollen nach *Makler*).
 - **Einnahme** (`PsiDrug`): eine Dosis (`drug`) aus dem Gepäck für einen trainierten Charakter. ⚑ Je
   Droge wirkt eine Einnahme am Tag; eine weitere am selben Tag verbraucht die Dosis ohne Bonus.
   `/bonus`: Booster +3, wenn er heute noch keine Punkte ausgegeben hat, sonst +2; Double +6 bzw. +4;

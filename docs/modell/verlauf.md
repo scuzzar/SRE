@@ -1029,6 +1029,9 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > **Psionik.** Psionik am Charakter (PSR, Talente, Psi-Punkte), Zweigstelle an der Welt, Suchen,
 > Prüfung, Training, Erfahrung am Monatsende, Einsatz über die Probe, Assault im Kampf, Psi-Schild,
 > Entdeckung, Psi-Drogen, NSC und Tiere mit Psionik. Die acht Fragen des ersten Konzepts hat der Owner
-> am selben Tag einzeln entschieden; er will alle drei Stufen sehen und dann Feedback geben. Regeln in
+> am selben Tag einzeln entschieden; er will alle drei Stufen sehen und dann Feedback geben. Nach der
+> ersten Durchsicht: Suchen heißt `PsiBranchSearch`; statt eines Händlerwurfs gibt es die NSC-Rolle
+> **Drogenhändler** (`NpcRole.drugDealer`) und die Drogen als eigene Kategorie im Shop, den Kauf
+> regelt der Owner von Hand. Regeln in
 > [`psionik.md`](psionik.md); Konzept in [`konzept-psionik.md`](../konzept-psionik.md); Ausschnitt
 > [`changes/2026-12-10b-psionik.png`](../changes/2026-12-10b-psionik.png).

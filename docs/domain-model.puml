@@ -146,6 +146,7 @@ hide <<browser>> stereotype
     official
     merchant
     broker
+    $new("2026-12-10b", "drugDealer")
     captain
     crew
     passenger
@@ -852,18 +853,6 @@ hide <<browser>> stereotype
     tarring
     lynching
     lobotomy
-  }
-  class PsiDrugDealer $psionik $newClass("2026-12-10b") {
-    dice: number[2]
-    dm: number
-    target: number
-    boosterDie: number [0..1]
-    doubleDice: number[0..2]
-    doubleDie: number [0..1]
-    specialDice: number[0..2]
-    specialDie: number [0..1]
-    /success: boolean
-    /doses: number[3]
   }
   class PsiDrug $psionik $newClass("2026-12-10b") {
     lossDice: number[0..2]
@@ -2128,7 +2117,6 @@ LogEntry <|-$newArrow("2026-12-10b")- PsiTraining
 LogEntry <|-$newArrow("2026-12-10b")- PsiPractice
 LogEntry <|-$newArrow("2026-12-10b")- PsiUse
 LogEntry <|-$newArrow("2026-12-10b")- PsiDiscovery
-LogEntry <|-$newArrow("2026-12-10b")- PsiDrugDealer
 LogEntry <|-$newArrow("2026-12-10b")- PsiDrug
 PsiBranchSearch "*" -$newArrow("2026-12-10b")-> "1" Character : for
 PsiBranchSearch "*" -$newArrow("2026-12-10b")-> "1" World : on
@@ -2147,7 +2135,6 @@ PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" EventResult : by
 PsiUse -$newArrow("2026-12-10b")-> PsiRange
 PsiDiscovery "*" -$newArrow("2026-12-10b")-> "1" Character : for
 PsiDiscovery -$newArrow("2026-12-10b")-> PsiPenalty
-PsiDrugDealer "*" -$newArrow("2026-12-10b")-> "1" Character : for
 PsiDrug "*" -$newArrow("2026-12-10b")-> "1" Character : for
 PsiDrug "*" -$newArrow("2026-12-10b")-> "1" Item : drug
 DamageRoll "0..1" -$newArrow("2026-12-10b")-> "0..1" PsiUse : assault

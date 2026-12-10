@@ -105,6 +105,7 @@ hide <<browser>> stereotype
     official
     merchant
     broker
+    $new("2026-12-10b", "drugDealer")
     captain
     crew
     passenger
@@ -156,7 +157,6 @@ hide <<browser>> stereotype
   class PsiPractice $psionik $newClass("2026-12-10b")
   class PsiUse $psionik $newClass("2026-12-10b")
   class PsiDiscovery $psionik $newClass("2026-12-10b")
-  class PsiDrugDealer $psionik $newClass("2026-12-10b")
   class PsiDrug $psionik $newClass("2026-12-10b")
 
 ' Verlauf
@@ -308,7 +308,6 @@ PsiPractice "*" -$newArrow("2026-12-10b")-> "1" Character : for
 PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" Character : for
 PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" Character : against
 PsiDiscovery "*" -$newArrow("2026-12-10b")-> "1" Character : for
-PsiDrugDealer "*" -$newArrow("2026-12-10b")-> "1" Character : for
 PsiDrug "*" -$newArrow("2026-12-10b")-> "1" Character : for
 
 legend right
@@ -319,6 +318,7 @@ legend right
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
 class Character #line:d0021b;line.bold
+class NpcRole #line:d0021b;line.bold
 class World #line:d0021b;line.bold
 class Task #line:d0021b;line.bold
 @enduml

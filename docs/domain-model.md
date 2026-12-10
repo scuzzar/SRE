@@ -92,7 +92,8 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Abgeschirmt | `Character./shielded` | Wer Telepathy hat oder einen Psi-Schild trägt; Assault braucht dann 7+ (offen, 2026-12-10b) |
 | Psi-Schild | `Character.shield` | Der *Artificial Psi Shield*, den ein SC als vierten Platz trägt (offen, 2026-12-10b) |
 | Entdeckung | `PsiDiscovery` | Der Wurf auf die Strafen, wenn ein Psioniker entdeckt wird (SE 24) (offen, 2026-12-10b) |
-| Psi-Droge | `Item` der Art `drug`, `PsiDrugDealer`, `PsiDrug` | Booster, Double, Special: beim Händler gesucht, eingenommen für mehr Punkte (offen, 2026-12-10b) |
+| Psi-Droge | `Item` der Art `drug`, `PsiDrug` | Booster, Double, Special: im Shop in der Kategorie Drogen gekauft, eingenommen für mehr Punkte (offen, 2026-12-10b) |
+| Drogenhändler | `NpcRole.drugDealer` | Die Rolle eines dauerhaften NSC, der Psi-Drogen verkauft; nach *Makler* in der Liste der Rollen (offen, 2026-12-10b) |
 | Informant | `Character.informant` | Ein NSC, der Psioniker verraten würde (SR 61) (offen, 2026-12-10b) |
 | UPP | `Upp` | Die sechs Attributwerte |
 | Attribut | `Characteristic` | STR, DEX, END, INT, EDU, SOC |
@@ -202,7 +203,7 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Mindest-SOC | `Weapon.minSoc` | Ab welchem SOC ein erzeugter NSC eine Waffe bekommt: billige Nahkampfwaffen 0, Pistolen und Klingen 6, Gewehre und Laser 10 (Hausregel) |
 | Verbrecherisch | `Patron.criminal`, Rolle Feind | Ein NSC, für den das Gesetz eher nicht gilt: DM +2 auf den Wurf, das Gesetz zu ignorieren |
 | Laufbahn eines Patrons | `Patron.career` | Die Laufbahn, in der ein Patron-NSC seine Charaktererschaffung durchläuft, z. B. Smuggler: Merchants (Hausregel) |
-| Rolle eines NSC | `Character.role`, `NpcRole` | Wozu ein dauerhafter NSC da ist, aus einer festen Liste: Patron, Begegnung, Feind, Rivale, Verbündeter, Kontakt, Behörde, Händler, Makler, Captain, Crew, Passagier, Sonstige |
+| Rolle eines NSC | `Character.role`, `NpcRole` | Wozu ein dauerhafter NSC da ist, aus einer festen Liste: Patron, Begegnung, Feind, Rivale, Verbündeter, Kontakt, Behörde, Händler, Makler, Drogenhändler (offen, 2026-12-10b), Captain, Crew, Passagier, Sonstige |
 | NSC-Liste | (`npcs`) | Die dauerhaften NSC des Aufenthaltsorts, nach Rolle gruppiert; mit „Alle zeigen“ alle, nach Welt und darin nach Rolle |
 | NSC platzieren | (`startNpcPlacing`, `placeNpcs`) | Dauerhafte NSC auf ein Feld des Globus setzen (bzw. in die Stadt darauf, `Character.place`) oder an der Weltkarte auf die ganze Welt (2026-11-27), auch NSC von anderen Welten oder ohne Ort; oder für das Feld einen neuen NSC aus einer Laufbahn erzeugen (siehe *NSC aus einer Laufbahn*) |
 | Mission | `Mission` | Ein Auftrag oder Ziel, das die Gruppe verfolgt, mit Titel, Text, Zustand, Auftraggeber und Orten (2026-11-18) |

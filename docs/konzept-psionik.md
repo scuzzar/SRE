@@ -45,6 +45,13 @@ Owner, 10. Dezember 2026, auf die acht Fragen des ersten Entwurfs:
    **Assault** im **Kampf** neben den Waffen, und so weiter.
 8. **Umfang**: alle drei Stufen, dann Feedback zu allem.
 
+Danach, ebenfalls am 10. Dezember 2026, zum ersten Entwurf des Modells:
+
+9. Die Suche heißt **`PsiBranchSearch`** („Branch“ im Namen).
+10. **Kein Händlerwurf**: Die App würfelt weder die Suche nach einem Drogenhändler noch sein Angebot.
+    Es gibt die NSC-Rolle **Drogenhändler**, und die Drogen bekommen im Shop eine eigene **Kategorie**;
+    den Rest macht der Owner von Hand.
+
 ## Grundsätze
 
 1. **Kein neuer Bereich.** Psionik gehört zum Charakter. Überblick, Institut und Training haben die
@@ -185,12 +192,13 @@ Ergebnis im Log. ⚑ Wann man ihn würfelt, entscheidet man selbst (oder das Ora
 
 **Psi-Drogen** (SR 60–61).
 
-- **Händler suchen** auf der Detailseite: 8+ nach **zwei Tagen** (die Zeit vergeht), DM +Streetwise.
-  Gefunden würfelt die App das Angebot: Booster immer (1D Dosen), Double bei 10+ (1D − 2), Special
-  bei 12+ (1D − 4). Ein Kurzdialog verkauft bis zu so vielen Dosen zum Grundpreis (Cr 1000, 4000,
-  10.000; ⚑ nie höher), als Kauf aus der Gruppenkasse ins Gruppengepäck. Das Angebot gilt nur in
-  diesem Dialog.
-- Die Drogen sind **Gegenstände** (neue Art *Droge*), nicht im normalen Shop.
+- **Kaufen** (Owner, 10. Dezember 2026: „Wir führen einen NPC-Typ Drogenhändler ein, und die Drogen
+  bekommen eine Kategorie. Mehr brauchen wir da nicht. Das mache ich manuell.“): Die Drogen sind
+  **Gegenstände** (neue Art *Droge*) und stehen im **Shop in einer eigenen Kategorie Drogen**, zum
+  Grundpreis (Cr 1000, 4000, 10.000), auf jeder Welt. Ob es dort einen Händler gibt und wie viel er
+  hat, entscheidet der Spieler; die App würfelt keine Händlersuche und kein Angebot.
+- **Drogenhändler** ist eine neue **Rolle für dauerhafte NSC** (nach *Makler*), damit man einen
+  bekannten Händler in der NSC-Liste führen kann.
 - **Einnehmen** in der Probe neben den Punkten (Knopf „Booster ×2“) oder auf der Detailseite; die
   Dosis kommt aus dem Gepäck. Booster +3 Punkte, wenn heute noch nichts ausgegeben ist, sonst +2;
   Double +6 bzw. +4; ⚑ je Droge wirkt **eine Dosis am Tag**, der Bonus gilt bis zum nächsten Tag.
@@ -239,13 +247,13 @@ Nicht geprüft                         Trainiert
 │                              │      │  Suspended anim.   Stufe 2 ░ │
 │                              │      │ Gepäck: Booster ×2           │
 │──────────────────────────────│      │──────────────────────────────│
-│ [Suchen]  [Prüfen]           │      │ [Händler] [Entdeckt]         │
-│  9+ · 1 Woche  Cr 5000       │      │  8+ · 2 Tage                 │
+│ [Suchen]  [Prüfen]           │      │ [Entdeckt]                   │
+│  9+ · 1 Woche  Cr 5000       │      │  2W6 Strafen                 │
 └──────────────────────────────┘      └──────────────────────────────┘
 ```
 
 - **Aktionsleiste** je nach Stand: *Suchen · Prüfen* (bei einer Kasse unter Cr 5000 *Frei prüfen*),
-  *Training* bzw. *Stipendium*, trainiert *Händler · Entdeckt*. Was nicht geht, bleibt ausgegraut mit
+  *Training* bzw. *Stipendium*, trainiert *Entdeckt*. Was nicht geht, bleibt ausgegraut mit
   Grund darüber (Handbuch, *Aktionsleiste*).
 - Eine Tätigkeit antippen (›) öffnet die **Probe** mit ihr gewählt.
 - **Training**: ein Dialog mit den sechs Talenten als Liste, die man in die Reihenfolge zieht, mit dem
@@ -292,7 +300,6 @@ Tippen springt zum Urteil, noch eins schließt. Folgen mehrere Würfe aufeinande
 | Assault | gegen einen Abgeschirmten wie ein Angriff: 7+, DM *Psi-Stärke Mira 11*, *Psi-Stärke Ulrich 0*; gegen einen Ungeschirmten ohne Würfel nur „gelingt: ungeschirmt“. Gelungen folgt der **Schaden** (2W6+6) wie nach einem Treffer |
 | Teleportation auf Distant | 8+ fürs Stolpern; Urteil „gestolpert“ (rot) bzw. „sicher gelandet“ |
 | Entdeckt | 2W6 auf die Strafen, wie ein Begegnungstest: Würfel, dann die Strafe als Urteil |
-| Händler suchen | 8+, DM *Streetwise*; gefunden folgen 10+ (Double) und 12+ (Special) und die Würfel der Dosen; dann der Kurzdialog mit dem Angebot |
 | Droge nehmen | nur Special: 11+ „PSR −1“; ab der dritten Dosis in drei Tagen die Überdosis 9+, dann der Schaden 3W6 und der Rettungswurf 10+ |
 | Psionic Assaulters | je SC ein Assault wie oben, nacheinander |
 
@@ -303,7 +310,7 @@ Informant); der NSC trägt nur das Ergebnis.
 
 Ein **Monat** ist der Monat, den die App schon kennt (4 Wochen, 13 im Jahr, mit Monatsende; siehe
 [`modell/schiffe.md`](modell/schiffe.md), *Laufende Kosten und Monatsabrechnung*). Suche (7 Tage),
-Prüfung (14 Tage), Training (4 Monate = 112 Tage) und Händlersuche (2 Tage) lassen die Zeit für die
+Prüfung (14 Tage) und Training (4 Monate = 112 Tage) lassen die Zeit für die
 **ganze Gruppe** vergehen, als `TimePassed` wie *Tage vergehen*, mit denselben Sperren (nicht während
 einer Begegnung, nicht unterwegs) und mit allem, was dabei geschieht (Monatsende, Raten, Liegegebühren).
 Wer in der Zeit etwas erleben will, würfelt Begegnungen wie sonst.
@@ -319,10 +326,10 @@ Steht als offene Änderung **2026-12-10b** im Diagramm (Ausschnitt
 | Psionik eines Charakters | `Psionics` am `Character` (0..1): `tested`, `rating`, `trained`, `special`, `/strength`, `/points`, `/shielded`; Talente als `PsiTalentLevel` (Talent, Stufe) |
 | Talente und Tätigkeiten | Referenzdaten `PsiTalent` und `PsiAbility` aus SE 24; Reichweiten `PsiRange` |
 | Zweigstelle | `World.institute` (leer = noch nicht gewürfelt) |
-| Logeinträge | `PsiBranchSearch`, `PsiTest`, `PsiTraining`, `PsiPractice` (mit `PsiTalentRoll`), `PsiUse`, `PsiDiscovery`, `PsiDrugDealer`, `PsiDrug` |
+| Logeinträge | `PsiBranchSearch`, `PsiTest`, `PsiTraining`, `PsiPractice` (mit `PsiTalentRoll`), `PsiUse`, `PsiDiscovery`, `PsiDrug` |
 | Einsatz vorbereiten | die Probe (`Task`) kann statt einer Fertigkeit eine Tätigkeit wählen, mit Reichweite und Punkten |
 | Kampf und Heilung | `PsiUse` mit Ziel und Duellwurf; Schadenswurf nach einem Assault oder einer Überdosis; Regeneration ist ein `PsiUse` |
-| Schild, Drogen, Geld | `Character.shield` (Item); `ItemKind.drug`; `BookingKind.psionics` |
+| Schild, Drogen, Geld | `Character.shield` (Item); `ItemKind.drug` (Kategorie im Shop); `NpcRole.drugDealer`; `BookingKind.psionics` |
 | NSC | `Character.informant` |
 
 ## Fürs Feedback
