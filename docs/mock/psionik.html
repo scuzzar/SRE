@@ -17,7 +17,7 @@
 :root {
   --bg: #111111; --panel: #161616; --card: #0e0e0e; --line: #3a3a3a; --line-strong: #555;
   --text: #eceae4; --muted: #a3a09a; --dim: #8c8a85; --accent: #c62f35; --accent-text: #ef5a5f;
-  --disabled: #333333; --gold: #d9b45f; --gold-fill: #d6b061; --ink: #111111; --scrim: rgba(0,0,0,.6);
+  --disabled: #333333; --psi: #5aa9ff; --gold: #d9b45f; --gold-fill: #d6b061; --ink: #111111; --scrim: rgba(0,0,0,.6);
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: #000; color: var(--text); font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 15px; }
@@ -50,6 +50,10 @@ figcaption b { color: var(--gold); font-weight: 600; }
 .upp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
 .upp span { border: 1px solid var(--line-strong); text-align: center; padding: 6px 0 3px; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 17px; }
 .upp span small { display: block; font-size: 9px; color: var(--muted); font-weight: 400; }
+.upp.seven { grid-template-columns: repeat(7, 1fr); }
+.upp span.psi { color: var(--psi); }
+.upp span.psi small { color: var(--psi); }
+.psi-d { color: var(--psi); font-weight: 700; }
 .uppline { font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { min-height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border: 1px solid var(--line-strong); font-size: 13px; font-family: 'IBM Plex Mono', monospace; background: var(--card); cursor: default; user-select: none; }
@@ -207,13 +211,13 @@ figcaption b { color: var(--gold); font-weight: 600; }
     <div class="sect">Spielercharaktere</div>
     <div class="pc">
       <div class="pc-head"><b>Kira Vant</b><small>Ex-Scout · 4 Terms · 34 Jahre</small><span class="pen">✎</span></div>
-      <div class="upp"><span>7<small>STR</small></span><span>A<small>DEX</small></span><span>8<small>END</small></span><span>9<small>INT</small></span><span>7<small>EDU</small></span><span>5<small>SOC</small></span></div>
+      <div class="upp seven"><span>7<small>STR</small></span><span>A<small>DEX</small></span><span>8<small>END</small></span><span>9<small>INT</small></span><span>7<small>EDU</small></span><span>5<small>SOC</small></span><span class="psi">7<small>PSI</small></span></div>
       <div class="chips"><span class="chip">Pilot-2</span><span class="chip">Navigation-1</span><span class="chip">Auto Pistol-1</span></div>
       <div class="slot"><small>Primär</small>Automatic Pistol <span class="muted mono" style="font-size:12px">15/15</span><span class="x">✕</span></div>
       <div class="slot empty"><small>Sekundär</small>Hände</div>
       <div class="slot"><small>Rüstung</small>Jack<span class="x">✕</span></div>
       <div class="slot new"><small>Psi-Schild</small>Artificial Psi Shield<span class="x">✕</span></div>
-      <div class="psiline"><span class="sect" style="letter-spacing:.08em">Psionik</span><b class="mono">PSR 9 · Tel 2 · Awa 1</b><span class="mono muted">7/9 P</span><span class="go">›</span></div>
+      <div class="psiline"><span class="sect" style="letter-spacing:.08em">Psionik</span><b class="mono">PSR 9 · Tel 2 · Awa 1</b><span class="mono muted"></span><span class="go">›</span></div>
     </div>
     <div class="pc">
       <div class="pc-head"><b>Jonas Reyl</b><small>Ex-Merchant · 3 Terms · 30 Jahre</small><span class="pen">✎</span></div>
@@ -224,8 +228,9 @@ figcaption b { color: var(--gold); font-weight: 600; }
   </div>
   <div class="nav"><span>Log</span><span>Begegnung</span><span class="on">Charaktere</span><span>Schiff</span><span>Missionen</span></div>
 </div>
-<figcaption><b>1 · Einstieg.</b> Kira ist geprüft und trainiert: eine Zeile <i>Psionik</i> mit PSR, Talenten
-und Punkten von heute; ein Tipp öffnet die Detailseite. Jonas ist nicht geprüft: nur ein kleiner Knopf
+<figcaption><b>1 · Einstieg.</b> Kira ist trainiert: Ihr UPP hat eine <b style="color:var(--psi)">siebte Stelle in
+Blau</b>, die Psi-Punkte, die ihr heute noch bleiben (Owner, 10. Dezember 2026). Darunter eine Zeile
+<i>Psionik</i> mit PSR und Talenten; ein Tipp öffnet die Detailseite. Jonas ist nicht geprüft: nur ein kleiner Knopf
 <i>Psionik ›</i> in der aufgeklappten Karte (vertraulich wie auf dem Charakterbogen). Neu ist der vierte
 Platz <b>Psi-Schild</b> unter der Rüstung (Stufe 2).</figcaption>
 </figure>
@@ -296,10 +301,10 @@ Mock würfelt zufällig und ohne Würfelbühne.</figcaption>
   <div class="grip"></div>
   <div class="sheet">
     <div class="head"><h2>Psionik</h2><span class="x">✕</span></div>
-    <div class="strip"><span class="arr">◀</span><b>Kira Vant</b><span class="uppline">7A8975</span><span class="arr">▶</span></div>
+    <div class="strip"><span class="arr">◀</span><b>Kira Vant</b><span class="uppline">7A8975<span class="psi-d">7</span></span><span class="arr">▶</span></div>
     <div class="tiles">
       <div class="tile"><small>PSR</small><b>9</b><i>geprüft 140-1105 · trainiert 252-1105</i></div>
-      <div class="tile"><small>Punkte heute</small><b>7 / 9</b><div class="bar"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="used"></span><span class="used"></span></div></div>
+      <div class="tile"><small>Punkte heute</small><b><span class="psi-d">7</span> / 9</b><div class="bar"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="used"></span><span class="used"></span></div></div>
     </div>
     <div class="talent"><b>Telepathy 2<small>Erfahrung 8+ · abgeschirmt</small></b>
       <div class="ab"><span class="n">Life Detection</span><span class="c">1 + R</span><span class="go">›</span></div>
@@ -330,7 +335,7 @@ Entdeckung ist eine Begegnungsart (Ansicht 10).</figcaption>
     <div class="head"><h2>Probe</h2><span class="x">✕</span></div>
     <div class="pc" style="border-color:var(--gold); border-top-width:3px">
       <div class="pc-head"><b>Kira Vant</b><small>Ex-Scout · 4 Terms · 34 Jahre</small><span class="pen">✎</span></div>
-      <div class="uppline">STR 7 DEX A END 8 INT 9 EDU 7 SOC 5</div>
+      <div class="uppline">STR 7 DEX A END 8 INT 9 EDU 7 SOC 5 <span class="psi-d">PSI <span id="psiupp">7</span></span></div>
       <div class="chips"><span class="chip">Pil-2</span><span class="chip">Nav-1</span><span class="chip">APi-1</span><span class="chip dash">Ohne −3</span></div>
       <div class="sect" style="margin-top:4px">Psionik · <span id="pts">7 von 9 Punkten</span></div>
       <div class="chips" id="abilities">
@@ -626,6 +631,7 @@ function drawTask() {
   document.getElementById('taskline').textContent = `Telepathy 2 · ${ranges[range][0]} · ${ability.cost} + ${ranges[range][1]} = ${total} Punkte · bleiben ${points - total}`;
   document.getElementById('usebtn').textContent = `Einsetzen · ${total} Punkte`;
   document.getElementById('pts').textContent = `${points} von 9 Punkten` + (points > 9 ? ' (Booster)' : '');
+  document.getElementById('psiupp').textContent = '0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'[points];
   document.getElementById('booster').textContent = boosters > 0 ? `Booster ×${boosters}` : 'Booster ×0';
   document.getElementById('booster').className = 'chip dash' + (boosters > 0 && points <= 9 ? '' : ' off');
   document.getElementById('usehint').textContent = points - total < 2 ? 'Danach fast leer – morgen ist wieder alles da.' : '';

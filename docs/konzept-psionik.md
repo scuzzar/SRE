@@ -55,6 +55,8 @@ Danach, ebenfalls am 10. Dezember 2026, zum ersten Entwurf des Modells:
     Reihenfolge vorab.
 12. **Entdeckung als Begegnungsart**: Der Wurf auf die Strafen gehört in den Bereich Begegnung, neben
     Patron, Gerücht und Polizei (`DiscoveryRoll` statt `PsiDiscovery`).
+13. **Psi-Punkte im UPP**: Die Punkte, die heute noch übrig sind, stehen in **Blau als letzte Stelle
+    des UPP**, überall, wo das UPP steht.
 
 ## Grundsätze
 
@@ -241,15 +243,23 @@ seine Karte zeigt beides. Ein NSC mit Telepathy ist abgeschirmt.
 ## Oberfläche
 
 **Detailseite Psionik** (Überblick, Institut, Training). Im Bereich *Charaktere*, Unterreiter *SC*:
-Ist ein SC geprüft, trägt seine Karte eine Zeile **Psionik** („PSR 9 · Tel 2, Awa 1 · 7/9 Punkte“).
+Ist ein SC geprüft, trägt seine Karte eine Zeile **Psionik** („PSR 9 · Tel 2, Awa 1“).
 Vorher steht nur in der **aufgeklappten** Karte ein kleiner Knopf **„Psionik ›“**. Beides öffnet die
 Detailseite für diesen Charakter; oben die **Charakterleiste**, Wischen wechselt den SC wie im Shop.
 
+**Psi-Punkte im UPP** (Entscheidung 13). Ist ein Charakter trainiert, bekommt sein UPP eine
+**siebte Stelle in Blau** (`--psi`): die Psi-Punkte, die ihm **heute noch bleiben** (`/points`), in
+eHex wie die übrigen Stellen (7A8975**7**; mit Drogen über 15 G, H …). Sie steht überall, wo das UPP
+steht: auf der SC-Karte als siebtes Kästchen *PSI*, in der Charakterleiste, in der Probe, auf der
+Karte eines NSC mit Psionik. Ein Einsatz zählt sie sofort herunter, ein neuer Tag füllt sie auf, eine
+Droge hebt sie. Ohne Training (auch geprüft) hat das UPP sechs Stellen. Bei 0 steht eine blaue 0.
+Im Kampf zeigt die Karte kein UPP; dort steht die Zahl in der Zeile *Psionik* über dem Zug.
+
 ```
-Nicht geprüft                         Trainiert
+Nicht geprüft                         Trainiert (·7 = blaue siebte Stelle)
 ┌──────────────────────────────┐      ┌──────────────────────────────┐
 │ Psionik                    ✕ │      │ Psionik                    ✕ │
-│ ◀ Mira Okafor · 7A8986     ▶ │      │ ◀ Mira Okafor · 7A8986     ▶ │
+│ ◀ Mira Okafor · 7A8986     ▶ │      │ ◀ Mira Okafor · 7A8986·7   ▶ │
 │                              │      │ PSR 9     Punkte ▮▮▮▮▮▮▮▯▯ 7/9│
 │ Noch nicht geprüft.          │      │ Trainiert 233-1105           │
 │                              │      │──────────────────────────────│
@@ -286,7 +296,7 @@ Nicht geprüft                         Trainiert
 
 ```
 ┌──────────────────────────────┐
-│ Mira Okafor  7A8986          │
+│ Mira Okafor  7A8986·7        │
 │ Pil-1 Gun-2 Str-1 [ohne]     │
 │ Psionik · 7 von 9 Punkten    │
 │ [Life det.] [Telempathy]     │

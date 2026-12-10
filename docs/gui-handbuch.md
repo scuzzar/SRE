@@ -438,7 +438,8 @@ und ein Satz.
 
 ### Charakterleiste
 
-- Oben im Kampf und im Shop die Karte eines SC, des **Charakters oben**: Name, das UPP als eine Zeile und
+- Oben im Kampf und im Shop die Karte eines SC, des **Charakters oben**: Name, das UPP als eine Zeile (bei
+  einem trainierten Psioniker mit der blauen siebten Stelle, siehe *Farben*) und
   die Waffen bzw. Credits; im Log gibt es sie nicht mehr, Proben würfelt man auf der Detailseite Probe
   (2026-11-27). Im Kampf nur die Waffen (ohne UPP; verwundet steht der Zustand mit STR, DEX und END da)
   (2026-11-26).
@@ -985,6 +986,11 @@ Feld.
   Hand, wer am Zug ist.
 - **Rot** (`--accent`) für die andere Seite und Gefahr: NSC im Kampf, Ziel, Fehlschlag,
   Zufallsereignis, Missionen auf der Karte.
+- **Blau** (`--psi`) für Psionik (Owner, 10. Dezember 2026; kommt mit der Psionik, Änderung
+  2026-12-10b, noch nicht gebaut): die **Psi-Punkte, die heute noch übrig sind, als siebte Stelle
+  des UPP**, überall, wo das UPP steht (SC-Karte als Kästchen *PSI*, Charakterleiste, Probe, NSC-Karte).
+  Nur ein trainierter Charakter hat sie. Sonst trägt Blau nichts; das Fadenkreuz *Zur Gruppe* auf dem
+  Globus ist Weltfarbe (`--welt-globus`), nicht Psionik.
 - **Hauptaktion** (`primary`) hell gefüllt, Nebenaktion (`ghost`) ohne Füllung.
 - **Zwei Größen von Knöpfen:** Knöpfe zum Handeln sind groß (Aktionsleiste 54–56 px, `primary` und `ghost`
   48–52 px). Kompakte Bedienelemente in Listen und Karten sind kleiner: Chips, Unterreiter und Zellen
