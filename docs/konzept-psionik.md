@@ -68,6 +68,8 @@ Danach, ebenfalls am 10. Dezember 2026, zum ersten Entwurf des Modells:
 18. **Keine Detailseite Psionik, keine Entdeckung**: Die Detailseite entfällt; was sie zeigte, steht
     an der SC-Karte und an seinem Ort. Den Wurf auf die Strafen bei Entdeckung gibt es nicht
     („Entdeckt lassen wir einfach weg“).
+19. **Den Suchenden wählt die App**: den SC mit dem besten DM, der auf dieser Welt noch nicht
+    gescheitert ist; kein Dialog.
 
 ## Grundsätze
 
@@ -109,15 +111,17 @@ Danach, ebenfalls am 10. Dezember 2026, zum ersten Entwurf des Modells:
 **Institut suchen** (SR 57; Entscheidung 16). Eine **Aktion an der Welt**: auf der Weltkarte des
 Aufenthaltsorts der Knopf **Zweigstelle suchen** in ihrer Aktionsleiste.
 
-- ⚑ Erst fragt ein Kurzdialog, **wer sucht**: die lebenden SC mit ihrem DM (Streetwise + Admin) und
-  der Chance; vorgewählt der mit dem besten DM, grau, wer hier schon gescheitert ist. Unten
-  „Abbrechen“ und **„Suchen · 1 Woche“**.
+- **Wer sucht, wählt die App** (Entscheidung 19): den lebenden SC mit dem besten DM (Streetwise +
+  Admin), der hier noch nicht gescheitert ist. Der Knopf sagt es gleich: **„Zweigstelle suchen“**, darunter
+  klein **„Mira · 58 %“**; ein Tipp würfelt, ohne Dialog. Scheitert Mira, ist beim nächsten Mal der
+  Nächstbeste dran.
 - ⚑ Den Knopf gibt es nur an der Welt, auf der die Gruppe ist, mit Bevölkerung 9+, und solange die
   Gruppe dort weder gefunden hat noch weiß, dass es keine gibt. Haben alle SC dort schon gesucht, ist
-  er ausgegraut mit Grund. Mit *Starten*, *Gruppe platzieren*, *NSC platzieren* und *Öffnen* sind es
+  er ausgegraut mit Grund („Alle haben hier schon gesucht.“). Mit *Starten*, *Gruppe platzieren*, *NSC platzieren* und *Öffnen* sind es
   höchstens fünf Knöpfe.
 - Was man weiß, steht auf der Weltkarte bei den Einrichtungen: **Psionik-Institut** (gefunden) bzw.
-  **keine Zweigstelle**; vorher nichts.
+  **keine Zweigstelle**. Vorher, sobald jemand vergeblich gesucht hat, eine Zeile, wer hier
+  gescheitert ist und wer als Nächstes sucht; sonst nichts.
 - **Gefunden liegt sie auf einem Feld** (Entscheidung 17): Die App setzt sie auf ein zufälliges Feld
   der Welt (`World.branch`), ⚑ ein Landfeld, ⚑ in einer Stadt, wenn die Welt Städte hat. Hat die Welt
   noch keinen Globus, ⚑ erzeugt die App ihn dabei. Das Ergebnis sagt, wo („Zweigstelle gefunden: Ora,
@@ -141,7 +145,7 @@ Aufenthaltsorts der Knopf **Zweigstelle suchen** in ihrer Aktionsleiste.
 Aktionsleiste des Felds (*Hierhin reisen, Gruppe setzen, NSC platzieren, Einkaufen*) eine **zweite
 Aktionsleiste** mit **Prüfen** und **Training**, wie *Fracht · Passagiere · Post* an der Welt. Solange
 die Gruppe nicht dort steht, sind beide ausgegraut: „Erst hierhin reisen.“ ⚑ Wen es betrifft, fragt
-ein Kurzdialog wie beim Suchen: die lebenden SC, die dafür in Frage kommen (für die Prüfung die noch
+ein Kurzdialog (anders als beim Suchen ist das eine echte Wahl): die lebenden SC, die dafür in Frage kommen (für die Prüfung die noch
 nicht geprüften, fürs Training die geprüften, untrainierten), mit PSR bzw. Terms.
 
 **Prüfung** (SR 57, SE 24). Nur auf dem Feld der Zweigstelle, je Charakter einmal.
@@ -413,4 +417,4 @@ Was ich ohne Entscheidung des Owners vorschlage (alle ⚑ oben), die wichtigsten
     gespeichert, ein abgebrochenes Training geht später mit dem nächsten DM weiter.
 11. **Feld der Zweigstelle**: ein Landfeld, in einer Stadt, wenn die Welt Städte hat; ohne Globus
     erzeugt die App ihn beim Finden; auf dem Globus ein blaues Zeichen Ψ (dann kommt es ins Handbuch
-    unter *Blau*); Prüfen und Training fragen wie das Suchen in einem Kurzdialog, wen es betrifft.
+    unter *Blau*); Prüfen und Training fragen in einem Kurzdialog, wen es betrifft.

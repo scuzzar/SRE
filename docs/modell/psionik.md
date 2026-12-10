@@ -73,8 +73,10 @@ Referenzdaten aus SE 24 (`src/data/psionics.json`):
 
 Ein **Suchen** (`PsiBranchSearch`) gilt einem Charakter (`for`, SC) auf einer Welt (`on`, der
 Aufenthaltsort). Begonnen wird es **an der Welt**, als Aktion ihrer Weltkarte (Owner, 10. Dezember
-2026: „Das Suchen gehört auf die Welt als Aktion“); wer sucht,
-wählt man dort ⚑.
+2026: „Das Suchen gehört auf die Welt als Aktion“).
+- **Wer sucht, wählt die App** (Owner, 10. Dezember 2026): der lebende SC mit dem besten DM
+  (Streetwise + Admin), dessen Suchen auf dieser Welt noch nicht misslang; ⚑ bei Gleichstand der erste
+  in der Reihenfolge der SC. Gibt es keinen mehr, geht kein Suchen.
 - Nur auf einer Welt mit Bevölkerung 9+, nicht während einer Begegnung, nicht unterwegs; nicht, wenn
   die Gruppe dort schon gefunden hat oder weiß, dass es keine gibt; nicht für einen Charakter, dessen
   Suchen dort schon misslang.
