@@ -95,3 +95,24 @@ describe('Fahrzeuge bei der Reise zu einer anderen Welt (2026-12-10)', () => {
     expect(parkVehicles(c).stash.find((p) => p.of === 'vehicle-air-raft')).toEqual({ of: 'vehicle-air-raft', count: 1, leftAt: c.location });
   });
 });
+
+describe('Alte Stände (vor 2026-12-10)', () => {
+  it('eine Kampagnendatei mit parked liest sich als leftAt, auch wenn dort schon dasselbe liegt', () => {
+    const c = landed();
+    const at = c.location!;
+    const file = JSON.parse(toCampaignFile(c)) as { campaign: { stash: unknown[] } };
+    file.campaign.stash = [
+      { of: 'vehicle-ground-car', count: 1, parked: at },
+      { of: 'vehicle-ground-car', count: 2, leftAt: at },
+      { of: 'medical-kit', count: 1 },
+    ];
+    const back = fromCampaignFile(JSON.stringify(file), c.id);
+    expect(back.stash).toEqual([
+      { of: 'vehicle-ground-car', count: 3, leftAt: at },
+      { of: 'medical-kit', count: 1 },
+    ]);
+    // Danach wird nur noch leftAt gespeichert.
+    expect(toCampaignFile(back)).not.toContain('parked');
+  });
+});
+

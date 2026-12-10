@@ -179,3 +179,14 @@ export function loseShips(campaign: Campaign, ids: ReadonlySet<string>): Campaig
   if (!campaign.stash.some((p) => p.leftIn !== undefined && ids.has(p.leftIn))) return campaign;
   return { ...campaign, stash: campaign.stash.filter((p) => p.leftIn === undefined || !ids.has(p.leftIn)) };
 }
+
+/**
+ * Das Gruppengepäck eines Stands von vor 2026-12-10: Ein abgestelltes Fahrzeug hatte `parked`, das jetzt
+ * `leftAt` heißt; Gleiches am selben Ort zählt danach zusammen.
+ */
+export function upgradeStash(stash: readonly (Possession & { readonly parked?: Place })[]): readonly Possession[] {
+  if (!stash.some((p) => p.parked !== undefined)) return stash;
+  let out: readonly Possession[] = [];
+  for (const { parked, ...p } of stash) out = addToStash(out, parked === undefined || p.leftAt !== undefined || p.leftIn !== undefined ? p : { ...p, leftAt: parked });
+  return out;
+}

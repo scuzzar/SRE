@@ -125,6 +125,27 @@ describe('Ältere Spielstände', () => {
     expect((await repository.list())[0]?.location).toEqual({ world: '0405' });
   });
 
+  it('machen aus einem abgestellten Fahrzeug (parked) Zurückgelassenes (leftAt, 2026-12-10)', async () => {
+    const demo = createDemoCampaign(fixedClock());
+    const old = {
+      ...demo,
+      stash: [
+        { of: 'vehicle-ground-car', count: 1, parked: { world: '0405', cell: 3 } },
+        { of: 'vehicle-ground-car', count: 1, leftAt: { world: '0405', cell: 3 } },
+        { of: 'vehicle-air-raft', count: 1 },
+      ],
+    } as unknown as Campaign;
+    const expected = [
+      { of: 'vehicle-ground-car', count: 2, leftAt: { world: '0405', cell: 3 } },
+      { of: 'vehicle-air-raft', count: 1 },
+    ];
+    expect(upgraded(old).stash).toEqual(expected);
+    // Auch über den Speicher, wie beim Start der App.
+    const repository = await new DexieCampaignRepository(`test-${Math.random()}`).open();
+    await repository.save(old);
+    expect((await repository.list())[0]?.stash).toEqual(expected);
+  });
+
   it('lesen eine Kartenauswahl mit einem Eintrag als Text noch ein', async () => {
     const old = { kind: 'card', at: '2026-10-23T14:00:00.000Z', items: [{ picked: 'event.verb.3' }] } as unknown as LogEntry;
     const campaign = appendLog(createCampaign(), old);
