@@ -20,6 +20,7 @@
   --disabled: #333333; --psi: #5aa9ff; --gold: #d9b45f; --gold-fill: #d6b061; --ink: #111111; --scrim: rgba(0,0,0,.6);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; background: #000; color: var(--text); font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 15px; }
 .mono { font-family: 'IBM Plex Mono', monospace; }
 .intro, .note { max-width: 820px; margin: 0 auto; padding: 24px 16px 8px; }
@@ -193,7 +194,7 @@ figcaption b { color: var(--gold); font-weight: 600; }
   <h1>Psionik · Entwurf zum Feedback</h1>
   <p>Zum <b>Konzept</b> <code>docs/konzept-psionik.md</code> und zur offenen Modelländerung
   <b>2026-12-10b</b>. Zehn Ansichten mit Beispielwerten. <b>Klickbar</b> sind die Probe (Ansicht 5:
-  Tätigkeit und Reichweite wählen, der Knopf rechnet mit) und das Training (Ansicht 3: bezahlen,
+  erst eine Tätigkeit wählen, dann erscheinen die Reichweiten, der Knopf rechnet mit) und das Training (Ansicht 3: bezahlen,
   dann Schritt für Schritt ein Talent wählen und würfeln).</p>
   <p>Grundgedanke (Owner, 10. Dezember 2026): Die <b>Detailseite Psionik</b> ist für Überblick, Institut und
   Training; <b>benutzt</b> wird Psionik dort, wo man ohnehin handelt – in der Probe, im Kampf, in der
@@ -344,26 +345,30 @@ Begegnungsart, vorerst hier gewürfelt (Ansicht 10).</figcaption>
       <div class="chips"><span class="chip">Pil-2</span><span class="chip">Nav-1</span><span class="chip">APi-1</span><span class="chip dash">Ohne −3</span></div>
       <div class="sect" style="margin-top:4px">Psionik · <span id="pts">7 von 9 Punkten</span></div>
       <div class="chips" id="abilities">
-        <span class="chip on" data-cost="1" data-name="Life Detection">Life det.</span>
+        <span class="chip" data-cost="1" data-name="Life Detection">Life det.</span>
         <span class="chip" data-cost="1" data-name="Telempathy">Telempathy</span>
         <span class="chip off" title="Stufe 4 – Kira hat Telepathy 2">Read th. <small>4</small></span>
         <span class="chip dash" id="booster">Booster ×2</span>
       </div>
-      <div class="sect" style="margin-top:4px">Reichweite</div>
-      <div class="chips" id="ranges"></div>
+      <div id="rangebox" hidden>
+        <div class="sect" style="margin-top:4px">Reichweite</div>
+        <div class="chips" id="ranges"></div>
+      </div>
     </div>
   </div>
   <div class="dockwrap">
-    <div class="task"><b id="tasktitle">Kira Vant · Life Detection</b><div id="taskline">Telepathy 2 · Medium · 1 + 2 = 3 Punkte · bleiben 4</div></div>
+    <div class="task" id="taskcard" hidden><b id="tasktitle"></b><div id="taskline"></div></div>
     <div class="hint" id="usehint"></div>
-    <div class="actions c1"><span class="act gold" id="usebtn">Einsetzen · 3 Punkte</span></div>
+    <div class="actions c4" id="plaindock"><span class="act">2W6</span><span class="act off">Leicht<small>6+</small></span><span class="act off">Mittel<small>8+</small></span><span class="act off">Schwer<small>10+</small></span></div>
+    <div class="actions c1" id="usedock" hidden><span class="act gold" id="usebtn"></span></div>
   </div>
   <div class="nav"><span class="on">Log</span><span>Begegnung</span><span>Charaktere</span><span>Schiff</span><span>Missionen</span></div>
 </div>
-<figcaption><b>5 · Probe mit Psionik (klickbar).</b> Unter den Fertigkeiten die Zeile <i>Psionik</i>: eine
-Tätigkeit statt einer Fertigkeit wählen, dann die Reichweite (Chips mit den Gesamtkosten). Die Aktionsleiste
-hat dann einen Knopf <b>Einsetzen</b> statt <i>2W6 · Leicht · Mittel · Schwer</i>; was zu teuer ist, ist grau
-mit Grund. <i>Booster</i> nimmt eine Dosis ein (+3 bei vollen Punkten, sonst +2, bis morgen). Der Einsatz kommt in den Log, zum Deuten.</figcaption>
+<figcaption><b>5 · Probe mit Psionik (klickbar).</b> Unter den Fertigkeiten die Zeile <i>Psionik</i>. Die
+<b>Reichweiten erscheinen erst, wenn oben eine Tätigkeit gewählt ist</b> (Owner, 10. Dezember 2026), als Chips
+mit den Gesamtkosten; noch ein Tipp auf die Tätigkeit nimmt sie zurück. Mit Tätigkeit hat die Aktionsleiste
+<b>Einsetzen</b> statt <i>2W6 · Leicht · Mittel · Schwer</i>, ausgegraut, bis eine Reichweite gewählt ist; was
+zu teuer ist, ist grau mit Grund. <i>Booster</i> nimmt eine Dosis ein (+3 bei vollen Punkten, sonst +2, bis morgen). Der Einsatz kommt in den Log, zum Deuten.</figcaption>
 </figure>
 
 <!-- 6 · Kampf -->
@@ -603,13 +608,25 @@ document.getElementById('trcancel').onclick = () => {
 };
 drawTraining();
 
-// Ansicht 5: Tätigkeit und Reichweite wählen
+// Ansicht 5: erst die Tätigkeit, dann erscheinen die Reichweiten
 const ranges = [['Close', 0], ['Short', 1], ['Medium', 2], ['Long', 3], ['V Long', 4], ['Distant', 4], ['V Distant', 4], ['Regional', 5], ['Continental', 5], ['Planetary', 6]];
-let ability = { name: 'Life Detection', cost: 1 };
-let range = 2;
+let ability = null;
+let range = null;
 let points = 7;
 let boosters = 2;
 function drawTask() {
+  document.getElementById('pts').textContent = `${points} von 9 Punkten` + (points > 9 ? ' (Booster)' : '');
+  document.getElementById('psiupp').textContent = '0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'[points];
+  document.getElementById('booster').textContent = `Booster ×${boosters}`;
+  document.getElementById('booster').className = 'chip dash' + (boosters > 0 && points <= 9 ? '' : ' off');
+  document.querySelectorAll('#abilities .chip[data-cost]').forEach(c => c.classList.toggle('on', ability !== null && c.dataset.name === ability.name));
+  const chosen = ability !== null;
+  document.getElementById('rangebox').hidden = !chosen;
+  document.getElementById('taskcard').hidden = !chosen;
+  document.getElementById('plaindock').hidden = chosen;
+  document.getElementById('usedock').hidden = !chosen;
+  const hint = document.getElementById('usehint');
+  if (!chosen) { hint.textContent = 'Erst eine Fertigkeit oder eine Tätigkeit wählen.'; return; }
   const rbox = document.getElementById('ranges');
   rbox.innerHTML = '';
   ranges.forEach(([name, cost], i) => {
@@ -620,21 +637,25 @@ function drawTask() {
     chip.onclick = () => { if (total <= points) { range = i; drawTask(); } };
     rbox.appendChild(chip);
   });
-  const total = ability.cost + ranges[range][1];
   document.getElementById('tasktitle').textContent = `Kira Vant · ${ability.name}`;
+  const btn = document.getElementById('usebtn');
+  if (range === null) {
+    document.getElementById('taskline').textContent = `Telepathy 2 · ${ability.cost} Punkt + Reichweite`;
+    btn.textContent = 'Einsetzen';
+    btn.className = 'act off';
+    hint.textContent = 'Erst die Reichweite wählen.';
+    return;
+  }
+  const total = ability.cost + ranges[range][1];
   document.getElementById('taskline').textContent = `Telepathy 2 · ${ranges[range][0]} · ${ability.cost} + ${ranges[range][1]} = ${total} Punkte · bleiben ${points - total}`;
-  document.getElementById('usebtn').textContent = `Einsetzen · ${total} Punkte`;
-  document.getElementById('pts').textContent = `${points} von 9 Punkten` + (points > 9 ? ' (Booster)' : '');
-  document.getElementById('psiupp').textContent = '0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'[points];
-  document.getElementById('booster').textContent = boosters > 0 ? `Booster ×${boosters}` : 'Booster ×0';
-  document.getElementById('booster').className = 'chip dash' + (boosters > 0 && points <= 9 ? '' : ' off');
-  document.getElementById('usehint').textContent = points - total < 2 ? 'Danach fast leer – morgen ist wieder alles da.' : '';
+  btn.textContent = `Einsetzen · ${total} Punkte`;
+  btn.className = 'act gold';
+  hint.textContent = points - total < 2 ? 'Danach fast leer – morgen ist wieder alles da.' : '';
 }
 document.querySelectorAll('#abilities .chip[data-cost]').forEach(chip => {
   chip.onclick = () => {
-    document.querySelectorAll('#abilities .chip[data-cost]').forEach(c => c.classList.remove('on'));
-    chip.classList.add('on');
-    ability = { name: chip.dataset.name, cost: Number(chip.dataset.cost) };
+    if (ability !== null && ability.name === chip.dataset.name) { ability = null; range = null; }
+    else { ability = { name: chip.dataset.name, cost: Number(chip.dataset.cost) }; range = null; }
     drawTask();
   };
 });

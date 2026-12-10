@@ -131,6 +131,10 @@ ohne die Toten und Ausgeblendeten.
 Ein **Einsatz** (`PsiUse`) ist eine Tätigkeit (`ability`) eines Charakters (`for`).
 - Er entsteht aus der Probe (`Task` mit `psi`) oder im Kampf (Assault, Awareness). Erlaubt nach
   *Talente und Tätigkeiten*, mit genug Punkten.
+- *In der Probe* zuerst die Tätigkeit, dann die Reichweite (Owner, 10. Dezember 2026): `psiRange`
+  und `psiPoints` gibt es nur mit gewählter Tätigkeit (`psi`); vorgewählt ist keine Reichweite ⚑.
+  Wechselt oder fällt die Tätigkeit, fallen beide weg. Eine Fertigkeit wählen nimmt die Tätigkeit
+  zurück, und umgekehrt.
 - *Reichweite* (`range`): nur bei Tätigkeiten mit `ranged`, und nur Reichweiten, für die das Talent
   Kosten hat; Teleportation auf einer Welt nur bis Very Distant (SR 60).
 - *Punkte* (`points`): nur bei `perPoint`; 1 bis höchstens die Stufe in Awareness, und der erhöhte

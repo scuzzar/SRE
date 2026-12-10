@@ -59,6 +59,8 @@ Danach, ebenfalls am 10. Dezember 2026, zum ersten Entwurf des Modells:
     des UPP**, überall, wo das UPP steht.
 14. **Entdeckt vorerst auf der Detailseite**: Der Knopf für die Entdeckung steht auf der Detailseite
     Psionik, nicht im Bereich Begegnung. Ob das zu versteckt ist, überlegen wir später.
+15. **Reichweiten erst nach der Tätigkeit**: In der Probe erscheinen die Reichweiten erst, wenn oben
+    eine Tätigkeit gewählt ist.
 
 ## Grundsätze
 
@@ -148,11 +150,14 @@ Charakter unter seinen Fertigkeiten eine zweite Zeile **Psionik** mit seinen Tä
 
 - Wählbar ist eine Tätigkeit nur, wenn Stufe und Psi-Stärke reichen; sonst ausgegraut, mit Grund in
   der Zeile darüber („Clairvoyance Stufe 5 – Mira hat Stufe 3“).
-- Gewählt erscheinen die **Reichweiten** als Chips mit den Gesamtkosten (Telekinesis nur bis Very
-  Long, Teleportation auf einer Welt nur bis Very Distant, weil SR 60 dort Sprünge ab Regional
-  verbietet), bei Awareness stattdessen **wie viele Punkte**. Die Aktionsleiste zeigt statt *2W6,
-  Leicht, Mittel, Schwer* einen breiten Knopf **„Einsetzen · 3 Punkte“**; darüber die Punkte („7 von 9
-  Punkten“). Reicht der Vorrat nicht, ist er ausgegraut, mit Grund.
+- Die **Reichweiten** erscheinen **erst, wenn oben eine Tätigkeit gewählt ist** (Entscheidung 15),
+  darunter als Chips mit den Gesamtkosten (Telekinesis nur bis Very Long, Teleportation auf einer
+  Welt nur bis Very Distant, weil SR 60 dort Sprünge ab Regional verbietet); bei Awareness
+  stattdessen **wie viele Punkte**, bei einer Tätigkeit ohne Reichweite nichts. ⚑ Vorgewählt ist
+  keine Reichweite. Noch ein Tipp auf die Tätigkeit nimmt sie zurück, die Reichweiten verschwinden.
+- Mit Tätigkeit zeigt die Aktionsleiste statt *2W6, Leicht, Mittel, Schwer* einen breiten Knopf
+  **„Einsetzen · 3 Punkte“**; darüber die Punkte („7 von 9 Punkten“). Ausgegraut mit Grund, solange
+  die Reichweite fehlt („Erst die Reichweite wählen.“) oder der Vorrat nicht reicht.
 - Der Einsatz ist ein Logeintrag und ein **Ergebnis**: Man deutet ihn wie eine Orakelantwort.
 - **Shield** und **Direction** brauchen keinen Einsatz; sie stehen nicht als Chip da.
 - Teleportation auf Distant: ⚑ die App würfelt die 8+ fürs Stolpern gleich mit.
@@ -293,6 +298,9 @@ Nicht geprüft                         Trainiert (·7 = blaue siebte Stelle)
   und dem Text des Special-Talents.
 
 **Probe**: unter den Fertigkeiten die Zeile *Psionik* (siehe *Einsatz in der Probe*).
+
+Nach dem Tipp auf *Life det.* (vorher fehlt alles ab *Reichweite*, und unten steht *2W6, Leicht,
+Mittel, Schwer*):
 
 ```
 ┌──────────────────────────────┐
