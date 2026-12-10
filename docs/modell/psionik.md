@@ -73,7 +73,7 @@ Referenzdaten aus SE 24 (`src/data/psionics.json`):
 
 Ein **Suchen** (`PsiBranchSearch`) gilt einem Charakter (`for`, SC) auf einer Welt (`on`, der
 Aufenthaltsort). Begonnen wird es **an der Welt**, als Aktion ihrer Weltkarte (Owner, 10. Dezember
-2026: „Das Suchen gehört auf die Welt als Aktion“), nicht auf der Detailseite Psionik; wer sucht,
+2026: „Das Suchen gehört auf die Welt als Aktion“); wer sucht,
 wählt man dort ⚑.
 - Nur auf einer Welt mit Bevölkerung 9+, nicht während einer Begegnung, nicht unterwegs; nicht, wenn
   die Gruppe dort schon gefunden hat oder weiß, dass es keine gibt; nicht für einen Charakter, dessen
@@ -124,7 +124,7 @@ schon vergangen).
   Charakter das Talent gleich mit seiner Anfangsstufe. Einen Wurf zurücknehmen oder wiederholen geht
   nicht.
 - **Offen** (`/open`) ist ein Training mit weniger als sechs Würfen. Schließt man den Dialog vorher
-  (oder die App), geht es auf der Detailseite mit *Weiter trainieren* dort weiter, wo es stand, mit
+  (oder die App), geht es an der SC-Karte mit *Weiter trainieren* dort weiter, wo es stand, mit
   dem nächsten DM. Ein offenes Training sperrt sonst nichts: Erfahrung, Einsatz und Zeit laufen für
   die schon gewonnenen Talente wie für ein fertiges.
 
@@ -200,9 +200,9 @@ dieser Gegenstand; Ausrüsten und Ablegen wie bei der Rüstung. Ein NSC trägt i
 
 ## Entdeckung
 
-Die **Entdeckung** ist eine Begegnungsart (`DiscoveryRoll`, Owner, 10. Dezember 2026); ihre Regeln
-stehen in [Begegnung](begegnung.md), *Entdeckung*. Hier nur: Sie gilt einem trainierten Charakter und
-wird vorerst auf seiner Detailseite Psionik gewürfelt.
+Die Strafen bei Entdeckung (SE 24) bildet das Modell **nicht** ab (Owner, 10. Dezember 2026:
+„Entdeckt lassen wir einfach weg“). Wer will, würfelt sie mit *2W6*; die Tabelle steht in
+[`regeln-psionik.md`](../regeln-psionik.md).
 
 ## Psi-Drogen
 

@@ -1028,12 +1028,12 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Am 10. Dezember 2026 als Entwurf vorgelegt, **wartet auf Freigabe** (Kennzeichen **2026-12-10b**):
 > **Psionik.** Psionik am Charakter (PSR, Talente, Psi-Punkte), Zweigstelle an der Welt, Suchen,
 > Prüfung, Training, Erfahrung am Monatsende, Einsatz über die Probe, Assault im Kampf, Psi-Schild,
-> Entdeckung, Psi-Drogen, NSC und Tiere mit Psionik. Die acht Fragen des ersten Konzepts hat der Owner
+> Psi-Drogen, NSC und Tiere mit Psionik. Die acht Fragen des ersten Konzepts hat der Owner
 > am selben Tag einzeln entschieden; er will alle drei Stufen sehen und dann Feedback geben. Nach der
 > ersten Durchsicht: Suchen heißt `PsiBranchSearch`; im Training wählt der Spieler nach jedem Wurf
-> das nächste Talent (Würfe 0..6, sofort gespeichert, `PsiTraining./open`); die Entdeckung ist eine
-> Begegnungsart (`DiscoveryRoll` statt `PsiDiscovery`, im Bereich Begegnung, gewürfelt vorerst auf der
-> Detailseite Psionik); die Zweigstelle liegt auf einem zufälligen Feld der Welt (`World.branch`, statt
+> das nächste Talent (Würfe 0..6, sofort gespeichert, `PsiTraining./open`); die Entdeckung (zuerst
+> `PsiDiscovery`, dann als Begegnungsart `DiscoveryRoll`) fällt ganz weg, ebenso die Detailseite
+> Psionik; die Zweigstelle liegt auf einem zufälligen Feld der Welt (`World.branch`, statt
 > des Wurfs „nah/weit“), Prüfung und Training sind Aktionen dieses Felds; statt eines Händlerwurfs gibt es die NSC-Rolle
 > **Drogenhändler** (`NpcRole.drugDealer`) und die Drogen als eigene Kategorie im Shop, den Kauf
 > regelt der Owner von Hand. Regeln in

@@ -1,8 +1,8 @@
 <!doctype html>
 <!--
   UI-Mock: Psionik (Konzept docs/konzept-psionik.md, Modelländerung 2026-12-10b, Entwurf vom
-  10. Dezember 2026). Zwölf Handy-Ansichten mit Beispielwerten; die Probe (Ansicht 5) und das Training
-  (Ansicht 3) sind klickbar, sonst nichts. Kein App-Code. Farben und Maße folgen styles.css (:root)
+  10. Dezember 2026). Neun Handy-Ansichten mit Beispielwerten; die Probe (Ansicht 3) und das Training
+  (Ansicht 2) sind klickbar, sonst nichts. Kein App-Code. Farben und Maße folgen styles.css (:root)
   und den Screenshots der App vom 10. Dezember 2026; die Bausteine dem GUI-Handbuch (Detailseite,
   Aktionsleiste, Chips, Kurzdialog, Charakterleiste, Zug im Kampf).
 -->
@@ -204,12 +204,12 @@ figcaption b { color: var(--gold); font-weight: 600; }
 <div class="intro">
   <h1>Psionik · Entwurf zum Feedback</h1>
   <p>Zum <b>Konzept</b> <code>docs/konzept-psionik.md</code> und zur offenen Modelländerung
-  <b>2026-12-10b</b>. Zwölf Ansichten mit Beispielwerten. <b>Klickbar</b> sind die Probe (Ansicht 5:
-  erst eine Tätigkeit wählen, dann erscheinen die Reichweiten, der Knopf rechnet mit) und das Training (Ansicht 3: bezahlen,
+  <b>2026-12-10b</b>. Neun Ansichten mit Beispielwerten. <b>Klickbar</b> sind die Probe (Ansicht 3:
+  erst eine Tätigkeit wählen, dann erscheinen die Reichweiten, der Knopf rechnet mit) und das Training (Ansicht 2: bezahlen,
   dann Schritt für Schritt ein Talent wählen und würfeln).</p>
-  <p>Grundgedanke (Owner, 10. Dezember 2026): Die <b>Detailseite Psionik</b> ist für Überblick, Institut und
-  Training; <b>benutzt</b> wird Psionik dort, wo man ohnehin handelt – in der Probe, im Kampf, in der
-  Heilung.</p>
+  <p>Grundgedanke (Owner, 10. Dezember 2026): Psionik hat <b>keine eigene Seite</b>. Den Überblick gibt die
+  SC-Karte; gehandelt wird dort, wo man ohnehin handelt – gesucht an der Welt, geprüft und trainiert am Feld
+  der Zweigstelle, eingesetzt in Probe, Kampf und Heilung.</p>
 </div>
 
 <div class="frames">
@@ -224,57 +224,31 @@ figcaption b { color: var(--gold); font-weight: 600; }
     <div class="pc">
       <div class="pc-head"><b>Kira Vant</b><small>Ex-Scout · 4 Terms · 34 Jahre</small><span class="pen">✎</span></div>
       <div class="upp seven"><span>7<small>STR</small></span><span>A<small>DEX</small></span><span>8<small>END</small></span><span>9<small>INT</small></span><span>7<small>EDU</small></span><span>5<small>SOC</small></span><span class="psi">7<small>PSI</small></span></div>
-      <div class="chips"><span class="chip">Pilot-2</span><span class="chip">Navigation-1</span><span class="chip">Auto Pistol-1</span></div>
-      <div class="slot"><small>Primär</small>Automatic Pistol <span class="muted mono" style="font-size:12px">15/15</span><span class="x">✕</span></div>
-      <div class="slot empty"><small>Sekundär</small>Hände</div>
+      <div class="chips"><span class="chip">Pilot-2</span><span class="chip">Nav-1</span><span class="chip">APi-1</span></div>
       <div class="slot"><small>Rüstung</small>Jack<span class="x">✕</span></div>
       <div class="slot new"><small>Psi-Schild</small>Artificial Psi Shield<span class="x">✕</span></div>
-      <div class="psiline"><span class="sect" style="letter-spacing:.08em">Psionik</span><b class="mono">PSR 9 · Tel 2 · Awa 1</b><span class="mono muted"></span><span class="go">›</span></div>
+      <div class="psiline"><span class="sect" style="letter-spacing:.08em">Psionik</span><b class="mono">PSR 9</b></div>
+      <div class="chips"><span class="chip">Telepathy 2</span><span class="chip">Awareness 1</span></div>
     </div>
     <div class="pc">
-      <div class="pc-head"><b>Jonas Reyl</b><small>Ex-Merchant · 3 Terms · 30 Jahre</small><span class="pen">✎</span></div>
-      <div class="upp"><span>6<small>STR</small></span><span>8<small>DEX</small></span><span>7<small>END</small></span><span>A<small>INT</small></span><span>8<small>EDU</small></span><span>8<small>SOC</small></span></div>
-      <div class="chips"><span class="chip">Steward-1</span><span class="chip">Admin-1</span><span class="chip">Bribery-1</span></div>
-      <div><span class="small-btn">Psionik ›</span></div>
+      <div class="pc-head"><b>Mira Okafor</b><small>Ex-Army · 5 Terms · 38 Jahre</small><span class="pen">✎</span></div>
+      <div class="upp seven"><span>6<small>STR</small></span><span>9<small>DEX</small></span><span>8<small>END</small></span><span>7<small>INT</small></span><span>8<small>EDU</small></span><span>7<small>SOC</small></span><span class="psi">A<small>PSI</small></span></div>
+      <div class="psiline"><span class="sect" style="letter-spacing:.08em">Psionik</span><b class="mono">PSR 10</b></div>
+      <div class="chips"><span class="chip">Telepathy 1</span></div>
+      <div class="slot" style="border-color:var(--gold)">Training offen · 2 von 6<span class="go" style="margin-left:auto">›</span></div>
     </div>
   </div>
   <div class="nav"><span>Log</span><span>Begegnung</span><span class="on">Charaktere</span><span>Schiff</span><span>Missionen</span></div>
 </div>
-<figcaption><b>1 · Einstieg.</b> Kira ist trainiert: Ihr UPP hat eine <b style="color:var(--psi)">siebte Stelle in
-Blau</b>, die Psi-Punkte, die ihr heute noch bleiben (Owner, 10. Dezember 2026). Darunter eine Zeile
-<i>Psionik</i> mit PSR und Talenten; ein Tipp öffnet die Detailseite. Jonas ist nicht geprüft: nur ein kleiner Knopf
-<i>Psionik ›</i> in der aufgeklappten Karte (vertraulich wie auf dem Charakterbogen). Neu ist der vierte
-Platz <b>Psi-Schild</b> unter der Rüstung (Stufe 2).</figcaption>
+<figcaption><b>1 · SC-Karte statt Detailseite.</b> Eine eigene Seite Psionik gibt es nicht (Owner, 10. Dezember
+2026). Kira ist trainiert: Ihr UPP hat eine <b style="color:var(--psi)">siebte Stelle in Blau</b>, die Psi-Punkte,
+die ihr heute noch bleiben. Darunter die Zeile <i>Psionik</i> mit der PSR und den Talenten als Chips wie die
+Fertigkeiten; ein Tipp auf ein Talent öffnet die Probe mit seinen Tätigkeiten (Ansicht 3). Mira hat ein offenes
+Training: ein Tipp öffnet den Trainingsdialog beim nächsten Wurf (Ansicht 2). Wer nicht geprüft ist, hat keine
+Zeile. Neu ist der vierte Platz <b>Psi-Schild</b> unter der Rüstung (Stufe 2).</figcaption>
 </figure>
 
-<!-- 2 · Detailseite, nicht geprüft -->
-<figure>
-<div class="phone">
-  <div class="grip"></div>
-  <div class="sheet">
-    <div class="head"><h2>Psionik</h2><span class="x">✕</span></div>
-    <div class="strip"><span class="arr">◀</span><b>Jonas Reyl</b><span class="uppline">687A88</span><span class="arr">▶</span></div>
-    <div class="info"><b>Noch nicht geprüft.</b><br><span class="muted">Psionik ist vertraulich. Wer sich prüfen lassen will, braucht eine Zweigstelle des Psionic Institute.</span></div>
-    <div class="sect">Zweigstelle auf Efate</div>
-    <div class="info">Bevölkerung 9 · ob es eine gibt, weiß noch niemand.<br>
-    <span class="muted">Kira Vant, 112-1105: „Wir konnten sie nicht finden.“ – Kira sucht hier nicht wieder.
-    Gesucht wird an der Welt (Weltkarte › <i>Zweigstelle suchen</i>), geprüft und trainiert am Feld der
-    Zweigstelle.</span></div>
-    <div class="sect">Danach</div>
-    <div class="info"><b>Prüfung</b> · Cr 5000 · 2 Wochen<br>
-    <span class="mono">PSR = 2W6 − 3</span> <span class="muted">(3 Terms)</span><br>
-    <b>Training</b> · Cr 100.000 · 4 Monate<br>
-    <span class="muted">Stipendium ab PSR 9: 95 % der Kasse.</span></div>
-  </div>
-  <div class="nav"><span>Log</span><span>Begegnung</span><span class="on">Charaktere</span><span>Schiff</span><span>Missionen</span></div>
-</div>
-<figcaption><b>2 · Detailseite, nicht geprüft.</b> Oben die Charakterleiste (Wischen wechselt den SC). Die
-Zweigstelle bleibt verdeckt: Kiras misslungenes Suchen sagt nur „nicht gefunden“. Gesucht wird nicht hier,
-sondern an der Welt (Ansicht 11), geprüft und trainiert am Feld der Zweigstelle (Ansicht 12; Owner,
-10. Dezember 2026). Die Seite ist nur noch Überblick, ohne Aktionsleiste.</figcaption>
-</figure>
-
-<!-- 3 · Training -->
+<!-- 2 · Training -->
 <figure>
 <div class="phone">
   <div class="grip"></div>
@@ -294,53 +268,16 @@ sondern an der Welt (Ansicht 11), geprüft und trainiert am Feld der Zweigstelle
   </div>
   <div class="nav" style="position:absolute;left:0;right:0;bottom:0"><span>Log</span><span>Begegnung</span><span class="on">Charaktere</span><span>Schiff</span><span>Missionen</span></div>
 </div>
-<figcaption><b>3 · Training (klickbar, Schritt für Schritt).</b> Geöffnet am Feld der Zweigstelle mit
-<i>Training</i>, nach der Wahl des Charakters (Ansicht 12). Erst <i>Stipendium</i>: Die Kasse wird
+<figcaption><b>2 · Training (klickbar, Schritt für Schritt).</b> Geöffnet am Feld der Zweigstelle mit
+<i>Training</i>, nach der Wahl des Charakters (Ansicht 9). Erst <i>Stipendium</i>: Die Kasse wird
 gebucht, vier Monate vergehen. Dann ein Talent antippen und <i>Würfeln</i>; nach jedem Wurf wählt man das
 nächste unter denen, die noch fehlen (Owner, 10. Dezember 2026). Daneben Zielwert und Chance beim nächsten
-DM. Jeder Wurf ist gleich gespeichert; <i>Später</i> lässt das Training offen, auf der Detailseite geht es
-mit <i>Weiter trainieren</i> weiter, von überall. Jedes gewonnene Talent beginnt auf Stufe 1, Teleportation auf 5. Der
+DM. Jeder Wurf ist gleich gespeichert; <i>Später</i> lässt das Training offen; an der SC-Karte geht es
+mit <i>Training offen ›</i> weiter, von überall. Jedes gewonnene Talent beginnt auf Stufe 1, Teleportation auf 5. Der
 Mock würfelt zufällig und ohne Würfelbühne.</figcaption>
 </figure>
 
-<!-- 4 · Detailseite, trainiert -->
-<figure>
-<div class="phone">
-  <div class="grip"></div>
-  <div class="sheet">
-    <div class="head"><h2>Psionik</h2><span class="x">✕</span></div>
-    <div class="strip"><span class="arr">◀</span><b>Kira Vant</b><span class="uppline">7A8975<span class="psi-d">7</span></span><span class="arr">▶</span></div>
-    <div class="tiles">
-      <div class="tile"><small>PSR</small><b>9</b><i>geprüft 140-1105 · trainiert 252-1105</i></div>
-      <div class="tile"><small>Punkte heute</small><b><span class="psi-d">7</span> / 9</b><div class="bar"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="used"></span><span class="used"></span></div></div>
-    </div>
-    <div class="talent"><b>Telepathy 2<small>Erfahrung 8+ · abgeschirmt</small></b>
-      <div class="ab"><span class="n">Life Detection</span><span class="c">1 + R</span><span class="go">›</span></div>
-      <div class="ab"><span class="n">Telempathy</span><span class="c">1 + R</span><span class="go">›</span></div>
-      <div class="ab off"><span class="n">Read Surface Thoughts</span><span class="c">Stufe 4</span></div>
-      <div class="ab off"><span class="n">Send Thoughts · Probe · Assault</span><span class="c">5 · 9 · 10</span></div>
-    </div>
-    <div class="talent"><b>Awareness 1<small>Erfahrung 10+</small></b>
-      <div class="ab off"><span class="n">Suspended Animation</span><span class="c">Stufe 2</span></div>
-      <div class="ab off"><span class="n">Enhanced STR · END · Regeneration</span><span class="c">4 · 5 · 9</span></div>
-    </div>
-    <div class="info muted">Nächste Erfahrung am Monatsende 280-1105, von selbst.</div>
-    <div class="info">Gepäck: <b>Booster ×2</b> <span class="muted">· einnehmen in der Probe</span></div>
-  </div>
-  <div class="dockwrap">
-    <div class="actions c1">
-      <span class="act">Entdeckt<small>2W6 Strafen</small></span>
-    </div>
-  </div>
-  <div class="nav"><span>Log</span><span>Begegnung</span><span class="on">Charaktere</span><span>Schiff</span><span>Missionen</span></div>
-</div>
-<figcaption><b>4 · Detailseite, trainiert.</b> PSR, Punkte von heute (jeder neue Tag lädt voll auf), Talente mit
-allen Tätigkeiten; was die Stufe noch nicht erlaubt, ist grau mit der nötigen Stufe. Ein Tipp auf eine Tätigkeit
-(›) öffnet die Probe mit ihr. Die Erfahrung würfelt die App am Monatsende. Unten <i>Entdeckt</i>: die Entdeckung, eine
-Begegnungsart, vorerst hier gewürfelt (Ansicht 10).</figcaption>
-</figure>
-
-<!-- 5 · Probe mit Psionik -->
+<!-- 3 · Probe mit Psionik -->
 <figure>
 <div class="phone">
   <div class="grip"></div>
@@ -371,14 +308,14 @@ Begegnungsart, vorerst hier gewürfelt (Ansicht 10).</figcaption>
   </div>
   <div class="nav"><span class="on">Log</span><span>Begegnung</span><span>Charaktere</span><span>Schiff</span><span>Missionen</span></div>
 </div>
-<figcaption><b>5 · Probe mit Psionik (klickbar).</b> Unter den Fertigkeiten die Zeile <i>Psionik</i>. Die
+<figcaption><b>3 · Probe mit Psionik (klickbar).</b> Unter den Fertigkeiten die Zeile <i>Psionik</i>. Die
 <b>Reichweiten erscheinen erst, wenn oben eine Tätigkeit gewählt ist</b> (Owner, 10. Dezember 2026), als Chips
 mit den Gesamtkosten; noch ein Tipp auf die Tätigkeit nimmt sie zurück. Mit Tätigkeit hat die Aktionsleiste
 <b>Einsetzen</b> statt <i>2W6 · Leicht · Mittel · Schwer</i>, ausgegraut, bis eine Reichweite gewählt ist; was
 zu teuer ist, ist grau mit Grund. <i>Booster</i> nimmt eine Dosis ein (+3 bei vollen Punkten, sonst +2, bis morgen). Der Einsatz kommt in den Log, zum Deuten.</figcaption>
 </figure>
 
-<!-- 6 · Kampf -->
+<!-- 4 · Kampf -->
 <figure>
 <div class="phone">
   <div class="grip"></div>
@@ -409,13 +346,13 @@ zu teuer ist, ist grau mit Grund. <i>Booster</i> nimmt eine Dosis ein (+3 bei vo
   </div>
   <div class="nav"><span>Log</span><span class="on">Begegnung</span><span>Charaktere</span><span>Schiff</span><span>Missionen</span></div>
 </div>
-<figcaption><b>6 · Kampf (Stufe 2).</b> Mira hat Telepathy 10: neben den Waffen der Knopf <b>Assault</b>
+<figcaption><b>4 · Kampf (Stufe 2).</b> Mira hat Telepathy 10: neben den Waffen der Knopf <b>Assault</b>
 mit Kosten (10 + Short 1) und Chance. Ezra ist ungeschirmt, also sicher; gegen Ulrich (Psi-Schild) stünde
 dort „7+ · DM +11“. Gelingt er: bewusstlos und 2W6+6 Wunden. <b>Awareness +</b> erhöht STR oder END für
 diese Begegnung, ohne Zug. Höchstens fünf Knöpfe: Hände weichen, wenn Assault da ist.</figcaption>
 </figure>
 
-<!-- 7 · Log -->
+<!-- 5 · Log -->
 <figure>
 <div class="phone">
   <div class="grip"></div>
@@ -436,12 +373,12 @@ diese Begegnung, ohne Zug. Höchstens fünf Knöpfe: Hände weichen, wenn Assaul
   <div class="dockwrap"><div class="actions c4"><span class="act">✎<small>Notiz</small></span><span class="act">◷<small>Tag</small></span><span class="act">⚄<small>2W6</small></span><span class="act">▤<small>Karte</small></span></div></div>
   <div class="nav"><span class="on">Log</span><span>Begegnung</span><span>Charaktere</span><span>Schiff</span><span>Missionen</span></div>
 </div>
-<figcaption><b>7 · Log.</b> Die Erfahrung steht von selbst hinter der Monatsabrechnung. Jeder Einsatz ist
+<figcaption><b>5 · Log.</b> Die Erfahrung steht von selbst hinter der Monatsabrechnung. Jeder Einsatz ist
 ein Ergebnis zum Deuten; Life Detection in einer Begegnung nennt die Zahl der Geister (ohne Abgeschirmte).
 Der Assault würfelt seinen Schaden nach den Wundregeln.</figcaption>
 </figure>
 
-<!-- 8 · Shop mit Kategorie Drogen -->
+<!-- 6 · Shop mit Kategorie Drogen -->
 <figure>
 <div class="phone">
   <div class="grip"></div>
@@ -463,13 +400,13 @@ Der Assault würfelt seinen Schaden nach den Wundregeln.</figcaption>
   </div>
   <div class="nav"><span>Log</span><span>Begegnung</span><span>Charaktere</span><span>Schiff</span><span>Missionen</span></div>
 </div>
-<figcaption><b>8 · Drogen im Shop (Stufe 3).</b> Die Drogen sind eine eigene Kategorie im Shop, zum
+<figcaption><b>6 · Drogen im Shop (Stufe 3).</b> Die Drogen sind eine eigene Kategorie im Shop, zum
 Grundpreis, auf jeder Welt. Ob es auf Efate wirklich einen Händler gibt, entscheidest du selbst; die App
 würfelt keine Händlersuche (Owner, 10. Dezember 2026). Gekauft wird ins Gruppengepäck, eingenommen in der
 Probe.</figcaption>
 </figure>
 
-<!-- 9 · NSC-Liste mit Drogenhändler -->
+<!-- 7 · NSC-Liste mit Drogenhändler -->
 <figure>
 <div class="phone">
   <div class="grip"></div>
@@ -489,46 +426,12 @@ Probe.</figcaption>
   </div>
   <div class="nav"><span>Log</span><span>Begegnung</span><span class="on">Charaktere</span><span>Schiff</span><span>Missionen</span></div>
 </div>
-<figcaption><b>9 · NSC-Rolle Drogenhändler.</b> Neue Rolle in der Liste der Rollen, nach <i>Makler</i>. Einen
+<figcaption><b>7 · NSC-Rolle Drogenhändler.</b> Neue Rolle in der Liste der Rollen, nach <i>Makler</i>. Einen
 bekannten Händler legt man als dauerhaften NSC an; was er führt, steht in seiner Notiz. Inspektor Daal
 zeigt die NSC-Psionik aus Stufe 3: Er ist <i>Informant</i>.</figcaption>
 </figure>
 
-<!-- 10 · Entdeckung als Begegnungsart, gewürfelt auf der Detailseite -->
-<figure>
-<div class="phone">
-  <div class="grip"></div>
-  <div class="sheet">
-    <div class="head"><h2>Psionik</h2><span class="x">✕</span></div>
-    <div class="strip"><span class="arr">◀</span><b>Kira Vant</b><span class="uppline">7A8975<span class="psi-d">7</span></span><span class="arr">▶</span></div>
-  </div>
-  <div class="scrim"></div>
-  <div class="stage">
-    <div class="kick">ENTDECKUNG (SE 24) · NACH BEDARF</div>
-    <div><b>Kira Vant</b> <span class="muted">· trainiert 252-1105</span></div>
-    <div class="dice"><span>4</span><span>3</span></div>
-    <div class="verdict">Haft</div>
-    <div class="ptable">
-      <span>2–3 nichts</span><span>4–5 Ausweisung</span>
-      <b>6–7 Haft</b><span>8–9 Teeren u. Federn</span>
-      <span>10–11 Lynchmord</span><span>12 Lobotomie</span>
-    </div>
-    <div class="sub muted" style="font-size:12px">Steht im Log. Was daraus folgt, trägst du selbst ein.</div>
-  </div>
-  <div class="dockwrap">
-    <div class="actions c1">
-      <span class="act goldline">Entdeckt<small>2W6 Strafen</small></span>
-    </div>
-  </div>
-  <div class="nav"><span>Log</span><span>Begegnung</span><span class="on">Charaktere</span><span>Schiff</span><span>Missionen</span></div>
-</div>
-<figcaption><b>10 · Entdeckung.</b> Eine Begegnungsart wie Patron, Gerücht und Polizei, aber vorerst auf der
-Detailseite Psionik gewürfelt (Owner, 10. Dezember 2026; ob das zu versteckt ist, sehen wir später). Kein
-Test, keine Zählung: man würfelt, wenn es passt. Die Würfelbühne ist die der Begegnungen; der Wurf gilt dem
-Charakter der Seite und steht im Log.</figcaption>
-</figure>
-
-<!-- 11 · Zweigstelle suchen an der Welt -->
+<!-- 8 · Zweigstelle suchen an der Welt -->
 <figure>
 <div class="phone">
   <div class="grip"></div>
@@ -558,14 +461,14 @@ Charakter der Seite und steht im Log.</figcaption>
   </div>
   <div class="nav"><span>Log</span><span>Begegnung</span><span>Charaktere</span><span>Schiff</span><span>Missionen</span></div>
 </div>
-<figcaption><b>11 · Zweigstelle suchen an der Welt.</b> Das Suchen ist eine Aktion der Welt, auf der die Gruppe
+<figcaption><b>8 · Zweigstelle suchen an der Welt.</b> Das Suchen ist eine Aktion der Welt, auf der die Gruppe
 ist (Owner, 10. Dezember 2026), nur bei Bevölkerung 9+ und solange man nichts weiß. Ein Kurzdialog fragt,
 wer sucht: vorgewählt der beste DM, grau, wer hier schon gescheitert ist. Danach die Würfelbühne; was man
 weiß, steht bei den Einrichtungen (<i>Psionik-Institut</i> bzw. <i>keine Zweigstelle</i>). Gefunden kommt die
-Zweigstelle auf ein zufälliges Feld der Welt (Ansicht 12).</figcaption>
+Zweigstelle auf ein zufälliges Feld der Welt (Ansicht 9).</figcaption>
 </figure>
 
-<!-- 12 · Feld der Zweigstelle: Prüfen und Training -->
+<!-- 9 · Feld der Zweigstelle: Prüfen und Training -->
 <figure>
 <div class="phone">
   <svg class="hexmap" viewBox="0 0 360 210" preserveAspectRatio="xMidYMid slice"><polygon points="23.9,10.0 23.9,26.0 10.0,34.0 -3.9,26.0 -3.9,10.0 10.0,2.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="51.6,10.0 51.6,26.0 37.7,34.0 23.9,26.0 23.9,10.0 37.7,2.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="79.3,10.0 79.3,26.0 65.4,34.0 51.6,26.0 51.6,10.0 65.4,2.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="107.0,10.0 107.0,26.0 93.1,34.0 79.3,26.0 79.3,10.0 93.1,2.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="134.7,10.0 134.7,26.0 120.9,34.0 107.0,26.0 107.0,10.0 120.9,2.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="162.4,10.0 162.4,26.0 148.6,34.0 134.7,26.0 134.7,10.0 148.6,2.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="190.1,10.0 190.1,26.0 176.3,34.0 162.4,26.0 162.4,10.0 176.3,2.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="217.8,10.0 217.8,26.0 204.0,34.0 190.1,26.0 190.1,10.0 204.0,2.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="245.6,10.0 245.6,26.0 231.7,34.0 217.8,26.0 217.8,10.0 231.7,2.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="273.3,10.0 273.3,26.0 259.4,34.0 245.6,26.0 245.6,10.0 259.4,2.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="301.0,10.0 301.0,26.0 287.1,34.0 273.3,26.0 273.3,10.0 287.1,2.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="328.7,10.0 328.7,26.0 314.8,34.0 301.0,26.0 301.0,10.0 314.8,2.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="37.7,34.0 37.7,50.0 23.9,58.0 10.0,50.0 10.0,34.0 23.9,26.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="65.4,34.0 65.4,50.0 51.6,58.0 37.7,50.0 37.7,34.0 51.6,26.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="93.1,34.0 93.1,50.0 79.3,58.0 65.4,50.0 65.4,34.0 79.3,26.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="120.9,34.0 120.9,50.0 107.0,58.0 93.1,50.0 93.1,34.0 107.0,26.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="148.6,34.0 148.6,50.0 134.7,58.0 120.9,50.0 120.9,34.0 134.7,26.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="176.3,34.0 176.3,50.0 162.4,58.0 148.6,50.0 148.6,34.0 162.4,26.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="204.0,34.0 204.0,50.0 190.1,58.0 176.3,50.0 176.3,34.0 190.1,26.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="231.7,34.0 231.7,50.0 217.8,58.0 204.0,50.0 204.0,34.0 217.8,26.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="259.4,34.0 259.4,50.0 245.6,58.0 231.7,50.0 231.7,34.0 245.6,26.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="287.1,34.0 287.1,50.0 273.3,58.0 259.4,50.0 259.4,34.0 273.3,26.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="314.8,34.0 314.8,50.0 301.0,58.0 287.1,50.0 287.1,34.0 301.0,26.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="342.6,34.0 342.6,50.0 328.7,58.0 314.8,50.0 314.8,34.0 328.7,26.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="23.9,58.0 23.9,74.0 10.0,82.0 -3.9,74.0 -3.9,58.0 10.0,50.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="51.6,58.0 51.6,74.0 37.7,82.0 23.9,74.0 23.9,58.0 37.7,50.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="79.3,58.0 79.3,74.0 65.4,82.0 51.6,74.0 51.6,58.0 65.4,50.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="107.0,58.0 107.0,74.0 93.1,82.0 79.3,74.0 79.3,58.0 93.1,50.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="134.7,58.0 134.7,74.0 120.9,82.0 107.0,74.0 107.0,58.0 120.9,50.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="162.4,58.0 162.4,74.0 148.6,82.0 134.7,74.0 134.7,58.0 148.6,50.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="190.1,58.0 190.1,74.0 176.3,82.0 162.4,74.0 162.4,58.0 176.3,50.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="217.8,58.0 217.8,74.0 204.0,82.0 190.1,74.0 190.1,58.0 204.0,50.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="245.6,58.0 245.6,74.0 231.7,82.0 217.8,74.0 217.8,58.0 231.7,50.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="273.3,58.0 273.3,74.0 259.4,82.0 245.6,74.0 245.6,58.0 259.4,50.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="301.0,58.0 301.0,74.0 287.1,82.0 273.3,74.0 273.3,58.0 287.1,50.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="328.7,58.0 328.7,74.0 314.8,82.0 301.0,74.0 301.0,58.0 314.8,50.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="37.7,82.0 37.7,98.0 23.9,106.0 10.0,98.0 10.0,82.0 23.9,74.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="65.4,82.0 65.4,98.0 51.6,106.0 37.7,98.0 37.7,82.0 51.6,74.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="93.1,82.0 93.1,98.0 79.3,106.0 65.4,98.0 65.4,82.0 79.3,74.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="120.9,82.0 120.9,98.0 107.0,106.0 93.1,98.0 93.1,82.0 107.0,74.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="148.6,82.0 148.6,98.0 134.7,106.0 120.9,98.0 120.9,82.0 134.7,74.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="176.3,82.0 176.3,98.0 162.4,106.0 148.6,98.0 148.6,82.0 162.4,74.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="204.0,82.0 204.0,98.0 190.1,106.0 176.3,98.0 176.3,82.0 190.1,74.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="231.7,82.0 231.7,98.0 217.8,106.0 204.0,98.0 204.0,82.0 217.8,74.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="259.4,82.0 259.4,98.0 245.6,106.0 231.7,98.0 231.7,82.0 245.6,74.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="287.1,82.0 287.1,98.0 273.3,106.0 259.4,98.0 259.4,82.0 273.3,74.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="314.8,82.0 314.8,98.0 301.0,106.0 287.1,98.0 287.1,82.0 301.0,74.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="342.6,82.0 342.6,98.0 328.7,106.0 314.8,98.0 314.8,82.0 328.7,74.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="23.9,106.0 23.9,122.0 10.0,130.0 -3.9,122.0 -3.9,106.0 10.0,98.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="51.6,106.0 51.6,122.0 37.7,130.0 23.9,122.0 23.9,106.0 37.7,98.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="79.3,106.0 79.3,122.0 65.4,130.0 51.6,122.0 51.6,106.0 65.4,98.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="107.0,106.0 107.0,122.0 93.1,130.0 79.3,122.0 79.3,106.0 93.1,98.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="134.7,106.0 134.7,122.0 120.9,130.0 107.0,122.0 107.0,106.0 120.9,98.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="162.4,106.0 162.4,122.0 148.6,130.0 134.7,122.0 134.7,106.0 148.6,98.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="190.1,106.0 190.1,122.0 176.3,130.0 162.4,122.0 162.4,106.0 176.3,98.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="217.8,106.0 217.8,122.0 204.0,130.0 190.1,122.0 190.1,106.0 204.0,98.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="245.6,106.0 245.6,122.0 231.7,130.0 217.8,122.0 217.8,106.0 231.7,98.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="273.3,106.0 273.3,122.0 259.4,130.0 245.6,122.0 245.6,106.0 259.4,98.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="301.0,106.0 301.0,122.0 287.1,130.0 273.3,122.0 273.3,106.0 287.1,98.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="328.7,106.0 328.7,122.0 314.8,130.0 301.0,122.0 301.0,106.0 314.8,98.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="37.7,130.0 37.7,146.0 23.9,154.0 10.0,146.0 10.0,130.0 23.9,122.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="65.4,130.0 65.4,146.0 51.6,154.0 37.7,146.0 37.7,130.0 51.6,122.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="93.1,130.0 93.1,146.0 79.3,154.0 65.4,146.0 65.4,130.0 79.3,122.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="120.9,130.0 120.9,146.0 107.0,154.0 93.1,146.0 93.1,130.0 107.0,122.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="148.6,130.0 148.6,146.0 134.7,154.0 120.9,146.0 120.9,130.0 134.7,122.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="176.3,130.0 176.3,146.0 162.4,154.0 148.6,146.0 148.6,130.0 162.4,122.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="204.0,130.0 204.0,146.0 190.1,154.0 176.3,146.0 176.3,130.0 190.1,122.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="231.7,130.0 231.7,146.0 217.8,154.0 204.0,146.0 204.0,130.0 217.8,122.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="259.4,130.0 259.4,146.0 245.6,154.0 231.7,146.0 231.7,130.0 245.6,122.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="287.1,130.0 287.1,146.0 273.3,154.0 259.4,146.0 259.4,130.0 273.3,122.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="314.8,130.0 314.8,146.0 301.0,154.0 287.1,146.0 287.1,130.0 301.0,122.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="342.6,130.0 342.6,146.0 328.7,154.0 314.8,146.0 314.8,130.0 328.7,122.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="23.9,154.0 23.9,170.0 10.0,178.0 -3.9,170.0 -3.9,154.0 10.0,146.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="51.6,154.0 51.6,170.0 37.7,178.0 23.9,170.0 23.9,154.0 37.7,146.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="79.3,154.0 79.3,170.0 65.4,178.0 51.6,170.0 51.6,154.0 65.4,146.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="107.0,154.0 107.0,170.0 93.1,178.0 79.3,170.0 79.3,154.0 93.1,146.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="134.7,154.0 134.7,170.0 120.9,178.0 107.0,170.0 107.0,154.0 120.9,146.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="162.4,154.0 162.4,170.0 148.6,178.0 134.7,170.0 134.7,154.0 148.6,146.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="190.1,154.0 190.1,170.0 176.3,178.0 162.4,170.0 162.4,154.0 176.3,146.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="217.8,154.0 217.8,170.0 204.0,178.0 190.1,170.0 190.1,154.0 204.0,146.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="245.6,154.0 245.6,170.0 231.7,178.0 217.8,170.0 217.8,154.0 231.7,146.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="273.3,154.0 273.3,170.0 259.4,178.0 245.6,170.0 245.6,154.0 259.4,146.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="301.0,154.0 301.0,170.0 287.1,178.0 273.3,170.0 273.3,154.0 287.1,146.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="328.7,154.0 328.7,170.0 314.8,178.0 301.0,170.0 301.0,154.0 314.8,146.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/>
@@ -595,11 +498,11 @@ Zweigstelle auf ein zufälliges Feld der Welt (Ansicht 12).</figcaption>
   </div>
   <div class="nav"><span>Log</span><span>Begegnung</span><span>Charaktere</span><span>Schiff</span><span>Missionen</span></div>
 </div>
-<figcaption><b>12 · Feld der Zweigstelle.</b> Gefunden setzt die App die Zweigstelle auf ein zufälliges Feld
+<figcaption><b>9 · Feld der Zweigstelle.</b> Gefunden setzt die App die Zweigstelle auf ein zufälliges Feld
 der Welt (Owner, 10. Dezember 2026: „man muss erstmal hinkommen“), auf dem Globus mit blauem Zeichen
 (<span class="mark-psi">Ψ</span>). Am Feld eine zweite Aktionsleiste <i>Prüfen · Training</i>, grau, bis die
 Gruppe dort steht; dann fragt ein Kurzdialog wen (wie beim Suchen) und öffnet Prüfung bzw. Training
-(Ansicht 3). Gold die Gruppe und ihre Route.</figcaption>
+(Ansicht 2). Gold die Gruppe und ihre Route.</figcaption>
 </figure>
 
 
@@ -616,7 +519,7 @@ Gruppe dort steht; dann fragt ein Kurzdialog wen (wie beim Suchen) und öffnet P
 </div>
 
 <script>
-// Ansicht 3: Training Schritt für Schritt
+// Ansicht 2: Training Schritt für Schritt
 const talents = [
   ['Telepathy', 5, 1], ['Clairvoyance', 6, 1], ['Telekinesis', 6, 1], ['Awareness', 7, 1], ['Teleportation', 9, 5], ['Special', 9, 1],
 ];
@@ -689,7 +592,7 @@ document.getElementById('trcancel').onclick = () => {
 };
 drawTraining();
 
-// Ansicht 5: erst die Tätigkeit, dann erscheinen die Reichweiten
+// Ansicht 3: erst die Tätigkeit, dann erscheinen die Reichweiten
 const ranges = [['Close', 0], ['Short', 1], ['Medium', 2], ['Long', 3], ['V Long', 4], ['Distant', 4], ['V Distant', 4], ['Regional', 5], ['Continental', 5], ['Planetary', 6]];
 let ability = null;
 let range = null;

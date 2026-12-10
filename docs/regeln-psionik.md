@@ -28,12 +28,13 @@ die App Psionik bauen soll, steht im [Konzept Psionik](konzept-psionik.md).
 | ✔ | umgesetzt |
 | ◐ | teilweise umgesetzt |
 | ○ | nicht umgesetzt |
+| – | bewusst weggelassen (Owner) |
 
 ## Übersicht
 
 | Regel | Quelle | Stand |
 |---|---|---|
-| [Psionik und Gesellschaft](#psionik-und-gesellschaft) | SR 57, 61; SE 24 | ○ |
+| [Psionik und Gesellschaft](#psionik-und-gesellschaft) | SR 57, 61; SE 24 | – (Strafen bei Entdeckung) |
 | [Das Psionik-Institut](#das-psionik-institut) | SR 57; SE 24 | ○ |
 | [Die Prüfung und die Psi-Stärke](#die-prüfung-und-die-psi-stärke) | SR 57; SE 24 | ○ |
 | [Altern und Verfall](#altern-und-verfall) | SR 57; SE 24 | ○ |
@@ -78,7 +79,8 @@ von der Öffentlichkeit oder den Behörden entdeckt, 2D:
 *An die Spielleitung* (SR 61): Hätten alle Psionik, könnten SC ständig gelesen werden, Wände und
 Schlösser wären nutzlos. Psionik bleibt deshalb unter Kontrolle und in wenigen Händen.
 
-**Stand in der App:** ○.
+**Stand in der App:** – Die Strafen bei Entdeckung würfelt die App nicht (Owner, 10. Dezember 2026:
+„Entdeckt lassen wir einfach weg“); wer will, würfelt sie mit *2W6* und liest sie hier nach.
 
 ## Das Psionik-Institut
 

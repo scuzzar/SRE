@@ -346,24 +346,6 @@ keine: Die Regeln überlassen sie der Spielleitung. Der Verweis `/of` folgt alle
 - *Gerücht statt Patron*: Fällt ein Patron-Wurf auf eine Rumor-Zeile, würfelt die App gleich
   danach ein Gerücht, ohne Test; im Log stehen dann beide Einträge hintereinander.
 
-## Entdeckung
-
-(Offen, 2026-12-10b.) Eine weitere Begegnungsart (Owner, 10. Dezember 2026: „Mach daraus einfach
-eine Begegnungsart“): Ein trainierter Psioniker wird von der Öffentlichkeit oder den Behörden entdeckt
-(SE 24, SR 61; siehe [Psionik](psionik.md)). Gewürfelt wird sie **vorerst auf der Detailseite
-Psionik** des Charakters, nicht in der Aktionsleiste des Bereichs Begegnung (Owner, 10. Dezember 2026:
-„erstmal auf das Detailblatt; wir überlegen später, ob das zu versteckt ist“).
-- *Kein Test* ⚑: Die Regeln sagen nicht, wie oft es dazu kommt; man würfelt die Entdeckung, wenn sie
-  passt (nach einem Einsatz vor Zeugen, einer schlechten Polizei-Reaktion …). Sie zählt nicht bei
-  *Wie oft schon*.
-- *Wurf* (`DiscoveryRoll`): 2W6 (`dice`) auf die Strafen: 12 Lobotomie, 10–11 Lynchmord,
-  8–9 Teeren und Federn, 6–7 Haft, 4–5 Ausweisung, 2–3 nichts (`/penalty` leer). Keine DMs.
-- *Für wen* (`for`): den Charakter der Detailseite, einen lebenden SC mit abgeschlossenem oder offenem
-  Training. Ohne Training gibt es den Wurf nicht.
-- *Folgen*: ⚑ keine von selbst; die Strafe ist ein Ergebnis zum Deuten, wie das Gerücht. Haft,
-  Ausweisung oder Tod trägt man von Hand ein.
-- Braucht keinen Aufenthaltsort und geht auch, während eine Begegnung läuft.
-
 ## NSC
 
 Ein NSC der Begegnung ist ein vollständiger Charakter, derselben Klasse wie die SC.

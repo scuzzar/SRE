@@ -40,8 +40,8 @@ Owner, 10. Dezember 2026, auf die acht Fragen des ersten Entwurfs:
    keine. Misslingt sie, heißt es nur: Wir konnten sie nicht finden.
 5. **Erholung**: Jeder neue Tag lädt die Punkte voll auf. Keine Stunden, kein Rasten.
 6. **Altern der PSR**: weglassen.
-7. **Ort**: Die Detailseite Psionik (aus der SC-Karte) ist für Training und Überblick (das Training
-   seit Entscheidung 17 am Feld der Zweigstelle, die Seite bleibt Überblick). Benutzt wird
+7. **Ort**: Die Detailseite Psionik (aus der SC-Karte) ist für Training und Überblick (seit
+   Entscheidung 17 das Training am Feld der Zweigstelle, seit 18 keine Detailseite mehr). Benutzt wird
    Psionik dort, wo es sinnvoll ist: Tätigkeiten in der **Probe** neben den Fertigkeiten,
    **Assault** im **Kampf** neben den Waffen, und so weiter.
 8. **Umfang**: alle drei Stufen, dann Feedback zu allem.
@@ -54,23 +54,25 @@ Danach, ebenfalls am 10. Dezember 2026, zum ersten Entwurf des Modells:
     den Rest macht der Owner von Hand.
 11. **Training Schritt für Schritt**: Nach jedem Wurf wählt der Spieler das nächste Talent; keine
     Reihenfolge vorab.
-12. **Entdeckung als Begegnungsart**: Der Wurf auf die Strafen gehört in den Bereich Begegnung, neben
-    Patron, Gerücht und Polizei (`DiscoveryRoll` statt `PsiDiscovery`).
+12. **Entdeckung als Begegnungsart** (`DiscoveryRoll` statt `PsiDiscovery`); überholt durch
+    Entscheidung 18.
 13. **Psi-Punkte im UPP**: Die Punkte, die heute noch übrig sind, stehen in **Blau als letzte Stelle
     des UPP**, überall, wo das UPP steht.
-14. **Entdeckt vorerst auf der Detailseite**: Der Knopf für die Entdeckung steht auf der Detailseite
-    Psionik, nicht im Bereich Begegnung. Ob das zu versteckt ist, überlegen wir später.
+14. **Entdeckt vorerst auf der Detailseite**; überholt durch Entscheidung 18.
 15. **Reichweiten erst nach der Tätigkeit**: In der Probe erscheinen die Reichweiten erst, wenn oben
     eine Tätigkeit gewählt ist.
 16. **Suchen an der Welt**: Die Zweigstelle sucht man mit einer Aktion an der Welt, nicht auf der
     Detailseite Psionik.
 17. **Die Zweigstelle liegt auf einem Feld**: Gefunden kommt sie auf ein zufälliges Feld der Welt;
     man muss erst hinkommen. Dort sind die Aktionen für Prüfung und Training.
+18. **Keine Detailseite Psionik, keine Entdeckung**: Die Detailseite entfällt; was sie zeigte, steht
+    an der SC-Karte und an seinem Ort. Den Wurf auf die Strafen bei Entdeckung gibt es nicht
+    („Entdeckt lassen wir einfach weg“).
 
 ## Grundsätze
 
-1. **Kein neuer Bereich.** Psionik gehört zum Charakter. Den Überblick hat die **Detailseite
-   Psionik** im Bereich *Charaktere*; gehandelt wird an den Stellen, an denen man ohnehin handelt:
+1. **Kein neuer Bereich, keine eigene Seite.** Psionik gehört zum Charakter. Den Überblick hat die
+   **SC-Karte** (UPP mit den Psi-Punkten, Zeile *Psionik* mit PSR und Talenten); gehandelt wird an den Stellen, an denen man ohnehin handelt:
    gesucht an der Welt, geprüft und trainiert am Feld der Zweigstelle, eingesetzt in Probe, Kampf,
    Heilung und Shop.
 2. **Jeder Wurf und jeder Einsatz ist ein Logeintrag**, mit Würfeln, DM und Zielwert zum Zeitpunkt
@@ -162,7 +164,7 @@ Wahl des Charakters ist der aus Ansicht 3.
   Special 9+). Neben jedem Talent steht die Chance beim nächsten DM; wer Teleportation will, nimmt
   sie zuerst.
 - Jeder Wurf wird gleich gespeichert. Schließt man den Dialog vorher, bleibt das Training **offen**
-  und geht auf der Detailseite mit *Weiter trainieren* weiter.
+  und geht an der SC-Karte mit *Training offen ›* weiter.
 - Danach hat jedes gewonnene Talent **Stufe 1**, Teleportation **Stufe 5**. Mit Special öffnet sich
   gleich das Textfeld für das Spezialtalent.
 
@@ -232,14 +234,8 @@ nicht (SR sagt nichts).
 **Life Detection in der Begegnung.** Läuft eine Begegnung, nennt der Einsatz Zahl und Art (Tier,
 Mensch) der NSC in Reichweite, ohne die Abgeschirmten, und hält die Zahl im Eintrag fest.
 
-**Entdeckung** (SE 24; Entscheidungen 12 und 14). Eine **Begegnungsart** wie Patron, Gerücht und
-Polizei, gewürfelt aber vorerst mit dem Knopf **Entdeckt** auf der Detailseite Psionik: 2W6 auf die Strafen (2–3 nichts, 4–5 Ausweisung, 6–7 Haft, 8–9 Teeren und
-Federn, 10–11 Lynchmord, 12 Lobotomie), als Ergebnis im Log.
-- ⚑ **Kein Test**: Die Regeln sagen nicht, wie oft es dazu kommt. Man würfelt die Entdeckung, wenn
-  sie passt (Einsatz vor Zeugen, schlechte Reaktion der Polizei, das Orakel sagt ja).
-- **Für wen**: den Charakter der Detailseite; den Knopf gibt es erst, wenn er trainiert ist.
-- ⚑ **Folgen** deutet man und trägt sie wie sonst ein (etwa *tot* im Editor); die App ändert nichts
-  von selbst.
+**Entdeckung** (SE 24): weggelassen (Entscheidung 18). Wer will, würfelt die Strafen mit *2W6* und
+liest sie in [`regeln-psionik.md`](regeln-psionik.md) nach.
 
 ## Stufe 3: Drogen, NSC und Tiere
 
@@ -252,7 +248,7 @@ Federn, 10–11 Lynchmord, 12 Lobotomie), als Ergebnis im Log.
   hat, entscheidet der Spieler; die App würfelt keine Händlersuche und kein Angebot.
 - **Drogenhändler** ist eine neue **Rolle für dauerhafte NSC** (nach *Makler*), damit man einen
   bekannten Händler in der NSC-Liste führen kann.
-- **Einnehmen** in der Probe neben den Punkten (Knopf „Booster ×2“) oder auf der Detailseite; die
+- **Einnehmen** in der Probe neben den Punkten (Knopf „Booster ×2“); die
   Dosis kommt aus dem Gepäck. Booster +3 Punkte, wenn heute noch nichts ausgegeben ist, sonst +2;
   Double +6 bzw. +4; ⚑ je Droge wirkt **eine Dosis am Tag**, der Bonus gilt bis zum nächsten Tag.
   Special hebt die Punkte ⚑ sofort auf 15 bis zum nächsten Tag; bei jeder Einnahme mit 11+ PSR −1
@@ -279,10 +275,8 @@ seine Karte zeigt beides. Ein NSC mit Telepathy ist abgeschirmt.
 
 ## Oberfläche
 
-**Detailseite Psionik** (Überblick). Im Bereich *Charaktere*, Unterreiter *SC*:
-Ist ein SC geprüft, trägt seine Karte eine Zeile **Psionik** („PSR 9 · Tel 2, Awa 1“).
-Vorher steht nur in der **aufgeklappten** Karte ein kleiner Knopf **„Psionik ›“**. Beides öffnet die
-Detailseite für diesen Charakter; oben die **Charakterleiste**, Wischen wechselt den SC wie im Shop.
+**Keine Detailseite Psionik** (Entscheidung 18). Psionik zeigt die **SC-Karte** im Bereich
+*Charaktere*, Unterreiter *SC*; gehandelt wird an der Welt, am Feld der Zweigstelle, in Probe und Kampf.
 
 **Psi-Punkte im UPP** (Entscheidung 13). Ist ein Charakter trainiert, bekommt sein UPP eine
 **siebte Stelle in Blau** (`--psi`): die Psi-Punkte, die ihm **heute noch bleiben** (`/points`), in
@@ -293,40 +287,37 @@ Droge hebt sie. Ohne Training (auch geprüft) hat das UPP sechs Stellen. Bei 0 s
 Im Kampf zeigt die Karte kein UPP; dort steht die Zahl in der Zeile *Psionik* über dem Zug.
 
 ```
-Nicht geprüft                         Trainiert (·7 = blaue siebte Stelle)
-┌──────────────────────────────┐      ┌──────────────────────────────┐
-│ Psionik                    ✕ │      │ Psionik                    ✕ │
-│ ◀ Mira Okafor · 7A8986     ▶ │      │ ◀ Mira Okafor · 7A8986·7   ▶ │
-│                              │      │ PSR 9     Punkte ▮▮▮▮▮▮▮▯▯ 7/9│
-│ Noch nicht geprüft.          │      │ Trainiert 233-1105           │
-│                              │      │──────────────────────────────│
-│ Zweigstelle auf Efate        │      │ Telepathy 2                  │
-│ ✔ Ora, Feld 0412 · 340 km  › │      │  Life detection    1+R     › │
-│                              │      │  Telempathy        1+R     › │
-│ Prüfung: Cr 5000, 2 Wochen   │      │  Read surface th.  Stufe 4 ░ │
-│ PSR = 2W6 − 4 (4 Terms)      │      │ Awareness 1                  │
-│                              │      │  Suspended anim.   Stufe 2 ░ │
-│                              │      │ Gepäck: Booster ×2           │
-│ Prüfen und Training dort.    │      │──────────────────────────────│
-│                              │      │ [Entdeckt]                   │
-│                              │      │  2W6 Strafen                 │
-└──────────────────────────────┘      └──────────────────────────────┘
+┌──────────────────────────────┐
+│ Kira Vant   Ex-Scout · 4 T ✎ │
+│ [7][A][8][9][7][5][7]        │  ← siebtes Kästchen blau: PSI 7
+│ [Pilot-2] [Navigation-1] …   │
+│ Primär / Sekundär / Rüstung  │
+│ Psi-Schild                   │
+│ Psionik  PSR 9               │
+│ [Telepathy 2] [Awareness 1]  │  ← Tipp: Probe mit diesem Talent
+└──────────────────────────────┘
+┌──────────────────────────────┐
+│ Mira Okafor  Ex-Army · 5 T ✎ │
+│ [6][9][8][7][8][7][A]        │
+│ Psionik  PSR 10              │
+│ [Telepathy 1]                │
+│ Training offen · 2 von 6   › │  ← Tipp: der Trainingsdialog
+└──────────────────────────────┘
 ```
 
-- Die Detailseite ist **nur Überblick**: Suchen, Prüfen und Training sind Aktionen an der Welt bzw.
-  am Feld (Entscheidungen 16, 17). Sie zeigt, was man über die Zweigstelle weiß; ist sie gefunden,
-  führt ein Tipp auf die Zeile (›) zu ihrem Feld auf dem Globus.
-- **Aktionsleiste**: nur bei einem offenen Training *Weiter trainieren* (das geht überall, die Zeit
-  ist schon vergangen) und trainiert *Entdeckt*; sonst keine.
-- Eine Tätigkeit antippen (›) öffnet die **Probe** mit ihr gewählt.
+- **Zeile *Psionik*** an der Karte, sobald der SC geprüft ist: die **PSR** und je Talent ein **Chip**
+  mit Stufe („Telepathy 2“), so wie die Fertigkeiten. Ein Tipp auf ein Talent öffnet die **Probe**
+  mit seinen Tätigkeiten; die Reichweiten folgen dort (Entscheidung 15). Vor der Prüfung steht nichts.
+- **Offenes Training**: statt der Talente die Zeile **„Training offen · 2 von 6 ›“**; ein Tipp öffnet
+  den Trainingsdialog beim nächsten Wurf (das geht überall, die Zeit ist schon vergangen).
+- Was der Überblick sonst zeigte, steht an seinem Ort: die Punkte im UPP, die Tätigkeiten mit nötiger
+  Stufe in der Probe, die Zweigstelle auf Weltkarte und Feld, Drogen im Gepäck. Die nächste Erfahrung
+  würfelt die App von selbst am Monatsende; ein Datum zeigt sie nicht.
 - **Training**: ein Dialog. Zuerst die sechs Talente mit Zielwert und Kosten, unten
   **„Trainieren · Cr 100.000“** bzw. **„Stipendium · Cr 41.800“**. Danach oben die schon
   gewürfelten Talente mit Ergebnis, darunter die fehlenden mit Zielwert und Chance beim nächsten DM;
   ein Talent antippen wählt es, unten **„Würfeln · Telepathy 5+ DM −3“**. Nach dem sechsten Wurf
   die Zusammenfassung und **Fertig**.
-- **Entdeckt** würfelt auf der Würfelbühne der Begegnungen (Überschrift „Entdeckung (SE 24) · nach
-  Bedarf“). Im Bereich Begegnung gibt es den Knopf vorerst nicht (Entscheidung 14): Dort wären es mit
-  eigenem Schiff sieben Knöpfe, das Handbuch erlaubt fünf.
 - **Charakter-Editor**: ein Abschnitt Psionik mit PSR, Tag der Prüfung, trainiert, Talenten mit Stufe
   und dem Text des Special-Talents.
 
@@ -370,7 +361,6 @@ Tippen springt zum Urteil, noch eins schließt. Folgen mehrere Würfe aufeinande
 | Erfahrung (Monatsende) | nach dem Vergehen der Zeit, hinter der Monatsabrechnung: je Talent ein Wurf, gelungen „Telepathy 2 → 3“; ⚑ mehrere trainierte SC nacheinander |
 | Assault | gegen einen Abgeschirmten wie ein Angriff: 7+, DM *Psi-Stärke Mira 11*, *Psi-Stärke Ulrich 0*; gegen einen Ungeschirmten ohne Würfel nur „gelingt: ungeschirmt“. Gelungen folgt der **Schaden** (2W6+6) wie nach einem Treffer |
 | Teleportation auf Distant | 8+ fürs Stolpern; Urteil „gestolpert“ (rot) bzw. „sicher gelandet“ |
-| Entdeckung | die Bühne der Begegnungswürfe (wie Patron und Polizei), Überschrift „Entdeckung (SE 24) · nach Bedarf“: zwei Würfel, dann die Strafe als Urteil („Haft“, „nichts passiert“) |
 | Droge nehmen | nur Special: 11+ „PSR −1“; ab der dritten Dosis in drei Tagen die Überdosis 9+, dann der Schaden 3W6 und der Rettungswurf 10+ |
 | Psionic Assaulters | je SC ein Assault wie oben, nacheinander |
 
@@ -397,7 +387,7 @@ Steht als offene Änderung **2026-12-10b** im Diagramm (Ausschnitt
 | Psionik eines Charakters | `Psionics` am `Character` (0..1): `tested`, `rating`, `trained`, `special`, `/strength`, `/points`, `/shielded`; Talente als `PsiTalentLevel` (Talent, Stufe) |
 | Talente und Tätigkeiten | Referenzdaten `PsiTalent` und `PsiAbility` aus SE 24; Reichweiten `PsiRange` |
 | Zweigstelle | `World.institute` (leer = noch nicht gewürfelt), `World.branch` (ihr Feld, gesetzt beim Finden) |
-| Logeinträge | `PsiBranchSearch`, `PsiTest`, `PsiTraining`, `PsiPractice` (mit `PsiTalentRoll`), `PsiUse`, `PsiDrug`; im Bereich Begegnung `DiscoveryRoll` (Entdeckung) |
+| Logeinträge | `PsiBranchSearch`, `PsiTest`, `PsiTraining`, `PsiPractice` (mit `PsiTalentRoll`), `PsiUse`, `PsiDrug` |
 | Einsatz vorbereiten | die Probe (`Task`) kann statt einer Fertigkeit eine Tätigkeit wählen, mit Reichweite und Punkten |
 | Kampf und Heilung | `PsiUse` mit Ziel und Duellwurf; Schadenswurf nach einem Assault oder einer Überdosis; Regeneration ist ein `PsiUse` |
 | Schild, Drogen, Geld | `Character.shield` (Item); `ItemKind.drug` (Kategorie im Shop); `NpcRole.drugDealer`; `BookingKind.psionics` |

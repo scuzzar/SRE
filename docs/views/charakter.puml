@@ -160,7 +160,6 @@ hide <<browser>> stereotype
 
 ' Verlauf
   class Butchering $begegnung
-  class DiscoveryRoll $begegnung $newClass("2026-12-10b")
   class SaveRoll $begegnung
 
 ' Zeit und Reisen
@@ -307,7 +306,6 @@ PsiTraining "*" -$newArrow("2026-12-10b")-> "1" Character : for
 PsiPractice "*" -$newArrow("2026-12-10b")-> "1" Character : for
 PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" Character : for
 PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" Character : against
-DiscoveryRoll "*" -$newArrow("2026-12-10b")-> "1" Character : for
 PsiDrug "*" -$newArrow("2026-12-10b")-> "1" Character : for
 
 legend right
