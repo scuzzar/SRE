@@ -65,8 +65,7 @@ export const MoonOrbitRowSchema = z.object({
 
 /**
  * Sterndaten (Domänenmodell `StarData`, 2026-12-07): zuerst nur die Masse in Sonnenmassen, je Typ,
- * Zehntel und Größe. ⚑ Vorläufig: übliche astronomische Werte der Hauptreihe mit einem Faktor je
- * Größe, bis die Tabelle aus Book 6 (S. 42–46) übertragen ist (docs/regeln-sternsystem.md).
+ * Zehntel und Größe, nach Book 6 S. 45 („Stellar Masses“, „White Dwarfs“; docs/regeln-sternsystem.md).
  */
 export const StarDataSchema = z.object({
   type: StarTypeSchema,

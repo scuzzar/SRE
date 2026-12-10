@@ -35,7 +35,7 @@ Es ist ein Nachschlagewerk, kein Modell: Was die App davon baut, kommt zuerst in
 | [Weitere Welten](#weitere-welten) | B6 24, 35–36 | ✔ (DMs des Kapitels) |
 | [Zahl der Monde](#zahl-der-monde) | B6 24, 36 | ✔ |
 | [Größe der Monde](#größe-der-monde) | B6 24, 36 | ✔ |
-| [Bahnen der Welten um den Stern](#bahnen-der-welten-um-den-stern) | B6 42–46 | ◐ (Systemkarte seit 2026-12-07; Sternmasse vorläufig ⚑, aus Book 6 noch nicht übertragen) |
+| [Bahnen der Welten um den Stern](#bahnen-der-welten-um-den-stern) | B6 41–45 | ✔ (Systemkarte seit 2026-12-07; Sternmasse nach B6 45 seit 2026-12-10) |
 | [Bahnen der Monde](#bahnen-der-monde) | B6 28, 36–37 | ✔ (Umlauf nach Kepler auf der Raumkarte) |
 | [UWP der Monde](#uwp-der-monde) | B6 24, 37 | ✔ (DMs des Kapitels) |
 | [Nebenwelten: Regierung, Gesetz, Einrichtungen, TL, Raumhafen](#nebenwelten-regierung-gesetz-einrichtungen-tl-raumhafen) | B6 29, 37–39 | ✔ (Kapitel bei Widersprüchen, Zusätze der Tabelle S. 29; Gürtel wie Welten; Basen im System mitgewürfelt, je Welt und Art höchstens eine) |
@@ -238,12 +238,37 @@ Systemkarte kommen dazu:
 - **Umlaufzeit** nach Kepler wie bei den Monden: T = 2π · √(r³ ÷ G·M) mit der Masse des Hauptsterns
   (G·M der Sonne = 1,327 · 10²⁰ m³/s²; Book 6 gibt die Jahreslänge in Erdjahren aus AU und
   Sonnenmassen, was dasselbe ist).
-- ◐ **Masse des Hauptsterns** aus den Sterndaten (B6 42–46, Tabellen je Typ, Zehntel und Größe).
-  **Noch nicht übertragen**: Das PDF lag beim Bau nicht vor. Bis dahin steht in
-  `src/data/stars.json` unter `masses` eine **vorläufige** Tabelle ⚑ (Hauptreihe V: O0 30, O5 23,
-  B0 17,5, B5 5,9, A0 2,9, A5 2,0, F0 1,6, F5 1,3, G0 1,05, G5 0,92, K0 0,79, K5 0,67, M0 0,51,
-  M5 0,21 Sonnenmassen; andere Größen mal Ia 3, Ib 2,5, II 2, III 1,6, IV 1,2, VI 0,8; weißer Zwerg
-  0,6). Sie ändert nur Umlaufzeiten, nichts Gespeichertes; mit den Werten aus Book 6 ersetzen.
+- **Masse des Hauptsterns** aus den Sterndaten (B6 45, *Stellar Masses* und *White Dwarfs*), in
+  Sonnenmassen, siehe unten. Begleiter wirken nicht auf die Bahnen.
+
+**Stellar Masses** (B6 45), Sonnenmassen je Typ, Zehntel und Größe; „–“: die Größe gibt es dort nicht.
+
+| Typ | Ia | Ib | II | III | IV | V | VI |
+|---|---|---|---|---|---|---|---|
+| B0 | 60 | 50 | 30 | 25 | 20 | 18 | – |
+| B5 | 30 | 25 | 20 | 15 | 10 | 6,5 | – |
+| A0 | 18 | 16 | 14 | 12 | 6 | 3,2 | – |
+| A5 | 15 | 13 | 11 | 9 | 4 | 2,1 | – |
+| F0 | 13 | 12 | 10 | 8 | 2,5 | 1,7 | – |
+| F5 | 12 | 10 | 8,1 | 5 | 2 | 1,3 | 0,8 |
+| G0 | 12 | 10 | 8,1 | 2,5 | 1,75 | 1,04 | 0,6 |
+| G5 | 13 | 12 | 10 | 3,2 | 2 | 0,94 | 0,528 |
+| K0 | 14 | 13 | 11 | 4 | 2,3 | 0,825 | 0,43 |
+| K5 | 18 | 16 | 14 | 5 | – | 0,570 | 0,330 |
+| M0 | 20 | 16 | 14 | 6,3 | – | 0,489 | 0,154 |
+| M5 | 25 | 20 | 16 | 7,4 | – | 0,331 | 0,104 |
+| M9 | 30 | 25 | 18 | 9,2 | – | 0,215 | 0,058 |
+
+**Weiße Zwerge** (B6 45): DB 0,26, DA 0,36, DF 0,42, DG 0,63, DK 0,83, DM 1,11 Sonnenmassen (höchstens
+1,44, sonst wird der Stern instabil).
+
+- **Zehntel dazwischen** (B6 41): gerade interpoliert zwischen den beiden Tabellenwerten, auch über
+  die Typgrenze (G7 zwischen G5 und K0, M7 zwischen M5 und M9). Beispiel aus dem Buch: B3 Ia liegt
+  3/5 von B0 nach B5.
+- ✱ **Typ O** fehlt in Book 6; die App nimmt die Werte von B (wie bei den Zonen).
+- ✱ **Fehlt ein Tabellenwert** der Größe (etwa K3 IV, wo K5 IV fehlt), gilt der andere; fehlen beide
+  (A0 VI), die Hauptreihe V. Beim Würfeln entstehen diese Sterne nicht (Größe IV gibt es nicht für
+  K5 bis M9, VI nicht für B0 bis F4), wohl aber beim Eintragen von Hand.
 
 ## Bahnen der Monde
 
@@ -427,7 +452,7 @@ Tabelle.
 
 Nicht übertragen, weil die Raumkarte es noch nicht braucht (B6 24–49):
 
-- Sterndaten: Leuchtkraft, Temperatur, Radius, Masse (B6 42–46).
+- Sterndaten außer der Masse: Leuchtkraft, Helligkeit, Temperatur, Radius (B6 42–45).
 - Bestimmung der Hauptwelt in einem ganz neu erschaffenen System (B6 37).
 - Bahnen und Welten um Begleitsterne und Systeme um ferne Begleiter.
 - Temperatur aus Albedo, Treibhauseffekt, Exzentrizität und Achsneigung; Jahreslänge.
