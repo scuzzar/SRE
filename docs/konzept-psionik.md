@@ -1,9 +1,9 @@
 # Konzept: Psionik
 
-> **Stand: Entwurf, wartet auf das Feedback des Owners** (10. Dezember 2026). Die acht Fragen des
-> ersten Entwurfs hat der Owner am 10. Dezember 2026 beantwortet (siehe *Entscheidungen*); gebaut
-> werden sollen **alle drei Stufen**, danach gibt er Feedback zu allem. Das Modell dazu steht als
-> offene Änderung **2026-12-10b** im [Domänenmodell](domain-model.md), Ausschnitt
+> **Stand: Modell freigegeben, Code folgt** (10. Dezember 2026). Die acht Fragen des ersten Entwurfs
+> und die elf Vorschläge hat der Owner am 10. Dezember 2026 entschieden (siehe *Entscheidungen*);
+> gebaut werden **alle drei Stufen**. Das Modell dazu ist die freigegebene Änderung
+> **2026-12-10b** im [Domänenmodell](domain-model.md), Ausschnitt
 > [`changes/2026-12-10b-psionik.png`](changes/2026-12-10b-psionik.png), Regeln in
 > [`modell/psionik.md`](modell/psionik.md). Ein Klick-Modell liegt unter
 > [`mock/psionik.html`](mock/psionik.html) (im Browser öffnen).
@@ -390,7 +390,7 @@ Wer in der Zeit etwas erleben will, würfelt Begegnungen wie sonst.
 
 ## Modell
 
-Steht als offene Änderung **2026-12-10b** im Diagramm (Ausschnitt
+Freigegeben als Änderung **2026-12-10b** (Ausschnitt
 [`changes/2026-12-10b-psionik.png`](changes/2026-12-10b-psionik.png)), mit einem neuen Bereich
 *Psionik* ([`modell/psionik.md`](modell/psionik.md)). Kurz:
 

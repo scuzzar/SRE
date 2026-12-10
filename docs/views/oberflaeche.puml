@@ -227,7 +227,7 @@ Landform "*" --> "1" Terrain : terrain
 
 
 ' Psionik
-World "0..1" -$newArrow("2026-12-10b")-> "0..1" SurfaceCell : branch
+World "0..1" --> "0..1" SurfaceCell : branch
 
 legend right
   |<#e8ecfb> <color:#5b64b8>████</color> | Spielstand, wird gespeichert |
@@ -236,6 +236,4 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
-class Character #line:d0021b;line.bold
-class World #line:d0021b;line.bold
 @enduml

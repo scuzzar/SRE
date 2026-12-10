@@ -93,7 +93,7 @@ hide <<browser>> stereotype
 ' Missionen
 
 ' Psionik
-  class Psionics $psionik $newClass("2026-12-10b") {
+  class Psionics $psionik {
     tested: number [0..1]
     rating: number
     trained: number [0..1]
@@ -101,10 +101,10 @@ hide <<browser>> stereotype
     /strength: number
     /points: number
   }
-  class PsiTalentLevel <<value>> $psionik $newClass("2026-12-10b") {
+  class PsiTalentLevel <<value>> $psionik {
     level: number
   }
-  class PsiTalent <<reference>> $psionik $newClass("2026-12-10b") {
+  class PsiTalent <<reference>> $psionik {
     name: string
     short: string
     training: number
@@ -112,7 +112,7 @@ hide <<browser>> stereotype
     start: number
     rangeCosts: number[0..10]
   }
-  class PsiAbility <<reference>> $psionik $newClass("2026-12-10b") {
+  class PsiAbility <<reference>> $psionik {
     name: string
     level: number
     seconds: number [0..1]
@@ -121,7 +121,7 @@ hide <<browser>> stereotype
     ranged: boolean
     constant: boolean
   }
-  enum PsiRange <<value>> $psionik $newClass("2026-12-10b") {
+  enum PsiRange <<value>> $psionik {
     close
     short
     medium
@@ -133,7 +133,7 @@ hide <<browser>> stereotype
     continental
     planetary
   }
-  class PsiBranchSearch $psionik $newClass("2026-12-10b") {
+  class PsiBranchSearch $psionik {
     branchDice: number[0..2]
     branch: boolean
     dice: number[2]
@@ -142,26 +142,26 @@ hide <<browser>> stereotype
     /success: boolean
     /found: boolean
   }
-  class PsiTest $psionik $newClass("2026-12-10b") {
+  class PsiTest $psionik {
     freeDice: number[0..2]
     dice: number[0..2]
     dm: number
     /free: boolean
     /rating: number [0..1]
   }
-  class PsiTraining $psionik $newClass("2026-12-10b") {
+  class PsiTraining $psionik {
     scholarship: boolean
     /open: boolean
   }
-  class PsiPractice $psionik $newClass("2026-12-10b") {
+  class PsiPractice $psionik {
   }
-  class PsiTalentRoll <<value>> $psionik $newClass("2026-12-10b") {
+  class PsiTalentRoll <<value>> $psionik {
     dice: number[2]
     dm: number
     target: number
     /success: boolean
   }
-  class PsiUse $psionik $newClass("2026-12-10b") {
+  class PsiUse $psionik {
     range: PsiRange [0..1]
     points: number [0..1]
     throw: boolean
@@ -172,7 +172,7 @@ hide <<browser>> stereotype
     minds: number [0..1]
     /success: boolean [0..1]
   }
-  class PsiDrug $psionik $newClass("2026-12-10b") {
+  class PsiDrug $psionik {
     lossDice: number[0..2]
     overdoseDice: number[0..2]
     saveDice: number[0..2]
@@ -229,38 +229,38 @@ hide <<browser>> stereotype
 
 
 ' Psionik
-Character "1" *-$newArrow("2026-12-10b")- "0..1" Psionics : psionics
-Psionics "1" *-$newArrow("2026-12-10b")- "*" PsiTalentLevel : talents
-PsiTalentLevel "*" -$newArrow("2026-12-10b")-> "1" PsiTalent : of
-PsiAbility "*" -$newArrow("2026-12-10b")-> "1" PsiTalent : of
-LogEntry <|-$newArrow("2026-12-10b")- PsiBranchSearch
-LogEntry <|-$newArrow("2026-12-10b")- PsiTest
-LogEntry <|-$newArrow("2026-12-10b")- PsiTraining
-LogEntry <|-$newArrow("2026-12-10b")- PsiPractice
-LogEntry <|-$newArrow("2026-12-10b")- PsiUse
-LogEntry <|-$newArrow("2026-12-10b")- PsiDrug
-PsiBranchSearch "*" -$newArrow("2026-12-10b")-> "1" Character : for
-PsiBranchSearch "*" -$newArrow("2026-12-10b")-> "1" World : on
-PsiTest "*" -$newArrow("2026-12-10b")-> "1" Character : for
-PsiTest "0..1" -$newArrow("2026-12-10b")-> "0..1" Booking : fee
-PsiTraining "*" -$newArrow("2026-12-10b")-> "1" Character : for
-PsiTraining "0..1" -$newArrow("2026-12-10b")-> "0..1" Booking : fee
-PsiTraining "1" *-$newArrow("2026-12-10b")- "0..6" PsiTalentRoll : rolls {ordered}
-PsiPractice "*" -$newArrow("2026-12-10b")-> "1" Character : for
-PsiPractice "1" *-$newArrow("2026-12-10b")- "1..6" PsiTalentRoll : rolls {ordered}
-PsiTalentRoll "*" -$newArrow("2026-12-10b")-> "1" PsiTalent : of
-PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" Character : for
-PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" PsiAbility : ability
-PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" Character : against
-PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" EventResult : by
-PsiUse -$newArrow("2026-12-10b")-> PsiRange
-PsiDrug "*" -$newArrow("2026-12-10b")-> "1" Character : for
-PsiDrug "*" -$newArrow("2026-12-10b")-> "1" Item : drug
-DamageRoll "0..1" -$newArrow("2026-12-10b")-> "0..1" PsiUse : assault
-DamageRoll "0..1" -$newArrow("2026-12-10b")-> "0..1" PsiDrug : overdose
-Task "*" -$newArrow("2026-12-10b")-> "0..1" PsiAbility : psi
-Task ..$newArrow("2026-12-10b")> PsiUse : on use
-Attack ..$newArrow("2026-12-10b")> PsiUse : on assault
+Character "1" *-- "0..1" Psionics : psionics
+Psionics "1" *-- "*" PsiTalentLevel : talents
+PsiTalentLevel "*" --> "1" PsiTalent : of
+PsiAbility "*" --> "1" PsiTalent : of
+LogEntry <|-- PsiBranchSearch
+LogEntry <|-- PsiTest
+LogEntry <|-- PsiTraining
+LogEntry <|-- PsiPractice
+LogEntry <|-- PsiUse
+LogEntry <|-- PsiDrug
+PsiBranchSearch "*" --> "1" Character : for
+PsiBranchSearch "*" --> "1" World : on
+PsiTest "*" --> "1" Character : for
+PsiTest "0..1" --> "0..1" Booking : fee
+PsiTraining "*" --> "1" Character : for
+PsiTraining "0..1" --> "0..1" Booking : fee
+PsiTraining "1" *-- "0..6" PsiTalentRoll : rolls {ordered}
+PsiPractice "*" --> "1" Character : for
+PsiPractice "1" *-- "1..6" PsiTalentRoll : rolls {ordered}
+PsiTalentRoll "*" --> "1" PsiTalent : of
+PsiUse "*" --> "0..1" Character : for
+PsiUse "*" --> "0..1" PsiAbility : ability
+PsiUse "*" --> "0..1" Character : against
+PsiUse "*" --> "0..1" EventResult : by
+PsiUse --> PsiRange
+PsiDrug "*" --> "1" Character : for
+PsiDrug "*" --> "1" Item : drug
+DamageRoll "0..1" --> "0..1" PsiUse : assault
+DamageRoll "0..1" --> "0..1" PsiDrug : overdose
+Task "*" --> "0..1" PsiAbility : psi
+Task ..> PsiUse : on use
+Attack ..> PsiUse : on assault
 
 legend right
   |<#e8ecfb> <color:#5b64b8>████</color> | Spielstand, wird gespeichert |
@@ -269,7 +269,4 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
-class Character #line:d0021b;line.bold
-class World #line:d0021b;line.bold
-class Task #line:d0021b;line.bold
 @enduml

@@ -6,9 +6,10 @@ stehen in [`regeln-psionik.md`](../regeln-psionik.md) (SR 57–61, SE 24), das K
 Oberfläche und Begründungen in [`konzept-psionik.md`](../konzept-psionik.md). **⚑** heißt: Hausregel
 oder Ergänzung, wo die Regeln schweigen oder der Spielleitung etwas überlassen.
 
-> **Offen, wartet auf Freigabe** (Kennzeichen **2026-12-10b**): Alles in diesem Bereich ist noch
-> nicht freigegeben. Ausschnitt der Änderung:
-> [`changes/2026-12-10b-psionik.png`](../changes/2026-12-10b-psionik.png).
+*Freigegeben am 10. Dezember 2026, Kennzeichen 2026-12-10b, mit den Hausregeln ⚑; die Fragen und
+die elf Vorschläge hat der Owner einzeln entschieden.* Der Code folgt noch (siehe
+[Wo der Code noch nicht folgt](../domain-model.md#wo-der-code-noch-nicht-folgt)). Ausschnitt der
+Änderung: [`changes/2026-12-10b-psionik.png`](../changes/2026-12-10b-psionik.png).
 
 ![Ausschnitt Psionik](../views/psionik.png)
 

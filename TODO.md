@@ -136,10 +136,9 @@ im Modell.
 
 ## Psionik
 
-- [ ] **Modelländerung 2026-12-10b freigeben lassen**: Konzept `docs/konzept-psionik.md` (alle
-  Fragen und die elf Vorschläge sind entschieden), Klick-Modell `docs/mock/psionik.html`, Ausschnitt
-  `docs/changes/2026-12-10b-psionik.png`. Danach alle drei Stufen bauen (Regeldoku
-  `regeln-psionik.md` beim Bauen nachziehen).
+- [ ] **Psionik bauen** (2026-12-10b, Modell freigegeben, Code folgt noch): alle drei Stufen nach
+  `docs/konzept-psionik.md`, Klick-Modell `docs/mock/psionik.html`; Regeldoku `regeln-psionik.md`
+  beim Bauen nachziehen.
 - [ ] **Psionik bei Tieren und Begegnungen**: in Stufe 3 des Konzepts enthalten (Psionic Assaulters,
   psionischer Köder, NSC mit Psionik); auch in `regeln-kampf.md` unter *Tierbegegnungen* nachziehen.
 

@@ -98,7 +98,7 @@ hide <<browser>> stereotype
     fare
     ship
     ticket
-    $new("2026-12-10b", "psionics")
+    psionics
   }
   class Character $charakter
   class Possession $shop {
@@ -125,9 +125,9 @@ hide <<browser>> stereotype
 ' Missionen
 
 ' Psionik
-  class PsiTest $psionik $newClass("2026-12-10b")
-  class PsiTraining $psionik $newClass("2026-12-10b")
-  class PsiDrug $psionik $newClass("2026-12-10b")
+  class PsiTest $psionik
+  class PsiTraining $psionik
+  class PsiDrug $psionik
 
 ' Verlauf
 
@@ -163,7 +163,7 @@ hide <<browser>> stereotype
     passage
     membership
     game
-    $new("2026-12-10b", "drug")
+    drug
   }
   class Place <<value>> $oberflaeche
 ' Fahrzeuge und Wege auf der Oberfläche
@@ -233,10 +233,10 @@ Character "*" --> "0..1" Item : wears
 
 
 ' Psionik
-Character "*" -$newArrow("2026-12-10b")-> "0..1" Item : shield
-PsiTest "0..1" -$newArrow("2026-12-10b")-> "0..1" Booking : fee
-PsiTraining "0..1" -$newArrow("2026-12-10b")-> "0..1" Booking : fee
-PsiDrug "*" -$newArrow("2026-12-10b")-> "1" Item : drug
+Character "*" --> "0..1" Item : shield
+PsiTest "0..1" --> "0..1" Booking : fee
+PsiTraining "0..1" --> "0..1" Booking : fee
+PsiDrug "*" --> "1" Item : drug
 
 legend right
   |<#e8ecfb> <color:#5b64b8>████</color> | Spielstand, wird gespeichert |
@@ -245,8 +245,4 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
-class BookingKind #line:d0021b;line.bold
-class Character #line:d0021b;line.bold
-class World #line:d0021b;line.bold
-class ItemKind #line:d0021b;line.bold
 @enduml
