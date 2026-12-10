@@ -61,6 +61,13 @@ Referenzdaten aus SE 24 (`src/data/psionics.json`):
 - Gewürfelt wird beim ersten **Suchen** auf der Welt (11+, DM +1 je Bevölkerung über 9); die Würfel
   stehen in diesem Suchen (`PsiBranchSearch.branchDice`), das Ergebnis danach an der Welt. Ein späteres
   Suchen würfelt es nicht noch einmal.
+- **`World.branch`**: das Feld der Oberflächenkarte, auf dem die Zweigstelle liegt (Owner,
+  10. Dezember 2026: „random auf ein Feld der Welt; man muss erstmal hinkommen“). Gesetzt beim
+  ersten gelungenen Suchen, das sie findet: ein zufälliges Feld dieser Welt, ⚑ ein Landfeld, ⚑ eines
+  mit Stadt, wenn es welche gibt. Hat die Welt noch keine Oberflächenkarte, ⚑ erzeugt die App sie dabei
+  zuerst (wie *Globus erzeugen*). Das Feld gehört zur Karte dieser Welt; leer, solange nicht gefunden.
+- Prüfung und Training gibt es **nur auf diesem Feld**: Der Aufenthaltsort der Gruppe
+  (`Campaign.location`) muss auf `branch` stehen. Hin kommt man wie zu jedem Feld (*Hierhin reisen*).
 
 ## Suchen
 
@@ -76,15 +83,17 @@ wählt man dort ⚑.
 - *Gelungen* (`/success`): gefunden (`/found`), wenn `branch`; sonst weiß die Gruppe, dass es dort
   keine gibt. *Misslungen*: nur „nicht gefunden“ (Owner, 10. Dezember 2026); dieser Charakter
   sucht dort nicht wieder.
-- Gefunden würfelt es die 7+ (`farDice`); darunter liegt sie weit weg (`/far`), ⚑ nur zum Deuten.
+- Gefunden bekommt die Welt ihr Feld der Zweigstelle (`World.branch`, siehe oben). Das „7+, sonst
+  liegt sie weit weg“ (SR 57) würfelt die App nicht: Wie weit es ist, zeigt das Feld.
 - Danach vergehen 7 Tage (ein `TimePassed` gleich hinter dem Suchen, mit allem, was dabei geschieht).
 - **Gefunden** ist die Zweigstelle für die Gruppe, wenn es auf dieser Welt ein gelungenes Suchen mit
-  `branch` gibt.
+  `branch` gibt; dann hat die Welt ihr Feld (`World.branch`).
 
 ## Prüfung
 
-Eine **Prüfung** (`PsiTest`) gilt einem Charakter (`for`), der noch keine Psionik hat, auf einer Welt,
-deren Zweigstelle die Gruppe gefunden hat; nicht während einer Begegnung, nicht unterwegs.
+Eine **Prüfung** (`PsiTest`) gilt einem Charakter (`for`), der noch keine Psionik hat, auf dem Feld
+der Zweigstelle (`World.branch`, die Gruppe steht dort); nicht während einer Begegnung, nicht unterwegs.
+Begonnen wird sie als Aktion dieses Felds ⚑, wen sie prüft, wählt man dort.
 - *Bezahlt*: Cr 5000 aus der Gruppenkasse, eine Buchung der Art `psionics` (`fee`). Geht nur, wenn
   die Kasse reicht.
 - *Frei* (`/free`, wenn `freeDice` da sind): nur bei einer Kasse unter Cr 5000; 10+ auf `freeDice`.
@@ -98,8 +107,10 @@ deren Zweigstelle die Gruppe gefunden hat; nicht während einer Begegnung, nicht
 
 ## Training
 
-Ein **Training** (`PsiTraining`) gilt einem geprüften, untrainierten Charakter (`for`), an einer Welt,
-deren Zweigstelle die Gruppe gefunden hat; nicht während einer Begegnung, nicht unterwegs.
+Ein **Training** (`PsiTraining`) gilt einem geprüften, untrainierten Charakter (`for`), auf dem Feld
+der Zweigstelle (`World.branch`, die Gruppe steht dort); nicht während einer Begegnung, nicht unterwegs.
+Begonnen wird es als Aktion dieses Felds ⚑; ein offenes Training geht von überall weiter (die Zeit ist
+schon vergangen).
 - *Bezahlt*: Cr 100.000 aus der Kasse (`fee`, Art `psionics`). *Stipendium* (`scholarship`): nur
   bei Psi-Stärke 9+ und einer Kasse unter Cr 100.000; die Buchung nimmt 95 % der Kasse, abgerundet
   (Owner, 10. Dezember 2026).

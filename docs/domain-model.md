@@ -84,7 +84,7 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Talent | `PsiTalent`, `PsiTalentLevel` | Telepathy, Clairvoyance, Telekinesis, Awareness, Teleportation, Special, mit der Stufe des Charakters darin (offen, 2026-12-10b) |
 | Tätigkeit | `PsiAbility` | Was ein Talent auf einer Stufe kann, mit Kosten, z. B. Life Detection (Telepathy 1, 1 + Reichweite) (offen, 2026-12-10b) |
 | Psionische Reichweite | `PsiRange` | Close bis Planetary (SE 24); die ersten fünf sind die Reichweiten des Kampfs (offen, 2026-12-10b) |
-| Zweigstelle | `World.institute` | Ob eine Welt eine Zweigstelle des Psionic Institute hat; beim ersten Suchen gewürfelt (offen, 2026-12-10b) |
+| Zweigstelle | `World.institute`, `World.branch` | Ob eine Welt eine Zweigstelle des Psionic Institute hat (beim ersten Suchen gewürfelt) und auf welchem Feld sie liegt (beim Finden zufällig gesetzt); Prüfung und Training nur dort (offen, 2026-12-10b) |
 | Suchen, Prüfung, Training | `PsiBranchSearch`, `PsiTest`, `PsiTraining` | Die Logeinträge auf dem Weg zur Psionik: Zweigstelle suchen (9+), PSR würfeln, sechs Talentwürfe Schritt für Schritt, je Wurf das nächste Talent wählen (offen, 2026-12-10b) |
 | Erfahrung | `PsiPractice` | Die Würfe an jedem Monatsende, mit denen die Talente eines Trainierten steigen (offen, 2026-12-10b) |
 | Einsatz | `PsiUse` | Eine Tätigkeit, die ein Charakter einsetzt; ein Ergebnis zum Deuten (offen, 2026-12-10b) |

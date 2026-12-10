@@ -1033,7 +1033,8 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > ersten Durchsicht: Suchen heißt `PsiBranchSearch`; im Training wählt der Spieler nach jedem Wurf
 > das nächste Talent (Würfe 0..6, sofort gespeichert, `PsiTraining./open`); die Entdeckung ist eine
 > Begegnungsart (`DiscoveryRoll` statt `PsiDiscovery`, im Bereich Begegnung, gewürfelt vorerst auf der
-> Detailseite Psionik); statt eines Händlerwurfs gibt es die NSC-Rolle
+> Detailseite Psionik); die Zweigstelle liegt auf einem zufälligen Feld der Welt (`World.branch`, statt
+> des Wurfs „nah/weit“), Prüfung und Training sind Aktionen dieses Felds; statt eines Händlerwurfs gibt es die NSC-Rolle
 > **Drogenhändler** (`NpcRole.drugDealer`) und die Drogen als eigene Kategorie im Shop, den Kauf
 > regelt der Owner von Hand. Regeln in
 > [`psionik.md`](psionik.md); Konzept in [`konzept-psionik.md`](../konzept-psionik.md); Ausschnitt

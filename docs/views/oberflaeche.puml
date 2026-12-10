@@ -227,6 +227,7 @@ Landform "*" --> "1" Terrain : terrain
 
 
 ' Psionik
+World "0..1" -$newArrow("2026-12-10b")-> "0..1" SurfaceCell : branch
 
 legend right
   |<#e8ecfb> <color:#5b64b8>████</color> | Spielstand, wird gespeichert |

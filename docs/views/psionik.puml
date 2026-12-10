@@ -139,10 +139,8 @@ hide <<browser>> stereotype
     dice: number[2]
     dm: number
     target: number
-    farDice: number[0..2]
     /success: boolean
     /found: boolean
-    /far: boolean [0..1]
   }
   class PsiTest $psionik $newClass("2026-12-10b") {
     freeDice: number[0..2]

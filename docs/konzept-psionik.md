@@ -40,7 +40,8 @@ Owner, 10. Dezember 2026, auf die acht Fragen des ersten Entwurfs:
    keine. Misslingt sie, heißt es nur: Wir konnten sie nicht finden.
 5. **Erholung**: Jeder neue Tag lädt die Punkte voll auf. Keine Stunden, kein Rasten.
 6. **Altern der PSR**: weglassen.
-7. **Ort**: Die Detailseite Psionik (aus der SC-Karte) ist für Training und Überblick. Benutzt wird
+7. **Ort**: Die Detailseite Psionik (aus der SC-Karte) ist für Training und Überblick (das Training
+   seit Entscheidung 17 am Feld der Zweigstelle, die Seite bleibt Überblick). Benutzt wird
    Psionik dort, wo es sinnvoll ist: Tätigkeiten in der **Probe** neben den Fertigkeiten,
    **Assault** im **Kampf** neben den Waffen, und so weiter.
 8. **Umfang**: alle drei Stufen, dann Feedback zu allem.
@@ -63,12 +64,15 @@ Danach, ebenfalls am 10. Dezember 2026, zum ersten Entwurf des Modells:
     eine Tätigkeit gewählt ist.
 16. **Suchen an der Welt**: Die Zweigstelle sucht man mit einer Aktion an der Welt, nicht auf der
     Detailseite Psionik.
+17. **Die Zweigstelle liegt auf einem Feld**: Gefunden kommt sie auf ein zufälliges Feld der Welt;
+    man muss erst hinkommen. Dort sind die Aktionen für Prüfung und Training.
 
 ## Grundsätze
 
-1. **Kein neuer Bereich.** Psionik gehört zum Charakter. Überblick, Institut und Training haben die
-   **Detailseite Psionik** im Bereich *Charaktere*; eingesetzt wird sie an den Stellen, an denen man
-   ohnehin handelt (Probe, Kampf, Heilung, Shop).
+1. **Kein neuer Bereich.** Psionik gehört zum Charakter. Den Überblick hat die **Detailseite
+   Psionik** im Bereich *Charaktere*; gehandelt wird an den Stellen, an denen man ohnehin handelt:
+   gesucht an der Welt, geprüft und trainiert am Feld der Zweigstelle, eingesetzt in Probe, Kampf,
+   Heilung und Shop.
 2. **Jeder Wurf und jeder Einsatz ist ein Logeintrag**, mit Würfeln, DM und Zielwert zum Zeitpunkt
    des Wurfs, wie bei der Probe. Man kann ihn deuten.
 3. **PSR und Talente stehen am Charakter**, wie UPP und Fertigkeiten: Prüfung, Training, Erfahrung
@@ -112,6 +116,13 @@ Aufenthaltsorts der Knopf **Zweigstelle suchen** in ihrer Aktionsleiste.
   höchstens fünf Knöpfe.
 - Was man weiß, steht auf der Weltkarte bei den Einrichtungen: **Psionik-Institut** (gefunden) bzw.
   **keine Zweigstelle**; vorher nichts.
+- **Gefunden liegt sie auf einem Feld** (Entscheidung 17): Die App setzt sie auf ein zufälliges Feld
+  der Welt (`World.branch`), ⚑ ein Landfeld, ⚑ in einer Stadt, wenn die Welt Städte hat. Hat die Welt
+  noch keinen Globus, ⚑ erzeugt die App ihn dabei. Das Ergebnis sagt, wo („Zweigstelle gefunden: Ora,
+  Feld 0412 · 340 km von der Gruppe“), mit **Zur Zweigstelle**, das den Globus an diesem Feld öffnet.
+  Hin geht es wie zu jedem Feld mit *Hierhin reisen*.
+- ⚑ Auf dem Globus trägt das Feld ein kleines **blaues Zeichen** (Blau ist die Farbe der Psionik),
+  wie Missionen ihr Zeichen tragen; im Feld unter *Details* steht „Zweigstelle des Psionic Institute“.
 
 - Nur auf einer Welt mit Bevölkerung 9 oder mehr (SR 57: das Institut sitzt nur dort).
 - **Ob es eine Zweigstelle gibt**, würfelt die App beim ersten Suchen auf der Welt (11+, DM +1 je
@@ -121,10 +132,17 @@ Aufenthaltsorts der Knopf **Zweigstelle suchen** in ihrer Aktionsleiste.
     Zweigstelle“. Beides weiß danach die ganze Gruppe; gesucht wird dort nicht mehr.
   - *Misslungen*: „Wir konnten sie nicht finden.“ Dieser Charakter gibt die Suche auf dieser Welt
     auf (SR 57); ein anderer SC darf es noch versuchen.
-  - Gefunden würfelt die App das „7+, sonst liegt sie weit weg“ (SR 57) mit; ⚑ es steht nur zum
-    Deuten im Eintrag, ohne eigene Reise.
+  - Das „7+, sonst liegt sie weit weg“ (SR 57) würfelt die App nicht mehr: Wie weit es ist, zeigt
+    das Feld.
 
-**Prüfung** (SR 57, SE 24). Nur wo die Gruppe die Zweigstelle gefunden hat, je Charakter einmal.
+**Am Feld der Zweigstelle** (Entscheidung 17). Ist der angetippte Feld die Zweigstelle, steht über der
+Aktionsleiste des Felds (*Hierhin reisen, Gruppe setzen, NSC platzieren, Einkaufen*) eine **zweite
+Aktionsleiste** mit **Prüfen** und **Training**, wie *Fracht · Passagiere · Post* an der Welt. Solange
+die Gruppe nicht dort steht, sind beide ausgegraut: „Erst hierhin reisen.“ ⚑ Wen es betrifft, fragt
+ein Kurzdialog wie beim Suchen: die lebenden SC, die dafür in Frage kommen (für die Prüfung die noch
+nicht geprüften, fürs Training die geprüften, untrainierten), mit PSR bzw. Terms.
+
+**Prüfung** (SR 57, SE 24). Nur auf dem Feld der Zweigstelle, je Charakter einmal.
 
 - Kostet **Cr 5000** aus der Gruppenkasse (Buchung der Art *Psionik*), **zwei Wochen** vergehen.
 - **Freie Prüfung**: nur bei einer Kasse unter Cr 5000; 10+. Misslingt sie, gibt es keine Prüfung
@@ -133,7 +151,8 @@ Aufenthaltsorts der Knopf **Zweigstelle suchen** in ihrer Aktionsleiste.
   (`Career./terms`); ⚑ hat der Charakter keinen, fragt der Dialog nach dem Alter und rechnet
   ⌊(Alter − 18) ÷ 4⌋ Terms. Die Würfelbühne zeigt zwei Würfel, DM und PSR.
 
-**Training** (SR 57–58). Nach der Prüfung, wo die Gruppe die Zweigstelle gefunden hat, einmal.
+**Training** (SR 57–58). Nach der Prüfung, auf dem Feld der Zweigstelle, einmal. Der Dialog nach der
+Wahl des Charakters ist der aus Ansicht 3.
 
 - Kostet **Cr 100.000**; **4 Monate (112 Tage)** vergehen. Bei PSR 9+ geht stattdessen das
   **Stipendium**: Das Institut nimmt 95 % der Gruppenkasse und erlässt den Rest (Entscheidung 3).
@@ -260,7 +279,7 @@ seine Karte zeigt beides. Ein NSC mit Telepathy ist abgeschirmt.
 
 ## Oberfläche
 
-**Detailseite Psionik** (Überblick, Institut, Training). Im Bereich *Charaktere*, Unterreiter *SC*:
+**Detailseite Psionik** (Überblick). Im Bereich *Charaktere*, Unterreiter *SC*:
 Ist ein SC geprüft, trägt seine Karte eine Zeile **Psionik** („PSR 9 · Tel 2, Awa 1“).
 Vorher steht nur in der **aufgeklappten** Karte ein kleiner Knopf **„Psionik ›“**. Beides öffnet die
 Detailseite für diesen Charakter; oben die **Charakterleiste**, Wischen wechselt den SC wie im Shop.
@@ -282,22 +301,23 @@ Nicht geprüft                         Trainiert (·7 = blaue siebte Stelle)
 │ Noch nicht geprüft.          │      │ Trainiert 233-1105           │
 │                              │      │──────────────────────────────│
 │ Zweigstelle auf Efate        │      │ Telepathy 2                  │
-│ ✔ gefunden (Jon, 112-1105)   │      │  Life detection    1+R     › │
+│ ✔ Ora, Feld 0412 · 340 km  › │      │  Life detection    1+R     › │
 │                              │      │  Telempathy        1+R     › │
 │ Prüfung: Cr 5000, 2 Wochen   │      │  Read surface th.  Stufe 4 ░ │
 │ PSR = 2W6 − 4 (4 Terms)      │      │ Awareness 1                  │
 │                              │      │  Suspended anim.   Stufe 2 ░ │
 │                              │      │ Gepäck: Booster ×2           │
-│──────────────────────────────│      │──────────────────────────────│
-│ [Prüfen]                     │      │ [Entdeckt]                   │
-│  Cr 5000 · 2 Wochen          │      │  2W6 Strafen                 │
+│ Prüfen und Training dort.    │      │──────────────────────────────│
+│                              │      │ [Entdeckt]                   │
+│                              │      │  2W6 Strafen                 │
 └──────────────────────────────┘      └──────────────────────────────┘
 ```
 
-- **Aktionsleiste** je nach Stand: *Prüfen* (bei einer Kasse unter Cr 5000 *Frei prüfen*; ohne
-  gefundene Zweigstelle ausgegraut: „Erst auf der Weltkarte die Zweigstelle suchen.“),
-  *Training* bzw. *Stipendium*, bei einem offenen Training *Weiter trainieren*, trainiert *Entdeckt*.
-  Was nicht geht, bleibt ausgegraut mit Grund darüber (Handbuch, *Aktionsleiste*).
+- Die Detailseite ist **nur Überblick**: Suchen, Prüfen und Training sind Aktionen an der Welt bzw.
+  am Feld (Entscheidungen 16, 17). Sie zeigt, was man über die Zweigstelle weiß; ist sie gefunden,
+  führt ein Tipp auf die Zeile (›) zu ihrem Feld auf dem Globus.
+- **Aktionsleiste**: nur bei einem offenen Training *Weiter trainieren* (das geht überall, die Zeit
+  ist schon vergangen) und trainiert *Entdeckt*; sonst keine.
 - Eine Tätigkeit antippen (›) öffnet die **Probe** mit ihr gewählt.
 - **Training**: ein Dialog. Zuerst die sechs Talente mit Zielwert und Kosten, unten
   **„Trainieren · Cr 100.000“** bzw. **„Stipendium · Cr 41.800“**. Danach oben die schon
@@ -343,7 +363,7 @@ Tippen springt zum Urteil, noch eins schließt. Folgen mehrere Würfe aufeinande
 
 | Wurf | Was die Bühne zeigt |
 |---|---|
-| Zweigstelle suchen | 9+, DM *Streetwise* und *Admin*; Urteil „Zweigstelle gefunden“ bzw. „Hier gibt es keine“ (gelungen) oder „Nicht gefunden“. Der Wurf, ob es eine gibt, läuft **verdeckt** und kommt nicht auf die Bühne. Gefunden folgt die 7+ „liegt nah“ / „liegt weit weg“ |
+| Zweigstelle suchen | 9+, DM *Streetwise* und *Admin*; Urteil „Zweigstelle gefunden“ bzw. „Hier gibt es keine“ (gelungen) oder „Nicht gefunden“. Der Wurf, ob es eine gibt, läuft **verdeckt** und kommt nicht auf die Bühne. Gefunden steht darunter das Feld mit Entfernung und **Zur Zweigstelle** |
 | Freie Prüfung | 10+, Urteil „frei geprüft“ bzw. „keine freie Prüfung“; gelungen folgt die Prüfung |
 | Prüfung | kein Zielwert: zwei Würfel, DM *Terms* (−3), als Urteil die **PSR** groß in Gold |
 | Training | **ein Wurf je Schritt**: das gewählte Talent mit Zielwert und DM (−1 beim ersten … −6 beim sechsten); Urteil „Talent gewonnen“ / „kein Talent“, danach zurück zur Auswahl des nächsten. Nach dem sechsten die Zusammenfassung: die gewonnenen Talente mit Anfangsstufe |
@@ -376,7 +396,7 @@ Steht als offene Änderung **2026-12-10b** im Diagramm (Ausschnitt
 |---|---|
 | Psionik eines Charakters | `Psionics` am `Character` (0..1): `tested`, `rating`, `trained`, `special`, `/strength`, `/points`, `/shielded`; Talente als `PsiTalentLevel` (Talent, Stufe) |
 | Talente und Tätigkeiten | Referenzdaten `PsiTalent` und `PsiAbility` aus SE 24; Reichweiten `PsiRange` |
-| Zweigstelle | `World.institute` (leer = noch nicht gewürfelt) |
+| Zweigstelle | `World.institute` (leer = noch nicht gewürfelt), `World.branch` (ihr Feld, gesetzt beim Finden) |
 | Logeinträge | `PsiBranchSearch`, `PsiTest`, `PsiTraining`, `PsiPractice` (mit `PsiTalentRoll`), `PsiUse`, `PsiDrug`; im Bereich Begegnung `DiscoveryRoll` (Entdeckung) |
 | Einsatz vorbereiten | die Probe (`Task`) kann statt einer Fertigkeit eine Tätigkeit wählen, mit Reichweite und Punkten |
 | Kampf und Heilung | `PsiUse` mit Ziel und Duellwurf; Schadenswurf nach einem Assault oder einer Überdosis; Regeneration ist ein `PsiUse` |
@@ -401,3 +421,6 @@ Was ich ohne Entscheidung des Owners vorschlage (alle ⚑ oben), die wichtigsten
 9. **Special** als freier Text mit Fokus; Einsatz kostet, was man angibt; keine Erfahrung.
 10. **Training**: Buchung und die 4 Monate gleich zu Beginn, dann die Würfe; jeder wird sofort
     gespeichert, ein abgebrochenes Training geht später mit dem nächsten DM weiter.
+11. **Feld der Zweigstelle**: ein Landfeld, in einer Stadt, wenn die Welt Städte hat; ohne Globus
+    erzeugt die App ihn beim Finden; auf dem Globus ein blaues Zeichen Ψ (dann kommt es ins Handbuch
+    unter *Blau*); Prüfen und Training fragen wie das Suchen in einem Kurzdialog, wen es betrifft.

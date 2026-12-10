@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   UI-Mock: Psionik (Konzept docs/konzept-psionik.md, Modelländerung 2026-12-10b, Entwurf vom
-  10. Dezember 2026). Elf Handy-Ansichten mit Beispielwerten; die Probe (Ansicht 5) und das Training
+  10. Dezember 2026). Zwölf Handy-Ansichten mit Beispielwerten; die Probe (Ansicht 5) und das Training
   (Ansicht 3) sind klickbar, sonst nichts. Kein App-Code. Farben und Maße folgen styles.css (:root)
   und den Screenshots der App vom 10. Dezember 2026; die Bausteine dem GUI-Handbuch (Detailseite,
   Aktionsleiste, Chips, Kurzdialog, Charakterleiste, Zug im Kampf).
@@ -194,13 +194,17 @@ figcaption b { color: var(--gold); font-weight: 600; }
 .seek.off { color: var(--dim); }
 .seek .dot { color: var(--gold); }
 .seek .m { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); text-align: right; }
+.hexmap { height: 210px; margin: 0 -14px; background: #050a0d; border-bottom: 1px solid var(--line); }
+.feldkopf { display: grid; gap: 2px; }
+.feldkopf b { font-size: 17px; }
+.mark-psi { color: var(--psi); }
 </style>
 </head>
 <body>
 <div class="intro">
   <h1>Psionik · Entwurf zum Feedback</h1>
   <p>Zum <b>Konzept</b> <code>docs/konzept-psionik.md</code> und zur offenen Modelländerung
-  <b>2026-12-10b</b>. Elf Ansichten mit Beispielwerten. <b>Klickbar</b> sind die Probe (Ansicht 5:
+  <b>2026-12-10b</b>. Zwölf Ansichten mit Beispielwerten. <b>Klickbar</b> sind die Probe (Ansicht 5:
   erst eine Tätigkeit wählen, dann erscheinen die Reichweiten, der Knopf rechnet mit) und das Training (Ansicht 3: bezahlen,
   dann Schritt für Schritt ein Talent wählen und würfeln).</p>
   <p>Grundgedanke (Owner, 10. Dezember 2026): Die <b>Detailseite Psionik</b> ist für Überblick, Institut und
@@ -254,25 +258,20 @@ Platz <b>Psi-Schild</b> unter der Rüstung (Stufe 2).</figcaption>
     <div class="sect">Zweigstelle auf Efate</div>
     <div class="info">Bevölkerung 9 · ob es eine gibt, weiß noch niemand.<br>
     <span class="muted">Kira Vant, 112-1105: „Wir konnten sie nicht finden.“ – Kira sucht hier nicht wieder.
-    Gesucht wird an der Welt (Weltkarte › <i>Zweigstelle suchen</i>).</span></div>
+    Gesucht wird an der Welt (Weltkarte › <i>Zweigstelle suchen</i>), geprüft und trainiert am Feld der
+    Zweigstelle.</span></div>
     <div class="sect">Danach</div>
     <div class="info"><b>Prüfung</b> · Cr 5000 · 2 Wochen<br>
     <span class="mono">PSR = 2W6 − 3</span> <span class="muted">(3 Terms)</span><br>
     <b>Training</b> · Cr 100.000 · 4 Monate<br>
     <span class="muted">Stipendium ab PSR 9: 95 % der Kasse.</span></div>
   </div>
-  <div class="dockwrap">
-    <div class="hint">Prüfen: Erst auf der Weltkarte die Zweigstelle suchen.</div>
-    <div class="actions c1">
-      <span class="act off">Prüfen<small>Cr 5000 · 2 Wochen</small></span>
-    </div>
-  </div>
   <div class="nav"><span>Log</span><span>Begegnung</span><span class="on">Charaktere</span><span>Schiff</span><span>Missionen</span></div>
 </div>
 <figcaption><b>2 · Detailseite, nicht geprüft.</b> Oben die Charakterleiste (Wischen wechselt den SC). Die
 Zweigstelle bleibt verdeckt: Kiras misslungenes Suchen sagt nur „nicht gefunden“. Gesucht wird nicht hier,
-sondern an der Welt (Ansicht 11, Owner, 10. Dezember 2026); die Seite zeigt nur, was man weiß. Unten bleibt
-<i>Prüfen</i>, bis die Zweigstelle gefunden ist; ist die Kasse unter Cr 5000, heißt er <i>Frei prüfen · 10+</i>.</figcaption>
+sondern an der Welt (Ansicht 11), geprüft und trainiert am Feld der Zweigstelle (Ansicht 12; Owner,
+10. Dezember 2026). Die Seite ist nur noch Überblick, ohne Aktionsleiste.</figcaption>
 </figure>
 
 <!-- 3 · Training -->
@@ -280,8 +279,8 @@ sondern an der Welt (Ansicht 11, Owner, 10. Dezember 2026); die Seite zeigt nur,
 <div class="phone">
   <div class="grip"></div>
   <div class="sheet">
-    <div class="head"><h2>Psionik</h2><span class="x">✕</span></div>
-    <div class="strip"><span class="arr">◀</span><b>Kira Vant</b><span class="uppline">7A8975</span><span class="arr">▶</span></div>
+    <div class="head"><h2>Ora · Feld 0412</h2><span class="x">✕</span></div>
+    <div class="info">Zweigstelle des Psionic Institute · Gruppe ist hier</div>
   </div>
   <div class="scrim"></div>
   <div class="dialog" id="training">
@@ -295,11 +294,12 @@ sondern an der Welt (Ansicht 11, Owner, 10. Dezember 2026); die Seite zeigt nur,
   </div>
   <div class="nav" style="position:absolute;left:0;right:0;bottom:0"><span>Log</span><span>Begegnung</span><span class="on">Charaktere</span><span>Schiff</span><span>Missionen</span></div>
 </div>
-<figcaption><b>3 · Training (klickbar, Schritt für Schritt).</b> Erst <i>Stipendium</i>: Die Kasse wird
+<figcaption><b>3 · Training (klickbar, Schritt für Schritt).</b> Geöffnet am Feld der Zweigstelle mit
+<i>Training</i>, nach der Wahl des Charakters (Ansicht 12). Erst <i>Stipendium</i>: Die Kasse wird
 gebucht, vier Monate vergehen. Dann ein Talent antippen und <i>Würfeln</i>; nach jedem Wurf wählt man das
 nächste unter denen, die noch fehlen (Owner, 10. Dezember 2026). Daneben Zielwert und Chance beim nächsten
 DM. Jeder Wurf ist gleich gespeichert; <i>Später</i> lässt das Training offen, auf der Detailseite geht es
-mit <i>Weiter trainieren</i> weiter. Jedes gewonnene Talent beginnt auf Stufe 1, Teleportation auf 5. Der
+mit <i>Weiter trainieren</i> weiter, von überall. Jedes gewonnene Talent beginnt auf Stufe 1, Teleportation auf 5. Der
 Mock würfelt zufällig und ohne Würfelbühne.</figcaption>
 </figure>
 
@@ -561,7 +561,45 @@ Charakter der Seite und steht im Log.</figcaption>
 <figcaption><b>11 · Zweigstelle suchen an der Welt.</b> Das Suchen ist eine Aktion der Welt, auf der die Gruppe
 ist (Owner, 10. Dezember 2026), nur bei Bevölkerung 9+ und solange man nichts weiß. Ein Kurzdialog fragt,
 wer sucht: vorgewählt der beste DM, grau, wer hier schon gescheitert ist. Danach die Würfelbühne; was man
-weiß, steht bei den Einrichtungen (<i>Psionik-Institut</i> bzw. <i>keine Zweigstelle</i>).</figcaption>
+weiß, steht bei den Einrichtungen (<i>Psionik-Institut</i> bzw. <i>keine Zweigstelle</i>). Gefunden kommt die
+Zweigstelle auf ein zufälliges Feld der Welt (Ansicht 12).</figcaption>
+</figure>
+
+<!-- 12 · Feld der Zweigstelle: Prüfen und Training -->
+<figure>
+<div class="phone">
+  <svg class="hexmap" viewBox="0 0 360 210" preserveAspectRatio="xMidYMid slice"><polygon points="23.9,10.0 23.9,26.0 10.0,34.0 -3.9,26.0 -3.9,10.0 10.0,2.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="51.6,10.0 51.6,26.0 37.7,34.0 23.9,26.0 23.9,10.0 37.7,2.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="79.3,10.0 79.3,26.0 65.4,34.0 51.6,26.0 51.6,10.0 65.4,2.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="107.0,10.0 107.0,26.0 93.1,34.0 79.3,26.0 79.3,10.0 93.1,2.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="134.7,10.0 134.7,26.0 120.9,34.0 107.0,26.0 107.0,10.0 120.9,2.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="162.4,10.0 162.4,26.0 148.6,34.0 134.7,26.0 134.7,10.0 148.6,2.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="190.1,10.0 190.1,26.0 176.3,34.0 162.4,26.0 162.4,10.0 176.3,2.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="217.8,10.0 217.8,26.0 204.0,34.0 190.1,26.0 190.1,10.0 204.0,2.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="245.6,10.0 245.6,26.0 231.7,34.0 217.8,26.0 217.8,10.0 231.7,2.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="273.3,10.0 273.3,26.0 259.4,34.0 245.6,26.0 245.6,10.0 259.4,2.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="301.0,10.0 301.0,26.0 287.1,34.0 273.3,26.0 273.3,10.0 287.1,2.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="328.7,10.0 328.7,26.0 314.8,34.0 301.0,26.0 301.0,10.0 314.8,2.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="37.7,34.0 37.7,50.0 23.9,58.0 10.0,50.0 10.0,34.0 23.9,26.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="65.4,34.0 65.4,50.0 51.6,58.0 37.7,50.0 37.7,34.0 51.6,26.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="93.1,34.0 93.1,50.0 79.3,58.0 65.4,50.0 65.4,34.0 79.3,26.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="120.9,34.0 120.9,50.0 107.0,58.0 93.1,50.0 93.1,34.0 107.0,26.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="148.6,34.0 148.6,50.0 134.7,58.0 120.9,50.0 120.9,34.0 134.7,26.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="176.3,34.0 176.3,50.0 162.4,58.0 148.6,50.0 148.6,34.0 162.4,26.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="204.0,34.0 204.0,50.0 190.1,58.0 176.3,50.0 176.3,34.0 190.1,26.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="231.7,34.0 231.7,50.0 217.8,58.0 204.0,50.0 204.0,34.0 217.8,26.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="259.4,34.0 259.4,50.0 245.6,58.0 231.7,50.0 231.7,34.0 245.6,26.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="287.1,34.0 287.1,50.0 273.3,58.0 259.4,50.0 259.4,34.0 273.3,26.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="314.8,34.0 314.8,50.0 301.0,58.0 287.1,50.0 287.1,34.0 301.0,26.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="342.6,34.0 342.6,50.0 328.7,58.0 314.8,50.0 314.8,34.0 328.7,26.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="23.9,58.0 23.9,74.0 10.0,82.0 -3.9,74.0 -3.9,58.0 10.0,50.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="51.6,58.0 51.6,74.0 37.7,82.0 23.9,74.0 23.9,58.0 37.7,50.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="79.3,58.0 79.3,74.0 65.4,82.0 51.6,74.0 51.6,58.0 65.4,50.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="107.0,58.0 107.0,74.0 93.1,82.0 79.3,74.0 79.3,58.0 93.1,50.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="134.7,58.0 134.7,74.0 120.9,82.0 107.0,74.0 107.0,58.0 120.9,50.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="162.4,58.0 162.4,74.0 148.6,82.0 134.7,74.0 134.7,58.0 148.6,50.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="190.1,58.0 190.1,74.0 176.3,82.0 162.4,74.0 162.4,58.0 176.3,50.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="217.8,58.0 217.8,74.0 204.0,82.0 190.1,74.0 190.1,58.0 204.0,50.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="245.6,58.0 245.6,74.0 231.7,82.0 217.8,74.0 217.8,58.0 231.7,50.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="273.3,58.0 273.3,74.0 259.4,82.0 245.6,74.0 245.6,58.0 259.4,50.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="301.0,58.0 301.0,74.0 287.1,82.0 273.3,74.0 273.3,58.0 287.1,50.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="328.7,58.0 328.7,74.0 314.8,82.0 301.0,74.0 301.0,58.0 314.8,50.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="37.7,82.0 37.7,98.0 23.9,106.0 10.0,98.0 10.0,82.0 23.9,74.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="65.4,82.0 65.4,98.0 51.6,106.0 37.7,98.0 37.7,82.0 51.6,74.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="93.1,82.0 93.1,98.0 79.3,106.0 65.4,98.0 65.4,82.0 79.3,74.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="120.9,82.0 120.9,98.0 107.0,106.0 93.1,98.0 93.1,82.0 107.0,74.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="148.6,82.0 148.6,98.0 134.7,106.0 120.9,98.0 120.9,82.0 134.7,74.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="176.3,82.0 176.3,98.0 162.4,106.0 148.6,98.0 148.6,82.0 162.4,74.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="204.0,82.0 204.0,98.0 190.1,106.0 176.3,98.0 176.3,82.0 190.1,74.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="231.7,82.0 231.7,98.0 217.8,106.0 204.0,98.0 204.0,82.0 217.8,74.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="259.4,82.0 259.4,98.0 245.6,106.0 231.7,98.0 231.7,82.0 245.6,74.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="287.1,82.0 287.1,98.0 273.3,106.0 259.4,98.0 259.4,82.0 273.3,74.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="314.8,82.0 314.8,98.0 301.0,106.0 287.1,98.0 287.1,82.0 301.0,74.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="342.6,82.0 342.6,98.0 328.7,106.0 314.8,98.0 314.8,82.0 328.7,74.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="23.9,106.0 23.9,122.0 10.0,130.0 -3.9,122.0 -3.9,106.0 10.0,98.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="51.6,106.0 51.6,122.0 37.7,130.0 23.9,122.0 23.9,106.0 37.7,98.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="79.3,106.0 79.3,122.0 65.4,130.0 51.6,122.0 51.6,106.0 65.4,98.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="107.0,106.0 107.0,122.0 93.1,130.0 79.3,122.0 79.3,106.0 93.1,98.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="134.7,106.0 134.7,122.0 120.9,130.0 107.0,122.0 107.0,106.0 120.9,98.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="162.4,106.0 162.4,122.0 148.6,130.0 134.7,122.0 134.7,106.0 148.6,98.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="190.1,106.0 190.1,122.0 176.3,130.0 162.4,122.0 162.4,106.0 176.3,98.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="217.8,106.0 217.8,122.0 204.0,130.0 190.1,122.0 190.1,106.0 204.0,98.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="245.6,106.0 245.6,122.0 231.7,130.0 217.8,122.0 217.8,106.0 231.7,98.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="273.3,106.0 273.3,122.0 259.4,130.0 245.6,122.0 245.6,106.0 259.4,98.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="301.0,106.0 301.0,122.0 287.1,130.0 273.3,122.0 273.3,106.0 287.1,98.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="328.7,106.0 328.7,122.0 314.8,130.0 301.0,122.0 301.0,106.0 314.8,98.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="37.7,130.0 37.7,146.0 23.9,154.0 10.0,146.0 10.0,130.0 23.9,122.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="65.4,130.0 65.4,146.0 51.6,154.0 37.7,146.0 37.7,130.0 51.6,122.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="93.1,130.0 93.1,146.0 79.3,154.0 65.4,146.0 65.4,130.0 79.3,122.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="120.9,130.0 120.9,146.0 107.0,154.0 93.1,146.0 93.1,130.0 107.0,122.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="148.6,130.0 148.6,146.0 134.7,154.0 120.9,146.0 120.9,130.0 134.7,122.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="176.3,130.0 176.3,146.0 162.4,154.0 148.6,146.0 148.6,130.0 162.4,122.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="204.0,130.0 204.0,146.0 190.1,154.0 176.3,146.0 176.3,130.0 190.1,122.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="231.7,130.0 231.7,146.0 217.8,154.0 204.0,146.0 204.0,130.0 217.8,122.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="259.4,130.0 259.4,146.0 245.6,154.0 231.7,146.0 231.7,130.0 245.6,122.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="287.1,130.0 287.1,146.0 273.3,154.0 259.4,146.0 259.4,130.0 273.3,122.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="314.8,130.0 314.8,146.0 301.0,154.0 287.1,146.0 287.1,130.0 301.0,122.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="342.6,130.0 342.6,146.0 328.7,154.0 314.8,146.0 314.8,130.0 328.7,122.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="23.9,154.0 23.9,170.0 10.0,178.0 -3.9,170.0 -3.9,154.0 10.0,146.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="51.6,154.0 51.6,170.0 37.7,178.0 23.9,170.0 23.9,154.0 37.7,146.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="79.3,154.0 79.3,170.0 65.4,178.0 51.6,170.0 51.6,154.0 65.4,146.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="107.0,154.0 107.0,170.0 93.1,178.0 79.3,170.0 79.3,154.0 93.1,146.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="134.7,154.0 134.7,170.0 120.9,178.0 107.0,170.0 107.0,154.0 120.9,146.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="162.4,154.0 162.4,170.0 148.6,178.0 134.7,170.0 134.7,154.0 148.6,146.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="190.1,154.0 190.1,170.0 176.3,178.0 162.4,170.0 162.4,154.0 176.3,146.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="217.8,154.0 217.8,170.0 204.0,178.0 190.1,170.0 190.1,154.0 204.0,146.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="245.6,154.0 245.6,170.0 231.7,178.0 217.8,170.0 217.8,154.0 231.7,146.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="273.3,154.0 273.3,170.0 259.4,178.0 245.6,170.0 245.6,154.0 259.4,146.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="301.0,154.0 301.0,170.0 287.1,178.0 273.3,170.0 273.3,154.0 287.1,146.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="328.7,154.0 328.7,170.0 314.8,178.0 301.0,170.0 301.0,154.0 314.8,146.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/>
+<polyline points="65.4,114.0 134.7,90.0 190.1,90.0 231.7,66.0 259.4,66.0" fill="none" stroke="var(--gold)" stroke-width="2" stroke-dasharray="4 4"/>
+<circle cx="65.4" cy="114.0" r="7" fill="var(--gold)" stroke="#000" stroke-width="2"/>
+<polygon points="273.3,58.0 273.3,74.0 259.4,82.0 245.6,74.0 245.6,58.0 259.4,50.0" fill="none" stroke="var(--text)" stroke-width="2"/>
+<g transform="translate(259.4,66.0)"><circle r="8" fill="var(--psi)" stroke="#000" stroke-width="2"/><text y="4" text-anchor="middle" font-size="10" font-weight="700" fill="#000">Ψ</text></g>
+</svg>
+  <div class="grip"></div>
+  <div class="sheet">
+    <div class="feldkopf"><b>Ora · Feld 0412</b><span class="muted" style="font-size:13px">Stadt · Hügel · 340 km von der Gruppe</span></div>
+    <div class="tabs"><span class="on">Details</span><span>Log</span><span></span></div>
+    <div class="info"><span class="mark-psi">Ψ</span> <b>Zweigstelle des Psionic Institute</b><br><span class="muted">Gefunden von Mira Okafor, 119-1105. Prüfung Cr 5000 · 2 Wochen; Training Cr 100.000 · 4 Monate.</span></div>
+  </div>
+  <div class="dockwrap">
+    <div class="hint">Prüfen, Training: Erst hierhin reisen.</div>
+    <div class="actions c2">
+      <span class="act off">Prüfen<small>Cr 5000 · 2 Wochen</small></span>
+      <span class="act off">Training<small>Cr 100.000 · 4 Monate</small></span>
+    </div>
+    <div class="actions c4">
+      <span class="act gold">Hierhin reisen<small>2 Tage</small></span>
+      <span class="act">Gruppe setzen</span>
+      <span class="act">NSC platzieren</span>
+      <span class="act">Einkaufen</span>
+    </div>
+  </div>
+  <div class="nav"><span>Log</span><span>Begegnung</span><span>Charaktere</span><span>Schiff</span><span>Missionen</span></div>
+</div>
+<figcaption><b>12 · Feld der Zweigstelle.</b> Gefunden setzt die App die Zweigstelle auf ein zufälliges Feld
+der Welt (Owner, 10. Dezember 2026: „man muss erstmal hinkommen“), auf dem Globus mit blauem Zeichen
+(<span class="mark-psi">Ψ</span>). Am Feld eine zweite Aktionsleiste <i>Prüfen · Training</i>, grau, bis die
+Gruppe dort steht; dann fragt ein Kurzdialog wen (wie beim Suchen) und öffnet Prüfung bzw. Training
+(Ansicht 3). Gold die Gruppe und ihre Route.</figcaption>
 </figure>
 
 
