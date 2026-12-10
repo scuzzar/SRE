@@ -59,12 +59,12 @@ Referenzdaten aus SE 24 (`src/data/psionics.json`):
 - **`World.institute`**: ob die Welt eine Zweigstelle hat; leer heißt noch nicht gewürfelt. Nur
   Welten mit Bevölkerung 9 oder mehr haben je eine; für andere bleibt es leer.
 - Gewürfelt wird beim ersten **Suchen** auf der Welt (11+, DM +1 je Bevölkerung über 9); die Würfel
-  stehen in diesem Suchen (`PsiSearch.branchDice`), das Ergebnis danach an der Welt. Ein späteres
+  stehen in diesem Suchen (`PsiBranchSearch.branchDice`), das Ergebnis danach an der Welt. Ein späteres
   Suchen würfelt es nicht noch einmal.
 
 ## Suchen
 
-Ein **Suchen** (`PsiSearch`) gilt einem Charakter (`for`, SC) auf einer Welt (`on`, der
+Ein **Suchen** (`PsiBranchSearch`) gilt einem Charakter (`for`, SC) auf einer Welt (`on`, der
 Aufenthaltsort).
 - Nur auf einer Welt mit Bevölkerung 9+, nicht während einer Begegnung, nicht unterwegs; nicht, wenn
   die Gruppe dort schon gefunden hat oder weiß, dass es keine gibt; nicht für einen Charakter, dessen
@@ -180,7 +180,7 @@ Eine **Entdeckung** (`PsiDiscovery`) eines trainierten Charakters: 2D auf die St
 
 ## Psi-Drogen
 
-- **Händler** (`PsiDealer`): ein Charakter sucht am Aufenthaltsort; 8+ (`dice`, `dm` Streetwise),
+- **Händler** (`PsiDrugDealer`): ein Charakter sucht am Aufenthaltsort; 8+ (`dice`, `dm` Streetwise),
   danach vergehen 2 Tage. Gelungen: Booster 1D Dosen (`boosterDie`), Double bei 10+
   (`doubleDice`) 1D − 2 (`doubleDie`), Special bei 12+ (`specialDice`) 1D − 4 (`specialDie`);
   `/doses` je Droge, nie unter 0. Gekauft wird gleich danach, höchstens so viele Dosen, als

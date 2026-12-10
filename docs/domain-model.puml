@@ -802,7 +802,7 @@ hide <<browser>> stereotype
     continental
     planetary
   }
-  class PsiSearch $psionik $newClass("2026-12-10b") {
+  class PsiBranchSearch $psionik $newClass("2026-12-10b") {
     branchDice: number[0..2]
     branch: boolean
     dice: number[2]
@@ -853,7 +853,7 @@ hide <<browser>> stereotype
     lynching
     lobotomy
   }
-  class PsiDealer $psionik $newClass("2026-12-10b") {
+  class PsiDrugDealer $psionik $newClass("2026-12-10b") {
     dice: number[2]
     dm: number
     target: number
@@ -2122,16 +2122,16 @@ Psionics "1" *-$newArrow("2026-12-10b")- "*" PsiTalentLevel : talents
 PsiTalentLevel "*" -$newArrow("2026-12-10b")-> "1" PsiTalent : of
 PsiAbility "*" -$newArrow("2026-12-10b")-> "1" PsiTalent : of
 Character "*" -$newArrow("2026-12-10b")-> "0..1" Item : shield
-LogEntry <|-$newArrow("2026-12-10b")- PsiSearch
+LogEntry <|-$newArrow("2026-12-10b")- PsiBranchSearch
 LogEntry <|-$newArrow("2026-12-10b")- PsiTest
 LogEntry <|-$newArrow("2026-12-10b")- PsiTraining
 LogEntry <|-$newArrow("2026-12-10b")- PsiPractice
 LogEntry <|-$newArrow("2026-12-10b")- PsiUse
 LogEntry <|-$newArrow("2026-12-10b")- PsiDiscovery
-LogEntry <|-$newArrow("2026-12-10b")- PsiDealer
+LogEntry <|-$newArrow("2026-12-10b")- PsiDrugDealer
 LogEntry <|-$newArrow("2026-12-10b")- PsiDrug
-PsiSearch "*" -$newArrow("2026-12-10b")-> "1" Character : for
-PsiSearch "*" -$newArrow("2026-12-10b")-> "1" World : on
+PsiBranchSearch "*" -$newArrow("2026-12-10b")-> "1" Character : for
+PsiBranchSearch "*" -$newArrow("2026-12-10b")-> "1" World : on
 PsiTest "*" -$newArrow("2026-12-10b")-> "1" Character : for
 PsiTest "0..1" -$newArrow("2026-12-10b")-> "0..1" Booking : fee
 PsiTraining "*" -$newArrow("2026-12-10b")-> "1" Character : for
@@ -2147,7 +2147,7 @@ PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" EventResult : by
 PsiUse -$newArrow("2026-12-10b")-> PsiRange
 PsiDiscovery "*" -$newArrow("2026-12-10b")-> "1" Character : for
 PsiDiscovery -$newArrow("2026-12-10b")-> PsiPenalty
-PsiDealer "*" -$newArrow("2026-12-10b")-> "1" Character : for
+PsiDrugDealer "*" -$newArrow("2026-12-10b")-> "1" Character : for
 PsiDrug "*" -$newArrow("2026-12-10b")-> "1" Character : for
 PsiDrug "*" -$newArrow("2026-12-10b")-> "1" Item : drug
 DamageRoll "0..1" -$newArrow("2026-12-10b")-> "0..1" PsiUse : assault

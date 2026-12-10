@@ -104,13 +104,13 @@ hide <<browser>> stereotype
 
 ' Psionik
   class PsiAbility <<reference>> $psionik $newClass("2026-12-10b")
-  class PsiSearch $psionik $newClass("2026-12-10b")
+  class PsiBranchSearch $psionik $newClass("2026-12-10b")
   class PsiTest $psionik $newClass("2026-12-10b")
   class PsiTraining $psionik $newClass("2026-12-10b")
   class PsiPractice $psionik $newClass("2026-12-10b")
   class PsiUse $psionik $newClass("2026-12-10b")
   class PsiDiscovery $psionik $newClass("2026-12-10b")
-  class PsiDealer $psionik $newClass("2026-12-10b")
+  class PsiDrugDealer $psionik $newClass("2026-12-10b")
   class PsiDrug $psionik $newClass("2026-12-10b")
 
 ' Verlauf
@@ -265,13 +265,13 @@ LogEntry <|-- SaveRoll
 
 
 ' Psionik
-LogEntry <|-$newArrow("2026-12-10b")- PsiSearch
+LogEntry <|-$newArrow("2026-12-10b")- PsiBranchSearch
 LogEntry <|-$newArrow("2026-12-10b")- PsiTest
 LogEntry <|-$newArrow("2026-12-10b")- PsiTraining
 LogEntry <|-$newArrow("2026-12-10b")- PsiPractice
 LogEntry <|-$newArrow("2026-12-10b")- PsiUse
 LogEntry <|-$newArrow("2026-12-10b")- PsiDiscovery
-LogEntry <|-$newArrow("2026-12-10b")- PsiDealer
+LogEntry <|-$newArrow("2026-12-10b")- PsiDrugDealer
 LogEntry <|-$newArrow("2026-12-10b")- PsiDrug
 Task "*" -$newArrow("2026-12-10b")-> "0..1" PsiAbility : psi
 Task ..$newArrow("2026-12-10b")> PsiUse : on use

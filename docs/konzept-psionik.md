@@ -275,6 +275,30 @@ Nicht geprüft                         Trainiert
 **Awareness** (Punkte wählen). **Heilung**: *Regeneration* als vierte Art. **Shop/Gepäck**: Psi-Schild
 tragen, Drogen im Gepäck. **Log**: alle Einträge wie andere Ergebnisse, mit Deuten.
 
+## Würfelbühne
+
+Jeder Psionik-Wurf läuft wie Probe und Angriff **groß auf der Würfelbühne**: erst der Zielwert, dann
+die Würfel, dann jeder DM einzeln mit Namen, zuletzt das Urteil (Erfolg golden, Fehlschlag rot); ein
+Tippen springt zum Urteil, noch eins schließt. Folgen mehrere Würfe aufeinander, zeigt sie sie
+**nacheinander**, jeder mit „Weiter“. Das Ergebnis steht schon im Log, wenn die Bühne aufgeht.
+
+| Wurf | Was die Bühne zeigt |
+|---|---|
+| Zweigstelle suchen | 9+, DM *Streetwise* und *Admin*; Urteil „Zweigstelle gefunden“ bzw. „Hier gibt es keine“ (gelungen) oder „Nicht gefunden“. Der Wurf, ob es eine gibt, läuft **verdeckt** und kommt nicht auf die Bühne. Gefunden folgt die 7+ „liegt nah“ / „liegt weit weg“ |
+| Freie Prüfung | 10+, Urteil „frei geprüft“ bzw. „keine freie Prüfung“; gelungen folgt die Prüfung |
+| Prüfung | kein Zielwert: zwei Würfel, DM *Terms* (−3), als Urteil die **PSR** groß in Gold |
+| Training | **sechs Würfe in der Reihenfolge, die der Spieler gewählt hat**, je Talent mit Zielwert und DM (−1 … −6); Urteil „Talent gewonnen“ / „kein Talent“. Am Ende eine Zusammenfassung: die gewonnenen Talente mit Anfangsstufe |
+| Erfahrung (Monatsende) | nach dem Vergehen der Zeit, hinter der Monatsabrechnung: je Talent ein Wurf, gelungen „Telepathy 2 → 3“; ⚑ mehrere trainierte SC nacheinander |
+| Assault | gegen einen Abgeschirmten wie ein Angriff: 7+, DM *Psi-Stärke Mira 11*, *Psi-Stärke Ulrich 0*; gegen einen Ungeschirmten ohne Würfel nur „gelingt: ungeschirmt“. Gelungen folgt der **Schaden** (2W6+6) wie nach einem Treffer |
+| Teleportation auf Distant | 8+ fürs Stolpern; Urteil „gestolpert“ (rot) bzw. „sicher gelandet“ |
+| Entdeckt | 2W6 auf die Strafen, wie ein Begegnungstest: Würfel, dann die Strafe als Urteil |
+| Händler suchen | 8+, DM *Streetwise*; gefunden folgen 10+ (Double) und 12+ (Special) und die Würfel der Dosen; dann der Kurzdialog mit dem Angebot |
+| Droge nehmen | nur Special: 11+ „PSR −1“; ab der dritten Dosis in drei Tagen die Überdosis 9+, dann der Schaden 3W6 und der Rettungswurf 10+ |
+| Psionic Assaulters | je SC ein Assault wie oben, nacheinander |
+
+⚑ Nicht auf die Bühne kommen die Würfe, die die App beim **Erzeugen eines NSC** macht (Psionik und
+Informant); der NSC trägt nur das Ergebnis.
+
 ## Zeit
 
 Ein **Monat** ist der Monat, den die App schon kennt (4 Wochen, 13 im Jahr, mit Monatsende; siehe
@@ -295,7 +319,7 @@ Steht als offene Änderung **2026-12-10b** im Diagramm (Ausschnitt
 | Psionik eines Charakters | `Psionics` am `Character` (0..1): `tested`, `rating`, `trained`, `special`, `/strength`, `/points`, `/shielded`; Talente als `PsiTalentLevel` (Talent, Stufe) |
 | Talente und Tätigkeiten | Referenzdaten `PsiTalent` und `PsiAbility` aus SE 24; Reichweiten `PsiRange` |
 | Zweigstelle | `World.institute` (leer = noch nicht gewürfelt) |
-| Logeinträge | `PsiSearch`, `PsiTest`, `PsiTraining`, `PsiPractice` (mit `PsiTalentRoll`), `PsiUse`, `PsiDiscovery`, `PsiDealer`, `PsiDrug` |
+| Logeinträge | `PsiBranchSearch`, `PsiTest`, `PsiTraining`, `PsiPractice` (mit `PsiTalentRoll`), `PsiUse`, `PsiDiscovery`, `PsiDrugDealer`, `PsiDrug` |
 | Einsatz vorbereiten | die Probe (`Task`) kann statt einer Fertigkeit eine Tätigkeit wählen, mit Reichweite und Punkten |
 | Kampf und Heilung | `PsiUse` mit Ziel und Duellwurf; Schadenswurf nach einem Assault oder einer Überdosis; Regeneration ist ein `PsiUse` |
 | Schild, Drogen, Geld | `Character.shield` (Item); `ItemKind.drug`; `BookingKind.psionics` |

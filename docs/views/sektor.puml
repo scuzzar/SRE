@@ -182,7 +182,7 @@ hide <<browser>> stereotype
 ' Missionen
 
 ' Psionik
-  class PsiSearch $psionik $newClass("2026-12-10b")
+  class PsiBranchSearch $psionik $newClass("2026-12-10b")
 
 ' Verlauf
 
@@ -370,7 +370,7 @@ Encounter "*" --> "0..1" World : in
 
 
 ' Psionik
-PsiSearch "*" -$newArrow("2026-12-10b")-> "1" World : on
+PsiBranchSearch "*" -$newArrow("2026-12-10b")-> "1" World : on
 
 legend right
   |<#e8ecfb> <color:#5b64b8>████</color> | Spielstand, wird gespeichert |

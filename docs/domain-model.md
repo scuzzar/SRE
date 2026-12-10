@@ -85,14 +85,14 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Tätigkeit | `PsiAbility` | Was ein Talent auf einer Stufe kann, mit Kosten, z. B. Life Detection (Telepathy 1, 1 + Reichweite) (offen, 2026-12-10b) |
 | Psionische Reichweite | `PsiRange` | Close bis Planetary (SE 24); die ersten fünf sind die Reichweiten des Kampfs (offen, 2026-12-10b) |
 | Zweigstelle | `World.institute` | Ob eine Welt eine Zweigstelle des Psionic Institute hat; beim ersten Suchen gewürfelt (offen, 2026-12-10b) |
-| Suchen, Prüfung, Training | `PsiSearch`, `PsiTest`, `PsiTraining` | Die Logeinträge auf dem Weg zur Psionik: Zweigstelle suchen (9+), PSR würfeln, sechs Talentwürfe (offen, 2026-12-10b) |
+| Suchen, Prüfung, Training | `PsiBranchSearch`, `PsiTest`, `PsiTraining` | Die Logeinträge auf dem Weg zur Psionik: Zweigstelle suchen (9+), PSR würfeln, sechs Talentwürfe (offen, 2026-12-10b) |
 | Erfahrung | `PsiPractice` | Die Würfe an jedem Monatsende, mit denen die Talente eines Trainierten steigen (offen, 2026-12-10b) |
 | Einsatz | `PsiUse` | Eine Tätigkeit, die ein Charakter einsetzt; ein Ergebnis zum Deuten (offen, 2026-12-10b) |
 | Assault | `PsiUse` mit Tätigkeit Assault | Der telepathische Angriff (Telepathy 10): bewusstlos und 2W6+6 Wunden (offen, 2026-12-10b) |
 | Abgeschirmt | `Character./shielded` | Wer Telepathy hat oder einen Psi-Schild trägt; Assault braucht dann 7+ (offen, 2026-12-10b) |
 | Psi-Schild | `Character.shield` | Der *Artificial Psi Shield*, den ein SC als vierten Platz trägt (offen, 2026-12-10b) |
 | Entdeckung | `PsiDiscovery` | Der Wurf auf die Strafen, wenn ein Psioniker entdeckt wird (SE 24) (offen, 2026-12-10b) |
-| Psi-Droge | `Item` der Art `drug`, `PsiDealer`, `PsiDrug` | Booster, Double, Special: beim Händler gesucht, eingenommen für mehr Punkte (offen, 2026-12-10b) |
+| Psi-Droge | `Item` der Art `drug`, `PsiDrugDealer`, `PsiDrug` | Booster, Double, Special: beim Händler gesucht, eingenommen für mehr Punkte (offen, 2026-12-10b) |
 | Informant | `Character.informant` | Ein NSC, der Psioniker verraten würde (SR 61) (offen, 2026-12-10b) |
 | UPP | `Upp` | Die sechs Attributwerte |
 | Attribut | `Characteristic` | STR, DEX, END, INT, EDU, SOC |
