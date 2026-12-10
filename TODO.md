@@ -33,7 +33,7 @@ Sprung zu einer neuen Welt). Erst abstimmen, welche Punkte in diese Version komm
 
 ## Zurücklassen
 
-- [ ] **Gegenstände und Fahrzeuge zurücklassen** (2026-12-10, wartet auf Freigabe des Modells,
+- [ ] **Gegenstände und Fahrzeuge zurücklassen** (2026-12-10, Modell freigegeben, Code folgt noch,
   [`docs/modell/shop.md`](docs/modell/shop.md#zurücklassen)): Besitz aus dem Gruppengepäck auf einem
   Feld, in einer Stadt oder im eigenen Schiff zurücklassen und abholen; `parked` wird `leftAt`;
   Fahrzeuge im Gepäck fliegen mit; über 0,5 t belegt alles Laderaum (`Ship./stowage`, `Vehicle.tons`). Vor dem Bau die Anzeige (Gepäck, Globus, Schiff) ins GUI-Handbuch.

@@ -39,8 +39,8 @@ Anzahl.
 
 ## Zurücklassen
 
-*Wartet auf Freigabe, Kennzeichen 2026-12-10; die Fragen hat der Owner am 10. Dezember 2026 einzeln
-beantwortet.* Der Owner: „Man sollte Gegenstände in Feldern und in seinem Schiff ablegen können. Auch
+*freigegeben am 10. Dezember 2026, Kennzeichen 2026-12-10, mit den Hausregeln ⚑; die Fragen hat der
+Owner einzeln beantwortet.* Der Owner: „Man sollte Gegenstände in Feldern und in seinem Schiff ablegen können. Auch
 sollte das Zurücklassen eines Fahrzeuges darüber geregelt werden.“ Das Wort *ablegen* ist schon
 vergeben (eine Waffe oder Rüstung vom SC ins Gepäck, siehe *Gruppengepäck und Traglast*), darum heißt
 es hier **zurücklassen**.

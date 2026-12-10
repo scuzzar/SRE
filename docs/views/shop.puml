@@ -197,9 +197,8 @@ Gain "*" --> "0..1" Item : item
 ' Subsektor und Welten
 Item "0..1" --> "0..1" Vehicle : vehicle
 Booking "*" --> "0..1" TripDay : rentFor
-Possession "1" *-$goneArrow("2026-12-10")- "0..1" Place : parked
-Possession "1" *-$newArrow("2026-12-10")- "0..1" Place : leftAt
-Possession "*" -$newArrow("2026-12-10")-> "0..1" Ship : leftIn
+Possession "1" *-- "0..1" Place : leftAt
+Possession "*" --> "0..1" Ship : leftIn
 
 ' Charakter
 Character "1" *-- "*" Possession : possessions
@@ -233,6 +232,4 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
-class Ship #line:d0021b;line.bold
-class Vehicle #line:d0021b;line.bold
 @enduml

@@ -171,7 +171,7 @@ hide <<browser>> stereotype
     fuel: number
     unrefined: number
     /cargo: number
-    $new("2026-12-10", "/stowage: number")
+    /stowage: number
     price: number
     initialLoan: number [0..1]
     loanBalance: number [0..1]
@@ -1418,7 +1418,7 @@ hide <<browser>> stereotype
     fare: number [0..1]
     orbit: boolean
     cargo: number [0..1]
-    $new("2026-12-10", "tons: number [0..1]")
+    tons: number [0..1]
   }
   class VehicleSpeed <<value>> $logistik {
     kmh: number
@@ -1833,9 +1833,8 @@ Leg --> LegEnd
 Trip "*" --> "0..1" SurfaceCell : /at
 LogEntry <|-- TripDay
 Booking "*" --> "0..1" TripDay : rentFor
-Possession "1" *-$goneArrow("2026-12-10")- "0..1" Place : parked
-Possession "1" *-$newArrow("2026-12-10")- "0..1" Place : leftAt
-Possession "*" -$newArrow("2026-12-10")-> "0..1" Ship : leftIn
+Possession "1" *-- "0..1" Place : leftAt
+Possession "*" --> "0..1" Ship : leftIn
 SurfaceRow --> SurfaceTable
 SurfaceRow -[hidden]- DiceExpr
 WorldRoll --> WorldRollKind

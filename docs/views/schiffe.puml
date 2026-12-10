@@ -87,7 +87,7 @@ hide <<browser>> stereotype
     fuel: number
     unrefined: number
     /cargo: number
-    $new("2026-12-10", "/stowage: number")
+    /stowage: number
     price: number
     initialLoan: number [0..1]
     loanBalance: number [0..1]
@@ -318,7 +318,7 @@ SystemJourney "*" --> "0..1" Ship : ship
 
 ' Subsektor und Welten
 Vehicle "*" --> "0..1" ShipDesign : craft
-Possession "*" -$newArrow("2026-12-10")-> "0..1" Ship : leftIn
+Possession "*" --> "0..1" Ship : leftIn
 
 ' Charakter
 
@@ -342,6 +342,4 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
-class Ship #line:d0021b;line.bold
-class Vehicle #line:d0021b;line.bold
 @enduml
