@@ -990,7 +990,8 @@ Feld.
 - **Blau** (`--psi`) für Psionik (Owner, 10. Dezember 2026; kommt mit der Psionik, Änderung
   2026-12-10b, noch nicht gebaut): die **Psi-Punkte, die heute noch übrig sind, als siebte Stelle
   des UPP**, überall, wo das UPP steht (SC-Karte als Kästchen *PSI*, Charakterleiste, Probe, NSC-Karte).
-  Nur ein trainierter Charakter hat sie. Sonst trägt Blau nichts; das Fadenkreuz *Zur Gruppe* auf dem
+  Nur ein trainierter Charakter hat sie. Dazu das kleine Zeichen **Ψ** auf dem Feld der Zweigstelle des
+  Psionic Institute auf dem Globus. Sonst trägt Blau nichts; das Fadenkreuz *Zur Gruppe* auf dem
   Globus ist Weltfarbe (`--welt-globus`), nicht Psionik.
 - **Hauptaktion** (`primary`) hell gefüllt, Nebenaktion (`ghost`) ohne Füllung.
 - **Zwei Größen von Knöpfen:** Knöpfe zum Handeln sind groß (Aktionsleiste 54–56 px, `primary` und `ghost`

@@ -10,8 +10,8 @@
 >
 > Die Regeln stehen vollständig in [`regeln-psionik.md`](regeln-psionik.md) (SR 57–61, SE 24). Wie in
 > den anderen Konzepten trägt jede Stelle, an der wir von den Regeln abweichen oder etwas ergänzen,
-> das Zeichen **⚑**. Was der Owner noch nicht entschieden hat und ich vorschlage, steht am Ende unter
-> *Fürs Feedback*.
+> das Zeichen **⚑**. Die elf wichtigsten Vorschläge stehen am Ende unter *Entschieden*; der Owner hat
+> sie am 10. Dezember 2026 einzeln bestätigt (Entscheidung 21).
 
 ## Worum es geht
 
@@ -74,6 +74,8 @@ Danach, ebenfalls am 10. Dezember 2026, zum ersten Entwurf des Modells:
 20. **Zielwert und DM, nie Prozent**: Überall, wo die App einen Wurf anbietet, stehen Zielwert und
     DM, nie eine Chance in Prozent (Owner, 10. Dezember 2026). Das gilt für die ganze App und steht
     im GUI-Handbuch unter *Texte*.
+21. **Die elf Vorschläge gelten**: Der Owner hat die Punkte unter *Entschieden* am Ende einzeln
+    bestätigt, jeden wie vorgeschlagen.
 
 ## Grundsätze
 
@@ -403,9 +405,10 @@ Steht als offene Änderung **2026-12-10b** im Diagramm (Ausschnitt
 | Schild, Drogen, Geld | `Character.shield` (Item); `ItemKind.drug` (Kategorie im Shop); `NpcRole.drugDealer`; `BookingKind.psionics` |
 | NSC | `Character.informant` |
 
-## Fürs Feedback
+## Entschieden
 
-Was ich ohne Entscheidung des Owners vorschlage (alle ⚑ oben), die wichtigsten zuerst:
+Die wichtigsten meiner Vorschläge (⚑ oben); der Owner hat jeden einzeln bestätigt, wie er hier steht
+(10. Dezember 2026, Entscheidung 21):
 
 1. **Erfahrung von selbst am Monatsende** statt eines Knopfs *Üben*.
 2. **Assault**: gelungen auch gegen Abgeschirmte voll wirksam; Schildträger ohne Psionik zählen PSR 0;

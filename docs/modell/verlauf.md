@@ -1036,6 +1036,8 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Psionik; die Zweigstelle liegt auf einem zufälligen Feld der Welt (`World.branch`, statt
 > des Wurfs „nah/weit“), Prüfung und Training sind Aktionen dieses Felds; statt eines Händlerwurfs gibt es die NSC-Rolle
 > **Drogenhändler** (`NpcRole.drugDealer`) und die Drogen als eigene Kategorie im Shop, den Kauf
-> regelt der Owner von Hand. Regeln in
+> regelt der Owner von Hand. Die elf wichtigsten Hausregeln (⚑; Erfahrung von selbst am
+> Monatsende, Assault, Awareness, Drogen, NSC, Tiere, Regeneration, Terms aus dem Alter, Special,
+> Training, Feld der Zweigstelle) hat der Owner einzeln bestätigt, jede wie vorgeschlagen. Regeln in
 > [`psionik.md`](psionik.md); Konzept in [`konzept-psionik.md`](../konzept-psionik.md); Ausschnitt
 > [`changes/2026-12-10b-psionik.png`](../changes/2026-12-10b-psionik.png).
