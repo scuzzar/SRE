@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   UI-Mock: Psionik (Konzept docs/konzept-psionik.md, Modelländerung 2026-12-10b, Entwurf vom
-  10. Dezember 2026). Zehn Handy-Ansichten mit Beispielwerten; die Probe (Ansicht 5) und das Training
+  10. Dezember 2026). Elf Handy-Ansichten mit Beispielwerten; die Probe (Ansicht 5) und das Training
   (Ansicht 3) sind klickbar, sonst nichts. Kein App-Code. Farben und Maße folgen styles.css (:root)
   und den Screenshots der App vom 10. Dezember 2026; die Bausteine dem GUI-Handbuch (Detailseite,
   Aktionsleiste, Chips, Kurzdialog, Charakterleiste, Zug im Kampf).
@@ -187,13 +187,20 @@ figcaption b { color: var(--gold); font-weight: 600; }
 .stage .verdict { font-size: 26px; font-weight: 700; color: var(--accent-text); }
 .stage .ptable { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); }
 .stage .ptable b { color: var(--text); }
+.uwp { font-family: 'IBM Plex Mono', monospace; font-size: 15px; letter-spacing: .04em; }
+.facil { display: flex; flex-wrap: wrap; gap: 6px; }
+.seek { display: grid; grid-template-columns: 18px 1fr auto auto; gap: 8px; align-items: center; border: 1px solid var(--line); min-height: 44px; padding: 0 10px; font-size: 14px; }
+.seek.on { border-color: var(--gold); }
+.seek.off { color: var(--dim); }
+.seek .dot { color: var(--gold); }
+.seek .m { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); text-align: right; }
 </style>
 </head>
 <body>
 <div class="intro">
   <h1>Psionik · Entwurf zum Feedback</h1>
   <p>Zum <b>Konzept</b> <code>docs/konzept-psionik.md</code> und zur offenen Modelländerung
-  <b>2026-12-10b</b>. Zehn Ansichten mit Beispielwerten. <b>Klickbar</b> sind die Probe (Ansicht 5:
+  <b>2026-12-10b</b>. Elf Ansichten mit Beispielwerten. <b>Klickbar</b> sind die Probe (Ansicht 5:
   erst eine Tätigkeit wählen, dann erscheinen die Reichweiten, der Knopf rechnet mit) und das Training (Ansicht 3: bezahlen,
   dann Schritt für Schritt ein Talent wählen und würfeln).</p>
   <p>Grundgedanke (Owner, 10. Dezember 2026): Die <b>Detailseite Psionik</b> ist für Überblick, Institut und
@@ -246,7 +253,8 @@ Platz <b>Psi-Schild</b> unter der Rüstung (Stufe 2).</figcaption>
     <div class="info"><b>Noch nicht geprüft.</b><br><span class="muted">Psionik ist vertraulich. Wer sich prüfen lassen will, braucht eine Zweigstelle des Psionic Institute.</span></div>
     <div class="sect">Zweigstelle auf Efate</div>
     <div class="info">Bevölkerung 9 · ob es eine gibt, weiß noch niemand.<br>
-    <span class="muted">Kira Vant, 112-1105: „Wir konnten sie nicht finden.“ – Kira sucht hier nicht wieder.</span></div>
+    <span class="muted">Kira Vant, 112-1105: „Wir konnten sie nicht finden.“ – Kira sucht hier nicht wieder.
+    Gesucht wird an der Welt (Weltkarte › <i>Zweigstelle suchen</i>).</span></div>
     <div class="sect">Danach</div>
     <div class="info"><b>Prüfung</b> · Cr 5000 · 2 Wochen<br>
     <span class="mono">PSR = 2W6 − 3</span> <span class="muted">(3 Terms)</span><br>
@@ -254,18 +262,17 @@ Platz <b>Psi-Schild</b> unter der Rüstung (Stufe 2).</figcaption>
     <span class="muted">Stipendium ab PSR 9: 95 % der Kasse.</span></div>
   </div>
   <div class="dockwrap">
-    <div class="hint">Prüfen: Erst die Zweigstelle finden.</div>
-    <div class="actions c2">
-      <span class="act gold">Suchen<small>8+ · 42 % · 1 Woche</small></span>
-      <span class="act off">Prüfen<small>Cr 5000</small></span>
+    <div class="hint">Prüfen: Erst auf der Weltkarte die Zweigstelle suchen.</div>
+    <div class="actions c1">
+      <span class="act off">Prüfen<small>Cr 5000 · 2 Wochen</small></span>
     </div>
   </div>
   <div class="nav"><span>Log</span><span>Begegnung</span><span class="on">Charaktere</span><span>Schiff</span><span>Missionen</span></div>
 </div>
 <figcaption><b>2 · Detailseite, nicht geprüft.</b> Oben die Charakterleiste (Wischen wechselt den SC). Die
-Zweigstelle bleibt verdeckt: Kiras misslungenes Suchen sagt nur „nicht gefunden“. Jonas sucht mit 9+,
-DM +1 (Admin-1). Gelingt es, sagt die Seite die Wahrheit: <i>gefunden</i> oder <i>hier gibt es
-keine</i> (Entscheidung 4). Ist die Kasse unter Cr 5000, heißt der zweite Knopf <i>Frei prüfen · 10+</i>.</figcaption>
+Zweigstelle bleibt verdeckt: Kiras misslungenes Suchen sagt nur „nicht gefunden“. Gesucht wird nicht hier,
+sondern an der Welt (Ansicht 11, Owner, 10. Dezember 2026); die Seite zeigt nur, was man weiß. Unten bleibt
+<i>Prüfen</i>, bis die Zweigstelle gefunden ist; ist die Kasse unter Cr 5000, heißt er <i>Frei prüfen · 10+</i>.</figcaption>
 </figure>
 
 <!-- 3 · Training -->
@@ -519,6 +526,42 @@ zeigt die NSC-Psionik aus Stufe 3: Er ist <i>Informant</i>.</figcaption>
 Detailseite Psionik gewürfelt (Owner, 10. Dezember 2026; ob das zu versteckt ist, sehen wir später). Kein
 Test, keine Zählung: man würfelt, wenn es passt. Die Würfelbühne ist die der Begegnungen; der Wurf gilt dem
 Charakter der Seite und steht im Log.</figcaption>
+</figure>
+
+<!-- 11 · Zweigstelle suchen an der Welt -->
+<figure>
+<div class="phone">
+  <div class="grip"></div>
+  <div class="sheet">
+    <div class="head"><h2>Efate</h2><span class="x">✕</span></div>
+    <div class="info"><span class="uwp">A646930-D</span> <span class="muted">· Hi In · Gruppe ist hier</span></div>
+    <div class="sect">Einrichtungen</div>
+    <div class="facil"><span class="chip">Navy-Basis</span><span class="chip">Scout-Basis</span></div>
+  </div>
+  <div class="scrim"></div>
+  <div class="dialog short" style="gap:8px">
+    <h3><span>Zweigstelle suchen · Efate</span></h3>
+    <div class="sub">9+ · DM Streetwise + Admin · 1 Woche vergeht für die Gruppe. Gelungen sagt es die Wahrheit: gefunden oder keine.</div>
+    <div class="sect">Wer sucht?</div>
+    <div class="seek on"><span class="dot">●</span><span>Mira Okafor</span><span class="m">Str-1 Adm-1 · +2</span><span class="m">58 %</span></div>
+    <div class="seek"><span class="dot"></span><span>Jonas Reyl</span><span class="m">Adm-1 · +1</span><span class="m">42 %</span></div>
+    <div class="seek off"><span class="dot"></span><span>Kira Vant</span><span class="m">hier gescheitert</span><span class="m"></span></div>
+    <div class="btns" style="margin-top:6px"><span>Abbrechen</span><span class="primary">Suchen · 1 Woche</span></div>
+  </div>
+  <div class="dockwrap">
+    <div class="actions c4">
+      <span class="act off">Gruppe platzieren</span>
+      <span class="act">NSC platzieren</span>
+      <span class="act">Öffnen</span>
+      <span class="act goldline">Zweigstelle suchen<small>neu</small></span>
+    </div>
+  </div>
+  <div class="nav"><span>Log</span><span>Begegnung</span><span>Charaktere</span><span>Schiff</span><span>Missionen</span></div>
+</div>
+<figcaption><b>11 · Zweigstelle suchen an der Welt.</b> Das Suchen ist eine Aktion der Welt, auf der die Gruppe
+ist (Owner, 10. Dezember 2026), nur bei Bevölkerung 9+ und solange man nichts weiß. Ein Kurzdialog fragt,
+wer sucht: vorgewählt der beste DM, grau, wer hier schon gescheitert ist. Danach die Würfelbühne; was man
+weiß, steht bei den Einrichtungen (<i>Psionik-Institut</i> bzw. <i>keine Zweigstelle</i>).</figcaption>
 </figure>
 
 

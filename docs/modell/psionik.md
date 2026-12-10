@@ -65,7 +65,9 @@ Referenzdaten aus SE 24 (`src/data/psionics.json`):
 ## Suchen
 
 Ein **Suchen** (`PsiBranchSearch`) gilt einem Charakter (`for`, SC) auf einer Welt (`on`, der
-Aufenthaltsort).
+Aufenthaltsort). Begonnen wird es **an der Welt**, als Aktion ihrer Weltkarte (Owner, 10. Dezember
+2026: „Das Suchen gehört auf die Welt als Aktion“), nicht auf der Detailseite Psionik; wer sucht,
+wählt man dort ⚑.
 - Nur auf einer Welt mit Bevölkerung 9+, nicht während einer Begegnung, nicht unterwegs; nicht, wenn
   die Gruppe dort schon gefunden hat oder weiß, dass es keine gibt; nicht für einen Charakter, dessen
   Suchen dort schon misslang.

@@ -61,6 +61,8 @@ Danach, ebenfalls am 10. Dezember 2026, zum ersten Entwurf des Modells:
     Psionik, nicht im Bereich Begegnung. Ob das zu versteckt ist, überlegen wir später.
 15. **Reichweiten erst nach der Tätigkeit**: In der Probe erscheinen die Reichweiten erst, wenn oben
     eine Tätigkeit gewählt ist.
+16. **Suchen an der Welt**: Die Zweigstelle sucht man mit einer Aktion an der Welt, nicht auf der
+    Detailseite Psionik.
 
 ## Grundsätze
 
@@ -98,10 +100,20 @@ Danach, ebenfalls am 10. Dezember 2026, zum ersten Entwurf des Modells:
 
 ## Stufe 1: Institut, Prüfung, Training, Erfahrung, Einsatz
 
-**Institut suchen** (SR 57). Auf der Detailseite Psionik, für den Charakter, am Aufenthaltsort.
+**Institut suchen** (SR 57; Entscheidung 16). Eine **Aktion an der Welt**: auf der Weltkarte des
+Aufenthaltsorts der Knopf **Zweigstelle suchen** in ihrer Aktionsleiste.
 
-- Nur auf einer Welt mit Bevölkerung 9 oder mehr; sonst ausgegraut mit Grund („Regina hat
-  Bevölkerung 8: Das Institut sitzt nur auf Welten ab 9“).
+- ⚑ Erst fragt ein Kurzdialog, **wer sucht**: die lebenden SC mit ihrem DM (Streetwise + Admin) und
+  der Chance; vorgewählt der mit dem besten DM, grau, wer hier schon gescheitert ist. Unten
+  „Abbrechen“ und **„Suchen · 1 Woche“**.
+- ⚑ Den Knopf gibt es nur an der Welt, auf der die Gruppe ist, mit Bevölkerung 9+, und solange die
+  Gruppe dort weder gefunden hat noch weiß, dass es keine gibt. Haben alle SC dort schon gesucht, ist
+  er ausgegraut mit Grund. Mit *Starten*, *Gruppe platzieren*, *NSC platzieren* und *Öffnen* sind es
+  höchstens fünf Knöpfe.
+- Was man weiß, steht auf der Weltkarte bei den Einrichtungen: **Psionik-Institut** (gefunden) bzw.
+  **keine Zweigstelle**; vorher nichts.
+
+- Nur auf einer Welt mit Bevölkerung 9 oder mehr (SR 57: das Institut sitzt nur dort).
 - **Ob es eine Zweigstelle gibt**, würfelt die App beim ersten Suchen auf der Welt (11+, DM +1 je
   Bevölkerung über 9) und merkt es sich an der Welt (`World.institute`). Man sieht es nicht.
 - **Suche**: 9+, DM +Streetwise +Admin des Suchenden; eine **Woche** vergeht (siehe *Zeit*).
@@ -277,12 +289,13 @@ Nicht geprüft                         Trainiert (·7 = blaue siebte Stelle)
 │                              │      │  Suspended anim.   Stufe 2 ░ │
 │                              │      │ Gepäck: Booster ×2           │
 │──────────────────────────────│      │──────────────────────────────│
-│ [Suchen]  [Prüfen]           │      │ [Entdeckt]                   │
-│  9+ · 1 Woche  Cr 5000       │      │  2W6 Strafen                 │
+│ [Prüfen]                     │      │ [Entdeckt]                   │
+│  Cr 5000 · 2 Wochen          │      │  2W6 Strafen                 │
 └──────────────────────────────┘      └──────────────────────────────┘
 ```
 
-- **Aktionsleiste** je nach Stand: *Suchen · Prüfen* (bei einer Kasse unter Cr 5000 *Frei prüfen*),
+- **Aktionsleiste** je nach Stand: *Prüfen* (bei einer Kasse unter Cr 5000 *Frei prüfen*; ohne
+  gefundene Zweigstelle ausgegraut: „Erst auf der Weltkarte die Zweigstelle suchen.“),
   *Training* bzw. *Stipendium*, bei einem offenen Training *Weiter trainieren*, trainiert *Entdeckt*.
   Was nicht geht, bleibt ausgegraut mit Grund darüber (Handbuch, *Aktionsleiste*).
 - Eine Tätigkeit antippen (›) öffnet die **Probe** mit ihr gewählt.
