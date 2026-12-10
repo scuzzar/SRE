@@ -112,9 +112,10 @@ Danach, ebenfalls am 10. Dezember 2026, zum ersten Entwurf des Modells:
 Aufenthaltsorts der Knopf **Zweigstelle suchen** in ihrer Aktionsleiste.
 
 - **Wer sucht, wählt die App** (Entscheidung 19): den lebenden SC mit dem besten DM (Streetwise +
-  Admin), der hier noch nicht gescheitert ist. Der Knopf sagt es gleich: **„Zweigstelle suchen“**, darunter
-  klein **„Mira · 58 %“**; ein Tipp würfelt, ohne Dialog. Scheitert Mira, ist beim nächsten Mal der
-  Nächstbeste dran.
+  Admin), der hier noch nicht gescheitert ist. Der Knopf heißt **„Zweigstelle suchen“**, darunter
+  klein Zielwert und DM des Suchenden (**„9+ · DM +2“**), ohne Prozent (Owner, 10. Dezember 2026);
+  ein Tipp würfelt, ohne Dialog, und die Würfelbühne nennt, wer sucht. Scheitert er, ist beim
+  nächsten Mal der Nächstbeste dran.
 - ⚑ Den Knopf gibt es nur an der Welt, auf der die Gruppe ist, mit Bevölkerung 9+, und solange die
   Gruppe dort weder gefunden hat noch weiß, dass es keine gibt. Haben alle SC dort schon gesucht, ist
   er ausgegraut mit Grund („Alle haben hier schon gesucht.“). Mit *Starten*, *Gruppe platzieren*, *NSC platzieren* und *Öffnen* sind es
