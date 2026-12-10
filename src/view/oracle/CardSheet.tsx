@@ -326,7 +326,7 @@ function Oracle({ card }: { card: CardView }) {
           type="button"
           className="tile oracle-choice"
           aria-pressed={choice.picked}
-          aria-label={`${choice.name}, ${choice.chance} %: ${answerText[choice.answer]}`}
+          aria-label={`${choice.name}, Ja bis ${choice.chance}: ${answerText[choice.answer]}`}
           onClick={() => {
             haptic(choice.picked ? 'unpick' : 'pick');
             game.toggleOdds(choice.id);

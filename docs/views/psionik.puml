@@ -1,0 +1,275 @@
+' Erzeugt von .claude/skills/domain-model/scripts/views.mjs aus domain-model.puml; nicht von Hand ändern.
+@startuml
+!if %not(%variable_exists("$change"))
+!$change = "*"
+!endif
+!function $marked($c)
+!return $change == "*" || $change == $c
+!endfunction
+' Neues oder geändertes Feld
+!function $new($c, $t)
+!if $marked($c)
+!return "<color:#d0021b><b>" + $t + "</b></color>"
+!endif
+!return $t
+!endfunction
+' Entfallendes Feld: rot durchgestrichen, solange die Änderung offen ist
+!procedure $gone($c, $t)
+!if $marked($c)
+<color:#d0021b><s>$t</s></color>
+!endif
+!endprocedure
+' Neue Klasse: roter Rahmen
+!function $newClass($c)
+!if $marked($c)
+!return "#line:d0021b;line.bold"
+!endif
+!return ""
+!endfunction
+' Neuer Pfeil: rot und dick, z. B. A "1" -$newArrow("2026-11-06")-> "*" B
+!function $newArrow($c)
+!if $marked($c)
+!return "[#d0021b,bold]"
+!endif
+!return ""
+!endfunction
+' Entfallender Pfeil: rot gestrichelt, solange die Änderung offen ist
+!function $goneArrow($c)
+!if $marked($c)
+!return "[#d0021b,dashed]"
+!endif
+!return ""
+!endfunction
+!pragma layout smetana
+title Ausschnitt: Psionik
+hide empty members
+hide methods
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor #e8ecfb
+  BorderColor #5b64b8
+  BackgroundColor<<transient>> #f4f4f4
+  BorderColor<<transient>> #8a8a8a
+  BackgroundColor<<reference>> #e6f4e6
+  BorderColor<<reference>> #4f9a4f
+  BackgroundColor<<value>> #ffffff
+  BorderColor<<value>> #8a8a8a
+  BackgroundColor<<browser>> #fdf1dc
+  BorderColor<<browser>> #b8862e
+}
+skinparam legendBackgroundColor #ffffff
+skinparam legendBorderColor #8a8a8a
+<style>
+classDiagram {
+  class {
+    .transient {
+      LineStyle 5-3
+    }
+  }
+}
+</style>
+hide <<transient>> stereotype
+hide <<reference>> stereotype
+hide <<value>> stereotype
+hide <<browser>> stereotype
+
+' Kampagne und Charaktere
+  class Booking $shop
+  class Character $charakter
+
+' Schiffe
+
+' Handel (Regeln: docs/regeln-handel.md)
+
+' Raumkarte und Systemflug (Konzept: docs/konzept-raumkampf.md, Stufe 1)
+
+' Charaktererschaffung und Lebenslauf
+
+' Subsektor und Welten
+  class World $sektor
+
+' Missionen
+
+' Psionik
+  class Psionics $psionik $newClass("2026-12-10b") {
+    tested: number [0..1]
+    rating: number
+    trained: number [0..1]
+    special: string [0..1]
+    /strength: number
+    /points: number
+  }
+  class PsiTalentLevel <<value>> $psionik $newClass("2026-12-10b") {
+    level: number
+  }
+  class PsiTalent <<reference>> $psionik $newClass("2026-12-10b") {
+    name: string
+    short: string
+    training: number
+    practice: number [0..1]
+    start: number
+    rangeCosts: number[0..10]
+  }
+  class PsiAbility <<reference>> $psionik $newClass("2026-12-10b") {
+    name: string
+    level: number
+    seconds: number [0..1]
+    cost: number
+    perPoint: boolean
+    ranged: boolean
+    constant: boolean
+  }
+  enum PsiRange <<value>> $psionik $newClass("2026-12-10b") {
+    close
+    short
+    medium
+    long
+    veryLong
+    distant
+    veryDistant
+    regional
+    continental
+    planetary
+  }
+  class PsiBranchSearch $psionik $newClass("2026-12-10b") {
+    branchDice: number[0..2]
+    branch: boolean
+    dice: number[2]
+    dm: number
+    target: number
+    /success: boolean
+    /found: boolean
+  }
+  class PsiTest $psionik $newClass("2026-12-10b") {
+    freeDice: number[0..2]
+    dice: number[0..2]
+    dm: number
+    /free: boolean
+    /rating: number [0..1]
+  }
+  class PsiTraining $psionik $newClass("2026-12-10b") {
+    scholarship: boolean
+    /open: boolean
+  }
+  class PsiPractice $psionik $newClass("2026-12-10b") {
+  }
+  class PsiTalentRoll <<value>> $psionik $newClass("2026-12-10b") {
+    dice: number[2]
+    dm: number
+    target: number
+    /success: boolean
+  }
+  class PsiUse $psionik $newClass("2026-12-10b") {
+    range: PsiRange [0..1]
+    points: number [0..1]
+    throw: boolean
+    cost: number
+    dice: number[0..2]
+    dm: number [0..1]
+    target: number [0..1]
+    minds: number [0..1]
+    /success: boolean [0..1]
+  }
+  class PsiDrug $psionik $newClass("2026-12-10b") {
+    lossDice: number[0..2]
+    overdoseDice: number[0..2]
+    saveDice: number[0..2]
+    /bonus: number
+    /overdose: boolean
+    /loss: number
+  }
+
+' Verlauf
+  abstract class LogEntry $probe
+  class EventResult $begegnung
+
+' Zeit und Reisen
+
+' Entwürfe: flüchtig, zwischen zwei Eingaben da, nie gespeichert (im Code: model/draft/)
+  class Task <<transient>> $probe
+  class Attack <<transient>> $kampf
+  class DamageRoll $kampf
+
+' Referenzdaten
+  class Item <<reference>> $shop
+' Fahrzeuge und Wege auf der Oberfläche
+  ' Was ein verworfener Lauf eines NSC gab; die Wartenscheibe zählt mit.
+
+' Kampagne
+
+' Schiffe
+
+' Handel
+
+' Raumkarte und Systemflug
+
+' Zeit und Reisen
+
+' Charaktererschaffung und Lebenslauf
+
+' Laufbahnen (Referenzdaten)
+
+' Subsektor und Welten
+
+' Charakter
+
+' Waffen (Referenzdaten)
+
+' Verlauf
+
+' Probe
+
+' Angriff
+
+' Begegnung
+
+' Karte
+
+
+' Psionik
+Character "1" *-$newArrow("2026-12-10b")- "0..1" Psionics : psionics
+Psionics "1" *-$newArrow("2026-12-10b")- "*" PsiTalentLevel : talents
+PsiTalentLevel "*" -$newArrow("2026-12-10b")-> "1" PsiTalent : of
+PsiAbility "*" -$newArrow("2026-12-10b")-> "1" PsiTalent : of
+LogEntry <|-$newArrow("2026-12-10b")- PsiBranchSearch
+LogEntry <|-$newArrow("2026-12-10b")- PsiTest
+LogEntry <|-$newArrow("2026-12-10b")- PsiTraining
+LogEntry <|-$newArrow("2026-12-10b")- PsiPractice
+LogEntry <|-$newArrow("2026-12-10b")- PsiUse
+LogEntry <|-$newArrow("2026-12-10b")- PsiDrug
+PsiBranchSearch "*" -$newArrow("2026-12-10b")-> "1" Character : for
+PsiBranchSearch "*" -$newArrow("2026-12-10b")-> "1" World : on
+PsiTest "*" -$newArrow("2026-12-10b")-> "1" Character : for
+PsiTest "0..1" -$newArrow("2026-12-10b")-> "0..1" Booking : fee
+PsiTraining "*" -$newArrow("2026-12-10b")-> "1" Character : for
+PsiTraining "0..1" -$newArrow("2026-12-10b")-> "0..1" Booking : fee
+PsiTraining "1" *-$newArrow("2026-12-10b")- "0..6" PsiTalentRoll : rolls {ordered}
+PsiPractice "*" -$newArrow("2026-12-10b")-> "1" Character : for
+PsiPractice "1" *-$newArrow("2026-12-10b")- "1..6" PsiTalentRoll : rolls {ordered}
+PsiTalentRoll "*" -$newArrow("2026-12-10b")-> "1" PsiTalent : of
+PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" Character : for
+PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" PsiAbility : ability
+PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" Character : against
+PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" EventResult : by
+PsiUse -$newArrow("2026-12-10b")-> PsiRange
+PsiDrug "*" -$newArrow("2026-12-10b")-> "1" Character : for
+PsiDrug "*" -$newArrow("2026-12-10b")-> "1" Item : drug
+DamageRoll "0..1" -$newArrow("2026-12-10b")-> "0..1" PsiUse : assault
+DamageRoll "0..1" -$newArrow("2026-12-10b")-> "0..1" PsiDrug : overdose
+Task "*" -$newArrow("2026-12-10b")-> "0..1" PsiAbility : psi
+Task ..$newArrow("2026-12-10b")> PsiUse : on use
+Attack ..$newArrow("2026-12-10b")> PsiUse : on assault
+
+legend right
+  |<#e8ecfb> <color:#5b64b8>████</color> | Spielstand, wird gespeichert |
+  |<#f4f4f4> <color:#8a8a8a>╌╌╌╌</color> | Flüchtig: zwischen zwei Eingaben da, nie gespeichert |
+  |<#e6f4e6> <color:#4f9a4f>████</color> | Referenzdaten: Tabellen, in jeder Kampagne gleich |
+  |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
+  |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
+endlegend
+class Character #line:d0021b;line.bold
+class World #line:d0021b;line.bold
+class Task #line:d0021b;line.bold
+@enduml

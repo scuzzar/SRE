@@ -108,6 +108,8 @@ hide <<browser>> stereotype
     failed
   }
 
+' Psionik
+
 ' Verlauf
   class CardPick $karte
 
@@ -161,6 +163,8 @@ Card "*" --> "0..1" Mission : thread
 CardPick "*" --> "0..1" Mission : thread
 
 
+' Psionik
+
 legend right
   |<#e8ecfb> <color:#5b64b8>████</color> | Spielstand, wird gespeichert |
   |<#f4f4f4> <color:#8a8a8a>╌╌╌╌</color> | Flüchtig: zwischen zwei Eingaben da, nie gespeichert |
@@ -168,4 +172,5 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
+class Character #line:d0021b;line.bold
 @enduml

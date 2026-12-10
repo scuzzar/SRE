@@ -1,0 +1,646 @@
+<!doctype html>
+<!--
+  UI-Mock: Psionik (Konzept docs/konzept-psionik.md, Modelländerung 2026-12-10b, Entwurf vom
+  10. Dezember 2026). Neun Handy-Ansichten mit Beispielwerten; die Probe (Ansicht 3) und das Training
+  (Ansicht 2) sind klickbar, sonst nichts. Kein App-Code. Farben und Maße folgen styles.css (:root)
+  und den Screenshots der App vom 10. Dezember 2026; die Bausteine dem GUI-Handbuch (Detailseite,
+  Aktionsleiste, Chips, Kurzdialog, Charakterleiste, Zug im Kampf).
+-->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI-Mock · Psionik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #111111; --panel: #161616; --card: #0e0e0e; --line: #3a3a3a; --line-strong: #555;
+  --text: #eceae4; --muted: #a3a09a; --dim: #8c8a85; --accent: #c62f35; --accent-text: #ef5a5f;
+  --disabled: #333333; --psi: #5aa9ff; --gold: #d9b45f; --gold-fill: #d6b061; --ink: #111111; --scrim: rgba(0,0,0,.6);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: #000; color: var(--text); font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 15px; }
+.mono { font-family: 'IBM Plex Mono', monospace; }
+.intro, .note { max-width: 820px; margin: 0 auto; padding: 24px 16px 8px; }
+.intro h1 { font-size: 22px; margin: 0 0 8px; }
+.intro p, .intro li, .note p, .note li { color: var(--muted); line-height: 1.45; }
+.intro b, .note b { color: var(--text); }
+.note h2 { font-size: 17px; }
+.frames { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; padding: 16px 16px 48px; }
+figure { margin: 0; width: 360px; max-width: 100%; }
+figcaption { color: var(--muted); font-size: 13px; line-height: 1.4; margin-top: 10px; }
+figcaption b { color: var(--gold); font-weight: 600; }
+.phone { position: relative; height: 740px; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; }
+.sheet { flex: 1; overflow: hidden; padding: 0 14px; display: flex; flex-direction: column; gap: 10px; }
+.grip { width: 44px; height: 4px; border-radius: 2px; background: var(--line-strong); margin: 10px auto 4px; flex: none; }
+.head { display: flex; align-items: center; gap: 8px; padding-top: 6px; }
+.head h2 { margin: 0; font-size: 19px; flex: 1; }
+.head .x { font-size: 20px; color: var(--muted); }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); margin: 0 -14px; }
+.tabs span { text-align: center; padding: 12px 0; color: var(--muted); font-size: 14px; }
+.tabs span.on { color: var(--text); font-weight: 700; border-bottom: 2px solid var(--accent); }
+.sect { color: var(--muted); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+/* Karte eines SC, wie im Bereich Charaktere */
+.pc { border: 1px solid var(--line); background: var(--card); padding: 12px; display: grid; gap: 8px; }
+.pc-head { display: flex; align-items: baseline; gap: 8px; }
+.pc-head b { font-size: 19px; }
+.pc-head small { color: var(--muted); font-size: 12px; flex: 1; }
+.pc-head .pen { color: var(--muted); }
+.upp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.upp span { border: 1px solid var(--line-strong); text-align: center; padding: 6px 0 3px; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 17px; }
+.upp span small { display: block; font-size: 9px; color: var(--muted); font-weight: 400; }
+.upp.seven { grid-template-columns: repeat(7, 1fr); }
+.upp span.psi { color: var(--psi); }
+.upp span.psi small { color: var(--psi); }
+.psi-d { color: var(--psi); font-weight: 700; }
+.uppline { font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { min-height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border: 1px solid var(--line-strong); font-size: 13px; font-family: 'IBM Plex Mono', monospace; background: var(--card); cursor: default; user-select: none; }
+.chip.on { background: var(--text); color: var(--ink); font-weight: 600; border-color: var(--text); }
+.chip.dash { border-style: dashed; color: var(--muted); }
+.chip.off { color: var(--dim); border-color: var(--disabled); }
+.chip small { color: var(--muted); font-size: 11px; }
+.chip.on small { color: #444; }
+.clickable .chip:not(.off) { cursor: pointer; }
+.slot { display: flex; align-items: center; border: 1px solid var(--line-strong); min-height: 42px; padding: 0 10px; gap: 10px; font-size: 14px; }
+.slot small { width: 84px; color: var(--muted); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+.slot.empty { border-style: dashed; color: var(--muted); }
+.slot .x { margin-left: auto; color: var(--muted); }
+.slot.new { border-color: var(--gold); }
+.psiline { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 13px; }
+.psiline b { font-weight: 600; }
+.psiline .go { margin-left: auto; color: var(--muted); }
+.small-btn { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border: 1px solid var(--line-strong); font-size: 13px; color: var(--muted); }
+/* Charakterleiste */
+.strip { border: 1px solid var(--gold); background: var(--card); padding: 8px 10px; display: flex; align-items: center; gap: 8px; }
+.strip b { font-size: 16px; }
+.strip .uppline { color: var(--muted); flex: 1; }
+.strip .arr { color: var(--muted); }
+/* Psionik-Kopf */
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tile { border: 1px solid var(--line); padding: 6px 10px; background: var(--card); display: grid; gap: 2px; }
+.tile small { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+.tile b { font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 16px; }
+.tile i { font-style: normal; color: var(--muted); font-size: 12px; }
+.bar { display: flex; gap: 2px; margin-top: 2px; }
+.bar span { flex: 1; height: 6px; background: var(--gold); }
+.bar span.used { background: var(--disabled); }
+.talent { border-top: 1px solid var(--line); padding-top: 6px; display: grid; gap: 2px; }
+.talent > b { font-size: 15px; }
+.talent > b small { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 6px; }
+.ab { display: flex; align-items: center; gap: 8px; font-size: 13px; min-height: 28px; padding-left: 10px; }
+.ab .n { flex: 1; }
+.ab .c { font-family: 'IBM Plex Mono', monospace; color: var(--muted); font-size: 12px; }
+.ab.off { color: var(--dim); }
+.ab .go { color: var(--muted); }
+.info { border: 1px solid var(--line); background: var(--panel); padding: 8px 10px; font-size: 13px; line-height: 1.45; }
+.info b { font-weight: 600; }
+.info .ok { color: var(--gold); }
+.muted { color: var(--muted); }
+/* Aktionsleiste */
+.dockwrap { padding: 8px 14px 6px; border-top: 1px solid var(--line); background: var(--bg); display: grid; gap: 6px; }
+.hint { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.hint .fix { float: right; border: 1px solid var(--line-strong); padding: 2px 8px; color: var(--text); }
+.task { border: 1px solid var(--gold); background: #1b1810; padding: 8px 10px; }
+.task b { font-size: 15px; }
+.task div { color: var(--muted); font-size: 12px; font-family: 'IBM Plex Mono', monospace; margin-top: 2px; }
+.actions { display: grid; gap: 6px; }
+.actions.c2 { grid-template-columns: 1fr 1fr; }
+.actions.c1 { grid-template-columns: 1fr; }
+.actions.c4 { grid-template-columns: repeat(4, 1fr); }
+.act { min-height: 56px; border: 1px solid var(--line-strong); display: grid; place-items: center; text-align: center; font-size: 13px; padding: 4px; line-height: 1.2; }
+.act small { display: block; color: var(--muted); font-size: 11px; }
+.act.gold { background: var(--gold-fill); color: var(--ink); border-color: var(--gold-fill); font-weight: 700; }
+.act.gold small { color: #3a2f12; }
+.act.goldline { border-color: var(--gold); }
+.act.off { color: var(--dim); border-color: var(--disabled); }
+.act.off small { color: var(--dim); }
+.nav { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); padding: 8px 0 12px; font-size: 11px; color: var(--muted); text-align: center; background: var(--bg); }
+.nav .on { color: var(--text); font-weight: 700; }
+/* Dialog */
+.scrim { position: absolute; inset: 0; background: var(--scrim); }
+.dialog { position: absolute; left: 0; right: 0; bottom: 52px; top: 60px; background: var(--panel); border-top: 1px solid var(--line-strong); border-radius: 14px 14px 0 0; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.dialog.short { top: auto; left: 10px; right: 10px; bottom: 74px; border: 1px solid var(--line-strong); border-radius: 14px; }
+.dialog h3 { margin: 0; font-size: 17px; display: flex; }
+.dialog h3 span { flex: 1; }
+.dialog .sub { color: var(--muted); font-size: 13px; }
+.order { display: grid; gap: 6px; }
+.orow { display: grid; grid-template-columns: 22px 1fr 34px 36px 52px; white-space: nowrap; align-items: center; gap: 6px; border: 1px solid var(--line); min-height: 40px; padding: 0 10px; font-size: 14px; cursor: pointer; user-select: none; }
+.orow .no { font-family: 'IBM Plex Mono', monospace; color: var(--gold); }
+.orow .dm, .orow .tg, .orow .ch { font-family: 'IBM Plex Mono', monospace; font-size: 13px; text-align: right; }
+.orow .ch { color: var(--muted); }
+.orow.pick { border-color: var(--gold); }
+.orow.wait .no { color: var(--dim); }
+.btns { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; margin-top: auto; }
+.btns span { min-height: 52px; display: grid; place-items: center; border: 1px solid var(--line-strong); font-size: 14px; text-align: center; }
+.btns .primary { background: var(--text); color: var(--ink); font-weight: 700; border-color: var(--text); }
+.offer { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; border: 1px solid var(--line); padding: 8px 10px; font-size: 14px; }
+.offer small { display: block; color: var(--muted); font-size: 12px; }
+.offer .step { display: flex; align-items: center; gap: 6px; font-family: 'IBM Plex Mono', monospace; }
+.offer .step span { border: 1px solid var(--line-strong); width: 34px; height: 34px; display: grid; place-items: center; }
+.offer.no { opacity: .4; }
+/* Kampf */
+.fight-head { font-size: 13px; border-bottom: 1px solid var(--line); margin: 0 -14px; padding: 8px 14px; }
+.fight-head b { font-weight: 700; }
+.fight-head u { color: var(--muted); text-decoration-color: var(--line-strong); }
+.fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fcard { border: 1px solid var(--line); border-left: 3px solid var(--gold); padding: 6px 8px; font-size: 12px; background: var(--card); }
+.fcard b { font-size: 14px; display: block; }
+.fcard .u { font-family: 'IBM Plex Mono', monospace; }
+.fcard .w { color: var(--muted); }
+.fcard.turn { border: 1px solid var(--gold); border-left-width: 3px; }
+.fcard.npc { border-left: 1px solid var(--line); border-right: 3px solid var(--accent); text-align: right; }
+.fcard.npc.target { border: 1px solid var(--accent); border-right-width: 3px; background: #1e1112; }
+.fcard .psi { color: var(--gold); font-family: 'IBM Plex Mono', monospace; }
+.rangeline { display: flex; font-size: 12px; justify-content: space-between; }
+.rangeline b { color: var(--gold); }
+.psirow { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.psirow .small-btn { min-height: 30px; color: var(--text); border-color: var(--gold); }
+/* Log */
+.entry { border-bottom: 1px solid var(--line); padding: 8px 0; font-size: 13px; line-height: 1.4; }
+.entry b { font-weight: 600; }
+.entry .meta { color: var(--muted); font-size: 12px; font-family: 'IBM Plex Mono', monospace; }
+.entry .ok { color: var(--gold); }
+.entry .bad { color: var(--accent-text); }
+.entry.big { border: 1px solid var(--line-strong); padding: 10px; background: var(--card); }
+.entry .deuten { float: right; border: 1px solid var(--line-strong); padding: 2px 10px; font-size: 12px; }
+.day { color: var(--muted); font-size: 11px; letter-spacing: .1em; text-align: center; padding: 6px 0 0; }
+.list { display: grid; }
+.li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.li .t { flex: 1; min-width: 0; }
+.li .t b { font-weight: 600; }
+.li .t .m { color: var(--muted); font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+.price { min-width: 100px; min-height: 44px; border: 1px solid var(--line-strong); padding: 4px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace; display: grid; align-content: center; font-size: 14px; }
+.group { color: var(--muted); font-size: 12px; padding-top: 4px; }
+.chev { color: var(--muted); font-size: 18px; }
+.newtag { color: var(--ink); background: var(--gold); font-size: 10px; letter-spacing: .05em; padding: 1px 5px; margin-left: 4px; text-transform: uppercase; }
+.actions.c7 { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.actions.c7 .act, .actions.c2t .act { min-height: 54px; font-size: 11px; padding: 4px 2px; }
+.actions.c7 .act small { font-size: 10px; }
+.actions.c2t { grid-template-columns: 1fr 1fr; gap: 4px; }
+.stage { position: absolute; left: 14px; right: 14px; top: 120px; border: 1px solid var(--line-strong); background: var(--panel); border-radius: 14px; padding: 16px; display: grid; gap: 10px; text-align: center; }
+.stage .kick { color: var(--muted); font-size: 12px; letter-spacing: .04em; }
+.stage .dice { display: flex; justify-content: center; gap: 10px; }
+.stage .dice span { width: 46px; height: 46px; border: 1px solid var(--line-strong); display: grid; place-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 22px; background: var(--card); }
+.stage .verdict { font-size: 26px; font-weight: 700; color: var(--accent-text); }
+.stage .ptable { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); }
+.stage .ptable b { color: var(--text); }
+.uwp { font-family: 'IBM Plex Mono', monospace; font-size: 15px; letter-spacing: .04em; }
+.facil { display: flex; flex-wrap: wrap; gap: 6px; }
+.seek { display: grid; grid-template-columns: 18px 1fr auto auto; gap: 8px; align-items: center; border: 1px solid var(--line); min-height: 44px; padding: 0 10px; font-size: 14px; }
+.seek.on { border-color: var(--gold); }
+.seek.off { color: var(--dim); }
+.seek .dot { color: var(--gold); }
+.seek .m { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); text-align: right; }
+.hexmap { height: 210px; margin: 0 -14px; background: #050a0d; border-bottom: 1px solid var(--line); }
+.feldkopf { display: grid; gap: 2px; }
+.feldkopf b { font-size: 17px; }
+.mark-psi { color: var(--psi); }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Psionik · Entwurf zum Feedback</h1>
+  <p>Zum <b>Konzept</b> <code>docs/konzept-psionik.md</code> und zur offenen Modelländerung
+  <b>2026-12-10b</b>. Neun Ansichten mit Beispielwerten. <b>Klickbar</b> sind die Probe (Ansicht 3:
+  erst eine Tätigkeit wählen, dann erscheinen die Reichweiten, der Knopf rechnet mit) und das Training (Ansicht 2: bezahlen,
+  dann Schritt für Schritt ein Talent wählen und würfeln).</p>
+  <p>Grundgedanke (Owner, 10. Dezember 2026): Psionik hat <b>keine eigene Seite</b>. Den Überblick gibt die
+  SC-Karte; gehandelt wird dort, wo man ohnehin handelt – gesucht an der Welt, geprüft und trainiert am Feld
+  der Zweigstelle, eingesetzt in Probe, Kampf und Heilung.</p>
+</div>
+
+<div class="frames">
+
+<!-- 1 · SC-Karten -->
+<figure>
+<div class="phone">
+  <div class="grip"></div>
+  <div class="sheet">
+    <div class="tabs"><span class="on">SC</span><span>Kasse</span><span>NSC</span></div>
+    <div class="sect">Spielercharaktere</div>
+    <div class="pc">
+      <div class="pc-head"><b>Kira Vant</b><small>Ex-Scout · 4 Terms · 34 Jahre</small><span class="pen">✎</span></div>
+      <div class="upp seven"><span>7<small>STR</small></span><span>A<small>DEX</small></span><span>8<small>END</small></span><span>9<small>INT</small></span><span>7<small>EDU</small></span><span>5<small>SOC</small></span><span class="psi">7<small>PSI</small></span></div>
+      <div class="chips"><span class="chip">Pilot-2</span><span class="chip">Nav-1</span><span class="chip">APi-1</span></div>
+      <div class="slot"><small>Rüstung</small>Jack<span class="x">✕</span></div>
+      <div class="slot new"><small>Psi-Schild</small>Artificial Psi Shield<span class="x">✕</span></div>
+      <div class="psiline"><span class="sect" style="letter-spacing:.08em">Psionik</span><b class="mono">PSR 9</b></div>
+      <div class="chips"><span class="chip">Telepathy 2</span><span class="chip">Awareness 1</span></div>
+    </div>
+    <div class="pc">
+      <div class="pc-head"><b>Mira Okafor</b><small>Ex-Army · 5 Terms · 38 Jahre</small><span class="pen">✎</span></div>
+      <div class="upp seven"><span>6<small>STR</small></span><span>9<small>DEX</small></span><span>8<small>END</small></span><span>7<small>INT</small></span><span>8<small>EDU</small></span><span>7<small>SOC</small></span><span class="psi">A<small>PSI</small></span></div>
+      <div class="psiline"><span class="sect" style="letter-spacing:.08em">Psionik</span><b class="mono">PSR 10</b></div>
+      <div class="chips"><span class="chip">Telepathy 1</span></div>
+      <div class="slot" style="border-color:var(--gold)">Training offen · 2 von 6<span class="go" style="margin-left:auto">›</span></div>
+    </div>
+  </div>
+  <div class="nav"><span>Log</span><span>Begegnung</span><span class="on">Charaktere</span><span>Schiff</span><span>Missionen</span></div>
+</div>
+<figcaption><b>1 · SC-Karte statt Detailseite.</b> Eine eigene Seite Psionik gibt es nicht (Owner, 10. Dezember
+2026). Kira ist trainiert: Ihr UPP hat eine <b style="color:var(--psi)">siebte Stelle in Blau</b>, die Psi-Punkte,
+die ihr heute noch bleiben. Darunter die Zeile <i>Psionik</i> mit der PSR und den Talenten als Chips wie die
+Fertigkeiten; ein Tipp auf ein Talent öffnet die Probe mit seinen Tätigkeiten (Ansicht 3). Mira hat ein offenes
+Training: ein Tipp öffnet den Trainingsdialog beim nächsten Wurf (Ansicht 2). Wer nicht geprüft ist, hat keine
+Zeile. Neu ist der vierte Platz <b>Psi-Schild</b> unter der Rüstung (Stufe 2).</figcaption>
+</figure>
+
+<!-- 2 · Training -->
+<figure>
+<div class="phone">
+  <div class="grip"></div>
+  <div class="sheet">
+    <div class="head"><h2>Ora · Feld 0412</h2><span class="x">✕</span></div>
+    <div class="info">Zweigstelle des Psionic Institute · Gruppe ist hier</div>
+  </div>
+  <div class="scrim"></div>
+  <div class="dialog" id="training">
+    <h3><span>Training · Kira Vant</span><span class="muted">✕</span></h3>
+    <div class="sub" id="trsub"></div>
+    <div class="order" id="done"></div>
+    <div class="sect" id="resthead" style="margin-top:4px"></div>
+    <div class="order" id="order"></div>
+    <div class="sub" id="ordhint"></div>
+    <div class="btns" id="trbtns"><span id="trcancel">Abbrechen</span><span class="primary" id="trgo"></span></div>
+  </div>
+  <div class="nav" style="position:absolute;left:0;right:0;bottom:0"><span>Log</span><span>Begegnung</span><span class="on">Charaktere</span><span>Schiff</span><span>Missionen</span></div>
+</div>
+<figcaption><b>2 · Training (klickbar, Schritt für Schritt).</b> Geöffnet am Feld der Zweigstelle mit
+<i>Training</i>, nach der Wahl des Charakters (Ansicht 9). Erst <i>Stipendium</i>: Die Kasse wird
+gebucht, vier Monate vergehen. Dann ein Talent antippen und <i>Würfeln</i>; nach jedem Wurf wählt man das
+nächste unter denen, die noch fehlen (Owner, 10. Dezember 2026). Daneben Zielwert und der DM des nächsten
+Wurfs, keine Prozent. Jeder Wurf ist gleich gespeichert; <i>Später</i> lässt das Training offen; an der SC-Karte geht es
+mit <i>Training offen ›</i> weiter, von überall. Jedes gewonnene Talent beginnt auf Stufe 1, Teleportation auf 5. Der
+Mock würfelt zufällig und ohne Würfelbühne.</figcaption>
+</figure>
+
+<!-- 3 · Probe mit Psionik -->
+<figure>
+<div class="phone">
+  <div class="grip"></div>
+  <div class="sheet clickable">
+    <div class="head"><h2>Probe</h2><span class="x">✕</span></div>
+    <div class="pc" style="border-color:var(--gold); border-top-width:3px">
+      <div class="pc-head"><b>Kira Vant</b><small>Ex-Scout · 4 Terms · 34 Jahre</small><span class="pen">✎</span></div>
+      <div class="uppline">STR 7 DEX A END 8 INT 9 EDU 7 SOC 5 <span class="psi-d">PSI <span id="psiupp">7</span></span></div>
+      <div class="chips"><span class="chip">Pil-2</span><span class="chip">Nav-1</span><span class="chip">APi-1</span><span class="chip dash">Ohne −3</span></div>
+      <div class="sect" style="margin-top:4px">Psionik · <span id="pts">7 von 9 Punkten</span></div>
+      <div class="chips" id="abilities">
+        <span class="chip" data-cost="1" data-name="Life Detection">Life det.</span>
+        <span class="chip" data-cost="1" data-name="Telempathy">Telempathy</span>
+        <span class="chip off" title="Stufe 4 – Kira hat Telepathy 2">Read th. <small>4</small></span>
+        <span class="chip dash" id="booster">Booster ×2</span>
+      </div>
+      <div id="rangebox" hidden>
+        <div class="sect" style="margin-top:4px">Reichweite</div>
+        <div class="chips" id="ranges"></div>
+      </div>
+    </div>
+  </div>
+  <div class="dockwrap">
+    <div class="task" id="taskcard" hidden><b id="tasktitle"></b><div id="taskline"></div></div>
+    <div class="hint" id="usehint"></div>
+    <div class="actions c4" id="plaindock"><span class="act">2W6</span><span class="act off">Leicht<small>6+</small></span><span class="act off">Mittel<small>8+</small></span><span class="act off">Schwer<small>10+</small></span></div>
+    <div class="actions c1" id="usedock" hidden><span class="act gold" id="usebtn"></span></div>
+  </div>
+  <div class="nav"><span class="on">Log</span><span>Begegnung</span><span>Charaktere</span><span>Schiff</span><span>Missionen</span></div>
+</div>
+<figcaption><b>3 · Probe mit Psionik (klickbar).</b> Unter den Fertigkeiten die Zeile <i>Psionik</i>. Die
+<b>Reichweiten erscheinen erst, wenn oben eine Tätigkeit gewählt ist</b> (Owner, 10. Dezember 2026), als Chips
+mit den Gesamtkosten; noch ein Tipp auf die Tätigkeit nimmt sie zurück. Mit Tätigkeit hat die Aktionsleiste
+<b>Einsetzen</b> statt <i>2W6 · Leicht · Mittel · Schwer</i>, ausgegraut, bis eine Reichweite gewählt ist; was
+zu teuer ist, ist grau mit Grund. <i>Booster</i> nimmt eine Dosis ein (+3 bei vollen Punkten, sonst +2, bis morgen). Der Einsatz kommt in den Log, zum Deuten.</figcaption>
+</figure>
+
+<!-- 4 · Kampf -->
+<figure>
+<div class="phone">
+  <div class="grip"></div>
+  <div class="sheet">
+    <div class="tabs" style="grid-template-columns:1fr 1fr"><span>Begegnung</span><span class="on">Kampf</span></div>
+    <div class="fight-head"><b>Runde 2 · 5 × Thugs</b> <u>Unreceptive</u></div>
+    <div class="fgrid">
+      <div style="display:grid;gap:8px;align-content:start">
+        <div class="fcard turn"><b>▶ Mira Okafor</b><span class="u">STR 6 DEX 9 END 7</span><br><span class="w">Automatic Pistol · Mesh</span><br><span class="psi">Psi 11/11 · abgeschirmt</span></div>
+        <div class="fcard"><b>Jonas Reyl</b><span class="u">STR 6 DEX 8 END 7</span><br><span class="w">Hände · Mesh · 7 Schläge</span></div>
+      </div>
+      <div style="display:grid;gap:8px;align-content:start">
+        <div class="fcard npc target"><b>⌖ Ezra Xu ★</b><span class="u">STR 7 DEX 6 END 8</span><br><span class="w">Laser Rifle · Combat Armor</span></div>
+        <div class="fcard npc"><b>Ulrich Tan</b><span class="u">STR 6 DEX 6 END 7</span><br><span class="w">Blade · Psi-Schild</span></div>
+        <div class="fcard npc"><b>Dax Ruukashi</b><span class="u">STR 8 DEX 9 END 6</span><br><span class="w">Sword · 6 Schläge</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="dockwrap">
+    <div class="rangeline"><span><b>Short</b> Mira · Band 0</span><span>1 Band gehen, 2 laufen</span></div>
+    <div class="psirow">Psionik · 11 von 11 Punkten <span class="small-btn">Awareness +</span></div>
+    <div class="actions" style="grid-template-columns: 1fr 1fr 1.3fr 1.3fr">
+      <span class="act">✕<small>Beenden</small></span>
+      <span class="act">ϟ<small>Ausweichen</small></span>
+      <span class="act goldline"><span>Assault<small>11 P · sicher</small></span></span>
+      <span class="act gold">Automatic Pistol<small>15/15 · 9+</small></span>
+    </div>
+  </div>
+  <div class="nav"><span>Log</span><span class="on">Begegnung</span><span>Charaktere</span><span>Schiff</span><span>Missionen</span></div>
+</div>
+<figcaption><b>4 · Kampf (Stufe 2).</b> Mira hat Telepathy 10: neben den Waffen der Knopf <b>Assault</b>
+mit Kosten (10 + Short 1) und Zielwert. Ezra ist ungeschirmt, also sicher; gegen Ulrich (Psi-Schild) stünde
+dort „7+ · DM +11“. Gelingt er: bewusstlos und 2W6+6 Wunden. <b>Awareness +</b> erhöht STR oder END für
+diese Begegnung, ohne Zug. Höchstens fünf Knöpfe: Hände weichen, wenn Assault da ist.</figcaption>
+</figure>
+
+<!-- 5 · Log -->
+<figure>
+<div class="phone">
+  <div class="grip"></div>
+  <div class="sheet">
+    <div class="head"><h2>Log</h2></div>
+    <div class="day">280-1105 · SAMSTAG</div>
+    <div class="entry"><b>Monatsabrechnung</b> · Monat 10 <span class="meta">Cr 8.200</span></div>
+    <div class="entry"><b>Psionik: Erfahrung</b> · Kira Vant<br>
+      <span class="meta">Telepathy 8+: 5+4 = 9 <span class="ok">✔ Stufe 2 → 3</span> · Awareness 10+: 3+5 = 8 ✘</span></div>
+    <div class="day">281-1105 · SONNTAG</div>
+    <div class="entry"><b>Life Detection</b> · Kira Vant · Medium<br>
+      <span class="meta">3 Punkte · 6 von 9 übrig · 3 Geister in Reichweite</span></div>
+    <div class="entry"><b>Assault</b> · Mira Okafor → Ezra Xu · Short<br>
+      <span class="meta">11 Punkte · ungeschirmt: <span class="ok">gelingt</span> · bewusstlos</span></div>
+    <div class="entry big"><span class="deuten">Deuten</span><b>Schaden · Assault</b> · Ezra Xu<br>
+      <span class="meta">2W6+6: 4 + 3 + 6 = 13 · END 0, STR 3 · <span class="bad">bewusstlos</span></span></div>
+  </div>
+  <div class="dockwrap"><div class="actions c4"><span class="act">✎<small>Notiz</small></span><span class="act">◷<small>Tag</small></span><span class="act">⚄<small>2W6</small></span><span class="act">▤<small>Karte</small></span></div></div>
+  <div class="nav"><span class="on">Log</span><span>Begegnung</span><span>Charaktere</span><span>Schiff</span><span>Missionen</span></div>
+</div>
+<figcaption><b>5 · Log.</b> Die Erfahrung steht von selbst hinter der Monatsabrechnung. Jeder Einsatz ist
+ein Ergebnis zum Deuten; Life Detection in einer Begegnung nennt die Zahl der Geister (ohne Abgeschirmte).
+Der Assault würfelt seinen Schaden nach den Wundregeln.</figcaption>
+</figure>
+
+<!-- 6 · Shop mit Kategorie Drogen -->
+<figure>
+<div class="phone">
+  <div class="grip"></div>
+  <div class="sheet">
+    <div class="head"><h2>Einkaufen · Efate</h2><span class="x">✕</span></div>
+    <div class="strip"><span class="arr">◀</span><b>Kira Vant</b><span class="uppline">Kasse Cr 44.000</span><span class="arr">▶</span></div>
+    <div class="sect">Ausrüstung</div>
+    <div class="list">
+      <div class="li"><div class="t"><b>Artificial Psi Shield</b><div class="m">TL 8 · 1 kg</div></div><span class="price"><span>Cr 4000</span></span></div>
+      <div class="li"><div class="t"><b>Medical Kit</b><div class="m">TL 8 · 1 kg</div></div><span class="price"><span>Cr 1000</span></span></div>
+    </div>
+    <div class="sect">Drogen <span class="newtag">neu</span></div>
+    <div class="list">
+      <div class="li"><div class="t"><b>Booster</b><div class="m">+3 Punkte, verbraucht +2 · bis morgen</div></div><span class="price"><span>Cr 1000</span></span></div>
+      <div class="li"><div class="t"><b>Double</b><div class="m">+6 Punkte, verbraucht +4 · bis morgen</div></div><span class="price"><span>Cr 4000</span></span></div>
+      <div class="li"><div class="t"><b>Special</b><div class="m">Punkte auf 15 · 11+: PSR −1</div></div><span class="price"><span>Cr 10.000</span></span></div>
+    </div>
+    <div class="info muted">Dritte Dosis in drei Tagen: Überdosis bei 9+ (3W6 Wunden, PSR −1 außer 10+).</div>
+  </div>
+  <div class="nav"><span>Log</span><span>Begegnung</span><span>Charaktere</span><span>Schiff</span><span>Missionen</span></div>
+</div>
+<figcaption><b>6 · Drogen im Shop (Stufe 3).</b> Die Drogen sind eine eigene Kategorie im Shop, zum
+Grundpreis, auf jeder Welt. Ob es auf Efate wirklich einen Händler gibt, entscheidest du selbst; die App
+würfelt keine Händlersuche (Owner, 10. Dezember 2026). Gekauft wird ins Gruppengepäck, eingenommen in der
+Probe.</figcaption>
+</figure>
+
+<!-- 7 · NSC-Liste mit Drogenhändler -->
+<figure>
+<div class="phone">
+  <div class="grip"></div>
+  <div class="sheet">
+    <div class="tabs"><span>SC</span><span>Kasse</span><span class="on">NSC</span></div>
+    <div class="sect">NSC auf Efate · nach Rolle</div>
+    <div class="group">Patron</div>
+    <div class="li"><div class="t"><b>Dr. Halvek</b><div class="m">Ex-Scientist · 5 Terms</div></div><span class="chev">›</span></div>
+    <div class="group">Kontakt</div>
+    <div class="li"><div class="t"><b>Sela Morrow</b><div class="m">Ex-Merchant · 2 Terms</div></div><span class="chev">›</span></div>
+    <div class="group">Behörde</div>
+    <div class="li"><div class="t"><b>Inspektor Daal</b><div class="m">Ex-Army · 6 Terms · <span style="color:var(--accent-text)">Informant</span></div></div><span class="chev">›</span></div>
+    <div class="group">Makler</div>
+    <div class="li"><div class="t"><b>Ibb Tarrow</b><div class="m">Ex-Other · 3 Terms</div></div><span class="chev">›</span></div>
+    <div class="group" style="color:var(--gold)">Drogenhändler <span class="newtag">neu</span></div>
+    <div class="li"><div class="t"><b>Vex Marrow</b><div class="m">Ex-Rogue · 4 Terms · Booster, Double</div></div><span class="chev">›</span></div>
+  </div>
+  <div class="nav"><span>Log</span><span>Begegnung</span><span class="on">Charaktere</span><span>Schiff</span><span>Missionen</span></div>
+</div>
+<figcaption><b>7 · NSC-Rolle Drogenhändler.</b> Neue Rolle in der Liste der Rollen, nach <i>Makler</i>. Einen
+bekannten Händler legt man als dauerhaften NSC an; was er führt, steht in seiner Notiz. Inspektor Daal
+zeigt die NSC-Psionik aus Stufe 3: Er ist <i>Informant</i>.</figcaption>
+</figure>
+
+<!-- 8 · Zweigstelle suchen an der Welt -->
+<figure>
+<div class="phone">
+  <div class="grip"></div>
+  <div class="sheet">
+    <div class="head"><h2>Efate</h2><span class="x">✕</span></div>
+    <div class="info"><span class="uwp">A646930-D</span> <span class="muted">· Hi In · Gruppe ist hier</span></div>
+    <div class="sect">Einrichtungen</div>
+    <div class="facil"><span class="chip">Navy-Basis</span><span class="chip">Scout-Basis</span></div>
+    <div class="sect">Zweigstelle des Psionic Institute</div>
+    <div class="info muted">Noch nicht gefunden. Kira Vant hat hier gesucht (112-1105) und gibt auf; als Nächstes sucht
+    Mira Okafor (Streetwise-1, Admin-1), danach Jonas Reyl.</div>
+  </div>
+  <div class="dockwrap">
+    <div class="actions c4">
+      <span class="act off">Gruppe platzieren</span>
+      <span class="act">NSC platzieren</span>
+      <span class="act">Öffnen</span>
+      <span class="act goldline">PI suchen<small>Mira</small><small>9+ · DM +2</small></span>
+    </div>
+  </div>
+  <div class="nav"><span>Log</span><span>Begegnung</span><span>Charaktere</span><span>Schiff</span><span>Missionen</span></div>
+</div>
+<figcaption><b>8 · Zweigstelle suchen an der Welt.</b> Das Suchen ist eine Aktion der Welt, auf der die Gruppe
+ist (Owner, 10. Dezember 2026), nur bei Bevölkerung 9+ und solange man nichts weiß. Wer sucht, wählt die
+App: den SC mit dem besten DM, der hier noch nicht gescheitert ist. Der Knopf heißt <i>PI suchen</i> (Psionic
+Institute) und nennt darunter, wer sucht, mit Zielwert und DM, keine Prozent (Owner, 10. Dezember 2026); ein
+Tipp würfelt ohne Dialog. Danach die Würfelbühne; was man
+weiß, steht bei den Einrichtungen (<i>Psionik-Institut</i> bzw. <i>keine Zweigstelle</i>). Gefunden kommt die
+Zweigstelle auf ein zufälliges Feld der Welt (Ansicht 9).</figcaption>
+</figure>
+
+<!-- 9 · Feld der Zweigstelle: Prüfen und Training -->
+<figure>
+<div class="phone">
+  <svg class="hexmap" viewBox="0 0 360 210" preserveAspectRatio="xMidYMid slice"><polygon points="23.9,10.0 23.9,26.0 10.0,34.0 -3.9,26.0 -3.9,10.0 10.0,2.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="51.6,10.0 51.6,26.0 37.7,34.0 23.9,26.0 23.9,10.0 37.7,2.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="79.3,10.0 79.3,26.0 65.4,34.0 51.6,26.0 51.6,10.0 65.4,2.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="107.0,10.0 107.0,26.0 93.1,34.0 79.3,26.0 79.3,10.0 93.1,2.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="134.7,10.0 134.7,26.0 120.9,34.0 107.0,26.0 107.0,10.0 120.9,2.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="162.4,10.0 162.4,26.0 148.6,34.0 134.7,26.0 134.7,10.0 148.6,2.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="190.1,10.0 190.1,26.0 176.3,34.0 162.4,26.0 162.4,10.0 176.3,2.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="217.8,10.0 217.8,26.0 204.0,34.0 190.1,26.0 190.1,10.0 204.0,2.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="245.6,10.0 245.6,26.0 231.7,34.0 217.8,26.0 217.8,10.0 231.7,2.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="273.3,10.0 273.3,26.0 259.4,34.0 245.6,26.0 245.6,10.0 259.4,2.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="301.0,10.0 301.0,26.0 287.1,34.0 273.3,26.0 273.3,10.0 287.1,2.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="328.7,10.0 328.7,26.0 314.8,34.0 301.0,26.0 301.0,10.0 314.8,2.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="37.7,34.0 37.7,50.0 23.9,58.0 10.0,50.0 10.0,34.0 23.9,26.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="65.4,34.0 65.4,50.0 51.6,58.0 37.7,50.0 37.7,34.0 51.6,26.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="93.1,34.0 93.1,50.0 79.3,58.0 65.4,50.0 65.4,34.0 79.3,26.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="120.9,34.0 120.9,50.0 107.0,58.0 93.1,50.0 93.1,34.0 107.0,26.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="148.6,34.0 148.6,50.0 134.7,58.0 120.9,50.0 120.9,34.0 134.7,26.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="176.3,34.0 176.3,50.0 162.4,58.0 148.6,50.0 148.6,34.0 162.4,26.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="204.0,34.0 204.0,50.0 190.1,58.0 176.3,50.0 176.3,34.0 190.1,26.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="231.7,34.0 231.7,50.0 217.8,58.0 204.0,50.0 204.0,34.0 217.8,26.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="259.4,34.0 259.4,50.0 245.6,58.0 231.7,50.0 231.7,34.0 245.6,26.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="287.1,34.0 287.1,50.0 273.3,58.0 259.4,50.0 259.4,34.0 273.3,26.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="314.8,34.0 314.8,50.0 301.0,58.0 287.1,50.0 287.1,34.0 301.0,26.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="342.6,34.0 342.6,50.0 328.7,58.0 314.8,50.0 314.8,34.0 328.7,26.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="23.9,58.0 23.9,74.0 10.0,82.0 -3.9,74.0 -3.9,58.0 10.0,50.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="51.6,58.0 51.6,74.0 37.7,82.0 23.9,74.0 23.9,58.0 37.7,50.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="79.3,58.0 79.3,74.0 65.4,82.0 51.6,74.0 51.6,58.0 65.4,50.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="107.0,58.0 107.0,74.0 93.1,82.0 79.3,74.0 79.3,58.0 93.1,50.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="134.7,58.0 134.7,74.0 120.9,82.0 107.0,74.0 107.0,58.0 120.9,50.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="162.4,58.0 162.4,74.0 148.6,82.0 134.7,74.0 134.7,58.0 148.6,50.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="190.1,58.0 190.1,74.0 176.3,82.0 162.4,74.0 162.4,58.0 176.3,50.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="217.8,58.0 217.8,74.0 204.0,82.0 190.1,74.0 190.1,58.0 204.0,50.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="245.6,58.0 245.6,74.0 231.7,82.0 217.8,74.0 217.8,58.0 231.7,50.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="273.3,58.0 273.3,74.0 259.4,82.0 245.6,74.0 245.6,58.0 259.4,50.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="301.0,58.0 301.0,74.0 287.1,82.0 273.3,74.0 273.3,58.0 287.1,50.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="328.7,58.0 328.7,74.0 314.8,82.0 301.0,74.0 301.0,58.0 314.8,50.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="37.7,82.0 37.7,98.0 23.9,106.0 10.0,98.0 10.0,82.0 23.9,74.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="65.4,82.0 65.4,98.0 51.6,106.0 37.7,98.0 37.7,82.0 51.6,74.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="93.1,82.0 93.1,98.0 79.3,106.0 65.4,98.0 65.4,82.0 79.3,74.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="120.9,82.0 120.9,98.0 107.0,106.0 93.1,98.0 93.1,82.0 107.0,74.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="148.6,82.0 148.6,98.0 134.7,106.0 120.9,98.0 120.9,82.0 134.7,74.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="176.3,82.0 176.3,98.0 162.4,106.0 148.6,98.0 148.6,82.0 162.4,74.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="204.0,82.0 204.0,98.0 190.1,106.0 176.3,98.0 176.3,82.0 190.1,74.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="231.7,82.0 231.7,98.0 217.8,106.0 204.0,98.0 204.0,82.0 217.8,74.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="259.4,82.0 259.4,98.0 245.6,106.0 231.7,98.0 231.7,82.0 245.6,74.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="287.1,82.0 287.1,98.0 273.3,106.0 259.4,98.0 259.4,82.0 273.3,74.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="314.8,82.0 314.8,98.0 301.0,106.0 287.1,98.0 287.1,82.0 301.0,74.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="342.6,82.0 342.6,98.0 328.7,106.0 314.8,98.0 314.8,82.0 328.7,74.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="23.9,106.0 23.9,122.0 10.0,130.0 -3.9,122.0 -3.9,106.0 10.0,98.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="51.6,106.0 51.6,122.0 37.7,130.0 23.9,122.0 23.9,106.0 37.7,98.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="79.3,106.0 79.3,122.0 65.4,130.0 51.6,122.0 51.6,106.0 65.4,98.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="107.0,106.0 107.0,122.0 93.1,130.0 79.3,122.0 79.3,106.0 93.1,98.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="134.7,106.0 134.7,122.0 120.9,130.0 107.0,122.0 107.0,106.0 120.9,98.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="162.4,106.0 162.4,122.0 148.6,130.0 134.7,122.0 134.7,106.0 148.6,98.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="190.1,106.0 190.1,122.0 176.3,130.0 162.4,122.0 162.4,106.0 176.3,98.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="217.8,106.0 217.8,122.0 204.0,130.0 190.1,122.0 190.1,106.0 204.0,98.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="245.6,106.0 245.6,122.0 231.7,130.0 217.8,122.0 217.8,106.0 231.7,98.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="273.3,106.0 273.3,122.0 259.4,130.0 245.6,122.0 245.6,106.0 259.4,98.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="301.0,106.0 301.0,122.0 287.1,130.0 273.3,122.0 273.3,106.0 287.1,98.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="328.7,106.0 328.7,122.0 314.8,130.0 301.0,122.0 301.0,106.0 314.8,98.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="37.7,130.0 37.7,146.0 23.9,154.0 10.0,146.0 10.0,130.0 23.9,122.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="65.4,130.0 65.4,146.0 51.6,154.0 37.7,146.0 37.7,130.0 51.6,122.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="93.1,130.0 93.1,146.0 79.3,154.0 65.4,146.0 65.4,130.0 79.3,122.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="120.9,130.0 120.9,146.0 107.0,154.0 93.1,146.0 93.1,130.0 107.0,122.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="148.6,130.0 148.6,146.0 134.7,154.0 120.9,146.0 120.9,130.0 134.7,122.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="176.3,130.0 176.3,146.0 162.4,154.0 148.6,146.0 148.6,130.0 162.4,122.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="204.0,130.0 204.0,146.0 190.1,154.0 176.3,146.0 176.3,130.0 190.1,122.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="231.7,130.0 231.7,146.0 217.8,154.0 204.0,146.0 204.0,130.0 217.8,122.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="259.4,130.0 259.4,146.0 245.6,154.0 231.7,146.0 231.7,130.0 245.6,122.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="287.1,130.0 287.1,146.0 273.3,154.0 259.4,146.0 259.4,130.0 273.3,122.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="314.8,130.0 314.8,146.0 301.0,154.0 287.1,146.0 287.1,130.0 301.0,122.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="342.6,130.0 342.6,146.0 328.7,154.0 314.8,146.0 314.8,130.0 328.7,122.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="23.9,154.0 23.9,170.0 10.0,178.0 -3.9,170.0 -3.9,154.0 10.0,146.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="51.6,154.0 51.6,170.0 37.7,178.0 23.9,170.0 23.9,154.0 37.7,146.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/><polygon points="79.3,154.0 79.3,170.0 65.4,178.0 51.6,170.0 51.6,154.0 65.4,146.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="107.0,154.0 107.0,170.0 93.1,178.0 79.3,170.0 79.3,154.0 93.1,146.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="134.7,154.0 134.7,170.0 120.9,178.0 107.0,170.0 107.0,154.0 120.9,146.0" fill="#6a5a3a" stroke="#0b1418" stroke-width="1"/><polygon points="162.4,154.0 162.4,170.0 148.6,178.0 134.7,170.0 134.7,154.0 148.6,146.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="190.1,154.0 190.1,170.0 176.3,178.0 162.4,170.0 162.4,154.0 176.3,146.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="217.8,154.0 217.8,170.0 204.0,178.0 190.1,170.0 190.1,154.0 204.0,146.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="245.6,154.0 245.6,170.0 231.7,178.0 217.8,170.0 217.8,154.0 231.7,146.0" fill="#5a6a3a" stroke="#0b1418" stroke-width="1"/><polygon points="273.3,154.0 273.3,170.0 259.4,178.0 245.6,170.0 245.6,154.0 259.4,146.0" fill="#1d3d5c" stroke="#0b1418" stroke-width="1"/><polygon points="301.0,154.0 301.0,170.0 287.1,178.0 273.3,170.0 273.3,154.0 287.1,146.0" fill="#2c4a2a" stroke="#0b1418" stroke-width="1"/><polygon points="328.7,154.0 328.7,170.0 314.8,178.0 301.0,170.0 301.0,154.0 314.8,146.0" fill="#3b5a2e" stroke="#0b1418" stroke-width="1"/>
+<polyline points="65.4,114.0 134.7,90.0 190.1,90.0 231.7,66.0 259.4,66.0" fill="none" stroke="var(--gold)" stroke-width="2" stroke-dasharray="4 4"/>
+<circle cx="65.4" cy="114.0" r="7" fill="var(--gold)" stroke="#000" stroke-width="2"/>
+<polygon points="273.3,58.0 273.3,74.0 259.4,82.0 245.6,74.0 245.6,58.0 259.4,50.0" fill="none" stroke="var(--text)" stroke-width="2"/>
+<g transform="translate(259.4,66.0)"><circle r="8" fill="var(--psi)" stroke="#000" stroke-width="2"/><text y="4" text-anchor="middle" font-size="10" font-weight="700" fill="#000">Ψ</text></g>
+</svg>
+  <div class="grip"></div>
+  <div class="sheet">
+    <div class="feldkopf"><b>Ora · Feld 0412</b><span class="muted" style="font-size:13px">Stadt · Hügel · 340 km von der Gruppe</span></div>
+    <div class="tabs"><span class="on">Details</span><span>Log</span><span></span></div>
+    <div class="info"><span class="mark-psi">Ψ</span> <b>Zweigstelle des Psionic Institute</b><br><span class="muted">Gefunden von Mira Okafor, 119-1105. Prüfung Cr 5000 · 2 Wochen; Training Cr 100.000 · 4 Monate.</span></div>
+  </div>
+  <div class="dockwrap">
+    <div class="hint">Prüfen, Training: Erst hierhin reisen.</div>
+    <div class="actions c2">
+      <span class="act off">Prüfen<small>Cr 5000 · 2 Wochen</small></span>
+      <span class="act off">Training<small>Cr 100.000 · 4 Monate</small></span>
+    </div>
+    <div class="actions c4">
+      <span class="act gold">Hierhin reisen<small>2 Tage</small></span>
+      <span class="act">Gruppe setzen</span>
+      <span class="act">NSC platzieren</span>
+      <span class="act">Einkaufen</span>
+    </div>
+  </div>
+  <div class="nav"><span>Log</span><span>Begegnung</span><span>Charaktere</span><span>Schiff</span><span>Missionen</span></div>
+</div>
+<figcaption><b>9 · Feld der Zweigstelle.</b> Gefunden setzt die App die Zweigstelle auf ein zufälliges Feld
+der Welt (Owner, 10. Dezember 2026: „man muss erstmal hinkommen“), auf dem Globus mit blauem Zeichen
+(<span class="mark-psi">Ψ</span>). Am Feld eine zweite Aktionsleiste <i>Prüfen · Training</i>, grau, bis die
+Gruppe dort steht; dann fragt ein Kurzdialog wen und öffnet Prüfung bzw. Training
+(Ansicht 2). Gold die Gruppe und ihre Route.</figcaption>
+</figure>
+
+
+</div>
+
+<div class="note">
+  <h2>Was hier nicht zu sehen ist</h2>
+  <ul>
+    <li><b>Heilung</b>: <i>Regeneration</i> als vierte Art neben Aufwachen, Behandlung und Ruhe, nur für sich selbst (Awareness 9).</li>
+    <li><b>Charakter-Editor</b>: ein Abschnitt Psionik (PSR, geprüft, trainiert, Talente mit Stufe, Text des Spezialtalents).</li>
+    <li><b>NSC</b>: Psionik und <i>Informant</i> auf der Karte des NSC; die App würfelt beides beim Erzeugen (je 12 auf 2W6).</li>
+    <li><b>Tiere</b>: das Ereignis <i>Psionic Assaulters</i> greift jeden SC mit Assault an und bietet danach „Tiere kommen heraus“ an.</li>
+  </ul>
+</div>
+
+<script>
+// Ansicht 2: Training Schritt für Schritt
+const talents = [
+  ['Telepathy', 5, 1], ['Clairvoyance', 6, 1], ['Telekinesis', 6, 1], ['Awareness', 7, 1], ['Teleportation', 9, 5], ['Special', 9, 1],
+];
+let paid = false;
+let rolls = [];
+let pick = null;
+const d6 = () => 1 + Math.floor(Math.random() * 6);
+const sign = n => (n < 0 ? '−' : '+') + Math.abs(n);
+function drawTraining() {
+  const dm = -(rolls.length + 1);
+  const done = document.getElementById('done');
+  done.innerHTML = '';
+  rolls.forEach((r, i) => {
+    const row = document.createElement('div');
+    row.className = 'orow' + (r.ok ? ' pick' : ' wait');
+    row.innerHTML = `<span class="no">${i + 1}</span><span>${r.name}</span><span class="dm">${sign(-(i + 1))}</span><span class="tg">${r.a}+${r.b}</span><span class="ch" style="color:${r.ok ? 'var(--gold)' : 'var(--muted)'}">${r.ok ? '✓ Stufe ' + r.start : '✗'}</span>`;
+    done.appendChild(row);
+  });
+  const rest = talents.filter(t => !rolls.some(r => r.name === t[0]));
+  const box = document.getElementById('order');
+  box.innerHTML = '';
+  rest.forEach(([name, target]) => {
+    const row = document.createElement('div');
+    row.className = 'orow' + (paid && pick === name ? ' pick' : '') + (paid ? '' : ' wait');
+    row.innerHTML = `<span class="no">${paid && pick === name ? '●' : '·'}</span><span>${name}</span><span class="dm">${paid ? sign(dm) : ''}</span><span class="tg">${target}+</span><span class="ch"></span>`;
+    row.onclick = () => { if (paid) { pick = name; drawTraining(); } };
+    box.appendChild(row);
+  });
+  const sub = document.getElementById('trsub');
+  const head = document.getElementById('resthead');
+  const hint = document.getElementById('ordhint');
+  const go = document.getElementById('trgo');
+  const cancel = document.getElementById('trcancel');
+  if (!paid) {
+    sub.innerHTML = 'PSR 9 · Kasse Cr 44.000 – reicht nicht für Cr 100.000. PSR 9: <b style="color:var(--text)">Stipendium</b>, das Institut nimmt 95 % der Kasse. Danach vergehen 4 Monate.';
+    head.textContent = 'Die sechs Talente';
+    hint.textContent = 'Nach dem Bezahlen wählst du Wurf für Wurf, welches Talent als nächstes dran ist: der erste mit DM −1, der sechste mit −6.';
+    go.innerHTML = 'Stipendium · Cr 41.800<br><small style="font-weight:400">4 Monate</small>';
+    cancel.textContent = 'Abbrechen';
+  } else if (rest.length) {
+    sub.textContent = `Stipendium gebucht · trainiert 252-1105 · Wurf ${rolls.length + 1} von 6, DM ${sign(dm)}`;
+    head.textContent = rolls.length ? 'Noch offen' : 'Welches Talent zuerst?';
+    hint.textContent = pick ? '' : 'Ein Talent antippen.';
+    go.innerHTML = pick ? `Würfeln · ${pick}<br><small style="font-weight:400">${talents.find(t => t[0] === pick)[1]}+ · DM ${sign(dm)}</small>` : 'Würfeln';
+    go.style.opacity = pick ? 1 : .4;
+    cancel.textContent = 'Später';
+  } else {
+    const won = rolls.filter(r => r.ok);
+    sub.textContent = 'Training fertig · trainiert 252-1105';
+    head.textContent = '';
+    hint.textContent = won.length ? 'Gewonnen: ' + won.map(r => `${r.name} ${r.start}`).join(', ') + '.' : 'Kein Talent gewonnen.';
+    go.innerHTML = 'Fertig';
+    go.style.opacity = 1;
+    cancel.textContent = 'Nochmal (nur im Mock)';
+  }
+}
+document.getElementById('trgo').onclick = () => {
+  if (!paid) { paid = true; drawTraining(); return; }
+  if (rolls.length === 6) return;
+  if (!pick) return;
+  const t = talents.find(x => x[0] === pick);
+  const a = d6(), b = d6();
+  rolls.push({ name: pick, a, b, ok: a + b - (rolls.length + 1) >= t[1], start: t[2] });
+  pick = null;
+  drawTraining();
+};
+document.getElementById('trcancel').onclick = () => {
+  if (rolls.length === 6) { paid = false; rolls = []; pick = null; drawTraining(); }
+};
+drawTraining();
+
+// Ansicht 3: erst die Tätigkeit, dann erscheinen die Reichweiten
+const ranges = [['Close', 0], ['Short', 1], ['Medium', 2], ['Long', 3], ['V Long', 4], ['Distant', 4], ['V Distant', 4], ['Regional', 5], ['Continental', 5], ['Planetary', 6]];
+let ability = null;
+let range = null;
+let points = 7;
+let boosters = 2;
+function drawTask() {
+  document.getElementById('pts').textContent = `${points} von 9 Punkten` + (points > 9 ? ' (Booster)' : '');
+  document.getElementById('psiupp').textContent = '0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'[points];
+  document.getElementById('booster').textContent = `Booster ×${boosters}`;
+  document.getElementById('booster').className = 'chip dash' + (boosters > 0 && points <= 9 ? '' : ' off');
+  document.querySelectorAll('#abilities .chip[data-cost]').forEach(c => c.classList.toggle('on', ability !== null && c.dataset.name === ability.name));
+  const chosen = ability !== null;
+  document.getElementById('rangebox').hidden = !chosen;
+  document.getElementById('taskcard').hidden = !chosen;
+  document.getElementById('plaindock').hidden = chosen;
+  document.getElementById('usedock').hidden = !chosen;
+  const hint = document.getElementById('usehint');
+  if (!chosen) { hint.textContent = 'Erst eine Fertigkeit oder eine Tätigkeit wählen.'; return; }
+  const rbox = document.getElementById('ranges');
+  rbox.innerHTML = '';
+  ranges.forEach(([name, cost], i) => {
+    const total = ability.cost + cost;
+    const chip = document.createElement('span');
+    chip.className = 'chip' + (i === range ? ' on' : '') + (total > points ? ' off' : '');
+    chip.innerHTML = `${name} <small>${total}</small>`;
+    chip.onclick = () => { if (total <= points) { range = i; drawTask(); } };
+    rbox.appendChild(chip);
+  });
+  document.getElementById('tasktitle').textContent = `Kira Vant · ${ability.name}`;
+  const btn = document.getElementById('usebtn');
+  if (range === null) {
+    document.getElementById('taskline').textContent = `Telepathy 2 · ${ability.cost} Punkt + Reichweite`;
+    btn.textContent = 'Einsetzen';
+    btn.className = 'act off';
+    hint.textContent = 'Erst die Reichweite wählen.';
+    return;
+  }
+  const total = ability.cost + ranges[range][1];
+  document.getElementById('taskline').textContent = `Telepathy 2 · ${ranges[range][0]} · ${ability.cost} + ${ranges[range][1]} = ${total} Punkte · bleiben ${points - total}`;
+  btn.textContent = `Einsetzen · ${total} Punkte`;
+  btn.className = 'act gold';
+  hint.textContent = points - total < 2 ? 'Danach fast leer – morgen ist wieder alles da.' : '';
+}
+document.querySelectorAll('#abilities .chip[data-cost]').forEach(chip => {
+  chip.onclick = () => {
+    if (ability !== null && ability.name === chip.dataset.name) { ability = null; range = null; }
+    else { ability = { name: chip.dataset.name, cost: Number(chip.dataset.cost) }; range = null; }
+    drawTask();
+  };
+});
+document.getElementById('booster').onclick = () => {
+  if (boosters > 0 && points <= 9) { boosters--; points += 2; drawTask(); }
+};
+drawTask();
+</script>
+</body>
+</html>

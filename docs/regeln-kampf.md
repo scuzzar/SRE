@@ -2031,7 +2031,8 @@ Aus den drei Heften nicht in diesem Dokument, weil sie nicht zum Kampf gehören:
   Regelhefts (SR S. 65–66: *The Newlyweds*, *The Nervous Merchant*, *The Lady in White Robes*,
   *The Raggedy Old Man*) sind nicht in der App.
 - **SE:** Charaktererschaffung (S. 1–3), Reisen und Schiffe (S. 8–11), Raumkampf (S. 12–13), Welten
-  (S. 14–17), Handel (S. 22), sonstige Ausrüstung (S. 23 außer Waffen und Rüstung), Psionik (S. 24).
+  (S. 14–17), Handel (S. 22), sonstige Ausrüstung (S. 23 außer Waffen und Rüstung), Psionik (S. 24; steht in
+  [`regeln-psionik.md`](regeln-psionik.md)).
 - **SR:** alles außer den Kapiteln *Personal Combat*, *Animal Encounters* und *Encounters* und der
   [Bewaffnung von Small Craft](#bewaffnung-von-small-craft) (S. 32–35); aus diesen
   die Begegnungen ohne Kampf (wie bei SE), die *Antique Equivalents* (Vorbilder der Waffen aus den

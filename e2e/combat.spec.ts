@@ -15,8 +15,8 @@ test('Kampf: Kira zieht die Pistole, wählt das Ziel in der Tabelle und greift a
 
   // Auto Pistol-1 +1, DEX A +1, Jack +1, Short +2 → 8 − 5 = 3+.
   await expect(page.getByRole('button', { name: 'Angreifen' })).toBeDisabled();
-  await page.getByRole('button', { name: 'Jack, Short: braucht 3+, 97 %' }).click();
-  await expect(page.getByRole('button', { name: 'Jack, Short: braucht 3+, 97 %' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Jack, Short: braucht 3+' }).click();
+  await expect(page.getByRole('button', { name: 'Jack, Short: braucht 3+' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByLabel('Very Long: kein Angriff').first()).toBeVisible();
 
   await page.getByRole('button', { name: 'Angreifen' }).click();

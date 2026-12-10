@@ -208,7 +208,8 @@ Smartphone                          Desktop-Modus (ab 1024 px)
   will, ohne langes Drücken (Owner, 29. November 2026).
 - Auf der **Detailseite Probe** (2026-11-27) links **2W6**, daneben die drei Schwierigkeiten **Leicht,
   Mittel, Schwer**, je mit Zielwert darunter (6+, 8+, 10+); jeder Knopf würfelt und schließt die Seite.
-  Darüber steht die Probe (Charakter, Fertigkeit, DM) mit nötigem Wurf und Chance je Schwierigkeit. Solange keine
+  Darüber steht die Probe (Charakter, Fertigkeit, DM) mit dem nötigen Wurf je Schwierigkeit, ohne Prozent
+  (siehe *Texte*). Solange keine
   Fertigkeit gewählt ist, sind die Stufen ausgegraut, und die Zeile darüber sagt es.
 - In der **Kampfsimulation** ist die Aktionsleiste der Zug (2026-11-26): links **Beenden** und
   **Ausweichen** im Stil der Knöpfe des Logs, rechts im Daumenbereich die Angriffe (je Waffe ein Knopf
@@ -438,7 +439,8 @@ und ein Satz.
 
 ### Charakterleiste
 
-- Oben im Kampf und im Shop die Karte eines SC, des **Charakters oben**: Name, das UPP als eine Zeile und
+- Oben im Kampf und im Shop die Karte eines SC, des **Charakters oben**: Name, das UPP als eine Zeile (bei
+  einem trainierten Psioniker mit der blauen siebten Stelle, siehe *Farben*) und
   die Waffen bzw. Credits; im Log gibt es sie nicht mehr, Proben würfelt man auf der Detailseite Probe
   (2026-11-27). Im Kampf nur die Waffen (ohne UPP; verwundet steht der Zustand mit STR, DEX und END da)
   (2026-11-26).
@@ -985,6 +987,12 @@ Feld.
   Hand, wer am Zug ist.
 - **Rot** (`--accent`) für die andere Seite und Gefahr: NSC im Kampf, Ziel, Fehlschlag,
   Zufallsereignis, Missionen auf der Karte.
+- **Blau** (`--psi`) für Psionik (Owner, 10. Dezember 2026; kommt mit der Psionik, Änderung
+  2026-12-10b, noch nicht gebaut): die **Psi-Punkte, die heute noch übrig sind, als siebte Stelle
+  des UPP**, überall, wo das UPP steht (SC-Karte als Kästchen *PSI*, Charakterleiste, Probe, NSC-Karte).
+  Nur ein trainierter Charakter hat sie. Dazu das kleine Zeichen **Ψ** auf dem Feld der Zweigstelle des
+  Psionic Institute auf dem Globus. Sonst trägt Blau nichts; das Fadenkreuz *Zur Gruppe* auf dem
+  Globus ist Weltfarbe (`--welt-globus`), nicht Psionik.
 - **Hauptaktion** (`primary`) hell gefüllt, Nebenaktion (`ghost`) ohne Füllung.
 - **Zwei Größen von Knöpfen:** Knöpfe zum Handeln sind groß (Aktionsleiste 54–56 px, `primary` und `ghost`
   48–52 px). Kompakte Bedienelemente in Listen und Karten sind kleiner: Chips, Unterreiter und Zellen
@@ -1043,6 +1051,13 @@ Feld.
 - Knöpfe sagen, was passiert, als Verb oder Ziel: „Angreifen“, „Würfeln“, „Zur Begegnung“,
   „Hierhin reisen“.
 - Gründe stehen als ein Satz da („Die Gruppe ist hier“, „Zu weit weg: 9,2 G bis Kestrel“).
+- **Würfe nennen Zielwert und DM, nie Prozent** (Owner, 10. Dezember 2026). Wo die App einen Wurf
+  anbietet oder vorbereitet (Knopf, Zeile über der Probe, Waffentabelle, Dialog, Würfelbühne), stehen
+  Zielwert und DM („9+ · DM +2“), wo es hilft auch der nötige Wurf, also Zielwert minus DM („braucht
+  7+“); geht es immer gut oder nie, steht es als Wort („sicher“, „unmöglich“). Eine Chance in
+  Prozent zeigt die App nirgends, auch nicht im Vorlesetext für Screenreader. Beim Orakel (W100) ist
+  der Zielwert die Grenze für Ja („Ja bis 50“). Prozente, die keine Chance sind, bleiben (Kaufpreis
+  90 %, 50 % Verluste, Wasseranteil).
 
 ---
 
@@ -1056,6 +1071,7 @@ Feld.
 - [ ] Jeder gesperrte Knopf sagt, warum; jeder Fehler steht als Meldung da.
 - [ ] Jede Wahl hat genau ein Bedienelement.
 - [ ] Würfe auf der Würfelbühne, überspringbar; Ergebnis im Log.
+- [ ] Würfe nennen Zielwert und DM, nie eine Chance in Prozent.
 - [ ] Gold für die eigene Seite, Rot für die andere, Farben nur über Variablen; auf schwarzem Grund ein Saum statt nur Schatten; Begriffe aus dem
       Domänenmodell.
 - [ ] Esc schließt, Tastatur stört nicht beim Tippen.

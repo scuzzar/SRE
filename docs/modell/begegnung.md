@@ -374,7 +374,8 @@ heißt: Charakter der Kampagne; NSC: Charakter der Begegnung).
   festen Liste (`NpcRole`), in dieser Reihenfolge: **Patron** (`patron`), **Begegnung**
   (`encounter`), **Feind** (`enemy`), **Rivale** (`rival`), **Verbündeter** (`ally`),
   **Kontakt** (`contact`), **Behörde** (`official`: Polizei, Zoll, Hafenmeister, Beamte),
-  **Händler** (`merchant`), **Makler** (`broker`), **Captain** (`captain`), **Crew** (`crew`),
+  **Händler** (`merchant`), **Makler** (`broker`), **Drogenhändler** (`drugDealer`: verkauft
+  Psi-Drogen; offen, 2026-12-10b, siehe [Psionik](psionik.md)), **Captain** (`captain`), **Crew** (`crew`),
   **Passagier** (`passenger`), **Sonstige** (`other`). Feind, Rivale, Verbündeter und Kontakt
   folgen den Verbindungen aus Mongoose Traveller 2e (Enemy, Rival, Ally, Contact). Vorgegeben ist
   *Patron* für einen Patron-NSC, *Begegnung* für einen aus einer Begegnung übernommenen NSC und

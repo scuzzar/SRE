@@ -117,6 +117,7 @@ hide <<browser>> stereotype
     fare
     ship
     ticket
+    $new("2026-12-10b", "psionics")
   }
   class Character $charakter {
     name: string
@@ -132,6 +133,8 @@ hide <<browser>> stereotype
     /hurt: number [0..1]
     /state: WoundState
     /blows: number [0..1]
+    $new("2026-12-10b", "informant: boolean [0..1]")
+    $new("2026-12-10b", "/shielded: boolean")
   }
   enum NpcRole <<value>> $charakter {
     patron
@@ -143,6 +146,7 @@ hide <<browser>> stereotype
     official
     merchant
     broker
+    $new("2026-12-10b", "drugDealer")
     captain
     crew
     passenger
@@ -689,6 +693,7 @@ hide <<browser>> stereotype
     large: boolean [0..1]
     radius: number [0..1]
     spaceport: Spaceport [0..1]
+    $new("2026-12-10b", "institute: boolean [0..1]")
     facilities: Facility [*]
     bases: BaseKind [*]
     /main: boolean
@@ -755,6 +760,95 @@ hide <<browser>> stereotype
     open
     done
     failed
+  }
+
+' Psionik
+  class Psionics $psionik $newClass("2026-12-10b") {
+    tested: number [0..1]
+    rating: number
+    trained: number [0..1]
+    special: string [0..1]
+    /strength: number
+    /points: number
+  }
+  class PsiTalentLevel <<value>> $psionik $newClass("2026-12-10b") {
+    level: number
+  }
+  class PsiTalent <<reference>> $psionik $newClass("2026-12-10b") {
+    name: string
+    short: string
+    training: number
+    practice: number [0..1]
+    start: number
+    rangeCosts: number[0..10]
+  }
+  class PsiAbility <<reference>> $psionik $newClass("2026-12-10b") {
+    name: string
+    level: number
+    seconds: number [0..1]
+    cost: number
+    perPoint: boolean
+    ranged: boolean
+    constant: boolean
+  }
+  enum PsiRange <<value>> $psionik $newClass("2026-12-10b") {
+    close
+    short
+    medium
+    long
+    veryLong
+    distant
+    veryDistant
+    regional
+    continental
+    planetary
+  }
+  class PsiBranchSearch $psionik $newClass("2026-12-10b") {
+    branchDice: number[0..2]
+    branch: boolean
+    dice: number[2]
+    dm: number
+    target: number
+    /success: boolean
+    /found: boolean
+  }
+  class PsiTest $psionik $newClass("2026-12-10b") {
+    freeDice: number[0..2]
+    dice: number[0..2]
+    dm: number
+    /free: boolean
+    /rating: number [0..1]
+  }
+  class PsiTraining $psionik $newClass("2026-12-10b") {
+    scholarship: boolean
+    /open: boolean
+  }
+  class PsiPractice $psionik $newClass("2026-12-10b") {
+  }
+  class PsiTalentRoll <<value>> $psionik $newClass("2026-12-10b") {
+    dice: number[2]
+    dm: number
+    target: number
+    /success: boolean
+  }
+  class PsiUse $psionik $newClass("2026-12-10b") {
+    range: PsiRange [0..1]
+    points: number [0..1]
+    throw: boolean
+    cost: number
+    dice: number[0..2]
+    dm: number [0..1]
+    target: number [0..1]
+    minds: number [0..1]
+    /success: boolean [0..1]
+  }
+  class PsiDrug $psionik $newClass("2026-12-10b") {
+    lossDice: number[0..2]
+    overdoseDice: number[0..2]
+    saveDice: number[0..2]
+    /bonus: number
+    /overdose: boolean
+    /loss: number
   }
 
 ' Verlauf
@@ -937,6 +1031,9 @@ hide <<browser>> stereotype
   }
   class Task <<transient>> $probe {
     unskilled: boolean
+    $new("2026-12-10b", "psiRange: PsiRange [0..1]")
+    $new("2026-12-10b", "psiPoints: number [0..1]")
+    $new("2026-12-10b", "psiThrow: boolean")
     /dm: number
     /need: number[3]
     /chance: number[3]
@@ -1327,6 +1424,7 @@ hide <<browser>> stereotype
     passage
     membership
     game
+    $new("2026-12-10b", "drug")
   }
   class Cascade <<reference>> $erschaffung {
     name: string
@@ -1994,6 +2092,42 @@ Section --> SectionKind
 Slot "1" *-- "1..2" Column : columns {ordered}
 Column "1" *-- "1..*" Entry : entries
 
+
+' Psionik
+Character "1" *-$newArrow("2026-12-10b")- "0..1" Psionics : psionics
+Psionics "1" *-$newArrow("2026-12-10b")- "*" PsiTalentLevel : talents
+PsiTalentLevel "*" -$newArrow("2026-12-10b")-> "1" PsiTalent : of
+PsiAbility "*" -$newArrow("2026-12-10b")-> "1" PsiTalent : of
+Character "*" -$newArrow("2026-12-10b")-> "0..1" Item : shield
+LogEntry <|-$newArrow("2026-12-10b")- PsiBranchSearch
+LogEntry <|-$newArrow("2026-12-10b")- PsiTest
+LogEntry <|-$newArrow("2026-12-10b")- PsiTraining
+LogEntry <|-$newArrow("2026-12-10b")- PsiPractice
+LogEntry <|-$newArrow("2026-12-10b")- PsiUse
+LogEntry <|-$newArrow("2026-12-10b")- PsiDrug
+PsiBranchSearch "*" -$newArrow("2026-12-10b")-> "1" Character : for
+PsiBranchSearch "*" -$newArrow("2026-12-10b")-> "1" World : on
+World "0..1" -$newArrow("2026-12-10b")-> "0..1" SurfaceCell : branch
+PsiTest "*" -$newArrow("2026-12-10b")-> "1" Character : for
+PsiTest "0..1" -$newArrow("2026-12-10b")-> "0..1" Booking : fee
+PsiTraining "*" -$newArrow("2026-12-10b")-> "1" Character : for
+PsiTraining "0..1" -$newArrow("2026-12-10b")-> "0..1" Booking : fee
+PsiTraining "1" *-$newArrow("2026-12-10b")- "0..6" PsiTalentRoll : rolls {ordered}
+PsiPractice "*" -$newArrow("2026-12-10b")-> "1" Character : for
+PsiPractice "1" *-$newArrow("2026-12-10b")- "1..6" PsiTalentRoll : rolls {ordered}
+PsiTalentRoll "*" -$newArrow("2026-12-10b")-> "1" PsiTalent : of
+PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" Character : for
+PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" PsiAbility : ability
+PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" Character : against
+PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" EventResult : by
+PsiUse -$newArrow("2026-12-10b")-> PsiRange
+PsiDrug "*" -$newArrow("2026-12-10b")-> "1" Character : for
+PsiDrug "*" -$newArrow("2026-12-10b")-> "1" Item : drug
+DamageRoll "0..1" -$newArrow("2026-12-10b")-> "0..1" PsiUse : assault
+DamageRoll "0..1" -$newArrow("2026-12-10b")-> "0..1" PsiDrug : overdose
+Task "*" -$newArrow("2026-12-10b")-> "0..1" PsiAbility : psi
+Task ..$newArrow("2026-12-10b")> PsiUse : on use
+Attack ..$newArrow("2026-12-10b")> PsiUse : on assault
 
 legend right
   |<#e8ecfb> <color:#5b64b8>████</color> | Spielstand, wird gespeichert |

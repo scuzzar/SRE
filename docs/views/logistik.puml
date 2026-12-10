@@ -92,6 +92,8 @@ hide <<browser>> stereotype
 
 ' Missionen
 
+' Psionik
+
 ' Verlauf
   abstract class LogEntry $probe
 
@@ -192,6 +194,8 @@ Booking "*" --> "0..1" TripDay : rentFor
 
 ' Karte
 
+
+' Psionik
 
 legend right
   |<#e8ecfb> <color:#5b64b8>████</color> | Spielstand, wird gespeichert |

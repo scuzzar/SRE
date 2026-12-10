@@ -91,6 +91,8 @@ hide <<browser>> stereotype
 ' Missionen
   class Mission $mission
 
+' Psionik
+
 ' Verlauf
   abstract class LogEntry $probe
   class CardPick $karte {
@@ -245,6 +247,8 @@ Section --> SectionKind
 Slot "1" *-- "1..2" Column : columns {ordered}
 Column "1" *-- "1..*" Entry : entries
 
+
+' Psionik
 
 legend right
   |<#e8ecfb> <color:#5b64b8>████</color> | Spielstand, wird gespeichert |

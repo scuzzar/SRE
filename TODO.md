@@ -136,13 +136,12 @@ im Modell.
 
 ## Psionik
 
-- [ ] **Regeln übertragen**: Psionik ist noch in keinem Regeldoku; SE 24 steht in
-  `docs/regeln-kampf.md` nur unter „nicht übernommen“; den Text dazu vermutlich im Regelheft (SR) suchen.
-  Erst das PDF lesen und ein eigenes Regeldoku `docs/regeln-psionik.md` anlegen (etwa
-  Psi-Stärke, Test und Training, Talente, Kosten und Erholung, Drogen – was die Quellen
-  hergeben), in AGENTS.md bei den Regeldokus nachtragen, dann ins Domänenmodell.
-- [ ] **Psionik bei Tieren und Begegnungen**: die Tier-Psionik (offen unter *Tierbegegnungen, Rest*)
-  und die *Psionic Assaulters* aus den Ereignissen (`regeln-kampf.md`), sobald es Psi-Werte gibt.
+- [ ] **Modelländerung 2026-12-10b freigeben lassen**: Konzept `docs/konzept-psionik.md` (alle
+  Fragen und die elf Vorschläge sind entschieden), Klick-Modell `docs/mock/psionik.html`, Ausschnitt
+  `docs/changes/2026-12-10b-psionik.png`. Danach alle drei Stufen bauen (Regeldoku
+  `regeln-psionik.md` beim Bauen nachziehen).
+- [ ] **Psionik bei Tieren und Begegnungen**: in Stufe 3 des Konzepts enthalten (Psionic Assaulters,
+  psionischer Köder, NSC mit Psionik); auch in `regeln-kampf.md` unter *Tierbegegnungen* nachziehen.
 
 ## Stift und Handschrift
 
