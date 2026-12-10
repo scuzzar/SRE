@@ -923,8 +923,13 @@ Feld.
 
 ## Farben, Schrift und Zeichen
 
-- **Dunkles Thema**: fast schwarzer Grund (`--bg`, `--panel`, `--card`), helle Schrift (`--text`),
-  gedämpft `--muted`, `--dim`.
+- **Schwarzes Thema, freundlich zu OLED** (Owner, 10. Dezember 2026): Der Grund ist echtes Schwarz
+  (`--bg`, `--deep`, `--void` und die `theme-color` von Seite und Manifest `#000000`), damit die Pixel
+  eines OLED-Bildschirms ausgehen. Flächen darüber heben sich nur knapp ab (`--card` `#050505`,
+  `--panel` `#0a0a0a`, `--raised` `#121212`, `--highlight` `#1a1a1a`); die Ebenen tragen vor allem
+  Linien (`--rule`, `--sheen-*`). **Schatten tragen auf Schwarz nicht**: Was über dem schwarzen Grund
+  schwimmt und sich abheben muss, bekommt einen hellen Saum an der Kante, so wie das Ziehblatt oben
+  (`inset 0 1px 0 var(--sheen-12)`). Helle Schrift (`--text`), gedämpft `--muted`, `--dim`.
 - **Gold** (`--gold`) für die eigene Seite und das Gewählte: SC, Auswahl, Erfolg, die Waffe in der
   Hand, wer am Zug ist.
 - **Rot** (`--accent`) für die andere Seite und Gefahr: NSC im Kampf, Ziel, Fehlschlag,
@@ -1000,6 +1005,6 @@ Feld.
 - [ ] Jeder gesperrte Knopf sagt, warum; jeder Fehler steht als Meldung da.
 - [ ] Jede Wahl hat genau ein Bedienelement.
 - [ ] Würfe auf der Würfelbühne, überspringbar; Ergebnis im Log.
-- [ ] Gold für die eigene Seite, Rot für die andere, Farben nur über Variablen; Begriffe aus dem
+- [ ] Gold für die eigene Seite, Rot für die andere, Farben nur über Variablen; auf schwarzem Grund ein Saum statt nur Schatten; Begriffe aus dem
       Domänenmodell.
 - [ ] Esc schließt, Tastatur stört nicht beim Tippen.

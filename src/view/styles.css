@@ -1,11 +1,11 @@
 /* Farben und Schrift aus dem UI-Entwurf (docs/ui-entwurf). */
 :root {
-  --bg: #111111;
-  --panel: #161616;
-  --raised: #1a1a1a;
-  --highlight: #1f1f1f;
-  --deep: #0b0b0b;
-  --card: #0e0e0e;
+  --bg: #000000;
+  --panel: #0a0a0a;
+  --raised: #121212;
+  --highlight: #1a1a1a;
+  --deep: #000000;
+  --card: #050505;
   --rule: #2a2a2a;
   --rule-soft: #2e2e2e;
   --line: #3a3a3a;
@@ -90,8 +90,8 @@
   /* Gefahrenhinweis nach der Regeldoku. */
   --danger: #c0392b;
   /* Grund unter Karte und Globus. */
-  --void: #04060b;
-  --void-55: rgba(4, 6, 11, 0.55);
+  --void: #000000;
+  --void-55: rgba(0, 0, 0, 0.55);
   /* Glas und Schatten: die dunklen Flächen, die über der Karte und über dem Blatt schwimmen (Zahl = Deckkraft). */
   --glass-95: rgba(20, 22, 28, 0.95);
   --glass-88: rgba(20, 22, 28, 0.88);
@@ -889,7 +889,8 @@ button:disabled {
   flex-direction: column;
   background: var(--bg);
   border-radius: 16px 16px 0 0;
-  box-shadow: 0 -6px 24px var(--shadow-60);
+  /* Auf schwarzem Grund trägt kein Schatten: Der helle Saum oben zeigt die Kante des Blatts. */
+  box-shadow: inset 0 1px 0 var(--sheen-12), 0 -6px 24px var(--shadow-60);
   transition: height var(--tray-glide);
 }
 
