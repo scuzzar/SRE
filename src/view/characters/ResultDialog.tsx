@@ -187,6 +187,8 @@ function partName(part: DmPart): string {
       return 'Parade';
     case 'evade':
       return 'weicht aus';
+    case 'named':
+      return part.name;
     default:
       return skillTitle([part]);
   }

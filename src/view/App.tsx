@@ -290,7 +290,7 @@ export function App() {
       {view.card && !view.card.forNote && <CardSheet card={view.card} />}
       {view.encounterChoice && <EncounterChoiceDialog kind={view.encounterChoice} view={view} />}
       {view.encounterRoll && <EncounterRollDialog key={`${view.encounterRoll.kind}-${view.log.length}`} roll={view.encounterRoll} view={view} />}
-      {view.ready && !view.result && <PsiDialogs psi={view.psi} />}
+      {view.ready && <PsiDialogs psi={view.psi} covered={view.result !== undefined} />}
       {view.result?.kind === 'damage' ? (
         <DiceRoll key={view.result.at} item={view.result} seed={view.result.of} onDone={closeResult} />
       ) : (

@@ -12215,3 +12215,13 @@ button.tile-open {
 .strip-upp .stat.psi {
   color: var(--psi);
 }
+
+.psi-training .sheet-foot .primary,
+.psi-choose .sheet-foot .primary {
+  min-height: 48px;
+  padding: 0 18px;
+}
+
+.psi-training .sheet-foot .primary {
+  flex: 1 1 auto;
+}
