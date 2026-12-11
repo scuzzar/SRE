@@ -18,6 +18,7 @@ export const FARBTAFEL = {
   onFill: '#ffffff', // helles Zeichen auf dunklem Grund (--on-fill)
   papier: '#ffffff', // der Grund eines Deckplans als JPEG (--papier)
   shadowSolid: '#000000', // Grund aller Schatten und Randlinien (--shadow-solid)
+  psi: '#5aa9ff', // Blau der Psionik (--psi): das Ψ der Zweigstelle
   accentText: '#ef5a5f', // Rot für das eigene Zeichen auf dem Globus (--accent-text)
 
   // Welt: Gruppenstand, Schiffe und Markierungen auf Globus, Karte und Reiseroute.

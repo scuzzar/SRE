@@ -1,4 +1,4 @@
-import type { AttackItem, CardItem, CardView, CheckItem, DamageItem, DmPart, EncounterEndItem, ButcheringItem, EventItem, JourneyItem, LogItem, MonthEndItem, TripDayItem, PatronItem, RecoveryItem, RumorItem, SaveItem, TaskItem, SpaceAttackItem, DamageControlItem, MissileStrikeItem, ShipRepairItem } from '../controller';
+import type { AttackItem, CardItem, CardView, CheckItem, DamageItem, DmPart, EncounterEndItem, ButcheringItem, EventItem, JourneyItem, LogItem, MonthEndItem, TripDayItem, PatronItem, RecoveryItem, RumorItem, SaveItem, TaskItem, SpaceAttackItem, DamageControlItem, MissileStrikeItem, ShipRepairItem, PsiRollItem } from '../controller';
 import type { Answer, ArmorClass, AttackKind, BookingKind, ShipCost, ShipIncome, MissionState, NpcRole, RecoveryKind, WoundState, Characteristic, ItemKind, MapDirection, MapIcon, PathKind, Range, Scatter, Writing } from '../model';
 
 // Reine Darstellung: Schreibweisen, die keine Regel sind.
@@ -97,6 +97,7 @@ export const bookingText: Record<BookingKind, string> = {
   fare: 'Fahrpreis',
   ship: 'Schiff',
   ticket: 'Ticket',
+  psionics: 'Psionik',
 };
 
 /** Wofür eine Schiffs-Buchung ist, wie das Kassenbuch es schreibt. */
@@ -337,6 +338,8 @@ export function partLabel(part: DmPart): string {
       return `Tierangriff ${signed(part.dm)}`;
     case 'hide':
       return `Tierrüstung ${signed(part.dm)}`;
+    case 'named':
+      return `${part.name} ${signed(part.dm)}`;
   }
 }
 
@@ -369,8 +372,8 @@ export function attackTitle(item: AttackItem): string {
 }
 
 /** Der Titel im Popup: Probe oder Angriff. */
-export function rollTitle(item: TaskItem | AttackItem): string {
-  return item.kind === 'attack' ? attackTitle(item) : taskTitle(item);
+export function rollTitle(item: TaskItem | AttackItem | PsiRollItem): string {
+  return item.kind === 'attack' ? attackTitle(item) : item.kind === 'psiRoll' ? item.title : taskTitle(item);
 }
 
 /** Ein Schadenswurf: „3W6: 4 + 2 + 6 = 12“. */
@@ -445,6 +448,8 @@ export function resultLine(item: LogItem): { head: string; rest: string } {
       return { head: `Ankunft auf ${item.to}`, rest: item.system ? 'Reise im System' : 'Reise' };
     case 'note':
       return { head: item.interprets === undefined ? 'Notiz' : 'Deutung', rest: writingLine(item.head) };
+    case 'psi':
+      return { head: item.head, rest: item.detail };
   }
 }
 
@@ -547,7 +552,7 @@ export function rumorDetail(item: RumorItem): string {
   return `${item.general ? 'allgemein' : 'bestimmt'} · ${item.dice[0]} und ${item.dice[1]} → ${item.roll}`;
 }
 
-export function taskDetail(item: TaskItem | AttackItem): string {
+export function taskDetail(item: TaskItem | AttackItem | PsiRollItem): string {
   const [a, b] = item.dice;
   return `2W6: ${a} + ${b} = ${a + b}, DM ${signed(item.dm)} → ${item.total}`;
 }

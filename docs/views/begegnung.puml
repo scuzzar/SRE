@@ -94,7 +94,7 @@ hide <<browser>> stereotype
 ' Missionen
 
 ' Psionik
-  class PsiUse $psionik $newClass("2026-12-10b")
+  class PsiUse $psionik
 
 ' Verlauf
   abstract class LogEntry $probe
@@ -408,7 +408,7 @@ Encounter "*" --> "*" Character : evading
 
 
 ' Psionik
-PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" EventResult : by
+PsiUse "*" --> "0..1" EventResult : by
 
 legend right
   |<#e8ecfb> <color:#5b64b8>████</color> | Spielstand, wird gespeichert |
@@ -417,6 +417,4 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
-class Character #line:d0021b;line.bold
-class World #line:d0021b;line.bold
 @enduml

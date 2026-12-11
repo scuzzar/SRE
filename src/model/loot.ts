@@ -233,7 +233,7 @@ export function takeLoot(campaign: Campaign, npc: CharacterId, receiver: Charact
     }
     stash = addToStash(stash, p);
   }
-  const stripped: Character = Object.fromEntries(Object.entries({ ...from, possessions: keep, credits: 0 }).filter(([key]) => !['primary', 'secondary', 'wields', 'wears'].includes(key))) as unknown as Character;
+  const stripped: Character = Object.fromEntries(Object.entries({ ...from, possessions: keep, credits: 0 }).filter(([key]) => !['primary', 'secondary', 'wields', 'wears', 'shield'].includes(key))) as unknown as Character;
   const after = replaceCharacter({ ...campaign, stash }, stripped);
   return { ...after, characters: after.characters.map((c) => (c.id === receiver ? { ...c, credits: c.credits + from.credits } : c)) };
 }

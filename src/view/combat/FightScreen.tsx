@@ -1,10 +1,10 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
-import type { AnimalSimView, AttackOption, CombatView, FighterView, Impact, MeleeView, SimView } from '../../controller';
+import type { AnimalSimView, AttackOption, CombatView, FighterView, FightPsiView, Impact, MeleeView, SimView } from '../../controller';
 import type { Range, Side } from '../../model';
 import { hex, rangeText, signed } from '../format';
 import { useGame } from '../game-context';
 import { haptic } from '../haptics';
-import { CloseIcon, DiceIcon, EvadeIcon, SkipIcon } from '../icons';
+import { CloseIcon, DiceIcon, EvadeIcon, PsiIcon, SkipIcon } from '../icons';
 import { HoldButton } from '../HoldButton';
 import { DicePairView, DiceView, THROW_MS, useTimeline } from '../Dice';
 import type { Patient } from './CombatScreen';
@@ -375,6 +375,7 @@ function FightDock({ combat, sim }: { combat: CombatView; sim: SimView }) {
   const target = turn?.target === undefined ? undefined : sim.fighters.find((f) => f.id === turn.target);
   // Ein kurzes Tippen auf Beenden sagt, dass es einen langen Druck braucht.
   const [nudged, setNudged] = useState(false);
+  const [boosting, setBoosting] = useState(false);
   const end = (
     <HoldButton className="action note fight-act" label="Beenden" hint="Lange drücken: die Begegnung beenden" title="Lange drücken: die Begegnung beenden" onPress={() => setNudged(true)} onHold={() => game.endEncounter()}>
       <CloseIcon />
@@ -438,8 +439,15 @@ function FightDock({ combat, sim }: { combat: CombatView; sim: SimView }) {
         </>
       ) : turn ? (
         <>
+          {turn.psi && turn.psi.awareness.length > 0 && !turn.held && (
+            // Psionik (2026-12-10b): Awareness kostet keinen Zug; der Kurzdialog wählt STR oder END und die Punkte.
+            <button type="button" className="psi-boost" onClick={() => setBoosting(true)}>
+              <PsiIcon /> Awareness · noch {turn.psi.points} Punkte
+            </button>
+          )}
+          {boosting && turn.psi && <AwarenessSheet psi={turn.psi} name={turn.name} onClose={() => setBoosting(false)} />}
           {/* Wie im Log: links, was seltener gebraucht wird, rechts im Daumenbereich die Angriffe (2026-11-26). */}
-          <div className={`fight-actions turn n${turn.held ? 1 : turn.attacks.length}`}>
+          <div className={`fight-actions turn n${turn.held ? 1 : turn.attacks.length + (turn.psi?.assault ? 1 : 0)}`}>
             {end}
             {evadeOff ? (
               <button type="button" className="action note fight-act" title="Kein Angriff, der Zug ist vorbei" onClick={() => game.skipTurn()}>
@@ -478,7 +486,13 @@ function FightDock({ combat, sim }: { combat: CombatView; sim: SimView }) {
                 </span>
               </button>
             ) : (
-              turn.attacks.map((a, i) => <AttackButton key={`${a.weapon}-${String(a.burst)}`} attack={a} first={i === 0} label={target ? '' : 'Ziel antippen'} blows={a.melee ? turn.melee : undefined} hasTarget={target !== undefined} ran={turn.ran} />)
+              <>
+                {turn.psi?.assault?.preferred && <AssaultButton assault={turn.psi.assault} first />}
+                {turn.attacks.map((a, i) => (
+                  <AttackButton key={`${a.weapon}-${String(a.burst)}`} attack={a} first={i === 0 && !turn.psi?.assault?.preferred} label={target ? '' : 'Ziel antippen'} blows={a.melee ? turn.melee : undefined} hasTarget={target !== undefined} ran={turn.ran} />
+                ))}
+                {turn.psi?.assault && !turn.psi.assault.preferred && <AssaultButton assault={turn.psi.assault} first={false} />}
+              </>
             )}
           </div>
         </>
@@ -489,6 +503,87 @@ function FightDock({ combat, sim }: { combat: CombatView; sim: SimView }) {
         </>
       )}
     </section>
+  );
+}
+
+/** Assault (2026-12-10b): wie ein Angriff, mit den Kosten oben und dem Wurf gegen einen Abgeschirmten. */
+function AssaultButton({ assault, first }: { assault: NonNullable<FightPsiView['assault']>; first: boolean }) {
+  const game = useGame();
+  const blocked = assault.blocker !== undefined;
+  return (
+    <button
+      type="button"
+      className={`${first ? 'atk primary' : 'atk secondary'} psi-atk`}
+      disabled={blocked}
+      title={assault.blocker ?? `Psionischer Angriff: bewusstlos und 2W6 + 6 Wunden${assault.need === undefined ? '; das Ziel ist ungeschirmt, er gelingt' : `; abgeschirmt: 7+, DM ${signed(assault.dm)}`}`}
+      aria-label={`Assault${assault.cost === undefined ? '' : `, ${assault.cost} Punkte`}, ${assault.blocker ?? (assault.need === undefined ? 'gelingt' : `braucht ${assault.need}+`)}`}
+      onClick={() => {
+        haptic('land');
+        game.psiAssault();
+      }}
+    >
+      <span className="atk-slot">{assault.cost === undefined ? 'Psi' : `${assault.cost} Pkt.`}</span>
+      <span className="atk-name">Assault</span>
+      <span className={blocked ? 'atk-need small' : 'atk-need'}>{blocked ? 'geht nicht' : assault.need === undefined ? '' : `${assault.need}+`}</span>
+    </button>
+  );
+}
+
+/** Der Kurzdialog für Enhanced Strength/Endurance im Kampf: Tätigkeit, Punkte, Einsetzen. */
+function AwarenessSheet({ psi, name, onClose }: { psi: FightPsiView; name: string; onClose: () => void }) {
+  const game = useGame();
+  const [ability, setAbility] = useState(psi.awareness[0]!.ability);
+  const chosen = psi.awareness.find((a) => a.ability === ability) ?? psi.awareness[0]!;
+  const [points, setPoints] = useState(1);
+  const n = Math.min(points, chosen.max);
+  return (
+    <div className="overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <section className="sheet note-sheet psi-choose" role="dialog" aria-modal="true" aria-labelledby="psi-boost-title">
+        <div className="sheet-head centered">
+          <h2 id="psi-boost-title">Awareness · {name}</h2>
+        </div>
+        <div className="sheet-body">
+          <p className="muted psi-note">Gilt bis zum Ende der Begegnung und kostet keinen Zug; je Punkt +1, nie über 15.</p>
+          <div className="psi-choices" role="radiogroup" aria-label="Tätigkeit">
+            {psi.awareness.map((a) => (
+              <button key={a.ability} type="button" role="radio" aria-checked={a.ability === ability} className={a.ability === ability ? 'psi-choice chosen' : 'psi-choice'} disabled={a.max < 1} onClick={() => setAbility(a.ability)}>
+                <span>{a.name}</span>
+                <span className="muted">{a.max < 1 ? 'geht nicht höher' : `bis ${a.max}`}</span>
+              </button>
+            ))}
+          </div>
+          {chosen.max > 0 && (
+            <label className="field">
+              <span>Punkte</span>
+              <select value={n} onChange={(e) => setPoints(Number(e.target.value))}>
+                {Array.from({ length: chosen.max }, (_, i) => i + 1).map((k) => (
+                  <option key={k} value={k}>
+                    {k}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+        <div className="sheet-foot">
+          <button type="button" className="ghost" data-escape onClick={onClose}>
+            Abbrechen
+          </button>
+          <button
+            type="button"
+            className="primary"
+            disabled={chosen.max < 1}
+            onClick={() => {
+              haptic('pick');
+              game.psiEnhance(chosen.ability, n);
+              onClose();
+            }}
+          >
+            Einsetzen · {n} {n === 1 ? 'Punkt' : 'Punkte'}
+          </button>
+        </div>
+      </section>
+    </div>
   );
 }
 

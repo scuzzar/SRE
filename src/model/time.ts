@@ -120,6 +120,23 @@ export function passTime(campaign: Campaign, how: { readonly days: number } | 'w
 }
 
 /**
+ * Lässt für eine Tätigkeit, die Tage dauert, die Zeit für die ganze Gruppe vergehen (Psionik:
+ * Suchen, Prüfung, Training; 2026-12-10b), als `TimePassed` wie *Tage vergehen*, mit denselben
+ * Sperren und allem, was dabei geschieht.
+ */
+export function passDays(campaign: Campaign, days: number, clock: Clock): Campaign {
+  const today = dayOf(campaign);
+  if (!Number.isInteger(days) || days < 1 || days > MAX_PASSED_DAYS) throw new DomainError(`Es vergehen 1 bis ${MAX_PASSED_DAYS} Tage.`);
+  if (campaign.encounters.some((e) => !e.ended)) throw new DomainError('Während einer laufenden Begegnung vergeht keine Zeit.');
+  if (campaign.voyage !== undefined) throw new DomainError('Unterwegs vergeht die Zeit mit „Weiterreisen“, Tag für Tag.');
+  const entry: TimePassed = { kind: 'time', at: clock.now(), day: today, days, week: false };
+  return afterTime({ ...campaign, day: today + days, log: [...campaign.log, entry] }, today, clock);
+}
+
+/** Am längsten vergeht die Zeit auf einmal mit dem Training der Psionik: 4 Monate. */
+export const MAX_PASSED_DAYS = 4 * MONTH_DAYS;
+
+/**
  * Setzt das Startdatum (Tag des Jahres und Jahr); das geht nur, solange kein Logeintrag einen Tag
  * hat. Danach vergeht die Zeit nur vorwärts.
  */

@@ -92,8 +92,8 @@ hide <<browser>> stereotype
     /hurt: number [0..1]
     /state: WoundState
     /blows: number [0..1]
-    $new("2026-12-10b", "informant: boolean [0..1]")
-    $new("2026-12-10b", "/shielded: boolean")
+    informant: boolean [0..1]
+    /shielded: boolean
   }
   enum NpcRole <<value>> $charakter {
     patron
@@ -105,7 +105,7 @@ hide <<browser>> stereotype
     official
     merchant
     broker
-    $new("2026-12-10b", "drugDealer")
+    drugDealer
     captain
     crew
     passenger
@@ -150,13 +150,13 @@ hide <<browser>> stereotype
   class MissionPerson <<value>> $mission
 
 ' Psionik
-  class Psionics $psionik $newClass("2026-12-10b")
-  class PsiBranchSearch $psionik $newClass("2026-12-10b")
-  class PsiTest $psionik $newClass("2026-12-10b")
-  class PsiTraining $psionik $newClass("2026-12-10b")
-  class PsiPractice $psionik $newClass("2026-12-10b")
-  class PsiUse $psionik $newClass("2026-12-10b")
-  class PsiDrug $psionik $newClass("2026-12-10b")
+  class Psionics $psionik
+  class PsiBranchSearch $psionik
+  class PsiTest $psionik
+  class PsiTraining $psionik
+  class PsiPractice $psionik
+  class PsiUse $psionik
+  class PsiDrug $psionik
 
 ' Verlauf
   class Butchering $begegnung
@@ -298,15 +298,15 @@ Character "*" --> "0..1" Item : wears
 
 
 ' Psionik
-Character "1" *-$newArrow("2026-12-10b")- "0..1" Psionics : psionics
-Character "*" -$newArrow("2026-12-10b")-> "0..1" Item : shield
-PsiBranchSearch "*" -$newArrow("2026-12-10b")-> "1" Character : for
-PsiTest "*" -$newArrow("2026-12-10b")-> "1" Character : for
-PsiTraining "*" -$newArrow("2026-12-10b")-> "1" Character : for
-PsiPractice "*" -$newArrow("2026-12-10b")-> "1" Character : for
-PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" Character : for
-PsiUse "*" -$newArrow("2026-12-10b")-> "0..1" Character : against
-PsiDrug "*" -$newArrow("2026-12-10b")-> "1" Character : for
+Character "1" *-- "0..1" Psionics : psionics
+Character "*" --> "0..1" Item : shield
+PsiBranchSearch "*" --> "1" Character : for
+PsiTest "*" --> "1" Character : for
+PsiTraining "*" --> "1" Character : for
+PsiPractice "*" --> "1" Character : for
+PsiUse "*" --> "0..1" Character : for
+PsiUse "*" --> "0..1" Character : against
+PsiDrug "*" --> "1" Character : for
 
 legend right
   |<#e8ecfb> <color:#5b64b8>████</color> | Spielstand, wird gespeichert |
@@ -315,8 +315,4 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
-class Character #line:d0021b;line.bold
-class NpcRole #line:d0021b;line.bold
-class World #line:d0021b;line.bold
-class Task #line:d0021b;line.bold
 @enduml

@@ -344,6 +344,8 @@ export function HealDialog({ patient, healing, note, onClose }: { patient: Patie
   const able = healing.healers.filter((h) => h.able);
   const [healer, setHealer] = useState(able[0]?.id ?? '');
   const [facility, setFacility] = useState(false);
+  const regeneration = patient.npc === undefined ? healing.regeneration : undefined;
+  const [points, setPoints] = useState(regeneration ?? 1);
   const done = (how: 'wake' | 'treatment' | 'rest') => {
     haptic('pick');
     game.recover(how, patient.npc, how === 'treatment' ? healer : undefined, facility, patient.pc);
@@ -402,6 +404,32 @@ export function HealDialog({ patient, healing, note, onClose }: { patient: Patie
           <button type="button" className="ghost" onClick={() => done('rest')}>
             3 Tage Ruhe
           </button>
+        )}
+        {regeneration !== undefined && regeneration > 0 && (
+          // Psionik (2026-12-10b): Awareness heilt nur den Charakter selbst, je Punkt ein Wundpunkt.
+          <div className="heal-regeneration">
+            <label className="field">
+              <span>Regeneration (Awareness), Punkte</span>
+              <select value={Math.min(points, regeneration)} onChange={(e) => setPoints(Number(e.target.value))}>
+                {Array.from({ length: regeneration }, (_, i) => i + 1).map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              className="ghost psi-use"
+              onClick={() => {
+                haptic('pick');
+                game.regenerate(Math.min(points, regeneration), patient.pc);
+                onClose();
+              }}
+            >
+              Regenerieren · {Math.min(points, regeneration)} {Math.min(points, regeneration) === 1 ? 'Punkt' : 'Punkte'}
+            </button>
+          </div>
         )}
       </section>
     </div>

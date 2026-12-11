@@ -12,6 +12,7 @@ import {
   skillDm,
   skillOf,
   valueOf,
+  enhancedUpp,
   woundedUpp,
   woundsOf,
   type Campaign,
@@ -21,6 +22,14 @@ import {
   type Random,
   type SkillLevel,
   type TaskResult,
+  probeAbilities,
+  psiAbilityOf,
+  SPECIAL_USE,
+  talentLevel,
+  employPsi,
+  type PsiRange,
+  type PsiUse,
+  type PsiUseChoice,
 } from '..';
 
 /**
@@ -33,6 +42,14 @@ export interface Task {
   readonly uses?: string;
   readonly unskilled: boolean;
   readonly counts: readonly Characteristic[];
+  /**
+   * Psionik (2026-12-10b): statt einer Fertigkeit eine Tätigkeit (`psi`, bei Special `special`), dann
+   * Reichweite, Punkte und Wurfkraft; die gibt es nur mit gewählter Tätigkeit.
+   */
+  readonly psi?: string;
+  readonly psiRange?: PsiRange;
+  readonly psiPoints?: number;
+  readonly psiThrow?: boolean;
 }
 
 /** Was die Probe mit einer Stufe bräuchte: Zielwert, nötiger Wurf und Chance. */
@@ -85,6 +102,50 @@ export function startTask(campaign: Campaign): Task {
   return { unskilled: false, counts: [] };
 }
 
+/**
+ * Wählt eine psionische Tätigkeit (2026-12-10b): nimmt die Fertigkeit zurück; dieselbe noch einmal
+ * nimmt sie selbst zurück. Reichweite, Punkte und Wurfkraft fallen dabei weg.
+ */
+export function choosePsiAbility(task: Task, campaign: Campaign, ability: string): Task {
+  const character = taskCharacter(campaign);
+  if (task.psi === ability) return { unskilled: false, counts: [] };
+  if (ability !== SPECIAL_USE && !probeAbilities(character).some((a) => a.id === ability)) throw new DomainError(`${character.name} kann ${psiAbilityOf(ability).name} nicht einsetzen.`);
+  if (ability === SPECIAL_USE && talentLevel(character, 'special') === undefined) throw new DomainError(`${character.name} hat Special nicht.`);
+  return { unskilled: false, counts: [], psi: ability };
+}
+
+/** Wählt die Reichweite der Tätigkeit; dieselbe noch einmal nimmt sie zurück. */
+export function choosePsiRange(task: Task, range: PsiRange): Task {
+  if (task.psi === undefined) throw new DomainError('Erst eine Tätigkeit wählen.');
+  const { psiRange, ...rest } = task;
+  return psiRange === range ? rest : { ...rest, psiRange: range };
+}
+
+/** Wie viele Punkte die Tätigkeit nimmt (je Punkt, oder Special). */
+export function setPsiPoints(task: Task, points: number): Task {
+  if (task.psi === undefined) throw new DomainError('Erst eine Tätigkeit wählen.');
+  return { ...task, psiPoints: points };
+}
+
+/** Telekinesis mit Wurfkraft an oder aus (kostet doppelt). */
+export function togglePsiThrow(task: Task): Task {
+  if (task.psi === undefined) throw new DomainError('Erst eine Tätigkeit wählen.');
+  const { psiThrow, ...rest } = task;
+  return psiThrow ? rest : { ...rest, psiThrow: true };
+}
+
+/** Die Wahl der Probe als Einsatz. */
+export function psiChoiceOf(task: Task): PsiUseChoice | undefined {
+  return task.psi === undefined ? undefined : { ability: task.psi, range: task.psiRange, points: task.psiPoints, throw: task.psiThrow };
+}
+
+/** Setzt die Tätigkeit der Probe ein: der Einsatz für den Log. */
+export function employPsiTask(task: Task, campaign: Campaign, random: Random, clock: Clock): PsiUse {
+  const choice = psiChoiceOf(task);
+  if (!choice) throw new DomainError('Erst eine Tätigkeit wählen.');
+  return employPsi(campaign, taskCharacter(campaign).id, choice, random, clock);
+}
+
 export function hasSkill(task: Task): boolean {
   return task.uses !== undefined || task.unskilled;
 }
@@ -114,7 +175,7 @@ export function chooseSkill(task: Task, campaign: Campaign, skill: string | null
 export function characteristicOptions(task: Task | undefined, campaign: Campaign, character: Character = taskCharacter(campaign)): readonly CharacteristicOption[] {
   return characteristics.map((characteristic) => {
     // Wunden senken STR, DEX und END auch für Proben (S. 7).
-    const value = valueOf(woundedUpp(character.upp, woundsOf(campaign, character.id)), characteristic);
+    const value = valueOf(woundedUpp(enhancedUpp(campaign, character.id), woundsOf(campaign, character.id)), characteristic);
     const dm = characteristicDm(value, ref.houseRules);
     const counted = task?.counts.includes(characteristic) ?? false;
     return { characteristic, value, dm, counted, selectable: task !== undefined && hasSkill(task) && (dm !== 0 || counted) };
@@ -137,7 +198,7 @@ export function evaluateTask(task: Task, campaign: Campaign): TaskOdds {
   const character = taskCharacter(campaign);
   const skill = usedSkill(task, character);
   let dm = skill ? skillDm(skill) : task.unskilled ? ref.houseRules.unskilledDm : 0;
-  const upp = woundedUpp(character.upp, woundsOf(campaign, character.id));
+  const upp = woundedUpp(enhancedUpp(campaign, character.id), woundsOf(campaign, character.id));
   for (const c of task.counts) dm += characteristicDm(valueOf(upp, c), ref.houseRules);
   return { dm, steps: ref.odds.map((o) => ({ odds: o.id, target: o.target, need: o.target - dm, chance: chance2d6(o.target - dm) })) };
 }

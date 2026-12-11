@@ -53,3 +53,4 @@ export * from './ship-encounter';
 export * from './voyage';
 export * from './trade';
 export * from './left';
+export * from './psionics';

@@ -309,7 +309,11 @@ Dialog                               Kurzdialog
 - **Kurzdialog** (eine kurze Eingabe oder Entscheidung): kein ✕, unten **„Abbrechen“** (`ghost`) links
   und die Hauptaktion (`primary`) rechts, beide im Daumenbereich. So gebaut: Notiz und Deutung, Name
   von der Karte, Beute, Wahl der Begegnungsart, Würfelbühne beim Patron, Notiz zum Feld (2026-12-09,
-  mit „Karte ziehen“ unter dem Text wie im Charakter-Editor).
+  mit „Karte ziehen“ unter dem Text wie im Charakter-Editor), wen Prüfen bzw. Training an der
+  Zweigstelle betrifft (Psionik, 2026-12-10b), Awareness im Kampf (Tätigkeit und Punkte; über der
+  Zugleiste steht dafür eine schmale blaue Zeile „Awareness · noch n Punkte“, Assault ist ein blauer
+  Angriffsknopf neben den Waffen). Der Trainingsdialog ist ein Dialog mit ✕; während
+  die Würfelbühne einen Talentwurf zeigt, bleibt er darunter stehen.
 - In beiden schließt **Esc** wie ✕ bzw. „Abbrechen“: Der Knopf trägt `data-escape`.
 - Ein Dialog öffnet höchstens einen weiteren (die Karte über dem Editor); tiefer wird nicht gestapelt.
 - Ein Dialog, den man nur entscheiden kann (Wunden verteilen), hat weder ✕ noch „Abbrechen“; Esc
@@ -987,8 +991,8 @@ Feld.
   Hand, wer am Zug ist.
 - **Rot** (`--accent`) für die andere Seite und Gefahr: NSC im Kampf, Ziel, Fehlschlag,
   Zufallsereignis, Missionen auf der Karte.
-- **Blau** (`--psi`) für Psionik (Owner, 10. Dezember 2026; kommt mit der Psionik, Änderung
-  2026-12-10b, noch nicht gebaut): die **Psi-Punkte, die heute noch übrig sind, als siebte Stelle
+- **Blau** (`--psi`) für Psionik (Owner, 10. Dezember 2026; Änderung 2026-12-10b, gebaut in Stufe 1):
+  die **Psi-Punkte, die heute noch übrig sind, als siebte Stelle
   des UPP**, überall, wo das UPP steht (SC-Karte als Kästchen *PSI*, Charakterleiste, Probe, NSC-Karte).
   Nur ein trainierter Charakter hat sie. Dazu das kleine Zeichen **Ψ** auf dem Feld der Zweigstelle des
   Psionic Institute auf dem Globus. Sonst trägt Blau nichts; das Fadenkreuz *Zur Gruppe* auf dem

@@ -1164,6 +1164,20 @@ function drawMarkers(ctx: CanvasRenderingContext2D, globe: GlobeView, camera: Ca
       ctx.restore();
     }
   }
+  // Die Zweigstelle des Psionic Institute: ein kleines blaues Ψ am Feld (2026-12-10b).
+  if (globe.psiBranch !== undefined) {
+    const p = at(globe.psiBranch);
+    if (p) {
+      ctx.font = `700 ${Math.round(15 * scale)}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3 * scale;
+      ctx.strokeStyle = mitDeckkraft(FARBTAFEL.weltKontur, 0.9);
+      ctx.strokeText('Ψ', p.x + 9 * scale, p.y - 9 * scale);
+      ctx.fillStyle = FARBTAFEL.psi;
+      ctx.fillText('Ψ', p.x + 9 * scale, p.y - 9 * scale);
+    }
+  }
   // Offene Missionen: eine rote Fahne am Feld (2026-11-18).
   for (const cell of globe.missionCells) {
     const p = at(cell);

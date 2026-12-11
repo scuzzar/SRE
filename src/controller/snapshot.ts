@@ -150,6 +150,8 @@ import {
   possessionKey,
   itemAt,
   fits,
+  equipSlots,
+  PSI_SHIELD,
   isPc,
   loadOf,
   capacityOf,
@@ -220,6 +222,7 @@ import {
   type Side,
   type Weapon,
   recoveryOptions,
+  regenerationMax,
   blocksOf,
   blowsOf,
   isMelee,
@@ -264,6 +267,30 @@ import {
   leaveHereBlocker,
   shipsAtGroup,
   withGroup,
+  openTraining,
+  abilityBlocker,
+  abilityRanges,
+  pointsLimit,
+  probeAbilities,
+  psiAbilityOf,
+  psiChoiceCost,
+  psiStrength,
+  psiUseBlocker,
+  psiUseCost,
+  SPECIAL_USE,
+  talentLevel,
+  type PsiRange,
+  type PsiTalentId,
+  psiPoints,
+  psiTalentOf,
+  psiTalentIds,
+  ASSAULT,
+  ASSAULT_TARGET,
+  assaultBlocker,
+  assaultCost,
+  assaultDm,
+  assaultRange,
+  isShielded,
 } from '../model';
 import { liftoffView, type Liftoff, type LiftoffView } from './liftoff';
 import {
@@ -296,6 +323,7 @@ import {
   type Conflict,
   type ConflictChoice,
   type ShipEncounterCheck,
+  psiChoiceOf,
 } from '../model/draft';
 import { shipCheckView, type ShipCheckView } from './ship-check-view';
 import { careerLines, generationView, itemLabel, worldChoices, worldName, type CareerLine, type GenerationView, type ShipGainChoice, type WorldChoice } from './generation-view';
@@ -306,6 +334,8 @@ import { globeView, leftGroups, placeWhere, type GlobeView, type StashLeftGroup 
 import { activeTripView, tripDayItem, tripPlanOf, type TripDayItem, type TripPlanView, type TripView } from './trip-view';
 import { tradeView, holdView, settlementView, type TradePage, type TradeView, type HoldView, type SettlementView } from './trade-view';
 import { tradeLogItem, type TradeLogItem } from './trade-log';
+import { psiView, type PsiState, type PsiView } from './psi-view';
+import { psiLogItem, psiRangeText, type NamedPart, type PsiLogItem, type PsiRollItem } from './psi-log';
 import { systemMapView, zoomView, type SystemMapView, type ZoomView } from './system-view';
 import { skimmingItem, type SkimmingItem, spaceBattleItem, spaceAttackItem, spaceBattleEndItem, damageControlItem, ordnanceLaunchItem, missileStrikeItem, type OrdnanceLaunchItem, type MissileStrikeItem, type DamageControlItem, shipRepairItem, type ShipRepairItem, type SpaceBattleItem, type SpaceAttackItem, type SpaceBattleEndItem, checkItem, checksView, journeyItem, journeyView, legalView, monthEndItem, systemJourneyItem, systemJourneyView, timeItem, timeView, type SystemJourneyDraft, type SystemJourneyView, type SystemJourneyItem, type CheckItem, type ChecksView, type JourneyDraft, type JourneyItem, type JourneyView, type LegalView, type MonthEndItem, type TimeItem, type TimeView } from './time-view';
 
@@ -418,7 +448,7 @@ export interface Snapshot {
   /** Der Aufenthaltsort der Gruppe, als Feld (0304). */
   readonly location: string | undefined;
   /** Das Würfelbühne nach einer Probe oder einem Angriff, bzw. der Schadenswurf im Vordergrund. */
-  readonly result: TaskItem | AttackItem | DamageItem | undefined;
+  readonly result: TaskItem | AttackItem | DamageItem | PsiRollItem | undefined;
   readonly editor: EditorView | undefined;
   /** Die feste Liste der Fertigkeiten, für den Editor. */
   readonly skills: readonly SkillChoice[];
@@ -459,6 +489,8 @@ export interface Snapshot {
   readonly selected: SelectedHexView | undefined;
   /** Die Karte steht im Vordergrund, um für die Charaktererschaffung eine Welt zu wählen oder zu erschaffen. */
   readonly picking: { readonly title: string } | undefined;
+  /** Psionik (2026-12-10b): Suche an der Welt, Zweigstelle am Feld, Kurzdialog und Training. */
+  readonly psi: PsiView;
 }
 
 
@@ -626,7 +658,7 @@ export interface CampaignSheetView {
   readonly canDelete: boolean;
 }
 
-export type LogItem = DiceItem | CardItem | TaskItem | AttackItem | DamageItem | RecoveryItem | PatronItem | RumorItem | EventItem | SaveItem | ButcheringItem | CheckItem | TimeItem | MonthEndItem | JourneyItem | SystemJourneyItem | SkimmingItem | SpaceBattleItem | SpaceAttackItem | OrdnanceLaunchItem | MissileStrikeItem | DamageControlItem | ShipRepairItem | SpaceBattleEndItem | TripDayItem | TradeLogItem | EncounterStartItem | EncounterEndItem | ArrivalItem | NoteItem;
+export type LogItem = DiceItem | CardItem | TaskItem | AttackItem | DamageItem | RecoveryItem | PatronItem | RumorItem | EventItem | SaveItem | ButcheringItem | CheckItem | TimeItem | MonthEndItem | JourneyItem | SystemJourneyItem | SkimmingItem | SpaceBattleItem | SpaceAttackItem | OrdnanceLaunchItem | MissileStrikeItem | DamageControlItem | ShipRepairItem | SpaceBattleEndItem | TripDayItem | TradeLogItem | EncounterStartItem | EncounterEndItem | ArrivalItem | NoteItem | PsiLogItem;
 
 /** Der Beginn einer Begegnung im Log (2026-11-29): ihr Name und die Reaktion bzw. das Verhalten der Tiere. */
 export interface EncounterStartItem {
@@ -789,7 +821,9 @@ export type DmPart =
   /** Der DM eines Tierangriffs („claws +1“, SE 18). */
   | { readonly kind: 'natural'; readonly dm: number }
   /** Die Tierrüstung des Ziels („combat +4“): DM für den Angreifer (SE 18). */
-  | { readonly kind: 'hide'; readonly dm: number };
+  | { readonly kind: 'hide'; readonly dm: number }
+  /** Ein Teil mit Namen, für die Würfe der Psionik (2026-12-10b). */
+  | NamedPart;
 
 /** Feuerstoß, Schrot oder Einzelschuss einer Waffe, die einen Feuerstoß kann, mit dem, was er bringt. */
 export interface FireView {
@@ -878,7 +912,10 @@ export interface RecoveryItem {
 }
 
 /** Was an Heilung geht, für die Anzeige. */
-export type HealingView = RecoveryOptions;
+export type HealingView = RecoveryOptions & {
+  /** Regeneration (Awareness 9): höchstens so viele Punkte; fehlt, wenn er sie nicht kann. */
+  readonly regeneration: number | undefined;
+};
 
 /** Ein Kämpfer der Simulation: SC oder NSC. */
 export interface FighterView {
@@ -1132,6 +1169,8 @@ export interface SimView {
          * seine Waffe. Ein Tipp wählt die Waffe und greift an.
          */
         readonly attacks: readonly AttackOption[];
+        /** Psionik im Zug (2026-12-10b): Assault und Awareness; fehlt, wenn er beides nicht kann. */
+        readonly psi: FightPsiView | undefined;
       }
     | undefined;
   /** Ist eine Partei außer Gefecht, ist der Kampf entschieden. */
@@ -1406,7 +1445,20 @@ export interface ShopView {
   readonly error: string | undefined;
 }
 
-/** Wo ein SC etwas ausgerüstet hat, für die Ansicht: Primärwaffe, Sekundärwaffe, getragene Rüstung. */
+/** Wo ein SC etwas ausgerüstet hat, für die Ansicht: Primärwaffe, Sekundärwaffe, getragene Rüstung, Psi-Schild. */
+/** Psionik im Zug: Assault gegen das Ziel und Enhanced Strength/Endurance (2026-12-10b). */
+export interface FightPsiView {
+  /** Die Punkte von heute. */
+  readonly points: number;
+  /**
+   * Assault (Telepathy 10): Kosten zum Ziel; gegen einen Abgeschirmten der nötige Wurf (7+ mit DM, wie bei
+   * den Waffen zusammengerechnet) und der DM, sonst keiner; warum nicht; ⚑ vorne, wenn das Ziel ungeschirmt ist.
+   */
+  readonly assault: { readonly cost: number | undefined; readonly need: number | undefined; readonly dm: number; readonly blocker: string | undefined; readonly preferred: boolean } | undefined;
+  /** Enhanced Strength/Endurance: je Tätigkeit höchstens so viele Punkte; kostet keinen Zug. */
+  readonly awareness: readonly { readonly ability: string; readonly name: string; readonly max: number }[];
+}
+
 export interface EquipSlotView {
   readonly slot: EquipSlot;
   /** Der Gegenstand dort; fehlt, wenn die Stelle leer ist. */
@@ -1517,9 +1569,45 @@ export interface CharacterView {
   readonly armor: string | undefined;
   /** Primärwaffe, Sekundärwaffe und Hände, mit der in der Hand; für die Charakterleiste im Kampf, auch auf den Nachbarkarten. */
   readonly weapons: readonly WeaponChoice[];
+  /**
+   * Psionik (2026-12-10b), sobald geprüft: PSR, die Punkte, die heute noch bleiben (nur trainiert; die blaue
+   * siebte Stelle des UPP), die Talente mit Stufe und ein offenes Training.
+   */
+  readonly psi:
+    | {
+        readonly rating: number;
+        readonly points: number | undefined;
+        /** Die Psi-Stärke: so viele Punkte hat er jeden Tag. */
+        readonly strength: number;
+        readonly talents: readonly { readonly id: string; readonly name: string; readonly level: number }[];
+        readonly open: { readonly done: number; readonly total: number } | undefined;
+        readonly special: string | undefined;
+        /** Die Tätigkeiten für die Probe (Special zuletzt), mit Grund, wenn Stufe oder Psi-Stärke nicht reichen. */
+        readonly abilities: readonly { readonly id: string; readonly name: string; readonly blocker: string | undefined; readonly chosen: boolean }[];
+      }
+    | undefined;
 }
 
 export interface TaskView {
+  /**
+   * Psionik (2026-12-10b): mit gewählter Tätigkeit statt der Schwierigkeiten der Einsatz: Reichweiten
+   * (erst nach der Tätigkeit) mit ihren Gesamtkosten, Punkte je Punkt, Wurfkraft, Kosten und warum es nicht geht.
+   */
+  readonly psi:
+    | {
+        readonly ability: string;
+        readonly points: number;
+        readonly strength: number;
+        readonly ranges: readonly { readonly range: PsiRange; readonly label: string; readonly cost: number; readonly chosen: boolean }[];
+        /** Je Punkt (Awareness, Special): 1 bis `max`, gewählt `value`. */
+        readonly pointChoice: { readonly max: number; readonly value: number | undefined } | undefined;
+        /** Telekinesis: werfen (doppelt). */
+        readonly throwable: boolean;
+        readonly thrown: boolean;
+        readonly cost: number | undefined;
+        readonly blocker: string | undefined;
+      }
+    | undefined;
   readonly character: string;
   /** Ist eine Fertigkeit gewählt, gibt es etwas zu würfeln. */
   readonly ready: boolean;
@@ -1558,6 +1646,9 @@ export interface EditorView {
   readonly roles: readonly NpcRole[];
   /** Die Missionen, in denen dieser Charakter vorkommt (2026-11-18, 2026-11-18b): als Auftraggeber und bzw. oder als Beteiligter, `as` in Worten (z. B. „Auftraggeber“, „Opfer“). */
   readonly missions: readonly { readonly id: string; readonly title: string; readonly state: MissionState; readonly as: string }[];
+  /** Psionik (2026-12-10b): der Spieltag, für Prüfung und Training, die man im Editor erst setzt; und die Talente. */
+  readonly today: number;
+  readonly psiTalents: readonly { readonly id: PsiTalentId; readonly name: string }[];
 }
 
 /** Ein Ort einer Mission, wie Bereich und Editor ihn zeigen. */
@@ -1707,6 +1798,13 @@ export interface ControllerState {
   readonly trayStop: TrayStop;
   /** Index des Logeintrags, dessen Würfelbühne offen ist. */
   readonly result: number | undefined;
+  /**
+   * Psionik (2026-12-10b): der wievielte Wurf des Eintrags auf der Würfelbühne steht und bis zu welchem
+   * Eintrag sie danach weiterblättert (die Erfahrung mehrerer SC); ohne den ersten Wurf und nur diesen Eintrag.
+   */
+  readonly psiStage?: { readonly roll: number; readonly until: number } | undefined;
+  /** Psionik (2026-12-10b): Kurzdialog und Trainingsdialog. */
+  readonly psi?: PsiState | undefined;
   readonly editor: { readonly id: string | undefined; readonly error: string | undefined; readonly npc?: boolean; readonly role?: NpcRole } | undefined;
   /** Die NSC-Liste zeigt alle NSC statt nur die des Aufenthaltsorts. */
   readonly npcAll: boolean;
@@ -2157,11 +2255,12 @@ function loggedParts(campaign: Campaign, entry: AttackResult, attacker: Fighter,
 function damageItem(campaign: Campaign, entry: DamageRoll): DamageItem {
   const victim = damageVictim(campaign.log, entry);
   // Schaden aus einem Ereignis steht im Kasten seines Rettungswurfs, mit dem Namen des Ereignisses.
-  const source = entry.of !== undefined ? weaponName((campaign.log[entry.of] as AttackResult).with) : eventOf(campaign, eventEntryAt(campaign.log, (campaign.log[entry.after!] as SaveRoll).of)).name;
+  const source =
+    entry.assault !== undefined ? 'Assault' : entry.of !== undefined ? weaponName((campaign.log[entry.of] as AttackResult).with) : eventOf(campaign, eventEntryAt(campaign.log, (campaign.log[entry.after!] as SaveRoll).of)).name;
   return {
     kind: 'damage',
     at: entry.at,
-    of: entry.of ?? entry.after!,
+    of: entry.assault ?? entry.of ?? entry.after!,
     weapon: source,
     victim: victim && nameOf(campaign, victim),
     dice: entry.dice,
@@ -2226,7 +2325,7 @@ function combatView(campaign: Campaign, attack: Attack | undefined, wounding: Wo
     weapons: armedWeaponsOf(character).map((id) => weaponLabel(character, id)),
     state: pc.state,
     current: pc.upp,
-    healing: recoveryOptions(campaign, character.id),
+    healing: healingOf(campaign, character.id),
     weapon: {
       id: weapon.id,
       name: weaponName(weapon.id),
@@ -2454,7 +2553,7 @@ function fighterView(campaign: Campaign, slot: FightSlot, encounter: Encounter, 
     targetable: turn !== undefined && turn.side !== slot.side && !isDead(fighter.state) && !isEscaped(campaign, slot.id),
     targeted: target === slot.id,
     neighbour: neighbours.includes(slot.id),
-    healing: recoveryOptions(campaign, slot.id),
+    healing: healingOf(campaign, slot.id),
     blows: isMelee(fighter.weapon) ? blowsOf(campaign, slot.id) : undefined,
     evading: isEvading(campaign, slot.id),
     held: slot.side === 'pcs' && isHeld(campaign, slot.id),
@@ -2542,6 +2641,7 @@ function simView(campaign: Campaign, running: Encounter, target: string | undefi
           }
         : options.melee,
       attacks: options.attacks,
+      psi: fightPsiView(campaign, turn.id, valid ? target : undefined),
     };
   }
   const rolled = encounter.npcs.length;
@@ -2608,6 +2708,28 @@ function wielding(campaign: Campaign, id: string, weapon: string): Campaign {
 /** Die Waffen, mit denen der Kämpfer am Zug (SC oder NSC) angreifen kann, nach dem Model (`attackWeaponsOf`). */
 function slotsOf(character: Character, stash: Campaign['stash']): readonly { readonly weapon: string; readonly slot: AttackOption['slot'] }[] {
   return attackWeaponsOf(character, stash).map((weapon) => ({ weapon, slot: weapon === HANDS ? 'hands' : weapon === character.primary ? 'primary' : 'secondary' }));
+}
+
+/** Was der Kämpfer am Zug psionisch kann; `undefined`, wenn nichts. */
+function fightPsiView(campaign: Campaign, id: string, target: string | undefined): FightPsiView | undefined {
+  const character = anyCharacterOf(campaign, id);
+  const points = psiPoints(campaign, character);
+  if (points === undefined) return undefined;
+  const canAssault = abilityBlocker(character, psiAbilityOf(ASSAULT)) === undefined;
+  const victim = target === undefined ? undefined : anyCharacterOf(campaign, target);
+  const range = target === undefined ? undefined : assaultRange(campaign, id, target);
+  const shielded = victim !== undefined && isShielded(victim);
+  const dm = victim === undefined ? 0 : assaultDm(character, victim);
+  const assault = canAssault
+    ? { cost: range === undefined ? undefined : assaultCost(range), need: shielded ? Math.max(2, ASSAULT_TARGET - dm) : undefined, dm, blocker: assaultBlocker(campaign, character, target), preferred: victim !== undefined && !shielded }
+    : undefined;
+  const awareness = ['enhancedStrength', 'enhancedEndurance'].flatMap((a) => {
+    const ability = psiAbilityOf(a);
+    if (abilityBlocker(character, ability) !== undefined) return [];
+    const max = Math.min(pointsLimit(character, ability), points);
+    return [{ ability: a, name: ability.name, max }];
+  });
+  return assault || awareness.length > 0 ? { points, assault, awareness } : undefined;
 }
 
 /**
@@ -2761,6 +2883,17 @@ function roundsOf(p: Possession): string | undefined {
   return capacity === undefined ? undefined : `${p.rounds ?? capacity}/${capacity}`;
 }
 
+/** Die Stellen, die die Ausrüstung zeigt: den Psi-Schild nur, wenn die Gruppe einen hat (im Gepäck oder an einem SC). */
+function slotsShown(campaign: Campaign): readonly EquipSlot[] {
+  const hasShield = campaign.stash.some((p) => p.of === PSI_SHIELD && withGroup(p)) || livingCharacters(campaign).some((c) => isPc(c) && c.shield !== undefined);
+  return equipSlots.filter((slot) => slot !== 'shield' || hasShield);
+}
+
+/** Was für einen Charakter an Heilung geht, mit Regeneration. */
+function healingOf(campaign: Campaign, id: string): HealingView {
+  return { ...recoveryOptions(campaign, id), regeneration: regenerationMax(campaign, id) };
+}
+
 /** Was eine Stelle eines SC hält, für die Ansicht. */
 function slotView(c: Character, slot: EquipSlot): EquipSlotView {
   const item = itemAt(c, slot);
@@ -2769,7 +2902,7 @@ function slotView(c: Character, slot: EquipSlot): EquipSlotView {
     slot,
     item,
     label: item === undefined ? undefined : itemLabel(itemOf(item)),
-    inHand: slot !== 'wears' && c[slot] !== undefined && c.wields === c[slot],
+    inHand: (slot === 'primary' || slot === 'secondary') && c[slot] !== undefined && c.wields === c[slot],
     rounds: possession && roundsOf(possession),
   };
 }
@@ -2788,7 +2921,7 @@ function stashView(campaign: Campaign, error: string | undefined): StashView {
         kind: item.kind,
         count: p.count,
         weight: weight > 0 ? weight : undefined,
-        fits: (['primary', 'secondary', 'wears'] as const).filter((slot) => fits(p.of, slot)),
+        fits: equipSlots.filter((slot) => fits(p.of, slot)),
         rounds: roundsOf(p),
         // Was nur dieses Stück sperrt (ein Fahrzeug während einer Fahrt); was hier überhaupt sperrt, steht bei `here`.
         leaveBlocker: leaveBlocker(campaign, p, 'here') === hereBlocker ? undefined : leaveBlocker(campaign, p, 'here'),
@@ -2802,7 +2935,7 @@ function stashView(campaign: Campaign, error: string | undefined): StashView {
     left: leftGroups(campaign),
     members: livingCharacters(campaign)
       .filter(isPc)
-      .map((c) => ({ id: c.id, name: c.name, slots: (['primary', 'secondary', 'wears'] as const).map((slot) => slotView(c, slot)) })),
+      .map((c) => ({ id: c.id, name: c.name, slots: slotsShown(campaign).map((slot) => slotView(c, slot)) })),
     load: loadOf(campaign),
     capacity: capacityOf(campaign),
     vehicleCargo: vehicleCargoOf(campaign),
@@ -3046,6 +3179,12 @@ function logItem(campaign: Campaign, entry: LogEntry, index: number): LogItem {
     }
     case 'note':
       return { kind: 'note', at: entry.at, head: entry.head, body: entry.body, interprets: entry.interprets, editedAt: entry.editedAt };
+    case 'psiSearch':
+    case 'psiTest':
+    case 'psiTraining':
+    case 'psiPractice':
+    case 'psiUse':
+      return psiLogItem(campaign, entry, index);
   }
 }
 
@@ -3115,13 +3254,50 @@ function characterView(campaign: Campaign, character: Character, state: Controll
     current: woundedUpp(character.upp, woundsOf(campaign, character.id)),
     armor: character.wears === undefined ? undefined : itemLabel(itemOf(character.wears)),
     weapons: armedWeaponsOf(character).map((id) => weaponLabel(character, id)),
+    psi: psiOfCharacter(campaign, character, own),
+  };
+}
+
+function psiOfCharacter(campaign: Campaign, character: Character, task: Task | undefined): CharacterView['psi'] {
+  const p = character.psionics;
+  if (!p) return undefined;
+  const open = openTraining(campaign, character.id);
+  const abilities = probeAbilities(character).map((a) => ({ id: a.id, name: a.name, blocker: abilityBlocker(character, a), chosen: task?.psi === a.id }));
+  return {
+    abilities: talentLevel(character, 'special') === undefined ? abilities : [...abilities, { id: SPECIAL_USE, name: 'Special', blocker: undefined, chosen: task?.psi === SPECIAL_USE }],
+    strength: psiStrength(character) ?? 0,
+    rating: p.rating,
+    points: psiPoints(campaign, character),
+    talents: p.talents.map((t) => ({ id: t.talent, name: psiTalentOf(t.talent).name, level: t.level })),
+    open: open && { done: open.entry.rolls.length, total: psiTalentIds.length },
+    special: p.special,
+  };
+}
+
+function psiTaskView(campaign: Campaign, character: Character, task: Task): TaskView['psi'] {
+  const choice = psiChoiceOf(task);
+  if (!choice) return undefined;
+  const special = choice.ability === SPECIAL_USE;
+  const ability = special ? undefined : psiAbilityOf(choice.ability);
+  const cost = psiChoiceCost(character, choice);
+  const points = psiPoints(campaign, character) ?? 0;
+  return {
+    ability: special ? 'Special' : ability!.name,
+    points,
+    strength: psiStrength(character) ?? 0,
+    ranges: ability && !ability.constant ? abilityRanges(ability).map((range) => ({ range, label: psiRangeText[range]!, cost: psiUseCost(ability, range, choice.points ?? (ability.perPoint ? 1 : undefined), choice.throw === true), chosen: choice.range === range })) : [],
+    pointChoice: special ? { max: Math.max(1, points), value: choice.points } : ability?.perPoint ? { max: pointsLimit(character, ability), value: choice.points } : undefined,
+    throwable: ability?.talent === 'telekinesis',
+    thrown: choice.throw === true,
+    cost: typeof cost === 'number' ? cost : undefined,
+    blocker: psiUseBlocker(campaign, character, choice),
   };
 }
 
 function taskView(campaign: Campaign, task: Task): TaskView {
   const character = focusOf(campaign)!;
   const { dm, steps } = evaluateTask(task, campaign);
-  return { character: character.name, ready: hasSkill(task), dm, steps: steps.map((s) => ({ ...s, name: oddsOf(s.odds).difficulty })), parts: dmParts(campaign, character, task.uses, task.unskilled, task.counts) };
+  return { psi: psiTaskView(campaign, character, task), character: character.name, ready: hasSkill(task), dm, steps: steps.map((s) => ({ ...s, name: oddsOf(s.odds).difficulty })), parts: dmParts(campaign, character, task.uses, task.unskilled, task.counts) };
 }
 
 const difficulties: readonly DifficultyView[] = ref.odds.map((o) => ({ odds: o.id, name: o.difficulty, target: o.target }));
@@ -3150,7 +3326,7 @@ export function buildSnapshot(state: ControllerState): Snapshot {
   const base = { sync: state.sync, conflicts: state.conflicts.map((c) => conflictView(c, state.campaigns)), persistent: state.persistent, durable: state.durable, storageError: state.storageError, elsewhere: state.elsewhere, notice: state.notice, liftoff: state.liftoff && state.campaign ? liftoffView(state.campaign, state.liftoff) : undefined, screen: state.screen, stripCollapsed: state.stripCollapsed, hiddenHints: state.hiddenHints, trayStop: state.trayStop, difficulties, skills, items };
   if (!campaign) {
     return { ...base, ready: false, campaign: { id: '', name: '' }, campaigns: [], campaignSheet: undefined, taskPage: false, log: [], logDays: [], time: undefined, checks: undefined, legal: undefined, journey: undefined, systemJourney: undefined, trip: undefined, tripPlan: undefined, tripNote: undefined, encounterRoll: undefined, encounterChoice: undefined, travel: undefined, shipAway: undefined, card: undefined, names: undefined, characters: [], focus: undefined, dead: [], npcRun: undefined,
-    npcs: { all: false, here: undefined, worlds: [], dead: [], total: 0, roles: [], services: [], generateBlocker: undefined, termsGoal: [], placing: undefined }, missions: { open: [], done: [], failed: [], retired: [], editor: undefined, picking: undefined, here: undefined, hereBlocker: undefined, persons: [], clients: [] }, retired: [], task: undefined, combat: undefined, patron: undefined, rumor: undefined, shop: undefined, trade: undefined, hold: undefined, settlement: undefined, marketBlocker: undefined, orders: undefined, ship: undefined, stash: { items: [], members: [], load: 0, capacity: 0, vehicleCargo: 0, here: { label: undefined, blocker: undefined }, ships: [], left: [], burden: 0, error: undefined }, location: undefined, result: undefined, editor: undefined, generation: undefined, generationRunning: false, sector: [], worlds: [], world: undefined, globe: undefined, worldCard: false, landing: undefined, shipCheck: undefined, shipEncounter: undefined, space: undefined, systemMap: undefined, zoom: { level: 'sector', sector: undefined, system: 'Erst ein System wählen', globe: 'Erst eine Welt wählen' }, spaceVolley: undefined, globeFocus: undefined, selected: undefined, picking: undefined };
+    npcs: { all: false, here: undefined, worlds: [], dead: [], total: 0, roles: [], services: [], generateBlocker: undefined, termsGoal: [], placing: undefined }, missions: { open: [], done: [], failed: [], retired: [], editor: undefined, picking: undefined, here: undefined, hereBlocker: undefined, persons: [], clients: [] }, retired: [], task: undefined, combat: undefined, patron: undefined, rumor: undefined, shop: undefined, trade: undefined, hold: undefined, settlement: undefined, marketBlocker: undefined, orders: undefined, ship: undefined, stash: { items: [], members: [], load: 0, capacity: 0, vehicleCargo: 0, here: { label: undefined, blocker: undefined }, ships: [], left: [], burden: 0, error: undefined }, location: undefined, result: undefined, editor: undefined, generation: undefined, generationRunning: false, sector: [], worlds: [], world: undefined, globe: undefined, worldCard: false, landing: undefined, shipCheck: undefined, shipEncounter: undefined, space: undefined, systemMap: undefined, zoom: { level: 'sector', sector: undefined, system: 'Erst ein System wählen', globe: 'Erst eine Welt wählen' }, spaceVolley: undefined, globeFocus: undefined, selected: undefined, picking: undefined, psi: { search: undefined, facility: undefined, branchCell: undefined, field: undefined, choose: undefined, training: undefined } };
   }
   // Solange die Gruppe einen Landeplatz wählen muss, hängt die Seite Landeplatz an die Kugel (2026-12-06).
   const landing = landingView(campaign, state.landingPick);
@@ -3212,7 +3388,7 @@ export function buildSnapshot(state: ControllerState): Snapshot {
     stash: stashView(campaign, state.shopError),
     location: campaign.location?.world,
     // Ein Reparaturversuch (2026-11-27d) läuft auf der Würfelbühne wie eine Probe auf Engineering.
-    result: resultItem?.kind === 'task' || resultItem?.kind === 'attack' || resultItem?.kind === 'damage' ? resultItem : resultItem?.kind === 'shipRepair' ? repairAsTask(resultItem) : undefined,
+    result: resultItem?.kind === 'task' || resultItem?.kind === 'attack' || resultItem?.kind === 'damage' ? resultItem : resultItem?.kind === 'shipRepair' ? repairAsTask(resultItem) : resultItem?.kind === 'psi' ? resultItem.rolls[state.psiStage?.roll ?? 0] : undefined,
     editor: state.editor && {
       id: state.editor.id,
       input: editing ? inputOf(editing) : state.editor.npc ? { ...emptyInput, npc: true, role: state.editor.role ?? 'other', ...(campaign.location === undefined ? {} : { place: campaign.location.world }) } : emptyInput,
@@ -3221,6 +3397,8 @@ export function buildSnapshot(state: ControllerState): Snapshot {
       inLog: editing ? isInLog(campaign, editing.id) || isClient(campaign, editing.id) : false,
       worlds: worldChoices(campaign.hexes),
       roles: npcRoles,
+      today: campaign.day,
+      psiTalents: psiTalentIds.map((id) => ({ id, name: psiTalentOf(id).name })),
       missions: editing ? missionsOfCharacter(campaign, editing.id).map(({ mission, client, person }) => ({ id: mission.id, title: mission.title, state: mission.state, as: [client ? 'Auftraggeber' : undefined, person ? (person.label ?? 'beteiligt') : undefined].filter((t) => t !== undefined).join(' · ') })) : [],
     },
     generation: state.generating && campaign.generation ? generationView(campaign.generation, campaign.hexes, state.generationError, shipGainChoice(campaign)) : undefined,
@@ -3240,6 +3418,7 @@ export function buildSnapshot(state: ControllerState): Snapshot {
     spaceVolley: volleyView(campaign, state.volley),
     globeFocus: state.world && state.globe ? state.globeFocus : undefined,
     picking: pickingView(state, campaign),
+    psi: psiView(campaign, state.world && openWorldId(state.world), state.world && state.globe ? state.globe.picked : undefined, state.psi),
     selected: state.selected && selectedView(campaign.hexes, state.selected.column, state.selected.row, state.selected.occurrence, state.world ? undefined : state.worldError),
   };
 }

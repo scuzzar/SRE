@@ -1025,7 +1025,7 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > ist nur eine Warnung. Die offenen Punkte hat der Owner einzeln entschieden. Regeln in [`shop.md`](shop.md#zurücklassen);
 > Ausschnitt [`changes/2026-12-10-zuruecklassen.png`](../changes/2026-12-10-zuruecklassen.png).
 
-> Am 10. Dezember 2026 als Entwurf vorgelegt, **wartet auf Freigabe** (Kennzeichen **2026-12-10b**):
+> Am 10. Dezember 2026 als Entwurf vorgelegt und vom Owner **freigegeben** (Kennzeichen **2026-12-10b**; Owner: „Ja“):
 > **Psionik.** Psionik am Charakter (PSR, Talente, Psi-Punkte), Zweigstelle an der Welt, Suchen,
 > Prüfung, Training, Erfahrung am Monatsende, Einsatz über die Probe, Assault im Kampf, Psi-Schild,
 > Psi-Drogen, NSC und Tiere mit Psionik. Die acht Fragen des ersten Konzepts hat der Owner

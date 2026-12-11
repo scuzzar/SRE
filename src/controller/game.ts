@@ -311,11 +311,30 @@ import {
   landAt,
   voyageDay,
   voyageEntry,
+  practiceAfterTime,
+  psiRollCount,
+  rollTalent,
+  searchBranch as searchPsiBranchOn,
+  startTraining,
+  termsFromAge,
+  testPsionics,
+  trainingOf,
+  validatePsionics,
+  type PsiRange,
+  type PsiTalentId,
+  employPsi,
+  REGENERATION,
+  psiAssault,
 } from '../model';
 import { liftoffOf } from './liftoff';
 import {
   attackRounds,
   chooseSkill,
+  choosePsiAbility,
+  choosePsiRange,
+  setPsiPoints,
+  togglePsiThrow,
+  employPsiTask,
   chooseTarget,
   keepTarget,
   type Attack,
@@ -1721,6 +1740,56 @@ export class GameController {
     this.chooseSkill(skill);
   }
 
+  /** Psionik in der Probe (2026-12-10b): eine Tätigkeit wählen bzw. zurücknehmen; die Fertigkeit fällt weg. */
+  choosePsiAbility(ability: string): void {
+    this.update({ task: choosePsiAbility(this.state.task ?? startTask(this.campaign), this.campaign, ability) });
+  }
+
+  /** Wie `chooseSkillOf`: die Tätigkeit eines anderen Charakters holt ihn nach oben. */
+  choosePsiAbilityOf(id: string, ability: string): void {
+    this.focusCharacter(id);
+    this.choosePsiAbility(ability);
+  }
+
+  /** Ein Talent auf der SC-Karte antippen: die Probe mit seinen Tätigkeiten öffnen (Charakter nach oben). */
+  openPsiProbe(id: string): void {
+    this.focusCharacter(id);
+    this.update({ task: this.state.task?.psi !== undefined ? this.state.task : startTask(this.campaign) });
+    this.openTaskPage();
+  }
+
+  choosePsiRange(range: PsiRange): void {
+    this.update({ task: choosePsiRange(this.openTask, range) });
+  }
+
+  setPsiPoints(points: number): void {
+    this.update({ task: setPsiPoints(this.openTask, points) });
+  }
+
+  togglePsiThrow(): void {
+    this.update({ task: togglePsiThrow(this.openTask) });
+  }
+
+  /** „Einsetzen“: der Einsatz in den Log; die Detailseite schließt sich. Stolpern auf Distant kommt auf die Würfelbühne. */
+  employPsi(): void {
+    const use = employPsiTask(this.openTask, this.campaign, this.deps.random, this.deps.clock);
+    const campaign = appendLog(this.campaign, use);
+    this.change(campaign, { task: undefined, taskPage: false, ...(use.dice ? { result: campaign.log.length - 1, psiStage: undefined } : {}) });
+  }
+
+  /** Regeneration in der Heilung (Awareness 9): heilt so viele Wundpunkte des SC selbst (ohne Angabe der Charakter oben). */
+  regenerate(points: number, pc?: string): void {
+    try {
+      const who = pc ?? focusOf(this.campaign)?.id;
+      if (who === undefined) throw new DomainError('Es gibt keinen lebenden Charakter.');
+      const use = employPsi(this.campaign, who, { ability: REGENERATION, points }, this.deps.random, this.deps.clock);
+      this.change(appendLog(this.campaign, use), { combatNote: undefined });
+    } catch (error) {
+      if (!(error instanceof DomainError)) throw error;
+      this.update({ combatNote: error.message });
+    }
+  }
+
   /** Beendet die vorbereitete Probe, ohne zu würfeln. */
   endTask(): void {
     this.update({ task: undefined });
@@ -2062,6 +2131,29 @@ export class GameController {
     });
   }
 
+  /** Assault (2026-12-10b): Der Kämpfer am Zug greift sein Ziel psionisch an; das ist sein Zug. Die Würfe kommen auf die Würfelbühne. */
+  psiAssault(): void {
+    this.inFight(() => {
+      const turn = turnOf(this.campaign);
+      if (!turn) throw new DomainError('Es ist keiner am Zug.');
+      const target = this.state.simTarget;
+      if (target === undefined) throw new DomainError('Erst ein Ziel wählen.');
+      const before = this.campaign.log.length;
+      const campaign = psiAssault(this.campaign, turn.id, target, this.deps.random, this.deps.clock);
+      this.nextTurn(campaign, { result: before, psiStage: undefined });
+    });
+  }
+
+  /** Enhanced Strength/Endurance im Kampf: gilt bis zum Ende der Begegnung und kostet keinen Zug. */
+  psiEnhance(ability: string, points: number): void {
+    this.inFight(() => {
+      const turn = turnOf(this.campaign);
+      if (!turn) throw new DomainError('Es ist keiner am Zug.');
+      const use = employPsi(this.campaign, turn.id, { ability, points }, this.deps.random, this.deps.clock);
+      this.change(appendLog(this.campaign, use), { combatNote: undefined });
+    });
+  }
+
   /** Der Kämpfer am Zug lädt diese Waffe nach; sie kommt dabei in die Hand. Das ist sein Zug. */
   fightReloadWith(weapon: string): void {
     this.inFight(() => {
@@ -2370,7 +2462,7 @@ export class GameController {
   }
 
   /** Bucht Geld: Einnahme oder Ausgabe frei, Einzahlung oder Auszahlung mit einem Charakter. */
-  book(kind: Exclude<BookingKind, 'purchase' | 'sale' | 'lottery' | 'rent' | 'fare' | 'ship' | 'ticket'>, amount: number, text?: string, character?: string): void {
+  book(kind: Exclude<BookingKind, 'purchase' | 'sale' | 'lottery' | 'rent' | 'fare' | 'ship' | 'ticket' | 'psionics'>, amount: number, text?: string, character?: string): void {
     this.inShop(() => book(this.campaign, kind, amount, this.deps.clock, text, character));
   }
 
@@ -2601,9 +2693,97 @@ export class GameController {
     return this.state.wounding;
   }
 
-  /** „Weiter“: schließt das Ergebnis; die Probe bleibt vorbereitet, der Log darunter zeigt sie schon. */
+  /**
+   * „Weiter“: schließt das Ergebnis; die Probe bleibt vorbereitet, der Log darunter zeigt sie schon. Bringt
+   * ein Psionik-Eintrag mehrere Würfe (2026-12-10b), kommt erst der nächste, dann der nächste Eintrag bis `until`.
+   */
   closeResult(): void {
-    this.update({ result: undefined });
+    const at = this.state.result;
+    const stage = this.state.psiStage;
+    const log = this.state.campaign?.log ?? [];
+    if (at !== undefined && log[at] !== undefined) {
+      const roll = stage?.roll ?? 0;
+      if (roll + 1 < psiRollCount(log[at])) return this.update({ psiStage: { roll: roll + 1, until: stage?.until ?? at } });
+      for (let next = at + 1; stage !== undefined && next <= stage.until && next < log.length; next++) {
+        if (psiRollCount(log[next]!) > 0) return this.update({ result: next, psiStage: { roll: 0, until: stage.until } });
+      }
+    }
+    this.update({ result: undefined, psiStage: undefined });
+  }
+
+  // --- Psionik (2026-12-10b) ---------------------------------------------------------------------
+
+  /** „PI suchen“ an der Welt der Gruppe: Die App wählt, wer sucht; eine Woche vergeht, die Würfelbühne zeigt den Wurf. */
+  searchPsiBranch(): void {
+    try {
+      const campaign = searchPsiBranchOn(this.campaign, this.deps.random, this.deps.clock);
+      const at = campaign.log.findLastIndex((e) => e.kind === 'psiSearch');
+      this.change(campaign, { result: at, psiStage: undefined, worldError: undefined });
+    } catch (error) {
+      if (!(error instanceof DomainError)) throw error;
+      this.update({ worldError: error.message });
+    }
+  }
+
+  /** „Zur Zweigstelle“: der Globus ihrer Welt mit ihrem Feld angetippt. */
+  showPsiBranch(world: string): void {
+    const cell = worldById(this.campaign.hexes, world)?.branch;
+    if (cell === undefined) return;
+    this.update({ result: undefined, psiStage: undefined });
+    this.showMissionPlace(world, cell);
+  }
+
+  /** Prüfen oder Training am Feld der Zweigstelle: der Kurzdialog, wen es betrifft. */
+  choosePsi(kind: 'test' | 'training'): void {
+    this.update({ psi: { choose: kind } });
+  }
+
+  closePsi(): void {
+    this.update({ psi: undefined });
+  }
+
+  /** Prüft einen SC (Cr 5000 oder frei); ohne Lebenslauf mit seinem Alter (⚑). */
+  testPsi(id: string, age?: number): void {
+    try {
+      const terms = age === undefined ? undefined : termsFromAge(age);
+      const campaign = testPsionics(this.campaign, id, terms, this.deps.random, this.deps.clock);
+      this.change(campaign, { psi: undefined, result: campaign.log.findLastIndex((e) => e.kind === 'psiTest'), psiStage: undefined });
+    } catch (error) {
+      if (!(error instanceof DomainError)) throw error;
+      this.update({ psi: { ...this.state.psi, error: error.message } });
+    }
+  }
+
+  /** Öffnet den Trainingsdialog eines SC: vor der Buchung oder, offen, beim nächsten Wurf (auch von der SC-Karte). */
+  openPsiTraining(id: string): void {
+    this.update({ psi: { training: id } });
+  }
+
+  /** Bucht das Training: Geld oder Stipendium, vier Monate vergehen. */
+  bookPsiTraining(): void {
+    const id = this.state.psi?.training;
+    if (id === undefined) return;
+    try {
+      this.change(startTraining(this.campaign, id, this.deps.clock), { psi: { training: id } });
+    } catch (error) {
+      if (!(error instanceof DomainError)) throw error;
+      this.update({ psi: { training: id, error: error.message } });
+    }
+  }
+
+  /** Würfelt im offenen Training das gewählte Talent; die Würfelbühne zeigt den Wurf, danach geht der Dialog weiter. */
+  rollPsiTalent(talent: PsiTalentId): void {
+    const id = this.state.psi?.training;
+    if (id === undefined) return;
+    try {
+      const campaign = rollTalent(this.campaign, id, talent, this.deps.random);
+      const at = trainingOf(campaign, id)!.at;
+      const entry = campaign.log[at]!;
+      this.change(campaign, { psi: { training: id }, result: at, psiStage: { roll: psiRollCount(entry) - 1, until: at } });
+    } catch (error) {
+      if (!(error instanceof DomainError)) throw error;
+      this.update({ psi: { training: id, error: error.message } });
+    }
   }
 
   // --- Charaktere anlegen und bearbeiten -------------------------------------------------------
@@ -2681,7 +2861,9 @@ export class GameController {
     if (!editor) return;
     try {
       if (editor.id === undefined) {
-        this.change(addCharacter(this.campaign, input).campaign, { editor: undefined });
+        const added = addCharacter(this.campaign, input);
+        validatePsionics(anyCharacterOf(added.campaign, added.id));
+        this.change(added.campaign, { editor: undefined });
       } else {
         const id = editor.id;
         // Die Fertigkeit der Probe kann weg sein: Wer den Charakter oben bearbeitet, beendet seine Probe.
@@ -2689,6 +2871,7 @@ export class GameController {
         const top = focusOf(this.campaign)?.id === id;
         const task = top ? undefined : this.state.task;
         const campaign = updateCharacter(this.campaign, id, input);
+        validatePsionics(anyCharacterOf(campaign, id));
         const attack = top && this.state.attack ? keepTarget(this.state.attack, campaign) : this.state.attack;
         this.change(campaign, { editor: undefined, task, attack });
       }
@@ -3939,6 +4122,14 @@ export class GameController {
     // Kommt die Gruppe auf einer anderen Welt an, bekommt diese Oberfläche und Globus, falls sie fehlen (Owner, 21. November 2026).
     const arrived = campaign.location?.world;
     if (arrived !== undefined && arrived !== this.state.campaign?.location?.world) campaign = { ...campaign, hexes: readyForParty(campaign.hexes, arrived, this.deps.random) };
+    // Psionik (2026-12-10b): Vergeht die Zeit über ein Monatsende, würfelt die App die Erfahrung von selbst; die
+    // Würfelbühne zeigt sie danach, wenn gerade nichts anderes auf ihr steht.
+    const before = this.state.campaign;
+    if (before && before.id === campaign.id && campaign.day > before.day) {
+      const length = campaign.log.length;
+      campaign = practiceAfterTime(campaign, before.day, this.deps.random, this.deps.clock);
+      if (campaign.log.length > length && rest.result === undefined && this.state.result === undefined) rest = { ...rest, result: length, psiStage: { roll: 0, until: campaign.log.length - 1 } };
+    }
     // Jede Änderung am gespeicherten Stand setzt die Änderungszeit; daran merkt der Abgleich, dass hier etwas neu ist.
     campaign = touched(stampPlaces(this.state.campaign?.log, stampDays(this.state.campaign?.log, campaign)), this.deps.clock);
     // Verlässt die Gruppe den Planeten, zeigt die Startbühne den Abflug (2026-12-07j).

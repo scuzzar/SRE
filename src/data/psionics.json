@@ -1,0 +1,37 @@
+{
+  "talents": [
+    { "id": "telepathy", "name": "Telepathy", "short": "Tel", "training": 5, "practice": 8, "start": 1, "rangeCosts": [0, 1, 2, 3, 4, 4, 4, 5, 5, 6] },
+    { "id": "clairvoyance", "name": "Clairvoyance", "short": "Cla", "training": 6, "practice": 8, "start": 1, "rangeCosts": [0, 1, 1, 2, 2, 3, 3, 4, 4, 4] },
+    { "id": "telekinesis", "name": "Telekinesis", "short": "Tlk", "training": 6, "practice": 8, "start": 1, "rangeCosts": [0, 1, 2, 4, 9] },
+    { "id": "awareness", "name": "Awareness", "short": "Awa", "training": 7, "practice": 10, "start": 1, "rangeCosts": [] },
+    { "id": "teleportation", "name": "Teleportation", "short": "Tpt", "training": 9, "practice": 12, "start": 5, "rangeCosts": [1, 2, 3, 3, 3, 4, 4, 5, 5, 5] },
+    { "id": "special", "name": "Special", "short": "Spe", "training": 9, "start": 1, "rangeCosts": [] }
+  ],
+  "abilities": [
+    { "id": "shield", "talent": "telepathy", "name": "Shield", "level": 1, "cost": 0, "perPoint": false, "ranged": false, "constant": true },
+    { "id": "lifeDetection", "talent": "telepathy", "name": "Life Detection", "level": 1, "seconds": 60, "cost": 1, "perPoint": false, "ranged": true, "constant": false },
+    { "id": "telempathy", "talent": "telepathy", "name": "Telempathy", "level": 2, "seconds": 60, "cost": 1, "perPoint": false, "ranged": true, "constant": false },
+    { "id": "readSurfaceThoughts", "talent": "telepathy", "name": "Read Surface Thoughts", "level": 4, "seconds": 60, "cost": 2, "perPoint": false, "ranged": true, "constant": false },
+    { "id": "sendThoughts", "talent": "telepathy", "name": "Send Thoughts", "level": 5, "seconds": 120, "cost": 2, "perPoint": false, "ranged": true, "constant": false },
+    { "id": "probe", "talent": "telepathy", "name": "Probe", "level": 9, "seconds": 600, "cost": 8, "perPoint": false, "ranged": true, "constant": false },
+    { "id": "assault", "talent": "telepathy", "name": "Assault", "level": 10, "seconds": 2, "cost": 10, "perPoint": false, "ranged": true, "constant": false },
+    { "id": "sense", "talent": "clairvoyance", "name": "Sense", "level": 2, "seconds": 15, "cost": 1, "perPoint": false, "ranged": true, "constant": false },
+    { "id": "direction", "talent": "clairvoyance", "name": "Direction", "level": 3, "cost": 0, "perPoint": false, "ranged": true, "constant": true },
+    { "id": "clairvoyance", "talent": "clairvoyance", "name": "Clairvoyance", "level": 5, "seconds": 15, "cost": 2, "perPoint": false, "ranged": true, "constant": false },
+    { "id": "clairaudience", "talent": "clairvoyance", "name": "Clairaudience", "level": 5, "seconds": 15, "cost": 2, "perPoint": false, "ranged": true, "constant": false },
+    { "id": "combined", "talent": "clairvoyance", "name": "Combined", "level": 9, "seconds": 15, "cost": 2, "perPoint": false, "ranged": true, "constant": false },
+    { "id": "move1g", "talent": "telekinesis", "name": "Move 1 Gram", "level": 1, "seconds": 60, "cost": 1, "perPoint": false, "ranged": true, "constant": false },
+    { "id": "move10g", "talent": "telekinesis", "name": "Move 10 Grams", "level": 2, "seconds": 60, "cost": 2, "perPoint": false, "ranged": true, "constant": false },
+    { "id": "move100g", "talent": "telekinesis", "name": "Move 100 Grams", "level": 3, "seconds": 60, "cost": 3, "perPoint": false, "ranged": true, "constant": false },
+    { "id": "move1kg", "talent": "telekinesis", "name": "Move 1 Kilogram", "level": 5, "seconds": 60, "cost": 5, "perPoint": false, "ranged": true, "constant": false },
+    { "id": "move10kg", "talent": "telekinesis", "name": "Move 10 Kilograms", "level": 8, "seconds": 60, "cost": 8, "perPoint": false, "ranged": true, "constant": false },
+    { "id": "move100kg", "talent": "telekinesis", "name": "Move 100 Kilograms", "level": 10, "seconds": 60, "cost": 10, "perPoint": false, "ranged": true, "constant": false },
+    { "id": "suspendedAnimation", "talent": "awareness", "name": "Suspended Animation", "level": 2, "seconds": 604800, "cost": 3, "perPoint": false, "ranged": false, "constant": false },
+    { "id": "enhancedStrength", "talent": "awareness", "name": "Enhanced Strength", "level": 4, "seconds": 3600, "cost": 1, "perPoint": true, "ranged": false, "constant": false },
+    { "id": "enhancedEndurance", "talent": "awareness", "name": "Enhanced Endurance", "level": 5, "seconds": 3600, "cost": 1, "perPoint": true, "ranged": false, "constant": false },
+    { "id": "regeneration", "talent": "awareness", "name": "Regeneration", "level": 9, "seconds": 60, "cost": 1, "perPoint": true, "ranged": false, "constant": false },
+    { "id": "teleportUnclothed", "talent": "teleportation", "name": "Personal, unclothed", "level": 5, "cost": 0, "perPoint": false, "ranged": true, "constant": false },
+    { "id": "teleportClothed", "talent": "teleportation", "name": "Personal, clothed", "level": 7, "cost": 0, "perPoint": false, "ranged": true, "constant": false },
+    { "id": "teleportEquipped", "talent": "teleportation", "name": "Personal, with equipment", "level": 9, "cost": 0, "perPoint": false, "ranged": true, "constant": false }
+  ]
+}

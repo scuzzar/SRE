@@ -29,11 +29,44 @@ export function damageAgainst(log: readonly LogEntry[], who: CharacterId): reado
  */
 export function uppOf(campaign: Campaign, who: CharacterId): Upp {
   const character = anyCharacterOf(campaign, who);
-  if (!isCampaignCharacter(campaign, who) || !isPc(character) || character.dead || character.retired) return character.upp;
+  const upp = enhancedUpp(campaign, who);
+  if (!isCampaignCharacter(campaign, who) || !isPc(character) || character.dead || character.retired) return upp;
   const burden = burdenOf(campaign);
-  if (burden === 0) return character.upp;
+  if (burden === 0) return upp;
   const lower = (value: number) => Math.max(1, value - burden);
-  return { ...character.upp, str: lower(character.upp.str), dex: lower(character.upp.dex), end: lower(character.upp.end) };
+  return { ...upp, str: lower(upp.str), dex: lower(upp.dex), end: lower(upp.end) };
+}
+
+/** Die Tätigkeiten der Awareness, die STR bzw. END erhöhen (SR 59). */
+export const ENHANCING: Readonly<Record<string, 'str' | 'end'>> = { enhancedStrength: 'str', enhancedEndurance: 'end' };
+
+/**
+ * Was Enhanced Strength/Endurance gerade an STR und END dazugibt (2026-12-10b): ein Einsatz in einer
+ * laufenden Begegnung gilt bis zu ihrem Ende, einer außerhalb für den Tag des Einsatzes. Mehrere
+ * Einsätze zählen zusammen.
+ */
+export function enhancementOf(campaign: Campaign, who: CharacterId): { readonly str: number; readonly end: number } {
+  const running = currentEncounter(campaign);
+  const runningFrom = running ? encounterStart(campaign.log, running) : campaign.log.length;
+  const boost = { str: 0, end: 0 };
+  let open = 0;
+  campaign.log.forEach((e, i) => {
+    if (e.kind === 'encounterStart') open += 1;
+    else if (e.kind === 'encounterEnd') open = Math.max(0, open - 1);
+    else if (e.kind === 'psiUse' && e.for === who && e.ability !== undefined && ENHANCING[e.ability] !== undefined) {
+      const active = i >= runningFrom || (open === 0 && campaign.day !== undefined && e.day === campaign.day);
+      if (active) boost[ENHANCING[e.ability]!] += e.points ?? 0;
+    }
+  });
+  return boost;
+}
+
+/** Das UPP des Charakters mit Enhanced Strength/Endurance (ohne Wunden und Last); der erhöhte Wert nie über 15. */
+export function enhancedUpp(campaign: Campaign, who: CharacterId): Upp {
+  const upp = anyCharacterOf(campaign, who).upp;
+  const boost = enhancementOf(campaign, who);
+  if (boost.str === 0 && boost.end === 0) return upp;
+  return { ...upp, str: Math.min(15, Math.max(upp.str, upp.str + boost.str)), end: Math.min(15, Math.max(upp.end, upp.end + boost.end)) };
 }
 
 /** Ein Block eines Schadenswurfs: so viele Punkte auf dieses Attribut (SR 21). */
@@ -112,6 +145,8 @@ export interface History {
   readonly serious: boolean;
   /** Kein Schaden seit der letzten vollen Heilung: Der nächste Treffer ist ein erster. */
   readonly fresh: boolean;
+  /** Ein Assault hat ihn bewusstlos gemacht, und er ist seitdem nicht aufgewacht (2026-12-10b). */
+  readonly knocked: boolean;
 }
 
 function zerosOf(upp: Upp, wounds: Wounds): number {
@@ -130,17 +165,41 @@ function woken(upp: Upp, wounds: Wounds): Wounds {
   return { str: back('str'), dex: back('dex'), end: back('end') };
 }
 
+/** Die Tätigkeit der Awareness, die eigene Wunden heilt (SR 59). */
+export const REGENERATION = 'regeneration';
+
+/** Regeneration (2026-12-10b): je Punkt ein Wundpunkt, auf dem Attribut, das gerade am niedrigsten steht; bei Gleichstand END, STR, DEX. */
+export function regenerated(upp: Upp, wounds: Wounds, points: number): Wounds {
+  const after = { ...wounds };
+  for (let i = 0; i < points; i++) {
+    const open = (['end', 'str', 'dex'] as const).filter((k) => after[k] > 0);
+    if (open.length === 0) break;
+    const lowest = open.reduce((a, b) => (upp[b] - after[b] < upp[a] - after[a] ? b : a));
+    after[lowest] -= 1;
+  }
+  return after;
+}
+
 /** Schaden und Heilung im Log der Reihe nach, bis vor die Stelle `upTo`. */
 export function historyOf(log: readonly LogEntry[], upp: Upp, who: CharacterId, upTo = log.length): History {
   let wounds: Wounds = { str: 0, dex: 0, end: 0 };
   let serious = false;
   let fresh = true;
+  let knocked = false;
   log.slice(0, upTo).forEach((entry) => {
     if (entry.kind === 'damage' && entry.to !== undefined && damageVictim(log, entry) === who) {
       wounds = apply(upp, wounds, blocksOf(entry));
       fresh = false;
+      if (entry.assault !== undefined) knocked = true;
       if (zerosOf(upp, wounds) >= 2) serious = true;
+    } else if (entry.kind === 'psiUse' && entry.for === who && entry.ability === REGENERATION) {
+      wounds = regenerated(upp, wounds, entry.points ?? 0);
+      if (wounds.str + wounds.dex + wounds.end === 0) {
+        serious = false;
+        fresh = true;
+      }
     } else if (heals(entry, who)) {
+      knocked = false;
       if (entry.how === 'wake') wounds = woken(upp, wounds);
       else {
         wounds = { str: 0, dex: 0, end: 0 };
@@ -149,7 +208,7 @@ export function historyOf(log: readonly LogEntry[], upp: Upp, who: CharacterId, 
       }
     }
   });
-  return { wounds, serious, fresh };
+  return { wounds, serious, fresh, knocked };
 }
 
 /** `/wounds`: was Schadenswürfe und Heilungen im Log diesem Charakter genommen bzw. gegeben haben. */
@@ -175,7 +234,11 @@ export function woundState(upp: Upp, wounds: Wounds): WoundState {
 export function woundStateOf(campaign: Campaign, who: CharacterId): WoundState {
   const character = anyCharacterOf(campaign, who);
   if (character.animal) return animalState(animalRowOf(campaign.hexes, character.animal).hits!, hurtOf(campaign, who));
-  return woundState(uppOf(campaign, who), woundsOf(campaign, who));
+  const upp = uppOf(campaign, who);
+  const history = historyOf(campaign.log, upp, who);
+  const state = woundState(upp, history.wounds);
+  // Nach einem Assault bleibt er bewusstlos, bis er aufwacht, auch wenn kein Attribut auf 0 steht.
+  return history.knocked && (state === 'unhurt' || state === 'wounded') ? 'unconscious' : state;
 }
 
 /** `/hurt`: die Summe des Schadens, den ein Tier genommen hat (SR 47); Tiere haben keine Attribute. */

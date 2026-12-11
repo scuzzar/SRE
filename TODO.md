@@ -136,10 +136,10 @@ im Modell.
 
 ## Psionik
 
-- [ ] **Modelländerung 2026-12-10b freigeben lassen**: Konzept `docs/konzept-psionik.md` (alle
-  Fragen und die elf Vorschläge sind entschieden), Klick-Modell `docs/mock/psionik.html`, Ausschnitt
-  `docs/changes/2026-12-10b-psionik.png`. Danach alle drei Stufen bauen (Regeldoku
-  `regeln-psionik.md` beim Bauen nachziehen).
+- [ ] **Psionik Stufe 3 bauen** (2026-12-10b; Stufen 1 und 2 sind gebaut): Psi-Drogen mit
+  Drogenhändler und Kategorie im Shop, NSC mit Psionik und Informant, Psionic Assaulters und der
+  psionische Köder der Siren, nach `docs/konzept-psionik.md`; Regeldoku `regeln-psionik.md`
+  nachziehen. Offen aus Stufe 2: Wunden eines Assault an einem SC selbst verteilen lassen.
 - [ ] **Psionik bei Tieren und Begegnungen**: in Stufe 3 des Konzepts enthalten (Psionic Assaulters,
   psionischer Köder, NSC mit Psionik); auch in `regeln-kampf.md` unter *Tierbegegnungen* nachziehen.
 

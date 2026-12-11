@@ -12,5 +12,7 @@ export type * from './system-view';
 export type * from './ship-check-view';
 export type * from './trade-view';
 export type * from './trade-log';
+export type * from './psi-log';
+export type * from './psi-view';
 export { LANDFORM_NAMES } from './globe-view';
 export { landformAt, nearestCell, TRAY_STOPS } from '../model';

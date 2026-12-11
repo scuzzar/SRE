@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { AttackItem, DmPart, TaskItem } from '../../controller';
+import type { AttackItem, DmPart, PsiRollItem, TaskItem } from '../../controller';
 import { DicePairView, THROW_MS, useTimeline } from '../Dice';
 import { armorText, characteristicLabel, partLabel, rangeText, rollTitle, signed, skillTitle, taskDetail } from '../format';
 import { useGame } from '../game-context';
@@ -15,7 +15,7 @@ import { haptic, stopHaptics } from '../haptics';
  * Anfang an im Dokument (für Screenreader und Tests), die Animation blendet es nur nacheinander ein.
  * Ein Tippen springt zum Urteil.
  */
-export function ResultDialog({ result }: { result: TaskItem | AttackItem }) {
+export function ResultDialog({ result }: { result: TaskItem | AttackItem | PsiRollItem }) {
   const game = useGame();
   const close = useRef<HTMLButtonElement>(null);
   useEffect(() => close.current?.focus(), []);
@@ -56,7 +56,7 @@ export function ResultDialog({ result }: { result: TaskItem | AttackItem }) {
           skip(VERDICT);
         }}
       >
-        <span className="kicker">{result.kind === 'attack' ? (result.fire === 'burst' ? 'Feuerstoß' : result.fire === 'shotgun' ? 'Schrotschuss' : 'Angriff') : 'Probe'}</span>
+        <span className={result.kind === 'psiRoll' ? 'kicker psi' : 'kicker'}>{result.kind === 'attack' ? (result.fire === 'burst' ? 'Feuerstoß' : result.fire === 'shotgun' ? 'Schrotschuss' : 'Angriff') : result.kind === 'psiRoll' ? result.kicker : 'Probe'}</span>
         <span className="roll-name">{rollTitle(result)}</span>
         {attack && (
           <ol className="roll-parts" aria-hidden="true">
@@ -67,10 +67,13 @@ export function ResultDialog({ result }: { result: TaskItem | AttackItem }) {
             ))}
           </ol>
         )}
-        <div className="roll-target" aria-hidden="true">
-          <span>{attack ? 'Braucht' : 'Zielwert'}</span>
-          <strong>{result.kind === 'attack' ? Math.max(2, result.need) : result.target}+</strong>
-        </div>
+        {/* Die Prüfung der Psionik hat keinen Zielwert: Ihr Urteil ist die PSR. */}
+        {(result.kind !== 'psiRoll' || result.target !== undefined) && (
+          <div className="roll-target" aria-hidden="true">
+            <span>{attack ? 'Braucht' : 'Zielwert'}</span>
+            <strong>{result.kind === 'attack' ? Math.max(2, result.need) : result.target}+</strong>
+          </div>
+        )}
         {phase >= THROWN ? (
           <DicePairView dice={result.dice} seed={result.dice[0] * 7 + result.dice[1]} landed={phase >= LANDED} size="small" />
         ) : (
@@ -94,6 +97,7 @@ export function ResultDialog({ result }: { result: TaskItem | AttackItem }) {
           {verdict(result)}
         </h2>
         {result.kind === 'attack' && result.rest.length > 0 && phase >= VERDICT && <VolleyRolls rest={result.rest} />}
+        {result.kind === 'psiRoll' && result.after && phase >= VERDICT && <p className="roll-note">{result.after}</p>}
         <div className="roll-after">
           <span id="result-detail" className="mono muted roll-detail">
             {result.kind === 'attack' ? `2W6: ${a} + ${b} = ${a + b}, braucht ${Math.max(2, result.need)}+` : taskDetail(result)}
@@ -114,6 +118,15 @@ export function ResultDialog({ result }: { result: TaskItem | AttackItem }) {
                 }}
               >
                 Schaden würfeln ({result.wounds}W6)
+              </button>
+            </div>
+          ) : result.kind === 'psiRoll' && result.branch ? (
+            <div className="roll-actions">
+              <button data-escape ref={close} type="button" className="ghost" onClick={() => game.closeResult()}>
+                Weiter
+              </button>
+              <button type="button" className="primary" onClick={() => game.showPsiBranch(result.branch!.world)}>
+                Zur Zweigstelle
               </button>
             </div>
           ) : (
@@ -151,8 +164,9 @@ function firstName(name: string | undefined): string {
   return name?.split(' ')[0] ?? '';
 }
 
-function verdict(result: TaskItem | AttackItem): string {
+function verdict(result: TaskItem | AttackItem | PsiRollItem): string {
   if (result.kind === 'attack') return result.success ? 'TREFFER' : 'DANEBEN';
+  if (result.kind === 'psiRoll') return result.verdict.toUpperCase();
   return result.success ? 'ERFOLG' : 'FEHLSCHLAG';
 }
 
@@ -173,6 +187,8 @@ function partName(part: DmPart): string {
       return 'Parade';
     case 'evade':
       return 'weicht aus';
+    case 'named':
+      return part.name;
     default:
       return skillTitle([part]);
   }

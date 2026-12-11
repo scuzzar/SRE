@@ -74,7 +74,14 @@ export function OracleDock({
       {view.taskPage ? (
         <>
           <div className="task-bar" aria-live="polite">
-            {task?.ready ? (
+            {task?.psi ? (
+              <div className="task-info">
+                <strong className="task-headline">
+                  {task.character} · {task.psi.ability}
+                </strong>
+                <span className="task-figures">{task.psi.blocker ?? `${task.psi.points} von ${task.psi.strength} Punkten`}</span>
+              </div>
+            ) : task?.ready ? (
               <div className="task-info">
                 <strong className="task-headline">
                   {task.character} · {capitalized(skillTitle(task.parts))}
@@ -88,6 +95,22 @@ export function OracleDock({
               <p className="task-hint">Erst eine Fertigkeit wählen, dann die Schwierigkeit.</p>
             )}
           </div>
+          {task?.psi ? (
+            <div className="actions oracle-actions">
+              <button
+                type="button"
+                className="action draw psi-use"
+                disabled={task.psi.blocker !== undefined}
+                title={task.psi.blocker ?? 'Die Tätigkeit einsetzen'}
+                onClick={() => {
+                  haptic('land');
+                  game.employPsi();
+                }}
+              >
+                Einsetzen{task.psi.cost !== undefined ? ` · ${task.psi.cost} ${task.psi.cost === 1 ? 'Punkt' : 'Punkte'}` : ''}
+              </button>
+            </div>
+          ) : (
           <div className="actions oracle-actions">
             <button type="button" className="action dice" title={shortcuts ? '2W6 würfeln (W)' : '2W6 würfeln'} aria-keyshortcuts={shortcuts ? 'W' : undefined} aria-label="2W6" onClick={roll}>
               <DiceIcon />
@@ -111,6 +134,7 @@ export function OracleDock({
               </button>
             ))}
           </div>
+          )}
         </>
       ) : (
       <div className="actions oracle-actions">

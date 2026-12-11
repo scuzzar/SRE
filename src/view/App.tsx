@@ -17,6 +17,7 @@ import { NpcScreen } from './characters/NpcScreen';
 import { FundsScreen } from './characters/FundsScreen';
 import { GenerationSheet } from './characters/GenerationSheet';
 import { ResultDialog } from './characters/ResultDialog';
+import { PsiDialogs } from './psionics/PsiDialogs';
 import { useGame, useSnapshot } from './game-context';
 import { useEscapeCloses, useShortcuts } from './keyboard';
 import { useIsDesktop } from './media';
@@ -289,10 +290,11 @@ export function App() {
       {view.card && !view.card.forNote && <CardSheet card={view.card} />}
       {view.encounterChoice && <EncounterChoiceDialog kind={view.encounterChoice} view={view} />}
       {view.encounterRoll && <EncounterRollDialog key={`${view.encounterRoll.kind}-${view.log.length}`} roll={view.encounterRoll} view={view} />}
+      {view.ready && <PsiDialogs psi={view.psi} covered={view.result !== undefined} />}
       {view.result?.kind === 'damage' ? (
         <DiceRoll key={view.result.at} item={view.result} seed={view.result.of} onDone={closeResult} />
       ) : (
-        view.result && <ResultDialog result={view.result} />
+        view.result && <ResultDialog key={view.result.kind === 'psiRoll' ? `${view.result.at}:${view.result.step}` : view.result.at} result={view.result} />
       )}
       {checkDialog && <ShipCheckDialog key={`${checkDialog.kicker}-${checkDialog.phase}-${checkDialog.dice ? 'r' : 'n'}`} check={checkDialog} />}
       {view.spaceVolley && <SpaceVolley key={view.spaceVolley.key} volley={view.spaceVolley} onShot={setShot} onDone={() => game.closeVolley()} />}

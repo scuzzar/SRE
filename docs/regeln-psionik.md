@@ -99,7 +99,7 @@ Vorurteile bedeckt hält.
   Mit 7+ wird vermieden, dass sie weit weg liegt und eine lange Reise braucht.
 - Die Zweigstellen bieten **Prüfung** und **Training** an, beides gegen Gebühr.
 
-**Stand in der App:** ○.
+**Stand in der App:** ✔ (Stufe 1, 11. Dezember 2026). **PI suchen** an der Weltkarte des Aufenthaltsorts (Bevölkerung 9+); wer sucht, wählt die App (bester DM aus Streetwise und Admin, der hier noch nicht gescheitert ist); eine Woche vergeht. Ob es eine Zweigstelle gibt, würfelt sie verdeckt beim ersten Suchen (11+, DM +1 je Bevölkerung über 9). Gefunden liegt sie auf einem Feld der Welt (in einer Stadt, sonst an Land), mit blauem Ψ auf dem Globus; das „7+, sonst weit weg“ würfelt die App nicht, die Entfernung zeigt das Feld. Prüfung und Training gehen an diesem Feld (`model/psionics.ts`).
 
 ## Die Prüfung und die Psi-Stärke
 
@@ -124,7 +124,7 @@ Vorurteile bedeckt hält.
     Charakter verfügt. Ausgegebene Punkte kommen mit Ruhe zurück (siehe [Erholung](#erholung));
     Psi-Drogen erhöhen die verfügbaren Punkte.
 
-**Stand in der App:** ○.
+**Stand in der App:** ✔ (Stufe 1). Die Prüfung am Feld der Zweigstelle: Cr 5000 oder frei (10+, nur mit weniger in der Kasse), PSR = 2W6 − Terms (aus dem Lebenslauf, sonst aus dem Alter ⌊(Alter − 18) ÷ 4⌋); zwei Wochen vergehen. Gerechnet wird mit der Psi-Stärke (PSR, höchstens STR + DEX + END + INT); die Punkte von heute stehen blau als siebte Stelle im UPP. Erholung siehe dort.
 
 ## Altern und Verfall
 
@@ -170,7 +170,7 @@ Vorurteile bedeckt hält.
   aber die PSR reicht nicht: Teleportation braucht PSR 5; wer sie mit PSR 4 hat, kann nicht
   teleportieren. Psi-Drogen erhöhen die Punkte, nicht die PSR.
 
-**Stand in der App:** ○.
+**Stand in der App:** ✔ (Stufe 1). Training am Feld der Zweigstelle: Cr 100.000 oder das Stipendium (PSR 9+, 95 % der Kasse), dann vergehen vier Monate, und die sechs Würfe kommen Schritt für Schritt (der Spieler wählt jeweils das nächste Talent, DM −1 … −6); jeder Wurf ist gleich gespeichert, ein offenes Training geht an der SC-Karte weiter. Gewonnene Talente beginnen auf Stufe 1, Teleportation auf 5.
 
 ## Reichweiten
 
@@ -197,7 +197,7 @@ die gerade Linie; die Tätigkeit wirkt sofort, Materie dazwischen hält sie meis
 Die Zahl sind die Punkte, die zur Tätigkeit dazukommen („+Range“). Awareness wirkt nur auf den
 eigenen Körper und hat keine Reichweite. Telekinesis geht nicht weiter als Very Long.
 
-**Stand in der App:** ○.
+**Stand in der App:** ✔ (Stufe 1). In der Probe stehen die Reichweiten erst nach der Tätigkeit, mit den Gesamtkosten; Telekinesis bis Very Long, Teleportation auf einer Welt bis Very Distant.
 
 ## Die Tätigkeiten
 
@@ -241,6 +241,23 @@ Punkte der Reichweite. Die Erklärungen stehen in den Abschnitten der Talente da
 SE 24; nach dem Training steht das Talent aber auf Stufe 1 (siehe [Erfahrung](#erfahrung)). Ein
 Hellseher kann also nach dem Training noch nichts und braucht erst einen gelungenen
 Erfahrungswurf. Ebenso Awareness (niedrigste Tätigkeit Stufe 2, Erfahrung 10+).
+
+**Stand in der App:** ✔ (Stufen 1 und 2, 11. Dezember 2026). Die Tätigkeiten stehen in der Probe als
+Chips (was Stufe oder Psi-Stärke nicht erlauben, ausgegraut mit Grund); ein Einsatz hält die Kosten
+im Log fest und zählt die Punkte des Tages herunter. Telekinesis mit Wurfkraft kostet doppelt;
+Teleportation auf Distant würfelt das Stolpern (8+). Shield und Direction brauchen keinen Einsatz.
+- **Assault** ist im Kampf ein Knopf neben den Waffen, mit den Kosten zum Ziel (10 + Reichweite);
+  gegen Ungeschirmte gelingt er ohne Wurf und steht vorne, gegen Abgeschirmte (Telepathy oder
+  Psi-Schild) 7+ mit DM Psi-Stärke des Angreifers − des Ziels. Gelungen: 2W6 + 6 Wunden (die 6 als
+  dritter Block), ⚑ verteilt von der App wie bei einem NSC, und das Ziel ist bewusstlos, bis es
+  aufwacht. Tiere greift Assault nicht an.
+- **Enhanced Strength/Endurance** erhöhen STR bzw. END ⚑ in einer Begegnung bis zu ihrem Ende, sonst
+  für den Tag; das gilt für Kampf, Proben, Rettungswürfe und Traglast. Im Kampf ein Kurzdialog
+  über der Zugleiste, ohne Zug.
+- **Regeneration** steht im Heilen-Dialog als vierte Art, nur für den Charakter selbst: je Punkt ein
+  Wundpunkt, ⚑ zuerst das niedrigste Attribut (Gleichstand END, STR, DEX).
+- **Life Detection** in einer laufenden Begegnung hält fest, wie viele NSC in Reichweite sind, ohne
+  die Abgeschirmten.
 
 ## Telepathy
 
@@ -374,6 +391,10 @@ der Charakter bei sich trägt. Ob die Erfahrung dafür gilt, entscheidet die Spi
   Nach neun gelungenen 8+ (in mindestens 9 Monaten, ein Wurf je Monat) ist er auf Stufe 10, mit allen
   Tätigkeiten bis Assault.
 
+**Stand in der App:** ✔ (Stufe 1). Die App würfelt die Erfahrung von selbst an jedem Monatsende für
+jeden trainierten SC, das erste Mal frühestens vier Wochen nach dem Training; ein Talent auf der
+Psi-Stärke wird nicht mehr gewürfelt, Special nie. Die Würfe kommen nacheinander auf die Würfelbühne.
+
 ## Erholung
 
 *SR 60, „Recovery“.*
@@ -382,6 +403,9 @@ der Charakter bei sich trägt. Ob die Erfahrung dafür gilt, entscheidet die Spi
   psionischen Tätigkeit beginnt die Erholung, dann **1 Punkt je Stunde**, bis die PSR erreicht ist.
 - Körperliche Tätigkeit hindert die Erholung nicht. Psionische Tätigkeit ist alles Psionische,
   auch das Einnehmen von Psi-Drogen.
+
+**Stand in der App:** – (Owner, 10. Dezember 2026): Jeder neue Tag beginnt mit vollen Punkten; die
+Stunden der Erholung rechnet die App nicht.
 
 ## Psi-Drogen
 
@@ -410,8 +434,10 @@ der Charakter bei sich trägt. Ob die Erfahrung dafür gilt, entscheidet die Spi
 gegen unerwünschte telepathische Einflüsse und gegen psionische Angriffe. Ein unhandliches
 helmartiges Gerät, das nur getragen wirkt und kaum körperlich schützt.
 
-**Stand in der App:** ◐. Im Shop als *Artificial Psi Shield* (Ausrüstung, TL 8, 1 kg, Cr 4000) zu
-kaufen; es hat keine Wirkung und lässt sich nicht tragen.
+**Stand in der App:** ✔ (Stufe 2). Im Shop als *Artificial Psi Shield* (Ausrüstung, TL 8, 1 kg,
+Cr 4000); ein SC trägt ihn als vierten Platz der Ausrüstung (*Psi-Schild*, erscheint, sobald die
+Gruppe einen hat), ein NSC, wenn er ihn besitzt. Wer ihn trägt, ist abgeschirmt: Assault braucht
+den Wurf, Life Detection zählt ihn nicht.
 
 ## Psionik bei NSC
 

@@ -4,7 +4,7 @@ import { DomainError } from './errors';
 import type { MapIcon, Scatter } from './card-roll';
 import type { HitZone } from './space-combat';
 import type { Clock, Random } from './ports';
-import { slotOfEntry, type ArmorClass, type Range, type Slot } from './reference';
+import { slotOfEntry, type ArmorClass, type PsiRange, type PsiTalentId, type Range, type Slot } from './reference';
 import { roll2d6, sum, type Characteristic, type Dice } from './rules';
 
 /**
@@ -12,7 +12,7 @@ import { roll2d6, sum, type Characteristic, type Dice } from './rules';
  * Text einer Notiz oder Deutung, Zeitpunkt und Würfel, bei der Antwort des Orakels dazu die Chance, bei Probe und Angriff DM und Zielwert.
  * Einträge werden nur angehängt, nie geändert; löschen lässt sich ein Eintrag nur ganz.
  */
-export type LogEntry = DiceRoll | CardPick | TaskResult | AttackResult | DamageRoll | Recovery | PatronRoll | RumorRoll | EventResult | SaveRoll | Butchering | TimePassed | MonthEnd | CheckRoll | Journey | SystemJourney | Skimming | SpaceBattle | SpaceAttack | OrdnanceLaunch | MissileStrike | DamageControl | ShipRepair | SpaceBattleEnd | TripDay | GoodsRoll | PriceRoll | EncounterStart | EncounterEnd | Arrival | Note;
+export type LogEntry = DiceRoll | CardPick | TaskResult | AttackResult | DamageRoll | Recovery | PatronRoll | RumorRoll | EventResult | SaveRoll | Butchering | TimePassed | MonthEnd | CheckRoll | Journey | SystemJourney | Skimming | SpaceBattle | SpaceAttack | OrdnanceLaunch | MissileStrike | DamageControl | ShipRepair | SpaceBattleEnd | TripDay | GoodsRoll | PriceRoll | EncounterStart | EncounterEnd | Arrival | PsiBranchSearch | PsiTest | PsiTraining | PsiPractice | PsiUse | Note;
 
 /** Ein Ergebnis: was Orakel, Würfel oder Karte liefern. Nur ein Ergebnis lässt sich deuten. */
 export type LogResult = Exclude<LogEntry, Note>;
@@ -393,6 +393,86 @@ export interface TaskResult extends LogEntryBase {
 }
 
 /**
+ * Psionik (2026-12-10b): ein SC sucht die Zweigstelle des Psionic Institute auf einer Welt (`on`,
+ * Hexfeld bzw. Id der Welt). `branchDice`: der verdeckte Wurf, ob es dort eine gibt, nur beim ersten
+ * Suchen auf der Welt; `branch`: ob die Welt zu diesem Zeitpunkt eine hatte. Gelungen ist der Wurf
+ * mit `dice` + `dm` ≥ `target`.
+ */
+export interface PsiBranchSearch extends LogEntryBase {
+  readonly kind: 'psiSearch';
+  readonly for: CharacterId;
+  readonly on: string;
+  readonly branchDice?: Dice;
+  readonly branch: boolean;
+  readonly dice: Dice;
+  readonly dm: number;
+  readonly target: number;
+}
+
+/**
+ * Die Prüfung (2026-12-10b): frei mit `freeDice` (10+) oder bezahlt mit `fee` (die Stelle der
+ * Buchung in der Gruppenkasse). `dice` fehlt, wenn die freie Prüfung misslang; sonst ist die PSR
+ * `dice` + `dm`, mindestens 0; `dm` ist −Terms.
+ */
+export interface PsiTest extends LogEntryBase {
+  readonly kind: 'psiTest';
+  readonly for: CharacterId;
+  readonly freeDice?: Dice;
+  readonly dice?: Dice;
+  readonly dm: number;
+  readonly fee?: number;
+}
+
+/** Ein Talentwurf in Training oder Erfahrung: gelungen mit `dice` + `dm` ≥ `target`. */
+export interface PsiTalentRoll {
+  readonly talent: PsiTalentId;
+  readonly dice: Dice;
+  readonly dm: number;
+  readonly target: number;
+}
+
+/**
+ * Das Training (2026-12-10b): bezahlt oder mit Stipendium, `fee` ist die Stelle der Buchung. Die
+ * Talentwürfe kommen Schritt für Schritt dazu, in der gewürfelten Reihenfolge; mit weniger als
+ * sechs ist es offen.
+ */
+export interface PsiTraining extends LogEntryBase {
+  readonly kind: 'psiTraining';
+  readonly for: CharacterId;
+  readonly scholarship: boolean;
+  readonly fee?: number;
+  readonly rolls: readonly PsiTalentRoll[];
+}
+
+/** Die Erfahrung eines Monatsendes (2026-12-10b): je Talent, das noch steigen kann, ein Wurf. */
+export interface PsiPractice extends LogEntryBase {
+  readonly kind: 'psiPractice';
+  readonly for: CharacterId;
+  readonly rolls: readonly PsiTalentRoll[];
+}
+
+/**
+ * Ein Einsatz (2026-12-10b): eine Tätigkeit (`ability`, fehlt bei Special) eines Charakters, mit den
+ * festgehaltenen Kosten. `range` nur bei Tätigkeiten mit Reichweite, `points` nur bei solchen, die je
+ * Punkt kosten, `throw` bei Telekinesis mit Wurfkraft. Würfe nur bei Assault gegen Abgeschirmte und
+ * fürs Stolpern der Teleportation (gelungen heißt dort: gestolpert).
+ */
+export interface PsiUse extends LogEntryBase {
+  readonly kind: 'psiUse';
+  readonly for?: CharacterId;
+  readonly ability?: string;
+  readonly range?: PsiRange;
+  readonly points?: number;
+  readonly throw?: boolean;
+  readonly cost: number;
+  readonly dice?: Dice;
+  readonly dm?: number;
+  readonly target?: number;
+  readonly against?: CharacterId;
+  readonly minds?: number;
+}
+
+/**
  * Ein gewürfelter Angriff: Treffer oder nicht. Rüstung und Reichweite sind die des Ziels. Der
  * Angreifer (`for`) und das Ziel, wenn es eines gibt (`against`), sind Charaktere: SC oder NSC einer
  * Begegnung. `target` ist der Zielwert.
@@ -446,6 +526,8 @@ export interface DamageRoll extends LogEntryBase {
   readonly points?: readonly number[];
   /** Fiel das Ziel mit Überraschung lautlos: der Wurf, ob ein Kamerad es sieht und Alarm gibt (9+, SR 20). */
   readonly alarmDice?: readonly [number, number];
+  /** Die Stelle des gelungenen Assault (2026-12-10b): zwei Würfel und `fixed` 6; das Ziel ist bewusstlos. */
+  readonly assault?: number;
 }
 
 /** Aufwachen, Behandlung, Ruhe (S. 7). */
@@ -521,6 +603,10 @@ export interface Butchering extends LogEntryBase {
 
 /** Wen ein Schaden trifft: das Ziel des Treffers bzw. wer den Rettungswurf nicht geschafft hat. */
 export function damageVictim(log: readonly LogEntry[], roll: DamageRoll): CharacterId | undefined {
+  if (roll.assault !== undefined) {
+    const use = log[roll.assault];
+    return use?.kind === 'psiUse' ? use.against : undefined;
+  }
   if (roll.of !== undefined) {
     const hit = log[roll.of];
     return hit?.kind === 'attack' ? hit.against : undefined;
@@ -783,13 +869,13 @@ export function isSuccess(result: TaskResult | AttackResult): boolean {
 
 /** Die Würfel eines Schadens, wie sie verteilt werden: fester Schaden (Tier) zählt wie ein Würfel. */
 export function damageDiceOf(roll: DamageRoll): readonly number[] {
-  return roll.fixed === undefined ? roll.dice : [roll.fixed];
+  // Ein Tier hat nur den festen Schaden; beim Assault kommt er als dritter Block zu den Würfeln.
+  return roll.fixed === undefined ? roll.dice : [...roll.dice, roll.fixed];
 }
 
 /** `/damage`: die Summe der Schadenswürfel, bei einem Tier der feste Schaden. */
 export function damageOf(roll: DamageRoll): number {
-  if (roll.fixed !== undefined) return roll.fixed;
-  return roll.dice.reduce((total, d) => total + d, 0);
+  return roll.dice.reduce((total, d) => total + d, roll.fixed ?? 0);
 }
 
 /** Die Stellen der Schadenswürfe, die auf den Eintrag an der Stelle `index` verweisen; höchstens einer. */
