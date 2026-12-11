@@ -103,3 +103,18 @@ describe('Awareness (2026-12-10b)', () => {
     expect(woundsOf(healed, 'c1')).toEqual({ str: 2, dex: 0, end: 1 });
   });
 });
+
+describe('Life Detection in der Begegnung (2026-12-10b)', () => {
+  it('zählt die NSC in Reichweite ohne die Abgeschirmten und hält die Zahl fest', () => {
+    const c = fight();
+    const kira = characterOf(c, 'c1');
+    const lifeDetection = { rating: 12, trained: 0, talents: [{ talent: 'telepathy' as const, level: 10 }] };
+    const ready = replaceCharacter(c, { ...kira, psionics: lifeDetection });
+    const far = employPsi(ready, 'c1', { ability: 'lifeDetection', range: 'planetary' }, fixedRandom(), clock);
+    expect(far.minds).toBe(2);
+    const close = employPsi(ready, 'c1', { ability: 'lifeDetection', range: 'close' }, fixedRandom(), clock);
+    expect(close.minds).toBe(0);
+    const calm = employPsi(telepath(home), 'c1', { ability: 'lifeDetection', range: 'planetary' }, fixedRandom(), clock);
+    expect(calm.minds).toBeUndefined();
+  });
+});

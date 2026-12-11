@@ -242,11 +242,22 @@ SE 24; nach dem Training steht das Talent aber auf Stufe 1 (siehe [Erfahrung](#e
 Hellseher kann also nach dem Training noch nichts und braucht erst einen gelungenen
 Erfahrungswurf. Ebenso Awareness (niedrigste Tätigkeit Stufe 2, Erfahrung 10+).
 
-**Stand in der App:** ◐ (Stufe 1). Die Tätigkeiten stehen in der Probe als Chips (was Stufe oder
-Psi-Stärke nicht erlauben, ausgegraut mit Grund); ein Einsatz hält die Kosten im Log fest und zählt
-die Punkte des Tages herunter. Telekinesis mit Wurfkraft kostet doppelt; Teleportation auf Distant
-würfelt das Stolpern (8+). Shield und Direction brauchen keinen Einsatz. Assault, Regeneration und
-die Wirkung von Enhanced Strength/Endurance kommen mit Stufe 2.
+**Stand in der App:** ✔ (Stufen 1 und 2, 11. Dezember 2026). Die Tätigkeiten stehen in der Probe als
+Chips (was Stufe oder Psi-Stärke nicht erlauben, ausgegraut mit Grund); ein Einsatz hält die Kosten
+im Log fest und zählt die Punkte des Tages herunter. Telekinesis mit Wurfkraft kostet doppelt;
+Teleportation auf Distant würfelt das Stolpern (8+). Shield und Direction brauchen keinen Einsatz.
+- **Assault** ist im Kampf ein Knopf neben den Waffen, mit den Kosten zum Ziel (10 + Reichweite);
+  gegen Ungeschirmte gelingt er ohne Wurf und steht vorne, gegen Abgeschirmte (Telepathy oder
+  Psi-Schild) 7+ mit DM Psi-Stärke des Angreifers − des Ziels. Gelungen: 2W6 + 6 Wunden (die 6 als
+  dritter Block), ⚑ verteilt von der App wie bei einem NSC, und das Ziel ist bewusstlos, bis es
+  aufwacht. Tiere greift Assault nicht an.
+- **Enhanced Strength/Endurance** erhöhen STR bzw. END ⚑ in einer Begegnung bis zu ihrem Ende, sonst
+  für den Tag; das gilt für Kampf, Proben, Rettungswürfe und Traglast. Im Kampf ein Kurzdialog
+  über der Zugleiste, ohne Zug.
+- **Regeneration** steht im Heilen-Dialog als vierte Art, nur für den Charakter selbst: je Punkt ein
+  Wundpunkt, ⚑ zuerst das niedrigste Attribut (Gleichstand END, STR, DEX).
+- **Life Detection** in einer laufenden Begegnung hält fest, wie viele NSC in Reichweite sind, ohne
+  die Abgeschirmten.
 
 ## Telepathy
 
@@ -423,8 +434,10 @@ Stunden der Erholung rechnet die App nicht.
 gegen unerwünschte telepathische Einflüsse und gegen psionische Angriffe. Ein unhandliches
 helmartiges Gerät, das nur getragen wirkt und kaum körperlich schützt.
 
-**Stand in der App:** ◐. Im Shop als *Artificial Psi Shield* (Ausrüstung, TL 8, 1 kg, Cr 4000) zu
-kaufen; es hat keine Wirkung und lässt sich nicht tragen.
+**Stand in der App:** ✔ (Stufe 2). Im Shop als *Artificial Psi Shield* (Ausrüstung, TL 8, 1 kg,
+Cr 4000); ein SC trägt ihn als vierten Platz der Ausrüstung (*Psi-Schild*, erscheint, sobald die
+Gruppe einen hat), ein NSC, wenn er ihn besitzt. Wer ihn trägt, ist abgeschirmt: Assault braucht
+den Wurf, Life Detection zählt ihn nicht.
 
 ## Psionik bei NSC
 

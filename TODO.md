@@ -136,10 +136,10 @@ im Modell.
 
 ## Psionik
 
-- [ ] **Psionik Stufen 2 und 3 bauen** (2026-12-10b; Stufe 1 ist gebaut): Assault und Awareness im
-  Kampf, Regeneration in der Heilung, Psi-Schild tragen, Life Detection in der Begegnung (Stufe 2);
-  Psi-Drogen mit Drogenhändler und Kategorie im Shop, NSC und Tiere mit Psionik (Stufe 3), nach
-  `docs/konzept-psionik.md`; Regeldoku `regeln-psionik.md` nachziehen.
+- [ ] **Psionik Stufe 3 bauen** (2026-12-10b; Stufen 1 und 2 sind gebaut): Psi-Drogen mit
+  Drogenhändler und Kategorie im Shop, NSC mit Psionik und Informant, Psionic Assaulters und der
+  psionische Köder der Siren, nach `docs/konzept-psionik.md`; Regeldoku `regeln-psionik.md`
+  nachziehen. Offen aus Stufe 2: Wunden eines Assault an einem SC selbst verteilen lassen.
 - [ ] **Psionik bei Tieren und Begegnungen**: in Stufe 3 des Konzepts enthalten (Psionic Assaulters,
   psionischer Köder, NSC mit Psionik); auch in `regeln-kampf.md` unter *Tierbegegnungen* nachziehen.
 

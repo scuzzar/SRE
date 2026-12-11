@@ -515,16 +515,16 @@ function AssaultButton({ assault, first }: { assault: NonNullable<FightPsiView['
       type="button"
       className={`${first ? 'atk primary' : 'atk secondary'} psi-atk`}
       disabled={blocked}
-      title={assault.blocker ?? 'Psionischer Angriff: bewusstlos und 2W6 + 6 Wunden'}
-      aria-label={`Assault${assault.cost === undefined ? '' : `, ${assault.cost} Punkte`}, ${assault.blocker ?? assault.need}`}
+      title={assault.blocker ?? `Psionischer Angriff: bewusstlos und 2W6 + 6 Wunden${assault.need === undefined ? '; das Ziel ist ungeschirmt, er gelingt' : `; abgeschirmt: 7+, DM ${signed(assault.dm)}`}`}
+      aria-label={`Assault${assault.cost === undefined ? '' : `, ${assault.cost} Punkte`}, ${assault.blocker ?? (assault.need === undefined ? 'gelingt' : `braucht ${assault.need}+`)}`}
       onClick={() => {
         haptic('land');
         game.psiAssault();
       }}
     >
-      <span className="atk-slot">{assault.cost === undefined ? 'Psionik' : `${assault.cost} Punkte`}</span>
+      <span className="atk-slot">{assault.cost === undefined ? 'Psi' : `${assault.cost} Pkt.`}</span>
       <span className="atk-name">Assault</span>
-      <span className={blocked || assault.need === 'gelingt' ? 'atk-need small' : 'atk-need'}>{blocked ? 'geht nicht' : assault.need}</span>
+      <span className={blocked ? 'atk-need small' : 'atk-need'}>{blocked ? 'geht nicht' : assault.need === undefined ? '' : `${assault.need}+`}</span>
     </button>
   );
 }

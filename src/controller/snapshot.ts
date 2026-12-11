@@ -1450,8 +1450,11 @@ export interface ShopView {
 export interface FightPsiView {
   /** Die Punkte von heute. */
   readonly points: number;
-  /** Assault (Telepathy 10): Kosten zum Ziel, der Wurf gegen einen Abgeschirmten, warum nicht; ⚑ vorne, wenn das Ziel ungeschirmt ist. */
-  readonly assault: { readonly cost: number | undefined; readonly need: string; readonly blocker: string | undefined; readonly preferred: boolean } | undefined;
+  /**
+   * Assault (Telepathy 10): Kosten zum Ziel; gegen einen Abgeschirmten der nötige Wurf (7+ mit DM, wie bei
+   * den Waffen zusammengerechnet) und der DM, sonst keiner; warum nicht; ⚑ vorne, wenn das Ziel ungeschirmt ist.
+   */
+  readonly assault: { readonly cost: number | undefined; readonly need: number | undefined; readonly dm: number; readonly blocker: string | undefined; readonly preferred: boolean } | undefined;
   /** Enhanced Strength/Endurance: je Tätigkeit höchstens so viele Punkte; kostet keinen Zug. */
   readonly awareness: readonly { readonly ability: string; readonly name: string; readonly max: number }[];
 }
@@ -2718,7 +2721,7 @@ function fightPsiView(campaign: Campaign, id: string, target: string | undefined
   const shielded = victim !== undefined && isShielded(victim);
   const dm = victim === undefined ? 0 : assaultDm(character, victim);
   const assault = canAssault
-    ? { cost: range === undefined ? undefined : assaultCost(range), need: shielded ? `${ASSAULT_TARGET}+ · DM ${dm >= 0 ? '+' : '−'}${Math.abs(dm)}` : 'gelingt', blocker: assaultBlocker(campaign, character, target), preferred: victim !== undefined && !shielded }
+    ? { cost: range === undefined ? undefined : assaultCost(range), need: shielded ? Math.max(2, ASSAULT_TARGET - dm) : undefined, dm, blocker: assaultBlocker(campaign, character, target), preferred: victim !== undefined && !shielded }
     : undefined;
   const awareness = ['enhancedStrength', 'enhancedEndurance'].flatMap((a) => {
     const ability = psiAbilityOf(a);

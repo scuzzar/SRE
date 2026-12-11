@@ -310,7 +310,9 @@ Dialog                               Kurzdialog
   und die Hauptaktion (`primary`) rechts, beide im Daumenbereich. So gebaut: Notiz und Deutung, Name
   von der Karte, Beute, Wahl der Begegnungsart, Würfelbühne beim Patron, Notiz zum Feld (2026-12-09,
   mit „Karte ziehen“ unter dem Text wie im Charakter-Editor), wen Prüfen bzw. Training an der
-  Zweigstelle betrifft (Psionik, 2026-12-10b). Der Trainingsdialog ist ein Dialog mit ✕; während
+  Zweigstelle betrifft (Psionik, 2026-12-10b), Awareness im Kampf (Tätigkeit und Punkte; über der
+  Zugleiste steht dafür eine schmale blaue Zeile „Awareness · noch n Punkte“, Assault ist ein blauer
+  Angriffsknopf neben den Waffen). Der Trainingsdialog ist ein Dialog mit ✕; während
   die Würfelbühne einen Talentwurf zeigt, bleibt er darunter stehen.
 - In beiden schließt **Esc** wie ✕ bzw. „Abbrechen“: Der Knopf trägt `data-escape`.
 - Ein Dialog öffnet höchstens einen weiteren (die Karte über dem Editor); tiefer wird nicht gestapelt.

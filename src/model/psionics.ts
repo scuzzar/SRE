@@ -10,7 +10,7 @@ import { cityNamesTaken, mapPossible, hexById, hexIdOfWorld, withSurfaceMapOf, w
 import { fundsOf, type Booking } from './shop';
 import { isPc } from './stash';
 import { autoWounds, checkWoundsOn, isDead, REGENERATION, woundsOf, woundStateOf } from './wounds';
-import { currentEncounter, rangeBetween } from './encounter';
+import { currentEncounter, npcSideOf, rangeBetween } from './encounter';
 import { landformAt, isWaterLandform } from './surface-map';
 import { monthStartsIn, MONTH_DAYS, passDays } from './time';
 
@@ -538,6 +538,7 @@ export function employPsi(campaign: Campaign, id: CharacterId, choice: PsiUseCho
   const special = choice.ability === SPECIAL_USE;
   const ability = special ? undefined : psiAbilityOf(choice.ability);
   const stumble = ability?.talent === 'teleportation' && choice.range === STUMBLE_RANGE;
+  const minds = ability?.id === LIFE_DETECTION && choice.range !== undefined ? mindsInRange(campaign, id, choice.range) : undefined;
   return {
     kind: 'psiUse',
     at: clock.now(),
@@ -548,7 +549,25 @@ export function employPsi(campaign: Campaign, id: CharacterId, choice: PsiUseCho
     ...(choice.throw ? { throw: true } : {}),
     cost,
     ...(stumble ? { dice: roll2d6(random), dm: 0, target: STUMBLE_TARGET } : {}),
+    ...(minds === undefined ? {} : { minds }),
   };
+}
+
+export const LIFE_DETECTION = 'lifeDetection';
+
+/**
+ * Life Detection in der laufenden Begegnung (2026-12-10b): wie viele lebende NSC in Reichweite sind,
+ * ohne die Abgeschirmten. Weiter als Very Long zählen sie ab Distant alle. Ohne Begegnung `undefined`.
+ */
+export function mindsInRange(campaign: Campaign, id: CharacterId, range: PsiRange): number | undefined {
+  const encounter = currentEncounter(campaign);
+  if (!encounter) return undefined;
+  const reach = psiRanges.indexOf(range);
+  return npcSideOf(campaign, encounter).filter((npc) => {
+    if (isDead(woundStateOf(campaign, npc.id)) || isShielded(npc)) return false;
+    const between = rangeBetween(campaign, encounter, id, npc.id);
+    return between === undefined ? reach >= psiRanges.indexOf('distant') : psiRanges.indexOf(between) <= reach;
+  }).length;
 }
 
 /**

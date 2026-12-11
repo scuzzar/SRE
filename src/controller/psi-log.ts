@@ -184,7 +184,7 @@ export function psiLogItem(campaign: Campaign, entry: PsiEntry, index: number): 
         ...base,
         kicker: 'Psionik · Einsatz',
         head: what,
-        detail: `${who} · ${entry.cost} ${entry.cost === 1 ? 'Punkt' : 'Punkte'}${entry.dice ? ` · ${thrown(entry.dice, entry.dm ?? 0)}, ${stumbled ? 'gestolpert' : 'sicher gelandet'}` : ''}`,
+        detail: `${who} · ${entry.cost} ${entry.cost === 1 ? 'Punkt' : 'Punkte'}${entry.dice ? ` · ${thrown(entry.dice, entry.dm ?? 0)}, ${stumbled ? 'gestolpert' : 'sicher gelandet'}` : ''}${entry.minds === undefined ? '' : ` · ${entry.minds === 0 ? 'kein Wesen' : entry.minds === 1 ? 'ein Wesen' : `${entry.minds} Wesen`} in Reichweite`}`,
         success: !stumbled,
         rolls,
         branch: undefined,
