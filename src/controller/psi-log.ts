@@ -1,4 +1,8 @@
 import {
+  ASSAULT,
+  assaultSucceeded,
+  damageOf,
+  type DamageRoll,
   anyCharacterOf,
   psiAbilityOf,
   psiTalentOf,
@@ -169,6 +173,7 @@ export function psiLogItem(campaign: Campaign, entry: PsiEntry, index: number): 
       };
     }
     case 'psiUse': {
+      if (entry.ability === ASSAULT) return assaultItem(campaign, entry, index, base);
       const who = name(entry.for);
       const ability = entry.ability === undefined ? 'Special' : psiAbilityOf(entry.ability).name;
       const what = `${ability}${entry.range ? ` · ${psiRangeText[entry.range]}` : ''}${entry.points !== undefined ? ` · ${entry.points} Punkte` : ''}${entry.throw ? ' · werfen' : ''}`;
@@ -186,4 +191,28 @@ export function psiLogItem(campaign: Campaign, entry: PsiEntry, index: number): 
       };
     }
   }
+}
+
+/** Ein Assault (2026-12-10b): der Wurf gegen einen Abgeschirmten, dann der Schaden 2D+6; das Ziel ist bewusstlos. */
+function assaultItem(campaign: Campaign, entry: PsiUse, index: number, base: { readonly kind: 'psi'; readonly at: string; readonly index: number }): PsiLogItem {
+  const who = entry.for === undefined ? 'Die Tiere' : anyCharacterOf(campaign, entry.for).name;
+  const target = entry.against === undefined ? 'das Ziel' : anyCharacterOf(campaign, entry.against).name;
+  const success = assaultSucceeded(entry);
+  const damage = campaign.log.find((e): e is DamageRoll => e.kind === 'damage' && e.assault === index);
+  const wounds = damage ? damageOf(damage) : undefined;
+  const title = `${who} · Assault gegen ${target}`;
+  const rolls: PsiRollItem[] = [];
+  if (entry.dice) rolls.push(roll(entry.at, 0, 'Psionik · Assault', title, entry.target, entry.dice, entry.dm ?? 0, success, named('Psi-Stärke', entry.dm ?? 0), success ? 'Durchgedrungen' : 'Abgeschirmt'));
+  if (damage && damage.dice.length === 2) {
+    rolls.push(roll(damage.at, rolls.length, 'Psionik · Assault', title, undefined, [damage.dice[0]!, damage.dice[1]!], damage.fixed ?? 0, true, named('Assault', damage.fixed ?? 0), `${wounds} Wunden`, { after: `${target} ist bewusstlos.` }));
+  }
+  return {
+    ...base,
+    kicker: 'Psionik · Assault',
+    head: `Assault gegen ${target}${entry.range ? ` · ${psiRangeText[entry.range]}` : ''}`,
+    detail: `${who} · ${entry.cost} Punkte${entry.dice ? ` · ${thrown(entry.dice, entry.dm ?? 0)} gegen ${entry.target}+` : ''} · ${success ? `bewusstlos${wounds === undefined ? '' : `, ${wounds} Wunden`}` : 'abgeschirmt'}`,
+    success,
+    rolls,
+    branch: undefined,
+  };
 }

@@ -5,7 +5,7 @@ import { damageRollsOf, isSuccess, volleyOf, type AttackResult, type DamageRoll,
 import type { Clock, Random } from './ports';
 import { HANDS, itemOf, itemOfWeapon, weaponOf, type AnimalSpecial, type ArmorClass, type Range, type Weapon } from './reference';
 import { valueOf, type Characteristic } from './rules';
-import { autoWounds, checkWounds, fightingWounds, isAnimal, isFirstHitNow, woundStateOf, victimOf, woundedUpp, woundsOf, type WoundBlock, type WoundState } from './wounds';
+import { autoWounds, checkWounds, enhancedUpp, fightingWounds, isAnimal, isFirstHitNow, woundStateOf, victimOf, woundedUpp, woundsOf, type WoundBlock, type WoundState } from './wounds';
 import { animalRowOf, animalTypeOf } from './animals';
 import { cascadeOf } from './reference';
 import { replay } from './career';
@@ -154,8 +154,8 @@ export function fighterOf(campaign: Campaign, who: CharacterId): Fighter {
     const natural = row.attacks!.find((a) => a.with === weapon.id)?.dm ?? 0;
     return { who, name: character.name, upp: character.upp, fighting: character.upp, weapon, skill: 0, armor: row.armor ?? 'nothing', state: woundStateOf(campaign, who), animal: true, natural, hide: row.armorDm ?? 0, special: animalTypeOf(row.type!).special };
   }
-  const upp = woundedUpp(character.upp, woundsOf(campaign, who));
-  const fighting = woundedUpp(character.upp, fightingWounds(campaign, who));
+  const upp = woundedUpp(enhancedUpp(campaign, who), woundsOf(campaign, who));
+  const fighting = woundedUpp(enhancedUpp(campaign, who), fightingWounds(campaign, who));
   const weapon = wieldedWeapon(character);
   return { who, name: character.name, upp, fighting, weapon, skill: weaponSkillDm(character, weapon), armor: wornArmor(character), state: woundStateOf(campaign, who), animal: false, natural: 0, hide: 0, special: undefined };
 }

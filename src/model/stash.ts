@@ -3,6 +3,7 @@ import { DomainError } from './errors';
 import { itemOf, itemOfWeapon, weaponOf } from './reference';
 import { worldOf } from './sector';
 import { vehicleOfItem } from './vehicle';
+import { enhancedUpp } from './wounds';
 
 /**
  * Das Gruppengepäck (`Campaign.stash`): was die Gruppe besitzt und nicht ausgerüstet hat. Am SC
@@ -227,9 +228,9 @@ export function vehicleCargoOf(campaign: Campaign): number {
   return campaign.stash.reduce((sum, p) => (withGroup(p) ? sum + (vehicleOfItem(p.of)?.cargo ?? 0) * p.count : sum), 0);
 }
 
-/** `/capacity`: die Summe der STR der lebenden SC (UPP, ohne Wunden) in kg, nach der Schwerkraft des Aufenthaltsorts, dazu die Zuladung der eigenen Fahrzeuge. */
+/** `/capacity`: die Summe der STR der lebenden SC (UPP mit Enhanced Strength, ohne Wunden) in kg, nach der Schwerkraft des Aufenthaltsorts, dazu die Zuladung der eigenen Fahrzeuge. */
 export function capacityOf(campaign: Campaign): number {
-  return Math.round((carriers(campaign).reduce((sum, c) => sum + c.upp.str, 0) * gravityFactor(campaign) + vehicleCargoOf(campaign)) * 100) / 100;
+  return Math.round((carriers(campaign).reduce((sum, c) => sum + enhancedUpp(campaign, c.id).str, 0) * gravityFactor(campaign) + vehicleCargoOf(campaign)) * 100) / 100;
 }
 
 /** `/burden` (Hausregel): 0 bis zur Traglast, 1 bis zum Doppelten, 2 darüber; ohne lebenden SC 0. */

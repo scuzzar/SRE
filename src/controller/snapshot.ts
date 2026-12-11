@@ -222,6 +222,7 @@ import {
   type Side,
   type Weapon,
   recoveryOptions,
+  regenerationMax,
   blocksOf,
   blowsOf,
   isMelee,
@@ -283,6 +284,13 @@ import {
   psiPoints,
   psiTalentOf,
   psiTalentIds,
+  ASSAULT,
+  ASSAULT_TARGET,
+  assaultBlocker,
+  assaultCost,
+  assaultDm,
+  assaultRange,
+  isShielded,
 } from '../model';
 import { liftoffView, type Liftoff, type LiftoffView } from './liftoff';
 import {
@@ -904,7 +912,10 @@ export interface RecoveryItem {
 }
 
 /** Was an Heilung geht, für die Anzeige. */
-export type HealingView = RecoveryOptions;
+export type HealingView = RecoveryOptions & {
+  /** Regeneration (Awareness 9): höchstens so viele Punkte; fehlt, wenn er sie nicht kann. */
+  readonly regeneration: number | undefined;
+};
 
 /** Ein Kämpfer der Simulation: SC oder NSC. */
 export interface FighterView {
@@ -1158,6 +1169,8 @@ export interface SimView {
          * seine Waffe. Ein Tipp wählt die Waffe und greift an.
          */
         readonly attacks: readonly AttackOption[];
+        /** Psionik im Zug (2026-12-10b): Assault und Awareness; fehlt, wenn er beides nicht kann. */
+        readonly psi: FightPsiView | undefined;
       }
     | undefined;
   /** Ist eine Partei außer Gefecht, ist der Kampf entschieden. */
@@ -1433,6 +1446,16 @@ export interface ShopView {
 }
 
 /** Wo ein SC etwas ausgerüstet hat, für die Ansicht: Primärwaffe, Sekundärwaffe, getragene Rüstung, Psi-Schild. */
+/** Psionik im Zug: Assault gegen das Ziel und Enhanced Strength/Endurance (2026-12-10b). */
+export interface FightPsiView {
+  /** Die Punkte von heute. */
+  readonly points: number;
+  /** Assault (Telepathy 10): Kosten zum Ziel, der Wurf gegen einen Abgeschirmten, warum nicht; ⚑ vorne, wenn das Ziel ungeschirmt ist. */
+  readonly assault: { readonly cost: number | undefined; readonly need: string; readonly blocker: string | undefined; readonly preferred: boolean } | undefined;
+  /** Enhanced Strength/Endurance: je Tätigkeit höchstens so viele Punkte; kostet keinen Zug. */
+  readonly awareness: readonly { readonly ability: string; readonly name: string; readonly max: number }[];
+}
+
 export interface EquipSlotView {
   readonly slot: EquipSlot;
   /** Der Gegenstand dort; fehlt, wenn die Stelle leer ist. */
@@ -2229,11 +2252,12 @@ function loggedParts(campaign: Campaign, entry: AttackResult, attacker: Fighter,
 function damageItem(campaign: Campaign, entry: DamageRoll): DamageItem {
   const victim = damageVictim(campaign.log, entry);
   // Schaden aus einem Ereignis steht im Kasten seines Rettungswurfs, mit dem Namen des Ereignisses.
-  const source = entry.of !== undefined ? weaponName((campaign.log[entry.of] as AttackResult).with) : eventOf(campaign, eventEntryAt(campaign.log, (campaign.log[entry.after!] as SaveRoll).of)).name;
+  const source =
+    entry.assault !== undefined ? 'Assault' : entry.of !== undefined ? weaponName((campaign.log[entry.of] as AttackResult).with) : eventOf(campaign, eventEntryAt(campaign.log, (campaign.log[entry.after!] as SaveRoll).of)).name;
   return {
     kind: 'damage',
     at: entry.at,
-    of: entry.of ?? entry.after!,
+    of: entry.assault ?? entry.of ?? entry.after!,
     weapon: source,
     victim: victim && nameOf(campaign, victim),
     dice: entry.dice,
@@ -2298,7 +2322,7 @@ function combatView(campaign: Campaign, attack: Attack | undefined, wounding: Wo
     weapons: armedWeaponsOf(character).map((id) => weaponLabel(character, id)),
     state: pc.state,
     current: pc.upp,
-    healing: recoveryOptions(campaign, character.id),
+    healing: healingOf(campaign, character.id),
     weapon: {
       id: weapon.id,
       name: weaponName(weapon.id),
@@ -2526,7 +2550,7 @@ function fighterView(campaign: Campaign, slot: FightSlot, encounter: Encounter, 
     targetable: turn !== undefined && turn.side !== slot.side && !isDead(fighter.state) && !isEscaped(campaign, slot.id),
     targeted: target === slot.id,
     neighbour: neighbours.includes(slot.id),
-    healing: recoveryOptions(campaign, slot.id),
+    healing: healingOf(campaign, slot.id),
     blows: isMelee(fighter.weapon) ? blowsOf(campaign, slot.id) : undefined,
     evading: isEvading(campaign, slot.id),
     held: slot.side === 'pcs' && isHeld(campaign, slot.id),
@@ -2614,6 +2638,7 @@ function simView(campaign: Campaign, running: Encounter, target: string | undefi
           }
         : options.melee,
       attacks: options.attacks,
+      psi: fightPsiView(campaign, turn.id, valid ? target : undefined),
     };
   }
   const rolled = encounter.npcs.length;
@@ -2680,6 +2705,28 @@ function wielding(campaign: Campaign, id: string, weapon: string): Campaign {
 /** Die Waffen, mit denen der Kämpfer am Zug (SC oder NSC) angreifen kann, nach dem Model (`attackWeaponsOf`). */
 function slotsOf(character: Character, stash: Campaign['stash']): readonly { readonly weapon: string; readonly slot: AttackOption['slot'] }[] {
   return attackWeaponsOf(character, stash).map((weapon) => ({ weapon, slot: weapon === HANDS ? 'hands' : weapon === character.primary ? 'primary' : 'secondary' }));
+}
+
+/** Was der Kämpfer am Zug psionisch kann; `undefined`, wenn nichts. */
+function fightPsiView(campaign: Campaign, id: string, target: string | undefined): FightPsiView | undefined {
+  const character = anyCharacterOf(campaign, id);
+  const points = psiPoints(campaign, character);
+  if (points === undefined) return undefined;
+  const canAssault = abilityBlocker(character, psiAbilityOf(ASSAULT)) === undefined;
+  const victim = target === undefined ? undefined : anyCharacterOf(campaign, target);
+  const range = target === undefined ? undefined : assaultRange(campaign, id, target);
+  const shielded = victim !== undefined && isShielded(victim);
+  const dm = victim === undefined ? 0 : assaultDm(character, victim);
+  const assault = canAssault
+    ? { cost: range === undefined ? undefined : assaultCost(range), need: shielded ? `${ASSAULT_TARGET}+ · DM ${dm >= 0 ? '+' : '−'}${Math.abs(dm)}` : 'gelingt', blocker: assaultBlocker(campaign, character, target), preferred: victim !== undefined && !shielded }
+    : undefined;
+  const awareness = ['enhancedStrength', 'enhancedEndurance'].flatMap((a) => {
+    const ability = psiAbilityOf(a);
+    if (abilityBlocker(character, ability) !== undefined) return [];
+    const max = Math.min(pointsLimit(character, ability), points);
+    return [{ ability: a, name: ability.name, max }];
+  });
+  return assault || awareness.length > 0 ? { points, assault, awareness } : undefined;
 }
 
 /**
@@ -2837,6 +2884,11 @@ function roundsOf(p: Possession): string | undefined {
 function slotsShown(campaign: Campaign): readonly EquipSlot[] {
   const hasShield = campaign.stash.some((p) => p.of === PSI_SHIELD && withGroup(p)) || livingCharacters(campaign).some((c) => isPc(c) && c.shield !== undefined);
   return equipSlots.filter((slot) => slot !== 'shield' || hasShield);
+}
+
+/** Was für einen Charakter an Heilung geht, mit Regeneration. */
+function healingOf(campaign: Campaign, id: string): HealingView {
+  return { ...recoveryOptions(campaign, id), regeneration: regenerationMax(campaign, id) };
 }
 
 /** Was eine Stelle eines SC hält, für die Ansicht. */

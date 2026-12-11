@@ -526,6 +526,8 @@ export interface DamageRoll extends LogEntryBase {
   readonly points?: readonly number[];
   /** Fiel das Ziel mit Überraschung lautlos: der Wurf, ob ein Kamerad es sieht und Alarm gibt (9+, SR 20). */
   readonly alarmDice?: readonly [number, number];
+  /** Die Stelle des gelungenen Assault (2026-12-10b): zwei Würfel und `fixed` 6; das Ziel ist bewusstlos. */
+  readonly assault?: number;
 }
 
 /** Aufwachen, Behandlung, Ruhe (S. 7). */
@@ -601,6 +603,10 @@ export interface Butchering extends LogEntryBase {
 
 /** Wen ein Schaden trifft: das Ziel des Treffers bzw. wer den Rettungswurf nicht geschafft hat. */
 export function damageVictim(log: readonly LogEntry[], roll: DamageRoll): CharacterId | undefined {
+  if (roll.assault !== undefined) {
+    const use = log[roll.assault];
+    return use?.kind === 'psiUse' ? use.against : undefined;
+  }
   if (roll.of !== undefined) {
     const hit = log[roll.of];
     return hit?.kind === 'attack' ? hit.against : undefined;
@@ -863,13 +869,13 @@ export function isSuccess(result: TaskResult | AttackResult): boolean {
 
 /** Die Würfel eines Schadens, wie sie verteilt werden: fester Schaden (Tier) zählt wie ein Würfel. */
 export function damageDiceOf(roll: DamageRoll): readonly number[] {
-  return roll.fixed === undefined ? roll.dice : [roll.fixed];
+  // Ein Tier hat nur den festen Schaden; beim Assault kommt er als dritter Block zu den Würfeln.
+  return roll.fixed === undefined ? roll.dice : [...roll.dice, roll.fixed];
 }
 
 /** `/damage`: die Summe der Schadenswürfel, bei einem Tier der feste Schaden. */
 export function damageOf(roll: DamageRoll): number {
-  if (roll.fixed !== undefined) return roll.fixed;
-  return roll.dice.reduce((total, d) => total + d, 0);
+  return roll.dice.reduce((total, d) => total + d, roll.fixed ?? 0);
 }
 
 /** Die Stellen der Schadenswürfe, die auf den Eintrag an der Stelle `index` verweisen; höchstens einer. */

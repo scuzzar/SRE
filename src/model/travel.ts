@@ -13,7 +13,7 @@ import { startVoyage } from './voyage';
 import { parkVehicles } from './trip';
 import { jumpAfter } from './space-combat';
 import { dayOf, JOURNEY_DAYS } from './time';
-import { woundedUpp, woundsOf } from './wounds';
+import { enhancedUpp, woundedUpp, woundsOf } from './wounds';
 import { fareLifeSupport, journeyTrade, MAIL_PAY } from './trade';
 
 /** Wie weit eine Passage zurzeit reicht: Sprung 2 (Entscheidung des Owners). */
@@ -134,7 +134,7 @@ export function ticketsOf(campaign: Campaign, item: string): number {
 export function reviveDm(campaign: Campaign, who: CharacterId, choice: Readonly<Record<CharacterId, PassageId>>): number {
   const medic = Object.entries(choice).some(([id, passage]) => passage !== LOW_PASSAGE && (campaign.characters.find((c) => c.id === id)?.skills.some((s) => !s.retired && s.of === 'medical' && s.level >= 2) ?? false));
   const character = campaign.characters.find((c) => c.id === who);
-  const end = character ? woundedUpp(character.upp, woundsOf(campaign, who)).end : 7;
+  const end = character ? woundedUpp(enhancedUpp(campaign, who), woundsOf(campaign, who)).end : 7;
   return (medic ? 1 : 0) + (end <= 6 ? -1 : 0);
 }
 

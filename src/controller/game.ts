@@ -322,6 +322,9 @@ import {
   validatePsionics,
   type PsiRange,
   type PsiTalentId,
+  employPsi,
+  REGENERATION,
+  psiAssault,
 } from '../model';
 import { liftoffOf } from './liftoff';
 import {
@@ -1774,6 +1777,19 @@ export class GameController {
     this.change(campaign, { task: undefined, taskPage: false, ...(use.dice ? { result: campaign.log.length - 1, psiStage: undefined } : {}) });
   }
 
+  /** Regeneration in der Heilung (Awareness 9): heilt so viele Wundpunkte des SC selbst (ohne Angabe der Charakter oben). */
+  regenerate(points: number, pc?: string): void {
+    try {
+      const who = pc ?? focusOf(this.campaign)?.id;
+      if (who === undefined) throw new DomainError('Es gibt keinen lebenden Charakter.');
+      const use = employPsi(this.campaign, who, { ability: REGENERATION, points }, this.deps.random, this.deps.clock);
+      this.change(appendLog(this.campaign, use), { combatNote: undefined });
+    } catch (error) {
+      if (!(error instanceof DomainError)) throw error;
+      this.update({ combatNote: error.message });
+    }
+  }
+
   /** Beendet die vorbereitete Probe, ohne zu würfeln. */
   endTask(): void {
     this.update({ task: undefined });
@@ -2112,6 +2128,29 @@ export class GameController {
       // Beide Hände (2026-11-26): mit einer zweihändigen Primärwaffe nur sie.
       if (!attackWeaponsOf(anyCharacterOf(this.campaign, turn.id), this.campaign.stash).includes(weapon)) throw new DomainError(`${weaponOf(weapon).name}: Die Hände sind an der zweihändigen Waffe.`);
       this.attackFrom(this.withWeaponInHand(weapon), burst);
+    });
+  }
+
+  /** Assault (2026-12-10b): Der Kämpfer am Zug greift sein Ziel psionisch an; das ist sein Zug. Die Würfe kommen auf die Würfelbühne. */
+  psiAssault(): void {
+    this.inFight(() => {
+      const turn = turnOf(this.campaign);
+      if (!turn) throw new DomainError('Es ist keiner am Zug.');
+      const target = this.state.simTarget;
+      if (target === undefined) throw new DomainError('Erst ein Ziel wählen.');
+      const before = this.campaign.log.length;
+      const campaign = psiAssault(this.campaign, turn.id, target, this.deps.random, this.deps.clock);
+      this.nextTurn(campaign, { result: before, psiStage: undefined });
+    });
+  }
+
+  /** Enhanced Strength/Endurance im Kampf: gilt bis zum Ende der Begegnung und kostet keinen Zug. */
+  psiEnhance(ability: string, points: number): void {
+    this.inFight(() => {
+      const turn = turnOf(this.campaign);
+      if (!turn) throw new DomainError('Es ist keiner am Zug.');
+      const use = employPsi(this.campaign, turn.id, { ability, points }, this.deps.random, this.deps.clock);
+      this.change(appendLog(this.campaign, use), { combatNote: undefined });
     });
   }
 

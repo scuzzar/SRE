@@ -4,7 +4,7 @@ import { DomainError } from './errors';
 import { damageAfterOf, savesOf, type DamageRoll, type EventResult, type LogEntry, type SaveRoll } from './log';
 import type { Clock, Random } from './ports';
 import type { AnimalEvent } from './reference';
-import { autoWounds, checkWoundsOn, markDeath, woundedUpp, woundsOf } from './wounds';
+import { autoWounds, checkWoundsOn, enhancedUpp, markDeath, woundedUpp, woundsOf } from './wounds';
 
 /** Das Ereignis eines Ereignis-Eintrags. */
 export function eventOf(campaign: Campaign, entry: EventResult): AnimalEvent {
@@ -35,7 +35,7 @@ function saveTarget(campaign: Campaign, event: AnimalEvent, who: CharacterId): n
   const save = event.save!;
   if (!savesUnder(event)) return Number(save.replace('+', ''));
   const character = campaign.characters.find((c) => c.id === who)!;
-  const upp = woundedUpp(character.upp, woundsOf(campaign, who));
+  const upp = woundedUpp(enhancedUpp(campaign, character.id), woundsOf(campaign, who));
   return upp[save.toLowerCase() as 'str' | 'dex' | 'end'];
 }
 

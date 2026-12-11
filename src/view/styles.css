@@ -7722,6 +7722,40 @@ button:disabled {
   grid-template-columns: repeat(2, 72px) repeat(3, minmax(0, 1fr));
 }
 
+.fight-actions.turn.n4 {
+  grid-template-columns: repeat(2, 64px) repeat(4, minmax(0, 1fr));
+}
+
+/* Psionik im Zug (2026-12-10b): Assault blau umrandet, Awareness als schmale Zeile über der Leiste. */
+.fight-actions .atk.psi-atk.secondary {
+  border-color: var(--psi);
+  color: var(--psi);
+}
+
+.fight-actions .atk.psi-atk.primary {
+  background: var(--psi);
+  border-color: var(--psi);
+}
+
+.psi-boost {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--psi);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--psi);
+  font-size: 13px;
+}
+
+.psi-boost svg {
+  width: 16px;
+  height: 16px;
+}
+
 /* In der Aktionsleiste ist der Angriff schmal: der nötige Wurf rückt neben den Platz, der Name hat
    die ganze Breite und bricht höchstens einmal um. */
 .fight-actions .atk {

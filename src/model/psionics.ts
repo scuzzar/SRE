@@ -1,7 +1,7 @@
-import { characterOf, isPlayerCharacter, livingCharacters, PSI_SHIELD, replaceCharacter, type Campaign, type Character, type CharacterId } from './campaign';
+import { anyCharacterOf, appendLog, characterOf, isPlayerCharacter, livingCharacters, PSI_SHIELD, replaceCharacter, type Campaign, type Character, type CharacterId } from './campaign';
 import { replay } from './career';
 import { DomainError } from './errors';
-import type { LogEntry, PsiBranchSearch, PsiPractice, PsiTalentRoll, PsiTest, PsiTraining, PsiUse } from './log';
+import type { DamageRoll, LogEntry, PsiBranchSearch, PsiPractice, PsiTalentRoll, PsiTest, PsiTraining, PsiUse } from './log';
 import { placeCell } from './place';
 import type { Clock, Random } from './ports';
 import { psiRanges, psiTalentIds, ref, type PsiAbility, type PsiRange, type PsiTalent, type PsiTalentId } from './reference';
@@ -9,6 +9,8 @@ import { roll2d6, sum, type Dice } from './rules';
 import { cityNamesTaken, mapPossible, hexById, hexIdOfWorld, withSurfaceMapOf, withWorld, worldById, worldOf, type World } from './sector';
 import { fundsOf, type Booking } from './shop';
 import { isPc } from './stash';
+import { autoWounds, checkWoundsOn, isDead, REGENERATION, woundsOf, woundStateOf } from './wounds';
+import { currentEncounter, rangeBetween } from './encounter';
 import { landformAt, isWaterLandform } from './surface-map';
 import { monthStartsIn, MONTH_DAYS, passDays } from './time';
 
@@ -439,7 +441,7 @@ export function psiRollCount(entry: LogEntry): number {
  * Was in der Probe nicht als Chip steht: Shield und Direction wirken ohne Einsatz; Assault und
  * Regeneration kommen mit Kampf und Heilung (Stufe 2 des Konzepts).
  */
-const NOT_IN_PROBE = new Set(['shield', 'direction', 'assault', 'regeneration']);
+const NOT_IN_PROBE = new Set(['shield', 'direction', 'assault', REGENERATION]);
 /** Das Special-Talent hat keine Tätigkeit, die die App kennt; in der Probe steht es unter dieser Kennung. */
 export const SPECIAL_USE = 'special';
 /** Teleportation auf einer Welt nur bis Very Distant (SR 60); auf Distant stolpert man mit 8+. */
@@ -547,4 +549,112 @@ export function employPsi(campaign: Campaign, id: CharacterId, choice: PsiUseCho
     cost,
     ...(stumble ? { dice: roll2d6(random), dm: 0, target: STUMBLE_TARGET } : {}),
   };
+}
+
+/**
+ * Regeneration in der Heilung (SR 59, 2026-12-10b): nur für den Charakter selbst; höchstens seine Stufe
+ * in Awareness, seine Punkte von heute und seine Wundpunkte. `undefined`, wenn er sie nicht kann
+ * oder nicht verwundet ist.
+ */
+export function regenerationMax(campaign: Campaign, id: CharacterId): number | undefined {
+  const character = campaign.characters.find((c) => c.id === id);
+  if (!character || character.dead || !isTrained(character)) return undefined;
+  if (abilityBlocker(character, psiAbilityOf(REGENERATION)) !== undefined) return undefined;
+  const wounds = woundsOf(campaign, id);
+  const hurt = wounds.str + wounds.dex + wounds.end;
+  if (hurt === 0 || isDead(woundStateOf(campaign, id))) return undefined;
+  return Math.min(talentLevel(character, 'awareness')!, psiPoints(campaign, character) ?? 0, hurt);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Assault im Kampf (SR 58–59, 2026-12-10b)
+
+export const ASSAULT = 'assault';
+/** Gegen einen Abgeschirmten: 7+ mit DM Psi-Stärke des Angreifers − Psi-Stärke des Ziels. */
+export const ASSAULT_TARGET = 7;
+/** Der Schaden eines gelungenen Assault: zwei Würfel und 6 als dritter Block (2D+6). */
+export const ASSAULT_FIXED = 6;
+
+/** Die Reichweite vom Angreifer zum Ziel in der laufenden Begegnung; `undefined`, wenn sie weiter als Very Long ist. */
+export function assaultRange(campaign: Campaign, attacker: CharacterId, target: CharacterId): PsiRange | undefined {
+  const encounter = currentEncounter(campaign);
+  return encounter ? rangeBetween(campaign, encounter, attacker, target) : undefined;
+}
+
+/** Was ein Assault auf diese Reichweite kostet: 10 + die Reichweite in der Spalte Telepathy. */
+export function assaultCost(range: PsiRange): number {
+  return psiUseCost(psiAbilityOf(ASSAULT), range, undefined);
+}
+
+/** Der DM gegen einen Abgeschirmten: Psi-Stärke des Angreifers − die des Ziels (⚑ ohne Psionik 0). */
+export function assaultDm(attacker: Character, target: Character): number {
+  return (psiStrength(attacker) ?? 0) - (psiStrength(target) ?? 0);
+}
+
+/** Warum der Charakter das Ziel nicht mit Assault angreifen kann; `undefined`, wenn es geht. */
+export function assaultBlocker(campaign: Campaign, attacker: Character, target: CharacterId | undefined): string | undefined {
+  if (!isTrained(attacker) || talentLevel(attacker, 'telepathy') === undefined) return `${attacker.name} hat Telepathy nicht.`;
+  const blocked = abilityBlocker(attacker, psiAbilityOf(ASSAULT));
+  if (blocked) return blocked;
+  if (!currentEncounter(campaign)) return 'Assault gibt es nur im Kampf.';
+  if (target === undefined) return 'Erst ein Ziel antippen.';
+  if (isAnimalId(campaign, target)) return 'Assault wirkt nur auf Wesen mit Verstand, nicht auf Tiere.';
+  if (isDead(woundStateOf(campaign, target))) return 'Das Ziel ist tot.';
+  const range = assaultRange(campaign, attacker.id, target);
+  if (range === undefined) return 'Das Ziel ist zu weit weg (weiter als Very Long).';
+  const cost = assaultCost(range);
+  const points = psiPoints(campaign, attacker) ?? 0;
+  if (cost > points) return `${cost} Punkte nötig, ${attacker.name} hat heute noch ${points}.`;
+  return undefined;
+}
+
+function isAnimalId(campaign: Campaign, id: CharacterId): boolean {
+  return anyCharacterOf(campaign, id).animal !== undefined;
+}
+
+/**
+ * Ein Assault (2026-12-10b): gegen einen Ungeschirmten gelingt er immer, gegen einen Abgeschirmten
+ * 7+ mit DM. Gelungen folgt ein Schadenswurf 2D+6, verteilt wie ein Treffer (⚑ von der App); das
+ * Ziel ist bewusstlos, bis es aufwacht.
+ */
+export function psiAssault(campaign: Campaign, attackerId: CharacterId, targetId: CharacterId, random: Random, clock: Clock): Campaign {
+  const attacker = anyCharacterOf(campaign, attackerId);
+  const blocker = assaultBlocker(campaign, attacker, targetId);
+  if (blocker) throw new DomainError(blocker);
+  const target = anyCharacterOf(campaign, targetId);
+  const range = assaultRange(campaign, attackerId, targetId)!;
+  const shielded = isShielded(target);
+  const dice = shielded ? roll2d6(random) : undefined;
+  const dm = assaultDm(attacker, target);
+  const use: PsiUse = {
+    kind: 'psiUse',
+    at: clock.now(),
+    for: attackerId,
+    ability: ASSAULT,
+    range,
+    cost: assaultCost(range),
+    against: targetId,
+    ...(dice ? { dice, dm, target: ASSAULT_TARGET } : {}),
+  };
+  const used = appendLog(campaign, use);
+  if (dice && sum(dice) + dm < ASSAULT_TARGET) return used;
+  const damage = [random.int(1, 6), random.int(1, 6)];
+  const blocks = autoWounds(used, targetId, [...damage, ASSAULT_FIXED], random, true)!;
+  const roll: DamageRoll = { kind: 'damage', at: clock.now(), dice: damage, fixed: ASSAULT_FIXED, to: blocks.map((b) => b.to), points: blocks.map((b) => b.points), assault: used.log.length - 1 };
+  return appendLog(used, roll);
+}
+
+/** Ob ein Assault gelungen ist: ohne Wurf immer, sonst 7+ mit DM. */
+export function assaultSucceeded(use: PsiUse): boolean {
+  return use.dice === undefined || sum(use.dice) + (use.dm ?? 0) >= (use.target ?? ASSAULT_TARGET);
+}
+
+/** Prüft einen Schadenswurf eines Assault aus der Kampagnendatei: nach einem gelungenen Assault mit Ziel, 2D und 6. */
+export function checkAssaultDamage(campaign: Campaign, roll: DamageRoll, at: number): void {
+  const use = campaign.log[roll.assault!];
+  if (roll.assault! >= at || use?.kind !== 'psiUse' || use.ability !== ASSAULT || use.against === undefined) throw new DomainError('Ein Schaden durch Assault folgt einem Assault.');
+  if (!assaultSucceeded(use)) throw new DomainError('Ein misslungener Assault macht keinen Schaden.');
+  if (roll.dice.length !== 2 || roll.fixed !== ASSAULT_FIXED) throw new DomainError('Der Schaden eines Assault ist 2W6 + 6.');
+  if (campaign.log.some((e, i) => i !== at && e.kind === 'damage' && e.assault === roll.assault)) throw new DomainError('Für diesen Assault ist der Schaden schon gewürfelt.');
+  if (anyCharacterOf(campaign, use.against).animal === undefined) checkWoundsOn(campaign.log.slice(0, at), roll, use.against);
 }

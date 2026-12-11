@@ -312,7 +312,7 @@ export function removeLogEntry(campaign: Campaign, index: number): Campaign {
     if (entry.kind === 'note' && entry.interprets !== undefined) return [{ ...entry, interprets: shift(entry.interprets) }];
     if (entry.kind === 'attack' && entry.volley !== undefined) return [{ ...entry, volley: shift(entry.volley) }];
     if (entry.kind === 'save') return [{ ...entry, of: shift(entry.of) }];
-    if (entry.kind === 'damage') return [entry.of === undefined ? { ...entry, after: shift(entry.after!) } : { ...entry, of: shift(entry.of) }];
+    if (entry.kind === 'damage') return [entry.assault !== undefined ? { ...entry, assault: shift(entry.assault) } : entry.of === undefined ? { ...entry, after: shift(entry.after!) } : { ...entry, of: shift(entry.of) }];
     if (entry.kind === 'priceRoll' && entry.offer !== undefined) return [{ ...entry, offer: shift(entry.offer) }];
     if (entry.kind === 'arrival') return [{ ...entry, of: shift(entry.of) }];
     return [entry];

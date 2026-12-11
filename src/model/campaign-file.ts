@@ -13,7 +13,7 @@ import { animalTraits } from '../data';
 import { checkJourney } from './travel';
 import { checkSystemJourney } from './system-journey';
 import { MAX_PASSED_DAYS, START_DAY } from './time';
-import { psiAbilityOf, validatePsionics, type Psionics } from './psionics';
+import { checkAssaultDamage, psiAbilityOf, validatePsionics, type Psionics } from './psionics';
 import { checkOf, encounterChecks } from './encounter-check';
 import { checkInterprets, checkKinds, isRandomEvent, legacyWritings, physical, recoveryKinds, strikes, withQuestion, type AttackResult, type Butchering, type CardPick, type CheckRoll, type GoodsRoll, type PriceRoll, type Journey, type SystemJourney, type SpaceBattle, type SpaceAttack, type DamageControl, type OrdnanceLaunch, type MissileStrike, type ShipRepair, type DamageRoll, type LogEntry, type Note, type Recovery, type TripDay, type EncounterStart, type EncounterEnd, type Arrival, type PsiBranchSearch, type PsiTest, type PsiTraining, type PsiPractice, type PsiUse, type Writing } from './log';
 import { checkRecovery } from './wounds';
@@ -144,7 +144,7 @@ const LogEntrySchema = z.discriminatedUnion('kind', [
     strike: z.enum(strikes).optional(),
   }),
   z.object({ kind: z.literal('save'), at, day, place, for: z.string().min(1), of: z.number().int(), dice, target: z.number().int() }),
-  z.object({ kind: z.literal('damage'), at, day, place, of: z.number().int().optional(), after: z.number().int().optional(), dice: z.array(die).max(40), fixed: z.number().int().min(1).optional(), to: z.array(z.enum(physical)).max(40).optional(), points: z.array(z.number().int().min(1)).max(40).optional(), alarmDice: z.tuple([die, die]).optional() }),
+  z.object({ kind: z.literal('damage'), at, day, place, of: z.number().int().optional(), after: z.number().int().optional(), dice: z.array(die).max(40), fixed: z.number().int().min(1).optional(), to: z.array(z.enum(physical)).max(40).optional(), points: z.array(z.number().int().min(1)).max(40).optional(), alarmDice: z.tuple([die, die]).optional(), assault: z.number().int().optional() }),
   z.object({
     kind: z.literal('recovery'),
     at,
@@ -1267,8 +1267,9 @@ function validate(campaign: Campaign): void {
         break;
       }
       case 'damage':
-        if ((entry.of === undefined) === (entry.after === undefined)) throw new DomainError('Ein Schadenswurf folgt einem Treffer oder einem Rettungswurf.');
-        if (entry.of === undefined) checkEventDamage(campaign, entry, index);
+        if ([entry.of, entry.after, entry.assault].filter((x) => x !== undefined).length !== 1) throw new DomainError('Ein Schadenswurf folgt einem Treffer, einem Rettungswurf oder einem Assault.');
+        if (entry.assault !== undefined) checkAssaultDamage(campaign, entry, index);
+        else if (entry.of === undefined) checkEventDamage(campaign, entry, index);
         else checkDamageRoll(campaign.log, entry, index, animalIds(campaign), filterDiceOf(campaign, entry.of));
         break;
       case 'save':
