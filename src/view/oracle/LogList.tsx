@@ -595,12 +595,14 @@ function kicker(item: LogItem, volley = false): string {
       return 'Ankunft';
     case 'note':
       return item.interprets === undefined ? 'Notiz' : 'Deutung';
+    case 'psi':
+      return item.kicker;
   }
 }
 
 /** Zeit und Reisen haben den Stand geändert; sie lassen sich nicht löschen, ebenso Beginn und Ende einer Begegnung und die Ankunft (2026-11-29). */
 function deletable(item: LogItem | undefined): boolean {
-  return item !== undefined && item.kind !== 'time' && item.kind !== 'journey' && item.kind !== 'monthEnd' && item.kind !== 'skimming' && item.kind !== 'trade' && item.kind !== 'spaceBattle' && item.kind !== 'spaceAttack' && item.kind !== 'ordnanceLaunch' && item.kind !== 'missileStrike' && item.kind !== 'damageControl' && item.kind !== 'shipRepair' && item.kind !== 'spaceBattleEnd' && item.kind !== 'encounterStart' && item.kind !== 'encounterEnd' && item.kind !== 'arrival';
+  return item !== undefined && item.kind !== 'time' && item.kind !== 'journey' && item.kind !== 'monthEnd' && item.kind !== 'skimming' && item.kind !== 'trade' && item.kind !== 'spaceBattle' && item.kind !== 'spaceAttack' && item.kind !== 'ordnanceLaunch' && item.kind !== 'missileStrike' && item.kind !== 'damageControl' && item.kind !== 'shipRepair' && item.kind !== 'spaceBattleEnd' && item.kind !== 'encounterStart' && item.kind !== 'encounterEnd' && item.kind !== 'arrival' && item.kind !== 'psi';
 }
 
 /**
@@ -950,6 +952,18 @@ function EntryBody({ item }: { item: LogItem }) {
         <>
           <p className="note-text">{item.head.ink !== undefined ? <InkThumb ink={item.head.ink} wide /> : writingLine(item.head)}</p>
           {item.body !== undefined && <p className="note-body">{item.body.ink !== undefined ? <InkThumb ink={item.body.ink} band /> : item.body.text}</p>}
+        </>
+      );
+    case 'psi':
+      return (
+        <>
+          <span className={`verdict small psi${item.success ? '' : ' negative'}`}>{item.head}</span>
+          <span className="entry-detail">{item.detail}</span>
+          {item.branch && (
+            <button type="button" className="link-button" onClick={() => game.showPsiBranch(item.branch!.world)}>
+              Zur Zweigstelle ›
+            </button>
+          )}
         </>
       );
   }

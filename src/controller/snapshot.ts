@@ -264,6 +264,10 @@ import {
   leaveHereBlocker,
   shipsAtGroup,
   withGroup,
+  openTraining,
+  psiPoints,
+  psiTalentOf,
+  psiTalentIds,
 } from '../model';
 import { liftoffView, type Liftoff, type LiftoffView } from './liftoff';
 import {
@@ -306,6 +310,8 @@ import { globeView, leftGroups, placeWhere, type GlobeView, type StashLeftGroup 
 import { activeTripView, tripDayItem, tripPlanOf, type TripDayItem, type TripPlanView, type TripView } from './trip-view';
 import { tradeView, holdView, settlementView, type TradePage, type TradeView, type HoldView, type SettlementView } from './trade-view';
 import { tradeLogItem, type TradeLogItem } from './trade-log';
+import { psiView, type PsiState, type PsiView } from './psi-view';
+import { psiLogItem, type NamedPart, type PsiLogItem, type PsiRollItem } from './psi-log';
 import { systemMapView, zoomView, type SystemMapView, type ZoomView } from './system-view';
 import { skimmingItem, type SkimmingItem, spaceBattleItem, spaceAttackItem, spaceBattleEndItem, damageControlItem, ordnanceLaunchItem, missileStrikeItem, type OrdnanceLaunchItem, type MissileStrikeItem, type DamageControlItem, shipRepairItem, type ShipRepairItem, type SpaceBattleItem, type SpaceAttackItem, type SpaceBattleEndItem, checkItem, checksView, journeyItem, journeyView, legalView, monthEndItem, systemJourneyItem, systemJourneyView, timeItem, timeView, type SystemJourneyDraft, type SystemJourneyView, type SystemJourneyItem, type CheckItem, type ChecksView, type JourneyDraft, type JourneyItem, type JourneyView, type LegalView, type MonthEndItem, type TimeItem, type TimeView } from './time-view';
 
@@ -418,7 +424,7 @@ export interface Snapshot {
   /** Der Aufenthaltsort der Gruppe, als Feld (0304). */
   readonly location: string | undefined;
   /** Das Würfelbühne nach einer Probe oder einem Angriff, bzw. der Schadenswurf im Vordergrund. */
-  readonly result: TaskItem | AttackItem | DamageItem | undefined;
+  readonly result: TaskItem | AttackItem | DamageItem | PsiRollItem | undefined;
   readonly editor: EditorView | undefined;
   /** Die feste Liste der Fertigkeiten, für den Editor. */
   readonly skills: readonly SkillChoice[];
@@ -459,6 +465,8 @@ export interface Snapshot {
   readonly selected: SelectedHexView | undefined;
   /** Die Karte steht im Vordergrund, um für die Charaktererschaffung eine Welt zu wählen oder zu erschaffen. */
   readonly picking: { readonly title: string } | undefined;
+  /** Psionik (2026-12-10b): Suche an der Welt, Zweigstelle am Feld, Kurzdialog und Training. */
+  readonly psi: PsiView;
 }
 
 
@@ -626,7 +634,7 @@ export interface CampaignSheetView {
   readonly canDelete: boolean;
 }
 
-export type LogItem = DiceItem | CardItem | TaskItem | AttackItem | DamageItem | RecoveryItem | PatronItem | RumorItem | EventItem | SaveItem | ButcheringItem | CheckItem | TimeItem | MonthEndItem | JourneyItem | SystemJourneyItem | SkimmingItem | SpaceBattleItem | SpaceAttackItem | OrdnanceLaunchItem | MissileStrikeItem | DamageControlItem | ShipRepairItem | SpaceBattleEndItem | TripDayItem | TradeLogItem | EncounterStartItem | EncounterEndItem | ArrivalItem | NoteItem;
+export type LogItem = DiceItem | CardItem | TaskItem | AttackItem | DamageItem | RecoveryItem | PatronItem | RumorItem | EventItem | SaveItem | ButcheringItem | CheckItem | TimeItem | MonthEndItem | JourneyItem | SystemJourneyItem | SkimmingItem | SpaceBattleItem | SpaceAttackItem | OrdnanceLaunchItem | MissileStrikeItem | DamageControlItem | ShipRepairItem | SpaceBattleEndItem | TripDayItem | TradeLogItem | EncounterStartItem | EncounterEndItem | ArrivalItem | NoteItem | PsiLogItem;
 
 /** Der Beginn einer Begegnung im Log (2026-11-29): ihr Name und die Reaktion bzw. das Verhalten der Tiere. */
 export interface EncounterStartItem {
@@ -789,7 +797,9 @@ export type DmPart =
   /** Der DM eines Tierangriffs („claws +1“, SE 18). */
   | { readonly kind: 'natural'; readonly dm: number }
   /** Die Tierrüstung des Ziels („combat +4“): DM für den Angreifer (SE 18). */
-  | { readonly kind: 'hide'; readonly dm: number };
+  | { readonly kind: 'hide'; readonly dm: number }
+  /** Ein Teil mit Namen, für die Würfe der Psionik (2026-12-10b). */
+  | NamedPart;
 
 /** Feuerstoß, Schrot oder Einzelschuss einer Waffe, die einen Feuerstoß kann, mit dem, was er bringt. */
 export interface FireView {
@@ -1517,6 +1527,11 @@ export interface CharacterView {
   readonly armor: string | undefined;
   /** Primärwaffe, Sekundärwaffe und Hände, mit der in der Hand; für die Charakterleiste im Kampf, auch auf den Nachbarkarten. */
   readonly weapons: readonly WeaponChoice[];
+  /**
+   * Psionik (2026-12-10b), sobald geprüft: PSR, die Punkte, die heute noch bleiben (nur trainiert; die blaue
+   * siebte Stelle des UPP), die Talente mit Stufe und ein offenes Training.
+   */
+  readonly psi: { readonly rating: number; readonly points: number | undefined; readonly talents: readonly { readonly id: string; readonly name: string; readonly level: number }[]; readonly open: { readonly done: number; readonly total: number } | undefined; readonly special: string | undefined } | undefined;
 }
 
 export interface TaskView {
@@ -1707,6 +1722,13 @@ export interface ControllerState {
   readonly trayStop: TrayStop;
   /** Index des Logeintrags, dessen Würfelbühne offen ist. */
   readonly result: number | undefined;
+  /**
+   * Psionik (2026-12-10b): der wievielte Wurf des Eintrags auf der Würfelbühne steht und bis zu welchem
+   * Eintrag sie danach weiterblättert (die Erfahrung mehrerer SC); ohne den ersten Wurf und nur diesen Eintrag.
+   */
+  readonly psiStage?: { readonly roll: number; readonly until: number } | undefined;
+  /** Psionik (2026-12-10b): Kurzdialog und Trainingsdialog. */
+  readonly psi?: PsiState | undefined;
   readonly editor: { readonly id: string | undefined; readonly error: string | undefined; readonly npc?: boolean; readonly role?: NpcRole } | undefined;
   /** Die NSC-Liste zeigt alle NSC statt nur die des Aufenthaltsorts. */
   readonly npcAll: boolean;
@@ -3046,6 +3068,12 @@ function logItem(campaign: Campaign, entry: LogEntry, index: number): LogItem {
     }
     case 'note':
       return { kind: 'note', at: entry.at, head: entry.head, body: entry.body, interprets: entry.interprets, editedAt: entry.editedAt };
+    case 'psiSearch':
+    case 'psiTest':
+    case 'psiTraining':
+    case 'psiPractice':
+    case 'psiUse':
+      return psiLogItem(campaign, entry, index);
   }
 }
 
@@ -3115,6 +3143,20 @@ function characterView(campaign: Campaign, character: Character, state: Controll
     current: woundedUpp(character.upp, woundsOf(campaign, character.id)),
     armor: character.wears === undefined ? undefined : itemLabel(itemOf(character.wears)),
     weapons: armedWeaponsOf(character).map((id) => weaponLabel(character, id)),
+    psi: psiOfCharacter(campaign, character),
+  };
+}
+
+function psiOfCharacter(campaign: Campaign, character: Character): CharacterView['psi'] {
+  const p = character.psionics;
+  if (!p) return undefined;
+  const open = openTraining(campaign, character.id);
+  return {
+    rating: p.rating,
+    points: psiPoints(campaign, character),
+    talents: p.talents.map((t) => ({ id: t.talent, name: psiTalentOf(t.talent).name, level: t.level })),
+    open: open && { done: open.entry.rolls.length, total: psiTalentIds.length },
+    special: p.special,
   };
 }
 
@@ -3150,7 +3192,7 @@ export function buildSnapshot(state: ControllerState): Snapshot {
   const base = { sync: state.sync, conflicts: state.conflicts.map((c) => conflictView(c, state.campaigns)), persistent: state.persistent, durable: state.durable, storageError: state.storageError, elsewhere: state.elsewhere, notice: state.notice, liftoff: state.liftoff && state.campaign ? liftoffView(state.campaign, state.liftoff) : undefined, screen: state.screen, stripCollapsed: state.stripCollapsed, hiddenHints: state.hiddenHints, trayStop: state.trayStop, difficulties, skills, items };
   if (!campaign) {
     return { ...base, ready: false, campaign: { id: '', name: '' }, campaigns: [], campaignSheet: undefined, taskPage: false, log: [], logDays: [], time: undefined, checks: undefined, legal: undefined, journey: undefined, systemJourney: undefined, trip: undefined, tripPlan: undefined, tripNote: undefined, encounterRoll: undefined, encounterChoice: undefined, travel: undefined, shipAway: undefined, card: undefined, names: undefined, characters: [], focus: undefined, dead: [], npcRun: undefined,
-    npcs: { all: false, here: undefined, worlds: [], dead: [], total: 0, roles: [], services: [], generateBlocker: undefined, termsGoal: [], placing: undefined }, missions: { open: [], done: [], failed: [], retired: [], editor: undefined, picking: undefined, here: undefined, hereBlocker: undefined, persons: [], clients: [] }, retired: [], task: undefined, combat: undefined, patron: undefined, rumor: undefined, shop: undefined, trade: undefined, hold: undefined, settlement: undefined, marketBlocker: undefined, orders: undefined, ship: undefined, stash: { items: [], members: [], load: 0, capacity: 0, vehicleCargo: 0, here: { label: undefined, blocker: undefined }, ships: [], left: [], burden: 0, error: undefined }, location: undefined, result: undefined, editor: undefined, generation: undefined, generationRunning: false, sector: [], worlds: [], world: undefined, globe: undefined, worldCard: false, landing: undefined, shipCheck: undefined, shipEncounter: undefined, space: undefined, systemMap: undefined, zoom: { level: 'sector', sector: undefined, system: 'Erst ein System wählen', globe: 'Erst eine Welt wählen' }, spaceVolley: undefined, globeFocus: undefined, selected: undefined, picking: undefined };
+    npcs: { all: false, here: undefined, worlds: [], dead: [], total: 0, roles: [], services: [], generateBlocker: undefined, termsGoal: [], placing: undefined }, missions: { open: [], done: [], failed: [], retired: [], editor: undefined, picking: undefined, here: undefined, hereBlocker: undefined, persons: [], clients: [] }, retired: [], task: undefined, combat: undefined, patron: undefined, rumor: undefined, shop: undefined, trade: undefined, hold: undefined, settlement: undefined, marketBlocker: undefined, orders: undefined, ship: undefined, stash: { items: [], members: [], load: 0, capacity: 0, vehicleCargo: 0, here: { label: undefined, blocker: undefined }, ships: [], left: [], burden: 0, error: undefined }, location: undefined, result: undefined, editor: undefined, generation: undefined, generationRunning: false, sector: [], worlds: [], world: undefined, globe: undefined, worldCard: false, landing: undefined, shipCheck: undefined, shipEncounter: undefined, space: undefined, systemMap: undefined, zoom: { level: 'sector', sector: undefined, system: 'Erst ein System wählen', globe: 'Erst eine Welt wählen' }, spaceVolley: undefined, globeFocus: undefined, selected: undefined, picking: undefined, psi: { search: undefined, facility: undefined, branchCell: undefined, field: undefined, choose: undefined, training: undefined } };
   }
   // Solange die Gruppe einen Landeplatz wählen muss, hängt die Seite Landeplatz an die Kugel (2026-12-06).
   const landing = landingView(campaign, state.landingPick);
@@ -3212,7 +3254,7 @@ export function buildSnapshot(state: ControllerState): Snapshot {
     stash: stashView(campaign, state.shopError),
     location: campaign.location?.world,
     // Ein Reparaturversuch (2026-11-27d) läuft auf der Würfelbühne wie eine Probe auf Engineering.
-    result: resultItem?.kind === 'task' || resultItem?.kind === 'attack' || resultItem?.kind === 'damage' ? resultItem : resultItem?.kind === 'shipRepair' ? repairAsTask(resultItem) : undefined,
+    result: resultItem?.kind === 'task' || resultItem?.kind === 'attack' || resultItem?.kind === 'damage' ? resultItem : resultItem?.kind === 'shipRepair' ? repairAsTask(resultItem) : resultItem?.kind === 'psi' ? resultItem.rolls[state.psiStage?.roll ?? 0] : undefined,
     editor: state.editor && {
       id: state.editor.id,
       input: editing ? inputOf(editing) : state.editor.npc ? { ...emptyInput, npc: true, role: state.editor.role ?? 'other', ...(campaign.location === undefined ? {} : { place: campaign.location.world }) } : emptyInput,
@@ -3240,6 +3282,7 @@ export function buildSnapshot(state: ControllerState): Snapshot {
     spaceVolley: volleyView(campaign, state.volley),
     globeFocus: state.world && state.globe ? state.globeFocus : undefined,
     picking: pickingView(state, campaign),
+    psi: psiView(campaign, state.world && openWorldId(state.world), state.world && state.globe ? state.globe.picked : undefined, state.psi),
     selected: state.selected && selectedView(campaign.hexes, state.selected.column, state.selected.row, state.selected.occurrence, state.world ? undefined : state.worldError),
   };
 }

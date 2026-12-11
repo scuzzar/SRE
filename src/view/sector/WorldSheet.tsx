@@ -8,7 +8,7 @@ import { useGame, useSnapshot } from '../game-context';
 import { WorldIcon } from './WorldIcon';
 import { animated, haptic, stopHaptics } from '../haptics';
 import { HoldButton } from '../HoldButton';
-import { BriefcaseIcon, CheckIcon, CloseIcon, DiceIcon, FlagIcon, GlobeIcon, NpcPinIcon, PeopleIcon, PinIcon, RouteIcon, ShipIcon } from '../icons';
+import { BriefcaseIcon, CheckIcon, CloseIcon, DiceIcon, FlagIcon, GlobeIcon, NpcPinIcon, PeopleIcon, PinIcon, PsiIcon, RouteIcon, ShipIcon } from '../icons';
 import { NameFromCard } from '../NameFromCard';
 import { Form } from '../Form';
 import { withLoading } from '../loading';
@@ -418,7 +418,7 @@ export function SurfaceSection({ lines }: { lines: readonly string[] }) {
  */
 export function WorldActions({ world, here, travel, onGlobe = false, orders, npcTotal = 0 }: { world: WorldView; here: boolean; travel: { readonly blocker: string | undefined; readonly inSystem?: boolean; readonly toShip?: boolean } | undefined; onGlobe?: boolean; /** Aufträge zu dieser Welt (2026-11-27); fehlt ohne Schiff. */ orders?: { readonly blocker: string | undefined } | undefined; /** Wie viele lebende NSC es gibt (2026-11-27). */ npcTotal?: number }) {
   const game = useGame();
-  const { ship, space } = useSnapshot();
+  const { ship, space, psi } = useSnapshot();
   // Über dem Flug zeigt die Weltkarte nur „Landen“ (2026-12-07e), an jeder Welt der Szene (2026-12-07g); alles andere
   // wartet, bis die Gruppe unten ist. Welten weiter weg zeigen im Flug keine Aktionen.
   if (space?.flight?.card === world.id) {
@@ -459,6 +459,8 @@ export function WorldActions({ world, here, travel, onGlobe = false, orders, npc
           )}
         </div>
       )}
+      {world.canNote && psi.facility && <p className="combat-hint psi-facility">{psi.facility}</p>}
+      {world.canNote && here && psi.search?.blocker && psi.search.blocker.startsWith('Alle') && <p className="combat-hint">{psi.search.blocker}</p>}
       {showOrders && orders && (
         // Aufträge zu dieser Welt: eine zweite Aktionsleiste darüber (GUI-Handbuch, *Handel*).
         <div className="actions oracle-actions world-actions trade-orders">
@@ -493,6 +495,15 @@ export function WorldActions({ world, here, travel, onGlobe = false, orders, npc
           <button type="button" className="action note" title={placeBlocker ?? 'Gruppe hierher setzen, ohne Reise und ohne Zeit'} disabled={placeBlocker !== undefined} onClick={() => game.stayHere()}>
             <PinIcon />
             Gruppe platzieren
+          </button>
+        )}
+        {world.canNote && here && psi.search && (
+          // Psionik (2026-12-10b): Wer sucht, wählt die App; darunter sein Vorname und Zielwert mit DM, nie Prozent.
+          <button type="button" className="action note psi-search" aria-label={`PI suchen: ${psi.search.searcher}, ${psi.search.need}`} title={psi.search.blocker ?? 'Die Zweigstelle des Psionic Institute suchen: eine Woche'} disabled={psi.search.blocker !== undefined} onClick={() => game.searchPsiBranch()}>
+            <PsiIcon />
+            PI suchen
+            {psi.search.searcher && <small>{psi.search.searcher}</small>}
+            {psi.search.searcher && <small>{psi.search.need}</small>}
           </button>
         )}
         {world.canNote && (

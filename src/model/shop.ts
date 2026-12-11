@@ -6,8 +6,8 @@ import type { Clock } from './ports';
 import { itemOf, ref, weaponOf, type Item } from './reference';
 import { worldById, worldOf, type NamedWorld, type World } from './sector';
 
-/** Einnahme, Ausgabe, Einzahlung eines Charakters, Auszahlung an einen Charakter, Kauf, Verkauf, Gewinn der Low Lottery, Miete eines Fahrzeugs, Fahrpreis im Linienverkehr, Zahlung für ein Schiff (Kauf, Rate, Treibstoff). */
-export const bookingKinds = ['income', 'expense', 'deposit', 'payout', 'purchase', 'sale', 'lottery', 'rent', 'fare', 'ship', 'ticket'] as const;
+/** Einnahme, Ausgabe, Einzahlung eines Charakters, Auszahlung an einen Charakter, Kauf, Verkauf, Gewinn der Low Lottery, Miete eines Fahrzeugs, Fahrpreis im Linienverkehr, Zahlung für ein Schiff (Kauf, Rate, Treibstoff), Ticket, Psionik (Prüfung und Training, 2026-12-10b). */
+export const bookingKinds = ['income', 'expense', 'deposit', 'payout', 'purchase', 'sale', 'lottery', 'rent', 'fare', 'ship', 'ticket', 'psionics'] as const;
 export type BookingKind = (typeof bookingKinds)[number];
 
 /**
@@ -127,7 +127,7 @@ function withText<T extends object>(value: T, text: string | undefined): T & { t
  * Bucht Geld in die Kasse oder hinaus. `amount` ist immer positiv; die Art sagt die Richtung.
  * Einzahlung und Auszahlung ändern die Credits des Charakters um denselben Betrag.
  */
-export function book(campaign: Campaign, kind: Exclude<BookingKind, 'purchase' | 'sale' | 'lottery' | 'rent' | 'fare' | 'ship' | 'ticket'>, amount: number, clock: Clock, text?: string, character?: CharacterId): Campaign {
+export function book(campaign: Campaign, kind: Exclude<BookingKind, 'purchase' | 'sale' | 'lottery' | 'rent' | 'fare' | 'ship' | 'ticket' | 'psionics'>, amount: number, clock: Clock, text?: string, character?: CharacterId): Campaign {
   checkAmount(amount);
   const signed = kind === 'income' || kind === 'deposit' ? amount : -amount;
   if (kind === 'income' || kind === 'expense') {
@@ -267,7 +267,7 @@ export function validateBookings(campaign: Campaign): void {
     if (inward !== b.amount > 0) throw new DomainError(`Eine Buchung der Art ${b.kind} geht in die falsche Richtung.`);
     // Kauf und Verkauf haben einen Charakter, wenn es um Ausgerüstetes geht; sonst das Gruppengepäck.
     const needs = b.kind === 'deposit' || b.kind === 'payout' || b.kind === 'lottery';
-    const never = b.kind === 'income' || b.kind === 'expense' || b.kind === 'ship';
+    const never = b.kind === 'income' || b.kind === 'expense' || b.kind === 'ship' || b.kind === 'psionics';
     if ((needs && b.for === undefined) || (never && b.for !== undefined)) throw new DomainError(`Eine Buchung der Art ${b.kind} hat ${needs ? 'keinen' : 'einen'} Charakter.`);
     if (b.for !== undefined) characterOf(campaign, b.for);
     if ((b.kind === 'ship') !== (b.forShip !== undefined)) throw new DomainError('Nur eine Schiffs-Buchung verweist auf ein Schiff.');

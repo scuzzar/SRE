@@ -17,6 +17,7 @@ import type { SystemFlight } from './flight';
 import type { Mission } from './mission';
 import { HANDS, itemOf, itemOfWeapon, ref, skillOf, weaponOf, type ExampleCharacter } from './reference';
 import type { Market } from './trade';
+import type { Psionics } from './psionics';
 
 /** Die sechs Attributwerte, je 0 bis 15. */
 export interface Upp {
@@ -112,6 +113,8 @@ export interface Character {
   readonly patron?: PatronRef;
   /** Ein Tier einer Begegnung: Verweis auf seine Zeile der Tiertabelle. Es kämpft mit deren Werten statt mit UPP und Besitz. */
   readonly animal?: AnimalRef;
+  /** Die Psionik (2026-12-10b), sobald er geprüft ist; ohne Prüfung keine. */
+  readonly psionics?: Psionics;
 }
 
 export type CampaignId = string;
@@ -441,7 +444,9 @@ export function isInLog(campaign: Campaign, id: CharacterId): boolean {
       (e.kind === 'attack' && (e.for === id || e.against === id)) ||
       (e.kind === 'recovery' && (e.for === id || e.by === id)) ||
       (e.kind === 'journey' && (e.passengers.some((p) => p.for === id) || e.berths.some((b) => b.for === id))) ||
-      (e.kind === 'systemJourney' && e.travellers.includes(id)),
+      (e.kind === 'systemJourney' && e.travellers.includes(id)) ||
+      ((e.kind === 'psiSearch' || e.kind === 'psiTest' || e.kind === 'psiTraining' || e.kind === 'psiPractice') && e.for === id) ||
+      (e.kind === 'psiUse' && (e.for === id || e.against === id)),
   );
 }
 

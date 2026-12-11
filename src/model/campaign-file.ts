@@ -12,12 +12,13 @@ import { animalRowOf, animalTypeOf, checkAnimalTable, eventRowOf, terrainOf } fr
 import { animalTraits } from '../data';
 import { checkJourney } from './travel';
 import { checkSystemJourney } from './system-journey';
-import { START_DAY } from './time';
+import { MAX_PASSED_DAYS, START_DAY } from './time';
+import { psiAbilityOf, validatePsionics, type Psionics } from './psionics';
 import { checkOf, encounterChecks } from './encounter-check';
-import { checkInterprets, checkKinds, isRandomEvent, legacyWritings, physical, recoveryKinds, strikes, withQuestion, type AttackResult, type Butchering, type CardPick, type CheckRoll, type GoodsRoll, type PriceRoll, type Journey, type SystemJourney, type SpaceBattle, type SpaceAttack, type DamageControl, type OrdnanceLaunch, type MissileStrike, type ShipRepair, type DamageRoll, type LogEntry, type Note, type Recovery, type TripDay, type EncounterStart, type EncounterEnd, type Arrival, type Writing } from './log';
+import { checkInterprets, checkKinds, isRandomEvent, legacyWritings, physical, recoveryKinds, strikes, withQuestion, type AttackResult, type Butchering, type CardPick, type CheckRoll, type GoodsRoll, type PriceRoll, type Journey, type SystemJourney, type SpaceBattle, type SpaceAttack, type DamageControl, type OrdnanceLaunch, type MissileStrike, type ShipRepair, type DamageRoll, type LogEntry, type Note, type Recovery, type TripDay, type EncounterStart, type EncounterEnd, type Arrival, type PsiBranchSearch, type PsiTest, type PsiTraining, type PsiPractice, type PsiUse, type Writing } from './log';
 import { checkRecovery } from './wounds';
 import { missionStates, validateMissions, type Mission, type MissionPlace } from './mission';
-import { armorClasses, computerModelOf, encounterTypeOf, entryOf, eventFocusOf, itemOf, oddsOf, patronOf, ranges, ref, shipDesignOf, slotOfEntry, softwareOf, weaponOf } from './reference';
+import { armorClasses, psiRanges, psiTalentIds, computerModelOf, encounterTypeOf, entryOf, eventFocusOf, itemOf, oddsOf, patronOf, ranges, ref, shipDesignOf, slotOfEntry, softwareOf, weaponOf } from './reference';
 import { checkTurrets } from './armament';
 import { checkCrew, CrewRoleSchema, type CrewPost } from './crew';
 import { SoftwareSlotSchema, slotsFit, withSlots, TARGET_PROGRAM, type SoftwareSlot } from './software';
@@ -86,6 +87,8 @@ function placeFromFile(place: z.infer<typeof PlaceSchema>): Place {
 
 /** Wo ein Logeintrag geschah (2026-11-14j); fehlt bei Einträgen ohne Ort. */
 const place = PlaceSchema.optional();
+/** Ein Talentwurf in Training oder Erfahrung (2026-12-10b). */
+const PsiTalentRollSchema = z.object({ talent: z.enum(psiTalentIds), dice, dm: z.number().int(), target: z.number().int() });
 
 const LogEntrySchema = z.discriminatedUnion('kind', [
   // Orakelantworten von vor 2026-11-14d; beim Lesen werden sie zu Kartenauswahlen (upgradeOracle).
@@ -159,7 +162,29 @@ const LogEntrySchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('event'), at, day, place, in: z.string().min(1), terrain: z.string().min(1), tableDice: dice }),
   z.object({ kind: z.literal('patron'), at, day, place, list: z.union([z.literal(1), z.literal(2)]), dice, dms: z.tuple([z.number().int(), z.number().int()]) }),
   z.object({ kind: z.literal('note'), at, day, place, head: writing, body: writing.optional(), interprets: z.number().int().optional(), editedAt: at.optional() }),
-  z.object({ kind: z.literal('time'), at, day, place, days: z.number().int().min(1).max(7), week: z.boolean() }),
+  z.object({ kind: z.literal('time'), at, day, place, days: z.number().int().min(1).max(MAX_PASSED_DAYS), week: z.boolean() }),
+  // Psionik (2026-12-10b): Suchen, Prüfung, Training, Erfahrung, Einsatz.
+  z.object({ kind: z.literal('psiSearch'), at, day, place, for: z.string().min(1), on: z.string().min(1), branchDice: dice.optional(), branch: z.boolean(), dice, dm: z.number().int(), target: z.number().int() }),
+  z.object({ kind: z.literal('psiTest'), at, day, place, for: z.string().min(1), freeDice: dice.optional(), dice: dice.optional(), dm: z.number().int().max(0), fee: z.number().int().min(0).optional() }),
+  z.object({ kind: z.literal('psiTraining'), at, day, place, for: z.string().min(1), scholarship: z.boolean(), fee: z.number().int().min(0).optional(), rolls: z.array(PsiTalentRollSchema).max(psiTalentIds.length) }),
+  z.object({ kind: z.literal('psiPractice'), at, day, place, for: z.string().min(1), rolls: z.array(PsiTalentRollSchema).min(1).max(psiTalentIds.length) }),
+  z.object({
+    kind: z.literal('psiUse'),
+    at,
+    day,
+    place,
+    for: z.string().min(1).optional(),
+    ability: z.string().min(1).optional(),
+    range: z.enum(psiRanges).optional(),
+    points: z.number().int().min(1).optional(),
+    throw: z.boolean().optional(),
+    cost: z.number().int().min(0),
+    dice: dice.optional(),
+    dm: z.number().int().optional(),
+    target: z.number().int().optional(),
+    against: z.string().min(1).optional(),
+    minds: z.number().int().min(0).optional(),
+  }),
   z.object({ kind: z.literal('monthEnd'), at, day, place, costsFrom: z.number().int().min(0), costsTo: z.number().int().min(0) }),
   z.object({ kind: z.literal('tripDay'), at, day, place, hours: z.number().positive(), rent: z.number().int().min(0), fare: z.number().int().min(0).optional(), arrived: z.boolean() }),
   z.object({ kind: z.literal('check'), at, day, place, check: z.enum(checkKinds), dice: z.array(die).min(1).max(2), target: z.number().int().min(0).max(20), reactionDice: dice.optional(), reactionDm: z.number().int().optional() }),
@@ -310,6 +335,9 @@ const WorldSchema = z.object({
   spaceport: z.enum(['F', 'G', 'H', 'Y']).optional(),
   facilities: z.array(z.enum(['farming', 'mining', 'colony', 'research', 'military'])).optional(),
   bases: z.array(z.enum(['naval', 'scout'])).optional(),
+  /** Die Zweigstelle des Psionic Institute (2026-12-10b): ob es eine gibt und auf welchem Feld sie liegt. */
+  institute: z.boolean().optional(),
+  branch: z.number().int().min(0).optional(),
 });
 /** Ein Stern (2026-11-18d). */
 const StarSchema = z.object({
@@ -487,6 +515,16 @@ const CharacterSchema = z.object({
   place: PlaceSchema.optional(),
   patron: z.object({ list: z.number().int(), roll: z.number().int() }).optional(),
   animal: z.object({ in: z.string().min(1), terrain: z.string().min(1), roll: z.number().int().min(2).max(12) }).optional(),
+  /** Die Psionik (2026-12-10b); fehlt bei Charakteren ohne Prüfung. */
+  psionics: z
+    .object({
+      tested: z.number().int().min(0).optional(),
+      rating: z.number().int(),
+      trained: z.number().int().min(0).optional(),
+      talents: z.array(z.object({ talent: z.enum(psiTalentIds), level: z.number().int() })),
+      special: z.string().min(1).optional(),
+    })
+    .optional(),
 });
 
 /** Ein NSC aus Dateien von vor 2026-11-08c; heute ist ein NSC der Begegnung ein Charakter. */
@@ -778,7 +816,7 @@ function readCampaignFile(text: string, id: CampaignId, stampOf: (file: { readon
 }
 
 /** Ein Charakter aus der Datei, ohne leere optionale Felder. */
-function characterFromFile({ career, homeworld, primary, secondary, wields, wears, animal, role, place, patron, ...c }: z.infer<typeof CharacterSchema>): Character {
+function characterFromFile({ career, homeworld, primary, secondary, wields, wears, animal, role, place, patron, psionics, ...c }: z.infer<typeof CharacterSchema>): Character {
   return {
     ...c,
     ...(role === undefined ? {} : { role }),
@@ -791,6 +829,7 @@ function characterFromFile({ career, homeworld, primary, secondary, wields, wear
     ...(homeworld === undefined ? {} : { homeworld }),
     ...armsFromFile(primary, secondary, wields),
     ...(wears === undefined ? {} : { wears }),
+    ...(psionics === undefined ? {} : { psionics: { ...stripped(psionics), talents: psionics.talents.map((t) => ({ ...t })) } as Psionics }),
   };
 }
 
@@ -1037,6 +1076,13 @@ function fileEntryOf(entry: WithoutDay<FileEntry>): LogEntry {
     case 'encounterStart':
     case 'arrival':
       return stripped(entry) as EncounterStart | Arrival;
+    case 'psiSearch':
+    case 'psiTest':
+    case 'psiUse':
+      return stripped(entry) as PsiBranchSearch | PsiTest | PsiUse;
+    case 'psiTraining':
+    case 'psiPractice':
+      return stripped({ ...entry, rolls: entry.rolls.map((r) => ({ ...r })) }) as PsiTraining | PsiPractice;
     case 'encounterEnd':
       return stripped({ ...entry, dead: [...entry.dead], down: [...entry.down] }) as EncounterEnd;
     case 'note': {
@@ -1056,6 +1102,7 @@ function armsFromFile(primary: string | undefined, secondary: string | undefined
 function validateRecord(character: Character): void {
   const { place, ...rest } = character;
   validateCharacter({ ...rest, skills: character.skills, ...(place === undefined ? {} : { place: place.world }) });
+  validatePsionics(character);
   // Ein Tier hat keinen Besitz; seine Waffen sind die Tierangriffe seiner Zeile.
   if (character.animal !== undefined) return;
   for (const weapon of [character.primary, character.secondary, character.wields]) {
@@ -1137,11 +1184,36 @@ function validate(campaign: Campaign): void {
     if (character.place !== undefined) checkPlace(campaign.hexes, character.place);
     if (character.patron !== undefined && patronOf(character.patron.list, character.patron.roll).rumor) throw new DomainError(`${character.name} verweist auf ein Gerücht statt auf einen Patron.`);
   }
+  // Die Zweigstelle liegt auf einem Feld der Karte einer Welt, die eine hat (2026-12-10b).
+  for (const world of campaign.hexes.flatMap((h) => (h.empty ? [] : h.worlds))) {
+    if (world.branch === undefined) continue;
+    if (world.institute !== true) throw new DomainError(`Die Welt ${world.name ?? world.id} hat ein Feld der Zweigstelle, aber keine Zweigstelle.`);
+    if (world.map === undefined || world.branch >= world.map.landforms.length) throw new DomainError(`Das Feld der Zweigstelle gibt es auf ${world.name ?? world.id} nicht.`);
+  }
   for (const [index, entry] of campaign.log.entries()) {
     if (entry.place !== undefined) checkPlace(campaign.hexes, entry.place);
     switch (entry.kind) {
       case 'note':
         if (entry.interprets !== undefined) checkInterprets(campaign.log, entry.interprets, index);
+        break;
+      case 'psiSearch':
+        anyCharacterOf(campaign, entry.for);
+        if (!worldById(campaign.hexes, entry.on)) throw new DomainError(`Ein Suchen verweist auf die Welt ${entry.on}, die es nicht gibt.`);
+        break;
+      case 'psiTest':
+      case 'psiTraining':
+        anyCharacterOf(campaign, entry.for);
+        if (entry.fee !== undefined && campaign.bookings[entry.fee]?.kind !== 'psionics') throw new DomainError('Prüfung oder Training verweist auf eine Buchung, die keine der Psionik ist.');
+        if (entry.kind === 'psiTest' && (entry.freeDice === undefined) === (entry.fee === undefined)) throw new DomainError('Eine Prüfung ist frei oder bezahlt.');
+        if (entry.kind === 'psiTraining' && new Set(entry.rolls.map((r) => r.talent)).size !== entry.rolls.length) throw new DomainError('Ein Training würfelt jedes Talent höchstens einmal.');
+        break;
+      case 'psiPractice':
+        anyCharacterOf(campaign, entry.for);
+        break;
+      case 'psiUse':
+        if (entry.for !== undefined) anyCharacterOf(campaign, entry.for);
+        if (entry.against !== undefined) anyCharacterOf(campaign, entry.against);
+        if (entry.ability !== undefined) psiAbilityOf(entry.ability);
         break;
       case 'dice':
       case 'patron':

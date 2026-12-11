@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { TemperatureIdSchema, WorldTablesSchema } from './worlds';
 import { StarTablesSchema } from './stars';
 import { TradeTablesSchema } from './trade';
+import { PsionicsTablesSchema } from './psionics';
 
 /** Eine Stufe: die eine Auswahl für Orakel (Chance auf Ja) und Proben (Zielwert). */
 export const OddsSchema = z.object({
@@ -657,6 +658,8 @@ export const ReferenceDataSchema = z
     stars: StarTablesSchema,
     /** Die Tabellen des Handels (SE 9, SE 22; 2026-11-27). */
     trade: TradeTablesSchema,
+    /** Talente und Tätigkeiten der Psionik (SE 24; 2026-12-10b). */
+    psionics: PsionicsTablesSchema,
   })
   .superRefine((data, ctx) => {
     const slots = data.sections.flatMap((s) => s.slots);

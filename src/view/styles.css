@@ -21,6 +21,7 @@
   --disabled: #333333;
   /* Würfel und Urteil, angelehnt an Baldur's Gate 3: Gold auf dunklem Grund. */
   --gold: #d9b45f;
+  --psi: #5aa9ff;
   --gold-bright: #f5dc96;
   --gold-deep: #8a6a2a;
   --gold-wash: #241e10;
@@ -12100,4 +12101,117 @@ button.tile-open {
 .tile-text.over,
 .trade-hold-sum.over {
   color: var(--danger);
+}
+
+/* Psionik (2026-12-10b): die Zeile unter dem Urteil, etwa wo die gefundene Zweigstelle liegt. */
+.roll-note {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* „PI suchen“: darunter klein der Vorname des Suchenden und Zielwert mit DM, je in einer Zeile. */
+.psi-search small {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--muted);
+}
+
+/* Psionik (2026-12-10b): Kurzdialog und Trainingsdialog. */
+.psi-note {
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+
+.psi-choices {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.psi-choice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line, #333);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.psi-choice.chosen {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.psi-talents {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.psi-talent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 14px;
+}
+
+.psi-talent.won strong {
+  color: var(--gold);
+}
+
+.psi-talent.lost strong {
+  color: var(--accent-text);
+}
+
+.psi-summary {
+  font-weight: 600;
+  color: var(--gold);
+}
+
+/* Psionik (2026-12-10b): Mit Training hat das UPP eine siebte Stelle in Blau, die Psi-Punkte von heute. */
+.upp:has(.psi-cell) {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.upp .psi-cell .upp-code,
+.upp .psi-cell .upp-label {
+  color: var(--psi);
+}
+
+.psi-line {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.psi-head {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.psi-open {
+  justify-self: start;
+}
+
+.psi-special {
+  margin: 0;
+  font-size: 13px;
+}
+
+.strip-upp .stat.psi {
+  color: var(--psi);
 }

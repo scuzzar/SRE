@@ -2,8 +2,8 @@ import { useState } from 'react';
 import type { GlobeView, NpcScreenView, TripPlanView, TripView } from '../../controller';
 import { NewNpcSheet } from '../characters/NpcScreen';
 import { HoldButton } from '../HoldButton';
-import { useGame } from '../game-context';
-import { BriefcaseIcon, CheckIcon, CloseIcon, FlagIcon, NpcPinIcon, PinIcon, RouteIcon, ShopIcon } from '../icons';
+import { useGame, useSnapshot } from '../game-context';
+import { BriefcaseIcon, CheckIcon, CloseIcon, FlagIcon, NpcPinIcon, PinIcon, PsiIcon, RouteIcon, ShopIcon } from '../icons';
 
 /**
  * Die Aktionsleiste unten beim angetippten Feld des Globus, an der Stelle der Aktionsleiste Notiz, Tag, 2W6,
@@ -18,11 +18,13 @@ import { BriefcaseIcon, CheckIcon, CloseIcon, FlagIcon, NpcPinIcon, PinIcon, Rou
  */
 export function FieldDock({ globe, trip, tripPlan, npcs, missionPicking, marketBlocker }: { globe: GlobeView; trip: TripView | undefined; tripPlan: TripPlanView | undefined; npcs: NpcScreenView; missionPicking?: { readonly title: string } | undefined; /** Warum hier kein Markt geht (2026-11-27). */ marketBlocker?: string | undefined }) {
   const game = useGame();
+  const { psi } = useSnapshot();
   // Ob das Fenster „Neuer NSC“ (langes Drücken auf „NSC platzieren“) offen ist, ist reine Darstellung.
   const [creating, setCreating] = useState(false);
   const npcTotal = npcs.total;
   const picked = globe.picked;
   if (!picked) return null;
+  const psiField = picked.orbit ? undefined : psi.field;
   // Eine angetippte Orbitalstadt (Highport, 2026-11-28b) zählt wie ein Feld; hin fährt man nur zum Highport.
   const partyHere = globe.partyHere && (picked.orbit ? globe.partyOrbit === picked.city : globe.partyCell === picked.cell);
   const highportPicked = picked.orbit && globe.cities.some((c) => c.index === picked.city && c.highport);
@@ -96,6 +98,20 @@ export function FieldDock({ globe, trip, tripPlan, npcs, missionPicking, marketB
   return (
     <section className="dock" aria-label="Am Feld">
       {hint && <p className="combat-hint">{hint}</p>}
+      {psiField && <p className="combat-hint">Zweigstelle des Psionic Institute{psiField.testBlocker === 'Erst hierhin reisen.' ? ': Erst hierhin reisen.' : ''}</p>}
+      {psiField && (
+        // Psionik (2026-12-10b): eine zweite Aktionsleiste am Feld der Zweigstelle, wie Fracht · Passagiere · Post an der Welt.
+        <div className="actions oracle-actions field-actions psi-actions">
+          <button type="button" className="action note" title={psiField.testBlocker ?? 'Psionik prüfen lassen: Cr 5000, zwei Wochen'} disabled={psiField.testBlocker !== undefined} onClick={() => game.choosePsi('test')}>
+            <PsiIcon />
+            Prüfen
+          </button>
+          <button type="button" className="action note" title={psiField.trainingBlocker ?? 'Psionik trainieren: Cr 100.000, vier Monate'} disabled={psiField.trainingBlocker !== undefined} onClick={() => game.choosePsi('training')}>
+            <PsiIcon />
+            Training
+          </button>
+        </div>
+      )}
       <div className="actions oracle-actions field-actions">
         <button type="button" className="action draw" aria-label="Hierhin reisen" title={travelBlocker ?? 'Die Route hierher planen'} disabled={travelBlocker !== undefined} onClick={() => game.planTrip()}>
           <RouteIcon />

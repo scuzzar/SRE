@@ -2,7 +2,7 @@ import { referenceData, type Cascade, type ComputerModel, type Entry, type Event
 import { DomainError } from './errors';
 
 export { nameSlotIds, nameSounds, type NameSound } from '../data';
-export { armorClasses, DRIVE_LETTERS, itemKinds, ranges, softwareKinds } from '../data';
+export { armorClasses, DRIVE_LETTERS, itemKinds, psiRanges, psiTalentIds, ranges, softwareKinds } from '../data';
 export type {
   Aging,
   ArmorClass,
@@ -18,6 +18,10 @@ export type {
   AnimalTrait,
   AnimalType,
   Patron,
+  PsiAbility,
+  PsiRange,
+  PsiTalent,
+  PsiTalentId,
   Terrain,
   Rumor,
   ExampleCharacter,

@@ -4,7 +4,7 @@ import { DomainError } from './errors';
 import type { MapIcon, Scatter } from './card-roll';
 import type { HitZone } from './space-combat';
 import type { Clock, Random } from './ports';
-import { slotOfEntry, type ArmorClass, type Range, type Slot } from './reference';
+import { slotOfEntry, type ArmorClass, type PsiRange, type PsiTalentId, type Range, type Slot } from './reference';
 import { roll2d6, sum, type Characteristic, type Dice } from './rules';
 
 /**
@@ -12,7 +12,7 @@ import { roll2d6, sum, type Characteristic, type Dice } from './rules';
  * Text einer Notiz oder Deutung, Zeitpunkt und Würfel, bei der Antwort des Orakels dazu die Chance, bei Probe und Angriff DM und Zielwert.
  * Einträge werden nur angehängt, nie geändert; löschen lässt sich ein Eintrag nur ganz.
  */
-export type LogEntry = DiceRoll | CardPick | TaskResult | AttackResult | DamageRoll | Recovery | PatronRoll | RumorRoll | EventResult | SaveRoll | Butchering | TimePassed | MonthEnd | CheckRoll | Journey | SystemJourney | Skimming | SpaceBattle | SpaceAttack | OrdnanceLaunch | MissileStrike | DamageControl | ShipRepair | SpaceBattleEnd | TripDay | GoodsRoll | PriceRoll | EncounterStart | EncounterEnd | Arrival | Note;
+export type LogEntry = DiceRoll | CardPick | TaskResult | AttackResult | DamageRoll | Recovery | PatronRoll | RumorRoll | EventResult | SaveRoll | Butchering | TimePassed | MonthEnd | CheckRoll | Journey | SystemJourney | Skimming | SpaceBattle | SpaceAttack | OrdnanceLaunch | MissileStrike | DamageControl | ShipRepair | SpaceBattleEnd | TripDay | GoodsRoll | PriceRoll | EncounterStart | EncounterEnd | Arrival | PsiBranchSearch | PsiTest | PsiTraining | PsiPractice | PsiUse | Note;
 
 /** Ein Ergebnis: was Orakel, Würfel oder Karte liefern. Nur ein Ergebnis lässt sich deuten. */
 export type LogResult = Exclude<LogEntry, Note>;
@@ -390,6 +390,86 @@ export interface TaskResult extends LogEntryBase {
   readonly dice: Dice;
   readonly dm: number;
   readonly target: number;
+}
+
+/**
+ * Psionik (2026-12-10b): ein SC sucht die Zweigstelle des Psionic Institute auf einer Welt (`on`,
+ * Hexfeld bzw. Id der Welt). `branchDice`: der verdeckte Wurf, ob es dort eine gibt, nur beim ersten
+ * Suchen auf der Welt; `branch`: ob die Welt zu diesem Zeitpunkt eine hatte. Gelungen ist der Wurf
+ * mit `dice` + `dm` ≥ `target`.
+ */
+export interface PsiBranchSearch extends LogEntryBase {
+  readonly kind: 'psiSearch';
+  readonly for: CharacterId;
+  readonly on: string;
+  readonly branchDice?: Dice;
+  readonly branch: boolean;
+  readonly dice: Dice;
+  readonly dm: number;
+  readonly target: number;
+}
+
+/**
+ * Die Prüfung (2026-12-10b): frei mit `freeDice` (10+) oder bezahlt mit `fee` (die Stelle der
+ * Buchung in der Gruppenkasse). `dice` fehlt, wenn die freie Prüfung misslang; sonst ist die PSR
+ * `dice` + `dm`, mindestens 0; `dm` ist −Terms.
+ */
+export interface PsiTest extends LogEntryBase {
+  readonly kind: 'psiTest';
+  readonly for: CharacterId;
+  readonly freeDice?: Dice;
+  readonly dice?: Dice;
+  readonly dm: number;
+  readonly fee?: number;
+}
+
+/** Ein Talentwurf in Training oder Erfahrung: gelungen mit `dice` + `dm` ≥ `target`. */
+export interface PsiTalentRoll {
+  readonly talent: PsiTalentId;
+  readonly dice: Dice;
+  readonly dm: number;
+  readonly target: number;
+}
+
+/**
+ * Das Training (2026-12-10b): bezahlt oder mit Stipendium, `fee` ist die Stelle der Buchung. Die
+ * Talentwürfe kommen Schritt für Schritt dazu, in der gewürfelten Reihenfolge; mit weniger als
+ * sechs ist es offen.
+ */
+export interface PsiTraining extends LogEntryBase {
+  readonly kind: 'psiTraining';
+  readonly for: CharacterId;
+  readonly scholarship: boolean;
+  readonly fee?: number;
+  readonly rolls: readonly PsiTalentRoll[];
+}
+
+/** Die Erfahrung eines Monatsendes (2026-12-10b): je Talent, das noch steigen kann, ein Wurf. */
+export interface PsiPractice extends LogEntryBase {
+  readonly kind: 'psiPractice';
+  readonly for: CharacterId;
+  readonly rolls: readonly PsiTalentRoll[];
+}
+
+/**
+ * Ein Einsatz (2026-12-10b): eine Tätigkeit (`ability`, fehlt bei Special) eines Charakters, mit den
+ * festgehaltenen Kosten. `range` nur bei Tätigkeiten mit Reichweite, `points` nur bei solchen, die je
+ * Punkt kosten, `throw` bei Telekinesis mit Wurfkraft. Würfe nur bei Assault gegen Abgeschirmte und
+ * fürs Stolpern der Teleportation (gelungen heißt dort: gestolpert).
+ */
+export interface PsiUse extends LogEntryBase {
+  readonly kind: 'psiUse';
+  readonly for?: CharacterId;
+  readonly ability?: string;
+  readonly range?: PsiRange;
+  readonly points?: number;
+  readonly throw?: boolean;
+  readonly cost: number;
+  readonly dice?: Dice;
+  readonly dm?: number;
+  readonly target?: number;
+  readonly against?: CharacterId;
+  readonly minds?: number;
 }
 
 /**

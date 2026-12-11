@@ -172,6 +172,8 @@ export interface GlobeView {
   readonly left: readonly StashLeftGroup[];
   /** Felder, auf denen eine offene Mission einen Ort hat (Fahnen, 2026-11-18). */
   readonly missionCells: readonly number[];
+  /** Das Feld der gefundenen Zweigstelle des Psionic Institute (2026-12-10b): ein blaues Ψ. */
+  readonly psiBranch: number | undefined;
   /** Der Modus „Wo ich war“: Die Reise zählt bei den Einträgen, und ihre Strecken stehen auf dem Globus. */
   readonly trace: boolean;
   /** Im Modus „Wo ich war“: die gereisten Strecken, je von Feld zu Feld. */
@@ -360,6 +362,7 @@ export function globeView(campaign: Campaign, worldId: string, picked: number | 
     crates: leftOnGlobe(campaign, id, false),
     left: leftGroups(campaign, (p) => pickUpPlace(campaign, p)?.world === id),
     missionCells: missionCells(campaign, id),
+    psiBranch: found.branch,
     trace,
     traceSegments: trace ? travelTrace(campaign, id) : [],
   };
@@ -444,4 +447,18 @@ export function leftGroups(campaign: Campaign, only?: (p: Possession) => boolean
   }
   const order = { here: 0, ship: 1, away: 2 } as const;
   return [...groups.entries()].map(([key, g]) => ({ key, ...g })).sort((a, b) => order[a.reach] - order[b.reach]);
+}
+
+/** Wo ein Feld einer Welt liegt, in Worten (Psionik 2026-12-10b): „Ora · ≈ 340 km von der Gruppe“; ohne Karte leer. */
+export function cellWhere(campaign: Campaign, worldId: string, cell: number): string {
+  const found = worldById(campaign.hexes, worldId);
+  const size = found && gridSize(found);
+  if (!found?.map || size === undefined) return '';
+  const map = found.map;
+  const grid = surfaceGrid(size);
+  const name = (map.cities ?? []).find((c) => c.cell === cell)?.name ?? cellNameOf(map, cell) ?? `${LANDFORM_NAMES[landformAt(map, cell)]} · ${position(grid, cell)}`;
+  const party = campaign.location?.world === worldId ? placeCell(campaign.hexes, campaign.location) : undefined;
+  if (party === undefined || party === cell) return party === cell ? `${name} · hier` : name;
+  const km = distanceKm(grid, size, party, cell);
+  return `${name} · ≈ ${(km < 100 ? Math.round(km / 10) * 10 : Math.round(km / 50) * 50).toLocaleString('de-DE')} km von der Gruppe`;
 }

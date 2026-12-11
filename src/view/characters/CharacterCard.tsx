@@ -24,6 +24,7 @@ export function UppRow({ character, interactive }: { character: CharacterView; i
             </span>
           </span>
         ))}
+        {character.psi?.points !== undefined && <PsiCell points={character.psi.points} />}
       </div>
     );
   }
@@ -59,6 +60,51 @@ export function UppRow({ character, interactive }: { character: CharacterView; i
           </button>
         );
       })}
+      {character.psi?.points !== undefined && <PsiCell points={character.psi.points} />}
+    </div>
+  );
+}
+
+/** Die siebte Stelle des UPP in Blau (Psionik 2026-12-10b): die Psi-Punkte, die heute noch bleiben, in eHex. */
+function PsiCell({ points }: { points: number }) {
+  return (
+    <span className="cell psi-cell" aria-label={`Psi-Punkte ${points}`}>
+      <span className="upp-code" aria-hidden="true">
+        {hex(points)}
+      </span>
+      <span className="upp-label" aria-hidden="true">
+        PSI
+      </span>
+    </span>
+  );
+}
+
+/** Die Zeile Psionik an der SC-Karte (2026-12-10b): PSR, die Talente als Chips oder ein offenes Training. */
+export function PsiLine({ character }: { character: CharacterView }) {
+  const game = useGame();
+  const psi = character.psi;
+  if (!psi) return null;
+  return (
+    <div className="psi-line">
+      <span className="psi-head">
+        Psionik <span className="mono">PSR {psi.rating}</span>
+      </span>
+      {psi.open ? (
+        <button type="button" className="ghost compact psi-open" onClick={() => game.openPsiTraining(character.id)}>
+          Training offen · {psi.open.done} von {psi.open.total} ›
+        </button>
+      ) : (
+        psi.talents.length > 0 && (
+          <ul className="chips" aria-label="Talente">
+            {psi.talents.map((t) => (
+              <li key={t.id} className="chip">
+                {t.name} {t.level}
+              </li>
+            ))}
+          </ul>
+        )
+      )}
+      {psi.special && <p className="muted psi-special">Special: {psi.special}</p>}
     </div>
   );
 }
@@ -126,6 +172,7 @@ export function CharacterCard({ character, slots }: { character: CharacterView; 
       <UppRow character={character} interactive={false} />
       <SkillChips character={character} interactive={false} full={character.open} />
       {slots && <EquipSlots member={character.id} name={character.name} slots={slots} />}
+      <PsiLine character={character} />
 
       {character.open && (
         <dl className="facts">

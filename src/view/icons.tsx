@@ -529,3 +529,14 @@ export function Emblem({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/** Psionik (2026-12-10b): ein Ψ, für „PI suchen“, Prüfen und Training. */
+export function PsiIcon() {
+  return (
+    <svg {...base} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3.5v17" />
+      <path d="M8.5 20.5h7" />
+      <path d="M5.5 6.5v2.5a6.5 6.5 0 0 0 13 0V6.5" />
+    </svg>
+  );
+}

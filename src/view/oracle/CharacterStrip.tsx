@@ -208,6 +208,8 @@ export function UppLine({ character, impacts = [] }: { character: Snapshot['char
           {(k === 'str' || k === 'dex' || k === 'end') && <LossFloat impacts={impacts} attr={k} />}
         </span>
       ))}
+      {/* Psionik (2026-12-10b): die Psi-Punkte von heute in Blau als siebte Stelle. */}
+      {character.psi?.points !== undefined && <span className="stat psi">PSI {hex(character.psi.points)}</span>}
     </p>
   );
 }

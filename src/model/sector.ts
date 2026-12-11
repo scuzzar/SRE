@@ -88,6 +88,10 @@ export interface World {
   readonly facilities?: readonly Facility[];
   /** Nur Nebenwelten: Marinestützpunkt und Scoutbasis; die Basen der Hauptwelt stehen am Hexfeld. */
   readonly bases?: readonly BaseKind[];
+  /** Ob die Welt eine Zweigstelle des Psionic Institute hat (2026-12-10b); fehlt, solange nicht gewürfelt. */
+  readonly institute?: boolean;
+  /** Das Feld der Oberflächenkarte, auf dem die Zweigstelle liegt; fehlt, solange sie nicht gefunden ist. */
+  readonly branch?: number;
 }
 
 /** Der Raumhafen einer Nebenwelt (B6 39): F gut, G schlecht, H einfachste Einrichtungen, Y keiner. */

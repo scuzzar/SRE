@@ -20,11 +20,13 @@ import { NamesSchema, withNames } from './names';
 import worlds from './worlds.json';
 import stars from './stars.json';
 import trade from './trade.json';
+import psionics from './psionics.json';
 
 export * from './schema';
 export * from './worlds';
 export * from './stars';
 export * from './trade';
+export * from './psionics';
 export { nameSlotIds, nameSounds, type NameSound } from './names';
 export { cityNames, type CityNames } from './city-names';
 
@@ -52,4 +54,5 @@ export const referenceData: ReferenceData = ReferenceDataSchema.parse({
   worlds,
   stars,
   trade,
+  psionics,
 });
