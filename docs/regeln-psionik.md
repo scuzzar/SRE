@@ -99,7 +99,7 @@ Vorurteile bedeckt hält.
   Mit 7+ wird vermieden, dass sie weit weg liegt und eine lange Reise braucht.
 - Die Zweigstellen bieten **Prüfung** und **Training** an, beides gegen Gebühr.
 
-**Stand in der App:** ✔ (Stufe 1, 11. Dezember 2026). **PI suchen** an der Weltkarte des Aufenthaltsorts (Bevölkerung 9+); wer sucht, wählt die App (bester DM aus Streetwise und Admin, der hier noch nicht gescheitert ist); eine Woche vergeht. Ob es eine Zweigstelle gibt, würfelt sie verdeckt beim ersten Suchen (11+, DM +1 je Bevölkerung über 9). Gefunden liegt sie auf einem Feld der Welt (in einer Stadt, sonst an Land), mit blauem Ψ auf dem Globus; das „7+, sonst weit weg“ würfelt die App nicht, die Entfernung zeigt das Feld. Prüfung und Training gehen an diesem Feld (`model/psionics.ts`).
+**Stand in der App:** ✔ (Stufe 1, 11. Dezember 2026). **PI suchen** an der Weltkarte des Aufenthaltsorts (Bevölkerung 9+); der Knopf steht an jeder Weltkarte und ist, wo es nicht geht, ausgegraut mit dem Grund in einer Zeile darüber (Owner, 11. Dezember 2026); wer sucht, wählt die App (bester DM aus Streetwise und Admin, der hier noch nicht gescheitert ist); eine Woche vergeht. Ob es eine Zweigstelle gibt, würfelt sie verdeckt beim ersten Suchen (11+, DM +1 je Bevölkerung über 9). Gefunden liegt sie auf einem Feld der Welt (in einer Stadt, sonst an Land), mit blauem Ψ auf dem Globus; das „7+, sonst weit weg“ würfelt die App nicht, die Entfernung zeigt das Feld. Prüfung und Training gehen an diesem Feld (`model/psionics.ts`).
 
 ## Die Prüfung und die Psi-Stärke
 
