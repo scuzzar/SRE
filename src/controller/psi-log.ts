@@ -66,6 +66,9 @@ export interface PsiLogItem {
   readonly branch: { readonly world: string; readonly cell: number } | undefined;
 }
 
+/** Die Reichweiten der Psionik, wie sie im Buch heißen (SR 58). */
+export const psiRangeText: Readonly<Record<string, string>> = { close: 'Close', short: 'Short', medium: 'Medium', long: 'Long', veryLong: 'Very Long', distant: 'Distant', veryDistant: 'Very Distant', regional: 'Regional', continental: 'Continental', planetary: 'Planetary' };
+
 type PsiEntry = PsiBranchSearch | PsiTest | PsiTraining | PsiPractice | PsiUse;
 
 const signed = (x: number) => (x === 0 ? '' : x > 0 ? ` + ${x}` : ` − ${-x}`);
@@ -168,7 +171,7 @@ export function psiLogItem(campaign: Campaign, entry: PsiEntry, index: number): 
     case 'psiUse': {
       const who = name(entry.for);
       const ability = entry.ability === undefined ? 'Special' : psiAbilityOf(entry.ability).name;
-      const what = `${ability}${entry.range ? ` · ${entry.range}` : ''}${entry.points !== undefined ? ` · ${entry.points} Punkte` : ''}${entry.throw ? ' · werfen' : ''}`;
+      const what = `${ability}${entry.range ? ` · ${psiRangeText[entry.range]}` : ''}${entry.points !== undefined ? ` · ${entry.points} Punkte` : ''}${entry.throw ? ' · werfen' : ''}`;
       // Gewürfelt wird beim Einsatz nur das Stolpern der Teleportation (8+ heißt gestolpert).
       const stumbled = entry.dice !== undefined && entry.target !== undefined && sum(entry.dice) + (entry.dm ?? 0) >= entry.target;
       const rolls = entry.dice && entry.target !== undefined ? [roll(entry.at, 0, 'Psionik · Teleportation', `${who} · ${ability}`, entry.target, entry.dice, entry.dm ?? 0, !stumbled, [], stumbled ? 'Gestolpert' : 'Sicher gelandet')] : [];

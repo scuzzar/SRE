@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { createDemoCampaign, fromCampaignFile, readyForParty, toCampaignFile, type Campaign } from '.';
-import { characterOf, livingCharacters } from './campaign';
+import { characterOf, livingCharacters, replaceCharacter } from './campaign';
 import { moveParty } from './place';
 import {
+  abilityBlocker,
+  abilityRanges,
+  probeAbilities,
+  psiAbilityOf,
+  psiUseBlocker,
+  psiUseCost,
+  employPsi,
   atBranch,
   branchKnowledge,
   trainingIsOpen,
@@ -27,6 +34,7 @@ import { book, fundsOf } from './shop';
 import { fixedClock, fixedRandom, seededRandom } from './testing';
 import { passDays } from './time';
 import type { PsiBranchSearch, PsiTest, PsiTraining } from './log';
+import type { PsiTalentId } from './reference';
 
 const clock = fixedClock();
 
@@ -218,5 +226,39 @@ describe('Psionik in der Kampagnendatei (2026-12-10b)', () => {
     const who = pc(c);
     const broken: Campaign = { ...c, characters: c.characters.map((x) => (x.id === who.id ? { ...x, psionics: { rating: 7, talents: [{ talent: 'telepathy', level: 1 }] } } : x)) };
     expect(() => fromCampaignFile(toCampaignFile(broken), broken.id)).toThrow(/Untrainierter/);
+  });
+});
+
+describe('Einsatz in der Probe (2026-12-10b)', () => {
+  const trained = (talents: { talent: PsiTalentId; level: number }[], rating = 9) => {
+    const campaign = createDemoCampaign(fixedClock());
+    const pc = livingCharacters(campaign)[0]!;
+    return { campaign: replaceCharacter(campaign, { ...pc, psionics: { tested: 0, rating, trained: 0, talents } }), id: pc.id };
+  };
+
+  it('kostet Grundkosten plus Reichweite; Wurfkraft doppelt; je Punkt mal Punkte', () => {
+    expect(psiUseCost(psiAbilityOf('telempathy'), 'medium', undefined)).toBe(3);
+    expect(psiUseCost(psiAbilityOf('move10g'), 'short', undefined, true)).toBe(6);
+    expect(psiUseCost(psiAbilityOf('enhancedStrength'), undefined, 3)).toBe(3);
+  });
+
+  it('erlaubt eine Tätigkeit nur mit Stufe und Psi-Stärke; Teleportation bis Very Distant', () => {
+    const { campaign, id } = trained([{ talent: 'telepathy', level: 2 }, { talent: 'teleportation', level: 5 }]);
+    const pc = characterOf(campaign, id);
+    expect(abilityBlocker(pc, psiAbilityOf('telempathy'))).toBeUndefined();
+    expect(abilityBlocker(pc, psiAbilityOf('readSurfaceThoughts'))).toMatch(/Stufe 4/);
+    expect(abilityRanges(psiAbilityOf('teleportUnclothed')).at(-1)).toBe('veryDistant');
+    expect(probeAbilities(pc).map((a) => a.id)).not.toContain('shield');
+  });
+
+  it('zieht die Kosten von den Punkten des Tages ab; Teleportation auf Distant würfelt das Stolpern', () => {
+    const { campaign, id } = trained([{ talent: 'teleportation', level: 5 }]);
+    const use = employPsi(campaign, id, { ability: 'teleportUnclothed', range: 'distant' }, fixedRandom(6, 5), fixedClock());
+    expect(use).toMatchObject({ kind: 'psiUse', cost: 4, target: 8 });
+    expect(use.dice).toHaveLength(2);
+    const after = { ...campaign, log: [...campaign.log, { ...use, day: campaign.day }] };
+    expect(psiPoints(after, characterOf(after, id))).toBe(5);
+    expect(() => employPsi(after, id, { ability: 'teleportUnclothed', range: 'veryDistant' }, fixedRandom(3, 3), fixedClock())).not.toThrow();
+    expect(psiUseBlocker(after, characterOf(after, id), { ability: 'teleportUnclothed' })).toBe('Erst die Reichweite wählen.');
   });
 });

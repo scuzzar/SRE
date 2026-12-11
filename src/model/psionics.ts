@@ -1,7 +1,7 @@
 import { characterOf, isPlayerCharacter, livingCharacters, replaceCharacter, type Campaign, type Character, type CharacterId } from './campaign';
 import { replay } from './career';
 import { DomainError } from './errors';
-import type { LogEntry, PsiBranchSearch, PsiPractice, PsiTalentRoll, PsiTest, PsiTraining } from './log';
+import type { LogEntry, PsiBranchSearch, PsiPractice, PsiTalentRoll, PsiTest, PsiTraining, PsiUse } from './log';
 import { placeCell } from './place';
 import type { Clock, Random } from './ports';
 import { psiRanges, psiTalentIds, ref, type PsiAbility, type PsiRange, type PsiTalent, type PsiTalentId } from './reference';
@@ -423,4 +423,121 @@ export function psiRollCount(entry: LogEntry): number {
     default:
       return 0;
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Einsatz
+
+/**
+ * Was in der Probe nicht als Chip steht: Shield und Direction wirken ohne Einsatz; Assault und
+ * Regeneration kommen mit Kampf und Heilung (Stufe 2 des Konzepts).
+ */
+const NOT_IN_PROBE = new Set(['shield', 'direction', 'assault', 'regeneration']);
+/** Das Special-Talent hat keine Tätigkeit, die die App kennt; in der Probe steht es unter dieser Kennung. */
+export const SPECIAL_USE = 'special';
+/** Teleportation auf einer Welt nur bis Very Distant (SR 60); auf Distant stolpert man mit 8+. */
+const TELEPORT_LIMIT = psiRanges.indexOf('veryDistant');
+export const STUMBLE_RANGE: PsiRange = 'distant';
+export const STUMBLE_TARGET = 8;
+
+/** Die Tätigkeiten der Talente, die der Charakter hat, für die Probe; Special am Ende, wenn er es hat. */
+export function probeAbilities(character: Character): readonly PsiAbility[] {
+  if (!isTrained(character)) return [];
+  return ref.psionics.abilities.filter((a) => talentLevel(character, a.talent) !== undefined && !NOT_IN_PROBE.has(a.id));
+}
+
+/** Warum der Charakter die Tätigkeit nicht kann: Stufe im Talent und Psi-Stärke müssen ihre Stufe erreichen. */
+export function abilityBlocker(character: Character, ability: PsiAbility): string | undefined {
+  const level = talentLevel(character, ability.talent);
+  const talent = psiTalentOf(ability.talent).name;
+  if (level === undefined) return `${character.name} hat ${talent} nicht.`;
+  if (level < ability.level) return `${talent} Stufe ${ability.level} – ${character.name} hat Stufe ${level}.`;
+  if ((psiStrength(character) ?? 0) < ability.level) return `Psi-Stärke ${ability.level} nötig – ${character.name} hat ${psiStrength(character)}.`;
+  return undefined;
+}
+
+/** Die Reichweiten einer Tätigkeit: die, für die ihr Talent Kosten hat; Teleportation nur bis Very Distant. */
+export function abilityRanges(ability: PsiAbility): readonly PsiRange[] {
+  if (!ability.ranged) return [];
+  const costs = psiTalentOf(ability.talent).rangeCosts;
+  return psiRanges.filter((_, i) => i < costs.length && (ability.talent !== 'teleportation' || i <= TELEPORT_LIMIT));
+}
+
+/** Wie viele Punkte eine Tätigkeit je Punkt höchstens nimmt: die Stufe in Awareness, und der erhöhte Wert nie über 15. */
+export function pointsLimit(character: Character, ability: PsiAbility): number {
+  const level = talentLevel(character, ability.talent) ?? 0;
+  if (ability.id === 'enhancedStrength') return Math.max(0, Math.min(level, 15 - character.upp.str));
+  if (ability.id === 'enhancedEndurance') return Math.max(0, Math.min(level, 15 - character.upp.end));
+  return level;
+}
+
+/** Was ein Einsatz kostet: Grundkosten (je Punkt mal Punkte) plus die Reichweite; mit Wurfkraft das Doppelte (SR 59). */
+export function psiUseCost(ability: PsiAbility, range: PsiRange | undefined, points: number | undefined, thrown = false): number {
+  const base = ability.cost * (ability.perPoint ? (points ?? 0) : 1) + (range === undefined ? 0 : (rangeCost(ability.talent, range) ?? 0));
+  return thrown ? base * 2 : base;
+}
+
+/** Was der Spieler für einen Einsatz gewählt hat: eine Tätigkeit (oder Special), Reichweite, Punkte, Wurfkraft. */
+export interface PsiUseChoice {
+  readonly ability: string;
+  readonly range?: PsiRange | undefined;
+  readonly points?: number | undefined;
+  readonly throw?: boolean | undefined;
+}
+
+/** Warum der Einsatz so nicht geht; `undefined`, wenn er geht. Liefert sonst die Kosten. */
+export function psiUseBlocker(campaign: Campaign, character: Character, choice: PsiUseChoice): string | undefined {
+  const points = psiPoints(campaign, character);
+  if (points === undefined) return `${character.name} ist nicht trainiert.`;
+  const cost = psiChoiceCost(character, choice);
+  if (typeof cost === 'string') return cost;
+  if (cost > points) return `${cost} ${cost === 1 ? 'Punkt' : 'Punkte'} nötig, ${character.name} hat heute noch ${points}.`;
+  return undefined;
+}
+
+/** Die Kosten einer Wahl oder warum sie nicht geht. */
+export function psiChoiceCost(character: Character, choice: PsiUseChoice): number | string {
+  if (choice.ability === SPECIAL_USE) {
+    if (talentLevel(character, 'special') === undefined) return `${character.name} hat Special nicht.`;
+    if (choice.points === undefined || !Number.isInteger(choice.points) || choice.points < 1) return 'Erst die Punkte wählen.';
+    return choice.points;
+  }
+  const ability = psiAbilityOf(choice.ability);
+  const blocked = abilityBlocker(character, ability);
+  if (blocked) return blocked;
+  if (ability.ranged && !ability.constant) {
+    if (choice.range === undefined) return 'Erst die Reichweite wählen.';
+    if (!abilityRanges(ability).includes(choice.range)) return `${ability.name} reicht nicht so weit.`;
+  } else if (choice.range !== undefined) return `${ability.name} hat keine Reichweite.`;
+  if (ability.perPoint) {
+    const max = pointsLimit(character, ability);
+    if (choice.points === undefined || !Number.isInteger(choice.points) || choice.points < 1 || choice.points > max) return max < 1 ? `${ability.name} geht nicht höher.` : `Erst die Punkte wählen (1 bis ${max}).`;
+  }
+  if (choice.throw && ability.talent !== 'telekinesis') return 'Werfen geht nur mit Telekinesis.';
+  return psiUseCost(ability, choice.range, choice.points, choice.throw === true);
+}
+
+/**
+ * Ein Einsatz aus der Probe (SR 58–60): hält die Kosten fest; Teleportation auf Distant würfelt
+ * gleich die 8+ fürs Stolpern (⚑).
+ */
+export function employPsi(campaign: Campaign, id: CharacterId, choice: PsiUseChoice, random: Random, clock: Clock): PsiUse {
+  const character = characterOf(campaign, id);
+  const blocker = psiUseBlocker(campaign, character, choice);
+  if (blocker) throw new DomainError(blocker);
+  const cost = psiChoiceCost(character, choice) as number;
+  const special = choice.ability === SPECIAL_USE;
+  const ability = special ? undefined : psiAbilityOf(choice.ability);
+  const stumble = ability?.talent === 'teleportation' && choice.range === STUMBLE_RANGE;
+  return {
+    kind: 'psiUse',
+    at: clock.now(),
+    for: id,
+    ...(ability ? { ability: ability.id } : {}),
+    ...(choice.range !== undefined ? { range: choice.range } : {}),
+    ...(special || ability?.perPoint ? { points: choice.points! } : {}),
+    ...(choice.throw ? { throw: true } : {}),
+    cost,
+    ...(stumble ? { dice: roll2d6(random), dm: 0, target: STUMBLE_TARGET } : {}),
+  };
 }

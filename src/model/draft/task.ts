@@ -21,6 +21,14 @@ import {
   type Random,
   type SkillLevel,
   type TaskResult,
+  probeAbilities,
+  psiAbilityOf,
+  SPECIAL_USE,
+  talentLevel,
+  employPsi,
+  type PsiRange,
+  type PsiUse,
+  type PsiUseChoice,
 } from '..';
 
 /**
@@ -33,6 +41,14 @@ export interface Task {
   readonly uses?: string;
   readonly unskilled: boolean;
   readonly counts: readonly Characteristic[];
+  /**
+   * Psionik (2026-12-10b): statt einer Fertigkeit eine Tätigkeit (`psi`, bei Special `special`), dann
+   * Reichweite, Punkte und Wurfkraft; die gibt es nur mit gewählter Tätigkeit.
+   */
+  readonly psi?: string;
+  readonly psiRange?: PsiRange;
+  readonly psiPoints?: number;
+  readonly psiThrow?: boolean;
 }
 
 /** Was die Probe mit einer Stufe bräuchte: Zielwert, nötiger Wurf und Chance. */
@@ -83,6 +99,50 @@ function usedSkill(task: Task, character: Character): SkillLevel | undefined {
 export function startTask(campaign: Campaign): Task {
   taskCharacter(campaign);
   return { unskilled: false, counts: [] };
+}
+
+/**
+ * Wählt eine psionische Tätigkeit (2026-12-10b): nimmt die Fertigkeit zurück; dieselbe noch einmal
+ * nimmt sie selbst zurück. Reichweite, Punkte und Wurfkraft fallen dabei weg.
+ */
+export function choosePsiAbility(task: Task, campaign: Campaign, ability: string): Task {
+  const character = taskCharacter(campaign);
+  if (task.psi === ability) return { unskilled: false, counts: [] };
+  if (ability !== SPECIAL_USE && !probeAbilities(character).some((a) => a.id === ability)) throw new DomainError(`${character.name} kann ${psiAbilityOf(ability).name} nicht einsetzen.`);
+  if (ability === SPECIAL_USE && talentLevel(character, 'special') === undefined) throw new DomainError(`${character.name} hat Special nicht.`);
+  return { unskilled: false, counts: [], psi: ability };
+}
+
+/** Wählt die Reichweite der Tätigkeit; dieselbe noch einmal nimmt sie zurück. */
+export function choosePsiRange(task: Task, range: PsiRange): Task {
+  if (task.psi === undefined) throw new DomainError('Erst eine Tätigkeit wählen.');
+  const { psiRange, ...rest } = task;
+  return psiRange === range ? rest : { ...rest, psiRange: range };
+}
+
+/** Wie viele Punkte die Tätigkeit nimmt (je Punkt, oder Special). */
+export function setPsiPoints(task: Task, points: number): Task {
+  if (task.psi === undefined) throw new DomainError('Erst eine Tätigkeit wählen.');
+  return { ...task, psiPoints: points };
+}
+
+/** Telekinesis mit Wurfkraft an oder aus (kostet doppelt). */
+export function togglePsiThrow(task: Task): Task {
+  if (task.psi === undefined) throw new DomainError('Erst eine Tätigkeit wählen.');
+  const { psiThrow, ...rest } = task;
+  return psiThrow ? rest : { ...rest, psiThrow: true };
+}
+
+/** Die Wahl der Probe als Einsatz. */
+export function psiChoiceOf(task: Task): PsiUseChoice | undefined {
+  return task.psi === undefined ? undefined : { ability: task.psi, range: task.psiRange, points: task.psiPoints, throw: task.psiThrow };
+}
+
+/** Setzt die Tätigkeit der Probe ein: der Einsatz für den Log. */
+export function employPsiTask(task: Task, campaign: Campaign, random: Random, clock: Clock): PsiUse {
+  const choice = psiChoiceOf(task);
+  if (!choice) throw new DomainError('Erst eine Tätigkeit wählen.');
+  return employPsi(campaign, taskCharacter(campaign).id, choice, random, clock);
 }
 
 export function hasSkill(task: Task): boolean {

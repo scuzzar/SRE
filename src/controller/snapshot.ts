@@ -265,6 +265,18 @@ import {
   shipsAtGroup,
   withGroup,
   openTraining,
+  abilityBlocker,
+  abilityRanges,
+  pointsLimit,
+  probeAbilities,
+  psiAbilityOf,
+  psiChoiceCost,
+  psiStrength,
+  psiUseBlocker,
+  psiUseCost,
+  SPECIAL_USE,
+  talentLevel,
+  type PsiRange,
   psiPoints,
   psiTalentOf,
   psiTalentIds,
@@ -300,6 +312,7 @@ import {
   type Conflict,
   type ConflictChoice,
   type ShipEncounterCheck,
+  psiChoiceOf,
 } from '../model/draft';
 import { shipCheckView, type ShipCheckView } from './ship-check-view';
 import { careerLines, generationView, itemLabel, worldChoices, worldName, type CareerLine, type GenerationView, type ShipGainChoice, type WorldChoice } from './generation-view';
@@ -311,7 +324,7 @@ import { activeTripView, tripDayItem, tripPlanOf, type TripDayItem, type TripPla
 import { tradeView, holdView, settlementView, type TradePage, type TradeView, type HoldView, type SettlementView } from './trade-view';
 import { tradeLogItem, type TradeLogItem } from './trade-log';
 import { psiView, type PsiState, type PsiView } from './psi-view';
-import { psiLogItem, type NamedPart, type PsiLogItem, type PsiRollItem } from './psi-log';
+import { psiLogItem, psiRangeText, type NamedPart, type PsiLogItem, type PsiRollItem } from './psi-log';
 import { systemMapView, zoomView, type SystemMapView, type ZoomView } from './system-view';
 import { skimmingItem, type SkimmingItem, spaceBattleItem, spaceAttackItem, spaceBattleEndItem, damageControlItem, ordnanceLaunchItem, missileStrikeItem, type OrdnanceLaunchItem, type MissileStrikeItem, type DamageControlItem, shipRepairItem, type ShipRepairItem, type SpaceBattleItem, type SpaceAttackItem, type SpaceBattleEndItem, checkItem, checksView, journeyItem, journeyView, legalView, monthEndItem, systemJourneyItem, systemJourneyView, timeItem, timeView, type SystemJourneyDraft, type SystemJourneyView, type SystemJourneyItem, type CheckItem, type ChecksView, type JourneyDraft, type JourneyItem, type JourneyView, type LegalView, type MonthEndItem, type TimeItem, type TimeView } from './time-view';
 
@@ -1531,10 +1544,41 @@ export interface CharacterView {
    * Psionik (2026-12-10b), sobald geprüft: PSR, die Punkte, die heute noch bleiben (nur trainiert; die blaue
    * siebte Stelle des UPP), die Talente mit Stufe und ein offenes Training.
    */
-  readonly psi: { readonly rating: number; readonly points: number | undefined; readonly talents: readonly { readonly id: string; readonly name: string; readonly level: number }[]; readonly open: { readonly done: number; readonly total: number } | undefined; readonly special: string | undefined } | undefined;
+  readonly psi:
+    | {
+        readonly rating: number;
+        readonly points: number | undefined;
+        /** Die Psi-Stärke: so viele Punkte hat er jeden Tag. */
+        readonly strength: number;
+        readonly talents: readonly { readonly id: string; readonly name: string; readonly level: number }[];
+        readonly open: { readonly done: number; readonly total: number } | undefined;
+        readonly special: string | undefined;
+        /** Die Tätigkeiten für die Probe (Special zuletzt), mit Grund, wenn Stufe oder Psi-Stärke nicht reichen. */
+        readonly abilities: readonly { readonly id: string; readonly name: string; readonly blocker: string | undefined; readonly chosen: boolean }[];
+      }
+    | undefined;
 }
 
 export interface TaskView {
+  /**
+   * Psionik (2026-12-10b): mit gewählter Tätigkeit statt der Schwierigkeiten der Einsatz: Reichweiten
+   * (erst nach der Tätigkeit) mit ihren Gesamtkosten, Punkte je Punkt, Wurfkraft, Kosten und warum es nicht geht.
+   */
+  readonly psi:
+    | {
+        readonly ability: string;
+        readonly points: number;
+        readonly strength: number;
+        readonly ranges: readonly { readonly range: PsiRange; readonly label: string; readonly cost: number; readonly chosen: boolean }[];
+        /** Je Punkt (Awareness, Special): 1 bis `max`, gewählt `value`. */
+        readonly pointChoice: { readonly max: number; readonly value: number | undefined } | undefined;
+        /** Telekinesis: werfen (doppelt). */
+        readonly throwable: boolean;
+        readonly thrown: boolean;
+        readonly cost: number | undefined;
+        readonly blocker: string | undefined;
+      }
+    | undefined;
   readonly character: string;
   /** Ist eine Fertigkeit gewählt, gibt es etwas zu würfeln. */
   readonly ready: boolean;
@@ -3143,15 +3187,18 @@ function characterView(campaign: Campaign, character: Character, state: Controll
     current: woundedUpp(character.upp, woundsOf(campaign, character.id)),
     armor: character.wears === undefined ? undefined : itemLabel(itemOf(character.wears)),
     weapons: armedWeaponsOf(character).map((id) => weaponLabel(character, id)),
-    psi: psiOfCharacter(campaign, character),
+    psi: psiOfCharacter(campaign, character, own),
   };
 }
 
-function psiOfCharacter(campaign: Campaign, character: Character): CharacterView['psi'] {
+function psiOfCharacter(campaign: Campaign, character: Character, task: Task | undefined): CharacterView['psi'] {
   const p = character.psionics;
   if (!p) return undefined;
   const open = openTraining(campaign, character.id);
+  const abilities = probeAbilities(character).map((a) => ({ id: a.id, name: a.name, blocker: abilityBlocker(character, a), chosen: task?.psi === a.id }));
   return {
+    abilities: talentLevel(character, 'special') === undefined ? abilities : [...abilities, { id: SPECIAL_USE, name: 'Special', blocker: undefined, chosen: task?.psi === SPECIAL_USE }],
+    strength: psiStrength(character) ?? 0,
     rating: p.rating,
     points: psiPoints(campaign, character),
     talents: p.talents.map((t) => ({ id: t.talent, name: psiTalentOf(t.talent).name, level: t.level })),
@@ -3160,10 +3207,30 @@ function psiOfCharacter(campaign: Campaign, character: Character): CharacterView
   };
 }
 
+function psiTaskView(campaign: Campaign, character: Character, task: Task): TaskView['psi'] {
+  const choice = psiChoiceOf(task);
+  if (!choice) return undefined;
+  const special = choice.ability === SPECIAL_USE;
+  const ability = special ? undefined : psiAbilityOf(choice.ability);
+  const cost = psiChoiceCost(character, choice);
+  const points = psiPoints(campaign, character) ?? 0;
+  return {
+    ability: special ? 'Special' : ability!.name,
+    points,
+    strength: psiStrength(character) ?? 0,
+    ranges: ability && !ability.constant ? abilityRanges(ability).map((range) => ({ range, label: psiRangeText[range]!, cost: psiUseCost(ability, range, choice.points ?? (ability.perPoint ? 1 : undefined), choice.throw === true), chosen: choice.range === range })) : [],
+    pointChoice: special ? { max: Math.max(1, points), value: choice.points } : ability?.perPoint ? { max: pointsLimit(character, ability), value: choice.points } : undefined,
+    throwable: ability?.talent === 'telekinesis',
+    thrown: choice.throw === true,
+    cost: typeof cost === 'number' ? cost : undefined,
+    blocker: psiUseBlocker(campaign, character, choice),
+  };
+}
+
 function taskView(campaign: Campaign, task: Task): TaskView {
   const character = focusOf(campaign)!;
   const { dm, steps } = evaluateTask(task, campaign);
-  return { character: character.name, ready: hasSkill(task), dm, steps: steps.map((s) => ({ ...s, name: oddsOf(s.odds).difficulty })), parts: dmParts(campaign, character, task.uses, task.unskilled, task.counts) };
+  return { psi: psiTaskView(campaign, character, task), character: character.name, ready: hasSkill(task), dm, steps: steps.map((s) => ({ ...s, name: oddsOf(s.odds).difficulty })), parts: dmParts(campaign, character, task.uses, task.unskilled, task.counts) };
 }
 
 const difficulties: readonly DifficultyView[] = ref.odds.map((o) => ({ odds: o.id, name: o.difficulty, target: o.target }));

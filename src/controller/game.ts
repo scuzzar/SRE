@@ -319,12 +319,18 @@ import {
   termsFromAge,
   testPsionics,
   trainingOf,
+  type PsiRange,
   type PsiTalentId,
 } from '../model';
 import { liftoffOf } from './liftoff';
 import {
   attackRounds,
   chooseSkill,
+  choosePsiAbility,
+  choosePsiRange,
+  setPsiPoints,
+  togglePsiThrow,
+  employPsiTask,
   chooseTarget,
   keepTarget,
   type Attack,
@@ -1728,6 +1734,43 @@ export class GameController {
   chooseSkillOf(id: string, skill: string | null): void {
     this.focusCharacter(id);
     this.chooseSkill(skill);
+  }
+
+  /** Psionik in der Probe (2026-12-10b): eine Tätigkeit wählen bzw. zurücknehmen; die Fertigkeit fällt weg. */
+  choosePsiAbility(ability: string): void {
+    this.update({ task: choosePsiAbility(this.state.task ?? startTask(this.campaign), this.campaign, ability) });
+  }
+
+  /** Wie `chooseSkillOf`: die Tätigkeit eines anderen Charakters holt ihn nach oben. */
+  choosePsiAbilityOf(id: string, ability: string): void {
+    this.focusCharacter(id);
+    this.choosePsiAbility(ability);
+  }
+
+  /** Ein Talent auf der SC-Karte antippen: die Probe mit seinen Tätigkeiten öffnen (Charakter nach oben). */
+  openPsiProbe(id: string): void {
+    this.focusCharacter(id);
+    this.update({ task: this.state.task?.psi !== undefined ? this.state.task : startTask(this.campaign) });
+    this.openTaskPage();
+  }
+
+  choosePsiRange(range: PsiRange): void {
+    this.update({ task: choosePsiRange(this.openTask, range) });
+  }
+
+  setPsiPoints(points: number): void {
+    this.update({ task: setPsiPoints(this.openTask, points) });
+  }
+
+  togglePsiThrow(): void {
+    this.update({ task: togglePsiThrow(this.openTask) });
+  }
+
+  /** „Einsetzen“: der Einsatz in den Log; die Detailseite schließt sich. Stolpern auf Distant kommt auf die Würfelbühne. */
+  employPsi(): void {
+    const use = employPsiTask(this.openTask, this.campaign, this.deps.random, this.deps.clock);
+    const campaign = appendLog(this.campaign, use);
+    this.change(campaign, { task: undefined, taskPage: false, ...(use.dice ? { result: campaign.log.length - 1, psiStage: undefined } : {}) });
   }
 
   /** Beendet die vorbereitete Probe, ohne zu würfeln. */

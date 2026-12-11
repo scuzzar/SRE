@@ -95,13 +95,14 @@ export function PsiLine({ character }: { character: CharacterView }) {
         </button>
       ) : (
         psi.talents.length > 0 && (
-          <ul className="chips" aria-label="Talente">
+          // Ein Tipp auf ein Talent öffnet die Probe mit seinen Tätigkeiten (die Reichweiten folgen dort).
+          <div className="chips" role="group" aria-label="Talente">
             {psi.talents.map((t) => (
-              <li key={t.id} className="chip">
+              <button key={t.id} type="button" onClick={() => game.openPsiProbe(character.id)}>
                 {t.name} {t.level}
-              </li>
+              </button>
             ))}
-          </ul>
+          </div>
         )
       )}
       {psi.special && <p className="muted psi-special">Special: {psi.special}</p>}

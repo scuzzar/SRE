@@ -12225,3 +12225,27 @@ button.tile-open {
 .psi-training .sheet-foot .primary {
   flex: 1 1 auto;
 }
+
+/* Psionik in der Probe (2026-12-10b). */
+.psi-probe {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.psi-probe .psi-head {
+  margin: 0;
+}
+
+.psi-points {
+  color: var(--psi);
+  font-weight: 700;
+}
+
+.chips button.blocked {
+  opacity: 0.45;
+}
+
+.action.psi-use {
+  flex: 1 1 auto;
+}
