@@ -460,7 +460,7 @@ export function WorldActions({ world, here, travel, onGlobe = false, orders, npc
         </div>
       )}
       {world.canNote && psi.facility && <p className="combat-hint psi-facility">{psi.facility}</p>}
-      {world.canNote && here && psi.search?.blocker && psi.search.blocker.startsWith('Alle') && <p className="combat-hint">{psi.search.blocker}</p>}
+      {world.canNote && here && psi.search?.blocker && !psi.search.known && <p className="combat-hint">PI suchen: {psi.search.blocker}</p>}
       {showOrders && orders && (
         // Aufträge zu dieser Welt: eine zweite Aktionsleiste darüber (GUI-Handbuch, *Handel*).
         <div className="actions oracle-actions world-actions trade-orders">
@@ -497,9 +497,10 @@ export function WorldActions({ world, here, travel, onGlobe = false, orders, npc
             Gruppe platzieren
           </button>
         )}
-        {world.canNote && here && psi.search && (
+        {world.canNote && psi.search && (
           // Psionik (2026-12-10b): Wer sucht, wählt die App; darunter sein Vorname und Zielwert mit DM, nie Prozent.
-          <button type="button" className="action note psi-search" aria-label={`PI suchen: ${psi.search.searcher}, ${psi.search.need}`} title={psi.search.blocker ?? 'Die Zweigstelle des Psionic Institute suchen: eine Woche'} disabled={psi.search.blocker !== undefined} onClick={() => game.searchPsiBranch()}>
+          // Geht es nicht, bleibt der Knopf ausgegraut stehen, der Grund steht darüber bzw. im Titel.
+          <button type="button" className="action note psi-search" aria-label={psi.search.searcher ? `PI suchen: ${psi.search.searcher}, ${psi.search.need}` : `PI suchen: ${psi.search.blocker ?? ''}`} title={psi.search.blocker ?? 'Die Zweigstelle des Psionic Institute suchen: eine Woche'} disabled={psi.search.blocker !== undefined} onClick={() => game.searchPsiBranch()}>
             <PsiIcon />
             PI suchen
             {psi.search.searcher && <small>{psi.search.searcher}</small>}

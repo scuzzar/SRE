@@ -77,7 +77,8 @@ export interface PsiChoice {
 
 export interface PsiView {
   /** „PI suchen“ an der Weltkarte des Aufenthaltsorts; fehlt, wo es den Knopf nicht gibt. */
-  readonly search: { readonly searcher: string; readonly need: string; readonly blocker: string | undefined } | undefined;
+  /** PI suchen an der Weltkarte: wer sucht und was er braucht, sonst warum nicht; `known`, wenn die Zeile zur Zweigstelle den Grund schon nennt. */
+  readonly search: { readonly searcher: string; readonly need: string; readonly blocker: string | undefined; readonly known: boolean } | undefined;
   /** Was man über die Zweigstelle der offenen Welt weiß, als Zeile; ohne Wissen keine. */
   readonly facility: string | undefined;
   /** Das Feld der Zweigstelle der offenen Welt, für das blaue Zeichen auf dem Globus. */
@@ -97,10 +98,13 @@ export function psiView(campaign: Campaign, world: string | undefined, picked: n
   const here = campaign.location?.world;
   const open = world === undefined ? undefined : worldById(campaign.hexes, world);
   let search: PsiView['search'];
-  if (world !== undefined && world === here && open && branchPossible(open) && branchKnowledge(campaign, world) === undefined) {
-    const searcher = nextSearcher(campaign, world);
+  // Der Knopf steht an jeder Weltkarte (Owner, 11. Dezember 2026: „Der Knopf sollte nicht verschwinden“);
+  // was nicht geht, ist ausgegraut mit Grund. Wer sucht, steht nur da, wo gesucht werden kann.
+  if (world !== undefined && open) {
+    const blocker = searchBlocker(campaign, world);
+    const searcher = world === here && branchPossible(open) && branchKnowledge(campaign, world) === undefined ? nextSearcher(campaign, world) : undefined;
     const dm = searcher ? searchDm(searcher) : 0;
-    search = { searcher: searcher ? firstName(searcher.name) : '', need: `${SEARCH_TARGET}+ · DM ${dm >= 0 ? '+' : '−'}${Math.abs(dm)}`, blocker: searchBlocker(campaign) };
+    search = { searcher: searcher ? firstName(searcher.name) : '', need: searcher ? `${SEARCH_TARGET}+ · DM ${dm >= 0 ? '+' : '−'}${Math.abs(dm)}` : '', blocker, known: branchKnowledge(campaign, world) !== undefined };
   }
   let facility: string | undefined;
   if (world !== undefined) {

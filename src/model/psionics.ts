@@ -155,9 +155,13 @@ export function nextSearcher(campaign: Campaign, world: string): Character | und
 }
 
 /** Warum auf der Welt der Gruppe gerade nicht gesucht werden kann; `undefined`, wenn es geht. */
-export function searchBlocker(campaign: Campaign): string | undefined {
+export function searchBlocker(campaign: Campaign, on: string | undefined = campaign.location?.world): string | undefined {
   const at = campaign.location?.world;
   if (at === undefined) return 'Die Gruppe ist auf keiner Welt.';
+  if (on !== undefined && on !== at) {
+    const other = worldById(campaign.hexes, on);
+    return other !== undefined && branchPossible(other) ? 'Suchen geht nur auf der Welt, auf der die Gruppe ist.' : 'Eine Zweigstelle gibt es nur auf Welten mit Bevölkerung 9 oder mehr.';
+  }
   const world = worldOf(campaign.hexes, at);
   if (!branchPossible(world)) return 'Eine Zweigstelle gibt es nur auf Welten mit Bevölkerung 9 oder mehr.';
   if (branchKnowledge(campaign, at) !== undefined) return branchKnowledge(campaign, at) === 'found' ? 'Die Zweigstelle ist gefunden.' : 'Hier gibt es keine Zweigstelle.';
