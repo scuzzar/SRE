@@ -1,4 +1,4 @@
-import { anyCharacterOf, livingCharacters, possessionKey, replaceCharacter, withArms, withGroup, type Campaign, type Character, type CharacterId, type Possession } from './campaign';
+import { anyCharacterOf, livingCharacters, PSI_SHIELD, possessionKey, replaceCharacter, withArms, withGroup, type Campaign, type Character, type CharacterId, type Possession } from './campaign';
 import { DomainError } from './errors';
 import { itemOf, itemOfWeapon, weaponOf } from './reference';
 import { worldOf } from './sector';
@@ -6,12 +6,15 @@ import { vehicleOfItem } from './vehicle';
 
 /**
  * Das Gruppengepäck (`Campaign.stash`): was die Gruppe besitzt und nicht ausgerüstet hat. Am SC
- * bleibt nur, was er ausgerüstet hat: Primärwaffe, Sekundärwaffe und getragene Rüstung, je einmal.
+ * bleibt nur, was er ausgerüstet hat: Primärwaffe, Sekundärwaffe, getragene Rüstung und Psi-Schild, je einmal.
  * NSC und Tiere behalten ihren eigenen Besitz.
  */
 
 /** Wo ein SC etwas ausgerüstet hat. */
-export type EquipSlot = 'primary' | 'secondary' | 'wears';
+export type EquipSlot = 'primary' | 'secondary' | 'wears' | 'shield';
+
+/** Die Stellen in ihrer Reihenfolge. */
+export const equipSlots: readonly EquipSlot[] = ['primary', 'secondary', 'wears', 'shield'];
 
 /** Ein SC: weder dauerhafter NSC noch Tier. Nur SC legen ihren Besitz ins Gepäck. */
 export function isPc(character: Character): boolean {
@@ -21,13 +24,14 @@ export function isPc(character: Character): boolean {
 /** Der Gegenstand, den ein SC an dieser Stelle ausgerüstet hat; `undefined`, wenn sie leer ist. */
 export function itemAt(character: Character, slot: EquipSlot): string | undefined {
   if (slot === 'wears') return character.wears;
+  if (slot === 'shield') return character.shield;
   const weapon = character[slot];
   return weapon === undefined ? undefined : itemOfWeapon(weapon)?.id;
 }
 
 /** Die Gegenstände, die ein SC ausgerüstet hat. */
 function equippedItems(character: Character): readonly string[] {
-  return (['primary', 'secondary', 'wears'] as const).flatMap((slot) => itemAt(character, slot) ?? []);
+  return equipSlots.flatMap((slot) => itemAt(character, slot) ?? []);
 }
 
 /**
@@ -98,9 +102,10 @@ function livingPc(campaign: Campaign, id: CharacterId): Character {
   return character;
 }
 
-/** Ob der Gegenstand an diese Stelle passt: eine Waffe auf Primär oder Sekundär, eine Rüstung auf Rüstung. */
+/** Ob der Gegenstand an diese Stelle passt: eine Waffe auf Primär oder Sekundär, eine Rüstung auf Rüstung, der Psi-Schild auf Psi-Schild. */
 export function fits(itemId: string, slot: EquipSlot): boolean {
   const item = itemOf(itemId);
+  if (slot === 'shield') return itemId === PSI_SHIELD;
   return slot === 'wears' ? item.armor !== undefined : item.weapon !== undefined;
 }
 
@@ -120,7 +125,7 @@ function withoutSlot(character: Character, slot: EquipSlot): { readonly characte
 /** Rüstet einen Gegenstand an einer Stelle aus; die Waffe in der Hand folgt der Regel unter *Waffe in der Hand*. */
 function withSlot(character: Character, slot: EquipSlot, possession: Possession, inHand = false): Character {
   const item = itemOf(possession.of);
-  const value = slot === 'wears' ? item.id : item.weapon!;
+  const value = slot === 'wears' || slot === 'shield' ? item.id : item.weapon!;
   return withArms({ ...character, possessions: [...character.possessions, { ...possession, count: 1 }], [slot]: value, ...(inHand ? { wields: value } : {}) });
 }
 
@@ -163,7 +168,7 @@ export function equip(campaign: Campaign, id: CharacterId, slot: EquipSlot, sour
     target = characters.find((c) => c.id === id)!;
   }
   // Dieselbe Waffe kann ein SC nicht zweimal führen; Primär- und Sekundärwaffe sind verschieden.
-  const value = slot === 'wears' ? piece.of : itemOf(piece.of).weapon!;
+  const value = slot === 'wears' || slot === 'shield' ? piece.of : itemOf(piece.of).weapon!;
   const other: EquipSlot | undefined = slot === 'primary' ? 'secondary' : slot === 'secondary' ? 'primary' : undefined;
   if (other !== undefined && target[other] === value) throw new DomainError(`${target.name} führt ${weaponOf(value).name} schon als ${other === 'primary' ? 'Primärwaffe' : 'Sekundärwaffe'}.`);
   const before = withoutSlot(target, slot);

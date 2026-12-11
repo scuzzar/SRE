@@ -117,6 +117,8 @@ export function CharacterEditor({ editor, skills, items }: { editor: EditorView;
       ...(secondary ? { secondary } : {}),
       ...(wields ? { wields } : {}),
       ...(wears ? { wears } : {}),
+      // Den Psi-Schild legt man in der Ausrüstung an und ab; der Editor behält ihn.
+      ...(editor.input.shield ? { shield: editor.input.shield } : {}),
     });
   };
 

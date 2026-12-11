@@ -1,4 +1,4 @@
-import { characterOf, isPlayerCharacter, livingCharacters, replaceCharacter, type Campaign, type Character, type CharacterId } from './campaign';
+import { characterOf, isPlayerCharacter, livingCharacters, PSI_SHIELD, replaceCharacter, type Campaign, type Character, type CharacterId } from './campaign';
 import { replay } from './career';
 import { DomainError } from './errors';
 import type { LogEntry, PsiBranchSearch, PsiPractice, PsiTalentRoll, PsiTest, PsiTraining, PsiUse } from './log';
@@ -8,6 +8,7 @@ import { psiRanges, psiTalentIds, ref, type PsiAbility, type PsiRange, type PsiT
 import { roll2d6, sum, type Dice } from './rules';
 import { cityNamesTaken, mapPossible, hexById, hexIdOfWorld, withSurfaceMapOf, withWorld, worldById, worldOf, type World } from './sector';
 import { fundsOf, type Booking } from './shop';
+import { isPc } from './stash';
 import { landformAt, isWaterLandform } from './surface-map';
 import { monthStartsIn, MONTH_DAYS, passDays } from './time';
 
@@ -103,6 +104,12 @@ export function psiPoints(campaign: Campaign, character: Character): number | un
 
 // ---------------------------------------------------------------------------------------------
 // Die Zweigstelle des Instituts
+
+/** `/shielded`: wer das Talent Telepathy hat oder einen Psi-Schild trägt; ein NSC trägt ihn, wenn er ihn besitzt. */
+export function isShielded(character: Character): boolean {
+  const wearsShield = character.shield !== undefined || (!isPc(character) && character.possessions.some((p) => p.of === PSI_SHIELD));
+  return wearsShield || talentLevel(character, 'telepathy') !== undefined;
+}
 
 /** Ob die Welt groß genug für eine Zweigstelle ist: Bevölkerung 9 oder mehr. */
 export function branchPossible(world: World): boolean {

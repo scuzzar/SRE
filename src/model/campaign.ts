@@ -103,6 +103,8 @@ export interface Character {
   readonly wields?: string;
   /** Die getragene Rüstung: ein Gegenstand mit Rüstungsklasse aus seinem Besitz; fehlt sie, Nothing. */
   readonly wears?: string;
+  /** Der getragene Psi-Schild (2026-12-10b): der Artificial Psi Shield aus seinem Besitz; fehlt er, trägt er keinen. */
+  readonly shield?: string;
   /** Ein dauerhafter NSC, kein SC: nicht in der Charakterleiste, nicht im Shop. */
   readonly npc: boolean;
   /** Nur bei dauerhaften NSC: seine Rolle; fehlt sie (NSC von früher), gilt Sonstige. */
@@ -191,6 +193,8 @@ export interface CharacterInput {
   readonly wields?: string;
   /** Die getragene Rüstung; fehlt sie, Nothing. Fehlt der Gegenstand im Besitz, fällt sie weg. */
   readonly wears?: string;
+  /** Der getragene Psi-Schild; fehlt der Gegenstand im Besitz, fällt er weg. */
+  readonly shield?: string;
   /** Fehlt: ein SC. */
   readonly npc?: boolean;
   /** Nur bei NSC: fehlt sie, bleibt die bisherige, bei einem neuen NSC Sonstige. */
@@ -506,6 +510,14 @@ function wearsOf(input: CharacterInput): { wears?: string } {
   return input.wears !== undefined && armorsOf(input).includes(input.wears) ? { wears: input.wears } : {};
 }
 
+/** Der Gegenstand, den man als Psi-Schild trägt (SR 53). */
+export const PSI_SHIELD = 'artificial-psi-shield';
+
+/** Der getragene Psi-Schild, nur wenn er im Besitz ist; sonst keiner (kein Feld). */
+function shieldOf(input: CharacterInput): { shield?: string } {
+  return input.shield === PSI_SHIELD && (input.possessions ?? []).some((p) => p.of === PSI_SHIELD) ? { shield: PSI_SHIELD } : {};
+}
+
 /** Zieht eine Rüstung aus dem Besitz an; `undefined` heißt: keine (Nothing). */
 export function setWears(campaign: Campaign, id: CharacterId, item: string | undefined): Campaign {
   const character = anyCharacterOf(campaign, id);
@@ -544,6 +556,7 @@ export function validateCharacter(input: CharacterInput): void {
   }
   for (const weapon of [input.primary, input.secondary, input.wields]) if (weapon !== undefined) weaponOf(weapon);
   if (input.wears !== undefined && itemOf(input.wears).armor === undefined) throw new DomainError(`${itemOf(input.wears).name} ist keine Rüstung.`);
+  if (input.shield !== undefined && input.shield !== PSI_SHIELD) throw new DomainError(`${itemOf(input.shield).name} ist kein Psi-Schild.`);
   const owned = new Set<string>();
   for (const possession of input.possessions ?? []) {
     const item = itemOf(possession.of);
@@ -619,6 +632,7 @@ export function addCharacter(campaign: Campaign, input: CharacterInput, career?:
     ...(input.homeworld === undefined ? {} : { homeworld: input.homeworld }),
     ...armsOf(input),
     ...wearsOf(input),
+    ...shieldOf(input),
   };
   const added = { ...campaign, characters: [...campaign.characters, character] };
   // Ein neuer Charakter steht oben, wenn er lebt; was ein SC nicht ausgerüstet hat, kommt ins Gepäck.
@@ -646,9 +660,9 @@ export function updateCharacter(campaign: Campaign, id: CharacterId, input: Char
   const added = input.skills.filter((s) => !known.has(s.of)).map((s) => ({ of: s.of, level: s.level, retired: false }));
   // Die Eingabe sagt, welche Heimatwelt gilt; fehlt sie, hat der Charakter keine.
   // Ebenso Primär-, Sekundärwaffe und Waffe in der Hand; fehlt ihr Gegenstand im Besitz, fallen sie weg.
-  const rest = Object.fromEntries(Object.entries(before).filter(([key]) => !['homeworld', 'primary', 'secondary', 'wields', 'wears', 'role', 'place', 'patron'].includes(key))) as Omit<
+  const rest = Object.fromEntries(Object.entries(before).filter(([key]) => !['homeworld', 'primary', 'secondary', 'wields', 'wears', 'shield', 'role', 'place', 'patron'].includes(key))) as Omit<
     Character,
-    'homeworld' | 'primary' | 'secondary' | 'wields' | 'wears' | 'role' | 'place' | 'patron'
+    'homeworld' | 'primary' | 'secondary' | 'wields' | 'wears' | 'shield' | 'role' | 'place' | 'patron'
   >;
   // Was eine Schusswaffe geladen hat, bleibt, wenn die Eingabe nichts dazu sagt.
   const loaded = new Map(before.possessions.flatMap((p) => (p.rounds === undefined ? [] : [[p.of, p.rounds] as const])));
@@ -673,6 +687,7 @@ export function updateCharacter(campaign: Campaign, id: CharacterId, input: Char
     ...(input.homeworld === undefined ? {} : { homeworld: input.homeworld }),
     ...armsOf({ ...input, possessions }),
     ...wearsOf({ ...input, possessions }),
+    ...shieldOf({ ...input, possessions }),
   };
   return settleStash(keepFocus(campaign, { ...campaign, characters: campaign.characters.map((c) => (c.id === id ? after : c)) }));
 }
@@ -681,7 +696,7 @@ export function updateCharacter(campaign: Campaign, id: CharacterId, input: Char
 function pullFromStash(stash: readonly Possession[], possessions: readonly Possession[], input: CharacterInput): { stash: readonly Possession[]; possessions: readonly Possession[] } {
   let pack = stash;
   let own = possessions;
-  const wanted = [input.primary, input.secondary].flatMap((w) => (w === undefined ? [] : [itemOfWeapon(w)?.id ?? ''])).concat(input.wears === undefined ? [] : [input.wears]);
+  const wanted = [input.primary, input.secondary].flatMap((w) => (w === undefined ? [] : [itemOfWeapon(w)?.id ?? ''])).concat(input.wears === undefined ? [] : [input.wears], input.shield === undefined ? [] : [input.shield]);
   for (const item of wanted) {
     if (own.some((p) => p.of === item)) continue;
     const had = pack.find((p) => p.of === item && p.from === undefined && withGroup(p));
@@ -733,7 +748,7 @@ export function restoreCharacter(campaign: Campaign, id: CharacterId): Campaign 
 
 /** Was eine Eingabe für einen bestehenden Charakter wäre, mit seinen eingeblendeten Fertigkeiten. */
 export function inputOf(character: Character): CharacterInput {
-  const { name, background, equipment, credits, note, dead, npc, upp, possessions, homeworld, primary, secondary, wields, wears, role, place, patron } = character;
+  const { name, background, equipment, credits, note, dead, npc, upp, possessions, homeworld, primary, secondary, wields, wears, shield, role, place, patron } = character;
   const input = { name, background, equipment, credits, note, dead, npc, upp, possessions, skills: activeSkills(character).map(({ of, level }) => ({ of, level })) };
   return {
     ...input,
@@ -745,6 +760,7 @@ export function inputOf(character: Character): CharacterInput {
     ...(secondary === undefined ? {} : { secondary }),
     ...(wields === undefined ? {} : { wields }),
     ...(wears === undefined ? {} : { wears }),
+    ...(shield === undefined ? {} : { shield }),
     ...(character.psionics === undefined ? {} : { psionics: character.psionics }),
   };
 }

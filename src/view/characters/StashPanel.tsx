@@ -8,7 +8,7 @@ import { LeaveSheet, LeftGroups, leaveTargets, type LeaveTarget } from './LeftIt
 
 type Slot = EquipSlotView['slot'];
 
-const slotNames: Record<Slot, string> = { primary: 'Primär', secondary: 'Sekundär', wears: 'Rüstung' };
+const slotNames: Record<Slot, string> = { primary: 'Primär', secondary: 'Sekundär', wears: 'Rüstung', shield: 'Psi-Schild' };
 
 /**
  * Was gerade gezogen wird: ein Stück aus dem Gepäck (mit seiner Anzahl und ob es zurückbleiben kann,
@@ -165,7 +165,7 @@ function SlotRow({ member, name, slot }: { member: string; name: string; slot: E
   const { dragged, over, bind } = useDrag();
   const id = `${member}:${slot.slot}`;
   const fits = dragged !== undefined && accepts(dragged, id);
-  const fitsOf: readonly Slot[] = slot.slot === 'wears' ? ['wears'] : ['primary', 'secondary'];
+  const fitsOf: readonly Slot[] = slot.slot === 'wears' || slot.slot === 'shield' ? [slot.slot] : ['primary', 'secondary'];
   return (
     <div
       className={['equip-slot', slot.item ? 'filled' : 'empty', dragged ? (fits ? 'droppable' : 'blocked') : '', over === id && fits ? 'over' : ''].filter(Boolean).join(' ')}
@@ -175,7 +175,7 @@ function SlotRow({ member, name, slot }: { member: string; name: string; slot: E
     >
       <span className="equip-slot-name">{slotNames[slot.slot]}</span>
       <span className="equip-slot-item">
-        {slot.label ?? <span className="muted">{slot.slot === 'wears' ? 'keine' : 'Hände'}</span>}
+        {slot.label ?? <span className="muted">{slot.slot === 'wears' ? 'keine' : slot.slot === 'shield' ? 'keiner' : 'Hände'}</span>}
         {slot.inHand && <span className="equip-hand"> · in der Hand</span>}
         {slot.rounds && <span className="mono stash-rounds"> {slot.rounds}</span>}
       </span>

@@ -1,5 +1,5 @@
 import { worldPlace } from './place';
-import { characterOf, livingCharacters, possessionKey, withArms, withGroup, type Campaign, type CharacterId, type Possession } from './campaign';
+import { characterOf, livingCharacters, PSI_SHIELD, possessionKey, withArms, withGroup, type Campaign, type CharacterId, type Possession } from './campaign';
 import { addToStash, equipNew, isPc, type EquipSlot } from './stash';
 import { DomainError } from './errors';
 import type { Clock } from './ports';
@@ -170,7 +170,7 @@ export function bookShipIncome(campaign: Campaign, amount: number, forShip: stri
 /** Wohin ein gekaufter Gegenstand am SC kommt: eine Waffe wird Primärwaffe, eine Rüstung getragen; sonst ins Gepäck. */
 export function equipSlotOf(itemId: string): EquipSlot | undefined {
   const item = itemOf(itemId);
-  return item.weapon !== undefined ? 'primary' : item.armor !== undefined ? 'wears' : undefined;
+  return item.weapon !== undefined ? 'primary' : item.armor !== undefined ? 'wears' : itemId === PSI_SHIELD ? 'shield' : undefined;
 }
 
 /**
@@ -235,7 +235,7 @@ export function sell(campaign: Campaign, itemId: string, count: number, price: n
   // Geht der Gegenstand ganz weg, wird er ausgezogen; als Waffe entfällt er als Primär- bzw.
   // Sekundärwaffe, und war er in der Hand, nimmt der Charakter seine Primärwaffe (siehe `withArms`).
   const gone = !possessions.some((p) => p.of === itemId);
-  const rest = Object.fromEntries(Object.entries(who).filter(([key]) => !(gone && key === 'wears' && itemId === who.wears))) as typeof who;
+  const rest = Object.fromEntries(Object.entries(who).filter(([key]) => !(gone && ((key === 'wears' && itemId === who.wears) || (key === 'shield' && itemId === who.shield))))) as typeof who;
   return { ...booked, characters: booked.characters.map((c) => (c.id === character ? withArms({ ...rest, possessions }) : c)) };
 }
 

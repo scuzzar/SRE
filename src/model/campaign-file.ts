@@ -508,6 +508,8 @@ const CharacterSchema = z.object({
   secondary: z.string().optional(),
   wields: z.string().optional(),
   wears: z.string().optional(),
+  /** Der getragene Psi-Schild (2026-12-10b). */
+  shield: z.literal('artificial-psi-shield').optional(),
   /** Fehlt in Dateien von vor den NSC: ein SC. */
   npc: z.boolean().default(false),
   /** Fehlen in Dateien von vor 2026-11-14; ein NSC ohne Rolle ist Sonstige. */
@@ -816,7 +818,7 @@ function readCampaignFile(text: string, id: CampaignId, stampOf: (file: { readon
 }
 
 /** Ein Charakter aus der Datei, ohne leere optionale Felder. */
-function characterFromFile({ career, homeworld, primary, secondary, wields, wears, animal, role, place, patron, psionics, ...c }: z.infer<typeof CharacterSchema>): Character {
+function characterFromFile({ career, homeworld, primary, secondary, wields, wears, shield, animal, role, place, patron, psionics, ...c }: z.infer<typeof CharacterSchema>): Character {
   return {
     ...c,
     ...(role === undefined ? {} : { role }),
@@ -829,6 +831,7 @@ function characterFromFile({ career, homeworld, primary, secondary, wields, wear
     ...(homeworld === undefined ? {} : { homeworld }),
     ...armsFromFile(primary, secondary, wields),
     ...(wears === undefined ? {} : { wears }),
+    ...(shield === undefined ? {} : { shield }),
     ...(psionics === undefined ? {} : { psionics: { ...stripped(psionics), talents: psionics.talents.map((t) => ({ ...t })) } as Psionics }),
   };
 }
@@ -1114,6 +1117,9 @@ function validateRecord(character: Character): void {
   }
   if (character.wears !== undefined && !character.possessions.some((p) => p.of === character.wears)) {
     throw new DomainError(`${character.name} trägt eine Rüstung, die nicht im Besitz ist.`);
+  }
+  if (character.shield !== undefined && !character.possessions.some((p) => p.of === character.shield)) {
+    throw new DomainError(`${character.name} trägt einen Psi-Schild, der nicht im Besitz ist.`);
   }
   // Ein Lebenslauf wird von vorn nachgespielt; am Charakter ist er abgeschlossen.
   if (character.career && replay(character.career).step !== 'name') throw new DomainError(`Der Lebenslauf von ${character.name} ist nicht abgeschlossen.`);

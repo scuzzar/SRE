@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createDemoCampaign, fromCampaignFile, readyForParty, toCampaignFile, type Campaign } from '.';
-import { characterOf, livingCharacters, replaceCharacter } from './campaign';
+import { characterOf, livingCharacters, PSI_SHIELD, replaceCharacter } from './campaign';
+import { addToStash, equip, unequip } from './stash';
 import { moveParty } from './place';
 import {
   abilityBlocker,
@@ -11,6 +12,7 @@ import {
   psiUseCost,
   employPsi,
   atBranch,
+  isShielded,
   branchKnowledge,
   trainingIsOpen,
   nextSearcher,
@@ -260,5 +262,30 @@ describe('Einsatz in der Probe (2026-12-10b)', () => {
     expect(psiPoints(after, characterOf(after, id))).toBe(5);
     expect(() => employPsi(after, id, { ability: 'teleportUnclothed', range: 'veryDistant' }, fixedRandom(3, 3), fixedClock())).not.toThrow();
     expect(psiUseBlocker(after, characterOf(after, id), { ability: 'teleportUnclothed' })).toBe('Erst die Reichweite wählen.');
+  });
+});
+
+describe('Psi-Schild tragen (2026-12-10b)', () => {
+  it('ein SC legt den Psi-Schild aus dem Gepäck an und ist abgeschirmt; er übersteht Speichern und Laden', () => {
+    const c = createDemoCampaign(clock);
+    const withShield: Campaign = { ...c, stash: addToStash(c.stash, { of: PSI_SHIELD, count: 1 }) };
+    const who = pc(withShield);
+    expect(isShielded(who)).toBe(false);
+    expect(() => equip(withShield, who.id, 'wears', { key: PSI_SHIELD })).toThrow(/passt nicht/);
+    const worn = equip(withShield, who.id, 'shield', { key: PSI_SHIELD });
+    expect(characterOf(worn, who.id).shield).toBe(PSI_SHIELD);
+    expect(isShielded(characterOf(worn, who.id))).toBe(true);
+    expect(worn.stash.some((p) => p.of === PSI_SHIELD)).toBe(false);
+    const read = fromCampaignFile(toCampaignFile(worn), worn.id, { key: worn.key, changedAt: worn.changedAt });
+    expect(characterOf(read, who.id).shield).toBe(PSI_SHIELD);
+    const off = unequip(worn, who.id, 'shield');
+    expect(characterOf(off, who.id).shield).toBeUndefined();
+    expect(off.stash.some((p) => p.of === PSI_SHIELD)).toBe(true);
+  });
+
+  it('Telepathy schirmt ab', () => {
+    const c = createDemoCampaign(clock);
+    const who = { ...pc(c), psionics: { rating: 8, trained: 0, talents: [{ talent: 'telepathy' as PsiTalentId, level: 1 }] } };
+    expect(isShielded(who)).toBe(true);
   });
 });

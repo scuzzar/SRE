@@ -150,6 +150,8 @@ import {
   possessionKey,
   itemAt,
   fits,
+  equipSlots,
+  PSI_SHIELD,
   isPc,
   loadOf,
   capacityOf,
@@ -1430,7 +1432,7 @@ export interface ShopView {
   readonly error: string | undefined;
 }
 
-/** Wo ein SC etwas ausgerüstet hat, für die Ansicht: Primärwaffe, Sekundärwaffe, getragene Rüstung. */
+/** Wo ein SC etwas ausgerüstet hat, für die Ansicht: Primärwaffe, Sekundärwaffe, getragene Rüstung, Psi-Schild. */
 export interface EquipSlotView {
   readonly slot: EquipSlot;
   /** Der Gegenstand dort; fehlt, wenn die Stelle leer ist. */
@@ -2831,6 +2833,12 @@ function roundsOf(p: Possession): string | undefined {
   return capacity === undefined ? undefined : `${p.rounds ?? capacity}/${capacity}`;
 }
 
+/** Die Stellen, die die Ausrüstung zeigt: den Psi-Schild nur, wenn die Gruppe einen hat (im Gepäck oder an einem SC). */
+function slotsShown(campaign: Campaign): readonly EquipSlot[] {
+  const hasShield = campaign.stash.some((p) => p.of === PSI_SHIELD && withGroup(p)) || livingCharacters(campaign).some((c) => isPc(c) && c.shield !== undefined);
+  return equipSlots.filter((slot) => slot !== 'shield' || hasShield);
+}
+
 /** Was eine Stelle eines SC hält, für die Ansicht. */
 function slotView(c: Character, slot: EquipSlot): EquipSlotView {
   const item = itemAt(c, slot);
@@ -2839,7 +2847,7 @@ function slotView(c: Character, slot: EquipSlot): EquipSlotView {
     slot,
     item,
     label: item === undefined ? undefined : itemLabel(itemOf(item)),
-    inHand: slot !== 'wears' && c[slot] !== undefined && c.wields === c[slot],
+    inHand: (slot === 'primary' || slot === 'secondary') && c[slot] !== undefined && c.wields === c[slot],
     rounds: possession && roundsOf(possession),
   };
 }
@@ -2858,7 +2866,7 @@ function stashView(campaign: Campaign, error: string | undefined): StashView {
         kind: item.kind,
         count: p.count,
         weight: weight > 0 ? weight : undefined,
-        fits: (['primary', 'secondary', 'wears'] as const).filter((slot) => fits(p.of, slot)),
+        fits: equipSlots.filter((slot) => fits(p.of, slot)),
         rounds: roundsOf(p),
         // Was nur dieses Stück sperrt (ein Fahrzeug während einer Fahrt); was hier überhaupt sperrt, steht bei `here`.
         leaveBlocker: leaveBlocker(campaign, p, 'here') === hereBlocker ? undefined : leaveBlocker(campaign, p, 'here'),
@@ -2872,7 +2880,7 @@ function stashView(campaign: Campaign, error: string | undefined): StashView {
     left: leftGroups(campaign),
     members: livingCharacters(campaign)
       .filter(isPc)
-      .map((c) => ({ id: c.id, name: c.name, slots: (['primary', 'secondary', 'wears'] as const).map((slot) => slotView(c, slot)) })),
+      .map((c) => ({ id: c.id, name: c.name, slots: slotsShown(campaign).map((slot) => slotView(c, slot)) })),
     load: loadOf(campaign),
     capacity: capacityOf(campaign),
     vehicleCargo: vehicleCargoOf(campaign),
