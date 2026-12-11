@@ -277,6 +277,7 @@ import {
   SPECIAL_USE,
   talentLevel,
   type PsiRange,
+  type PsiTalentId,
   psiPoints,
   psiTalentOf,
   psiTalentIds,
@@ -1617,6 +1618,9 @@ export interface EditorView {
   readonly roles: readonly NpcRole[];
   /** Die Missionen, in denen dieser Charakter vorkommt (2026-11-18, 2026-11-18b): als Auftraggeber und bzw. oder als Beteiligter, `as` in Worten (z. B. „Auftraggeber“, „Opfer“). */
   readonly missions: readonly { readonly id: string; readonly title: string; readonly state: MissionState; readonly as: string }[];
+  /** Psionik (2026-12-10b): der Spieltag, für Prüfung und Training, die man im Editor erst setzt; und die Talente. */
+  readonly today: number;
+  readonly psiTalents: readonly { readonly id: PsiTalentId; readonly name: string }[];
 }
 
 /** Ein Ort einer Mission, wie Bereich und Editor ihn zeigen. */
@@ -3330,6 +3334,8 @@ export function buildSnapshot(state: ControllerState): Snapshot {
       inLog: editing ? isInLog(campaign, editing.id) || isClient(campaign, editing.id) : false,
       worlds: worldChoices(campaign.hexes),
       roles: npcRoles,
+      today: campaign.day,
+      psiTalents: psiTalentIds.map((id) => ({ id, name: psiTalentOf(id).name })),
       missions: editing ? missionsOfCharacter(campaign, editing.id).map(({ mission, client, person }) => ({ id: mission.id, title: mission.title, state: mission.state, as: [client ? 'Auftraggeber' : undefined, person ? (person.label ?? 'beteiligt') : undefined].filter((t) => t !== undefined).join(' · ') })) : [],
     },
     generation: state.generating && campaign.generation ? generationView(campaign.generation, campaign.hexes, state.generationError, shipGainChoice(campaign)) : undefined,

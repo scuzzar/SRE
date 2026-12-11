@@ -1,6 +1,6 @@
 # Konzept: Psionik
 
-> **Stand: Modell freigegeben, Code folgt** (10. Dezember 2026). Die acht Fragen des ersten Entwurfs
+> **Stand: Stufe 1 gebaut** (11. Dezember 2026; Modell freigegeben am 10. Dezember 2026). Die acht Fragen des ersten Entwurfs
 > und die elf Vorschläge hat der Owner am 10. Dezember 2026 entschieden (siehe *Entscheidungen*);
 > gebaut werden **alle drei Stufen**. Das Modell dazu ist die freigegebene Änderung
 > **2026-12-10b** im [Domänenmodell](domain-model.md), Ausschnitt

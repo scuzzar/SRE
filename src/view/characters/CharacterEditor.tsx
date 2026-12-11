@@ -48,6 +48,14 @@ export function CharacterEditor({ editor, skills, items }: { editor: EditorView;
     // Nur bei NSC: leer heißt kein Ort (reist mit der Gruppe).
     place: editor.input.place ?? '',
     role: editor.input.role ?? 'other',
+    // Psionik (2026-12-10b): geprüft, PSR, trainiert, je Talent die Stufe (leer: ohne) und der Text von Special.
+    psi: {
+      on: editor.input.psionics != null,
+      rating: String(editor.input.psionics?.rating ?? 0),
+      trained: editor.input.psionics?.trained !== undefined,
+      talents: Object.fromEntries((editor.input.psionics?.talents ?? []).map((t) => [t.talent, String(t.level)])) as Record<string, string>,
+      special: editor.input.psionics?.special ?? '',
+    },
   }));
   const [confirmRemove, setConfirmRemove] = useState(false);
   const isNew = editor.id === undefined;
@@ -83,9 +91,23 @@ export function CharacterEditor({ editor, skills, items }: { editor: EditorView;
   /** Speichert; der Knopf unten steht außerhalb des Formulars und ruft es direkt auf. */
   const save = () => {
     closeCard();
-    const { homeworld, primary, secondary, wields, wears, place, role, ...rest } = form;
+    const { homeworld, primary, secondary, wields, wears, place, role, psi, ...rest } = form;
+    const before = editor.input.psionics ?? undefined;
+    const talents = psi.trained ? editor.psiTalents.flatMap((t) => (psi.talents[t.id] ? [{ talent: t.id, level: Number(psi.talents[t.id]) }] : [])) : [];
+    const psionics = psi.on
+      ? {
+          tested: before?.tested ?? editor.today,
+          rating: Number(psi.rating),
+          ...(psi.trained ? { trained: before?.trained ?? editor.today } : {}),
+          talents,
+          ...(psi.trained && psi.special.trim() && talents.some((t) => t.talent === 'special') ? { special: psi.special.trim() } : {}),
+        }
+      : before
+        ? null
+        : undefined;
     game.saveCharacter({
       ...rest,
+      ...(psionics === undefined ? {} : { psionics }),
       ...(form.npc ? { role, ...(place ? { place } : {}) } : {}),
       credits: Number(form.credits === '' ? 0 : form.credits),
       skills: form.skills.map((s) => ({ of: s.of, level: Number(s.level) })),
@@ -209,6 +231,52 @@ export function CharacterEditor({ editor, skills, items }: { editor: EditorView;
                 </option>
               ))}
             </select>
+          </fieldset>
+          <fieldset className="psi-editor">
+            <legend>Psionik</legend>
+            <label className="toggle">
+              <input type="checkbox" checked={form.psi.on} onChange={(e) => setForm({ ...form, psi: { ...form.psi, on: e.target.checked } })} />
+              <span>Geprüft</span>
+            </label>
+            {form.psi.on && (
+              <>
+                <label className="field">
+                  <span>PSR</span>
+                  <select value={form.psi.rating} onChange={(e) => setForm({ ...form, psi: { ...form.psi, rating: e.target.value } })}>
+                    {Array.from({ length: 16 }, (_, v) => (
+                      <option key={v} value={v}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="toggle">
+                  <input type="checkbox" checked={form.psi.trained} onChange={(e) => setForm({ ...form, psi: { ...form.psi, trained: e.target.checked } })} />
+                  <span>Trainiert</span>
+                </label>
+              </>
+            )}
+            {form.psi.on &&
+              form.psi.trained &&
+              editor.psiTalents.map((t) => (
+                <div key={t.id} className="skill-row">
+                  <span>{t.name}</span>
+                  <select aria-label={`Stufe ${t.name}`} value={form.psi.talents[t.id] ?? ''} onChange={(e) => setForm({ ...form, psi: { ...form.psi, talents: { ...form.psi.talents, [t.id]: e.target.value } } })}>
+                    <option value="">–</option>
+                    {Array.from({ length: 15 }, (_, v) => (
+                      <option key={v + 1} value={v + 1}>
+                        {v + 1}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+            {form.psi.on && form.psi.trained && form.psi.talents.special && (
+              <label className="field">
+                <span>Special: was es kann und woran es gebunden ist</span>
+                <textarea rows={2} value={form.psi.special} onChange={(e) => setForm({ ...form, psi: { ...form.psi, special: e.target.value } })} />
+              </label>
+            )}
           </fieldset>
           <fieldset>
             <legend>Besitz</legend>

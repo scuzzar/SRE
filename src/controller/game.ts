@@ -319,6 +319,7 @@ import {
   termsFromAge,
   testPsionics,
   trainingOf,
+  validatePsionics,
   type PsiRange,
   type PsiTalentId,
 } from '../model';
@@ -2821,7 +2822,9 @@ export class GameController {
     if (!editor) return;
     try {
       if (editor.id === undefined) {
-        this.change(addCharacter(this.campaign, input).campaign, { editor: undefined });
+        const added = addCharacter(this.campaign, input);
+        validatePsionics(anyCharacterOf(added.campaign, added.id));
+        this.change(added.campaign, { editor: undefined });
       } else {
         const id = editor.id;
         // Die Fertigkeit der Probe kann weg sein: Wer den Charakter oben bearbeitet, beendet seine Probe.
@@ -2829,6 +2832,7 @@ export class GameController {
         const top = focusOf(this.campaign)?.id === id;
         const task = top ? undefined : this.state.task;
         const campaign = updateCharacter(this.campaign, id, input);
+        validatePsionics(anyCharacterOf(campaign, id));
         const attack = top && this.state.attack ? keepTarget(this.state.attack, campaign) : this.state.attack;
         this.change(campaign, { editor: undefined, task, attack });
       }

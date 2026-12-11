@@ -578,12 +578,16 @@ des Bereichs (siehe die Tabelle oben). Hier stehen nur die, die für alle Bereic
 Der Code für Version 1 liegt unter `src/` (siehe [ARCHITECTURE.md](../ARCHITECTURE.md)). Er folgt dem
 Diagramm mit diesen Ausnahmen:
 
-- **Psionik** (2026-12-10b, [`modell/psionik.md`](modell/psionik.md)) ist noch nicht gebaut: Der
-  Code kennt weder `Psionics`, Talente und Tätigkeiten noch die Logeinträge `PsiBranchSearch`,
-  `PsiTest`, `PsiTraining`, `PsiPractice`, `PsiUse` und `PsiDrug`, weder `World.institute` und
-  `World.branch` noch `Character.shield` und `informant`, `NpcRole.drugDealer`, die Art `drug` oder
-  die Felder der Probe für Psionik. Gebaut wird in drei Stufen nach
-  [`konzept-psionik.md`](konzept-psionik.md).
+- **Psionik** (2026-12-10b, [`modell/psionik.md`](modell/psionik.md)) ist in **Stufe 1** gebaut
+  (`model/psionics.ts`, Tabellen in `src/data/psionics.json`, Log und Würfelbühne in
+  `controller/psi-log.ts`, Dialoge in `view/psionics/`): `Psionics`, Talente und Tätigkeiten,
+  `World.institute` und `World.branch`, die Logeinträge `PsiBranchSearch`, `PsiTest`, `PsiTraining`,
+  `PsiPractice` und `PsiUse` (aus der Probe) und die Felder der Probe für Psionik. Noch nicht gebaut
+  (Stufen 2 und 3 nach [`konzept-psionik.md`](konzept-psionik.md)): `PsiUse` im Kampf (Assault,
+  Awareness) und in der Heilung (Regeneration), `PsiDrug`, `Character.shield` und `informant`,
+  `NpcRole.drugDealer` und die Art `drug`. Abweichungen: Special steht in der Probe unter der Kennung
+  `special` statt einer Tätigkeit; die Stufe vor und nach einer Erfahrung rechnet der Log aus der
+  heutigen Stufe zurück.
 - **Handel** (2026-11-27, 2026-11-27b, 2026-11-27c, [`modell/handel.md`](modell/handel.md)) ist
   gebaut (`model/trade.ts`, Tabellen in `src/data/trade.json`, Markt und Aufträge in
   `view/trade/TradeScreen.tsx`, Laderaum in `view/ship/HoldTab.tsx`). Abweichungen:

@@ -199,6 +199,8 @@ export interface CharacterInput {
   readonly place?: string;
   /** Fehlt er, bleibt der bisherige. */
   readonly patron?: PatronRef;
+  /** Psionik (2026-12-10b), aus dem Editor: fehlt sie, bleibt die bisherige; `null` nimmt sie weg. */
+  readonly psionics?: Psionics | null;
 }
 
 /** Eine neue Kampagne, ohne Log, mit der Standardstufe und den angegebenen Charakteren. */
@@ -613,6 +615,7 @@ export function addCharacter(campaign: Campaign, input: CharacterInput, career?:
     ...npcFields(input),
     skills: input.skills.map((s) => ({ of: s.of, level: s.level, retired: false })),
     ...(career ? { career } : {}),
+    ...(input.psionics ? { psionics: input.psionics } : {}),
     ...(input.homeworld === undefined ? {} : { homeworld: input.homeworld }),
     ...armsOf(input),
     ...wearsOf(input),
@@ -656,8 +659,11 @@ export function updateCharacter(campaign: Campaign, id: CharacterId, input: Char
   const fromStash = isPc(before) ? pullFromStash(campaign.stash, given, input) : { stash: campaign.stash, possessions: given };
   const possessions = fromStash.possessions;
   campaign = { ...campaign, stash: fromStash.stash };
+  const others = Object.fromEntries(Object.entries(rest).filter(([key]) => key !== 'psionics')) as Omit<typeof rest, 'psionics'>;
+  const psionics = input.psionics === undefined ? before.psionics : (input.psionics ?? undefined);
   const after: Character = {
-    ...rest,
+    ...others,
+    ...(psionics ? { psionics } : {}),
     ...fields(input),
     possessions,
     dead: input.dead ?? before.dead,
@@ -739,6 +745,7 @@ export function inputOf(character: Character): CharacterInput {
     ...(secondary === undefined ? {} : { secondary }),
     ...(wields === undefined ? {} : { wields }),
     ...(wears === undefined ? {} : { wears }),
+    ...(character.psionics === undefined ? {} : { psionics: character.psionics }),
   };
 }
 

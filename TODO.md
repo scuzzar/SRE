@@ -136,9 +136,10 @@ im Modell.
 
 ## Psionik
 
-- [ ] **Psionik bauen** (2026-12-10b, Modell freigegeben, Code folgt noch): alle drei Stufen nach
-  `docs/konzept-psionik.md`, Klick-Modell `docs/mock/psionik.html`; Regeldoku `regeln-psionik.md`
-  beim Bauen nachziehen.
+- [ ] **Psionik Stufen 2 und 3 bauen** (2026-12-10b; Stufe 1 ist gebaut): Assault und Awareness im
+  Kampf, Regeneration in der Heilung, Psi-Schild tragen, Life Detection in der Begegnung (Stufe 2);
+  Psi-Drogen mit Drogenhändler und Kategorie im Shop, NSC und Tiere mit Psionik (Stufe 3), nach
+  `docs/konzept-psionik.md`; Regeldoku `regeln-psionik.md` nachziehen.
 - [ ] **Psionik bei Tieren und Begegnungen**: in Stufe 3 des Konzepts enthalten (Psionic Assaulters,
   psionischer Köder, NSC mit Psionik); auch in `regeln-kampf.md` unter *Tierbegegnungen* nachziehen.
 
