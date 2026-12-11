@@ -41,7 +41,7 @@
 !return ""
 !endfunction
 !pragma layout smetana
-title Ausschnitt: Subsektor und Welten
+title Ausschnitt: Sektor und Welten
 hide empty members
 hide methods
 skinparam classAttributeIconSize 0
@@ -104,7 +104,7 @@ hide <<browser>> stereotype
 ' Charaktererschaffung und Lebenslauf
   class Career $erschaffung
 
-' Subsektor und Welten
+' Sektor und Welten
   class Hex $sektor {
     column: number
     row: number
@@ -332,7 +332,7 @@ Character "*" --> "0..1" World : homeworld
 
 ' Laufbahnen (Referenzdaten)
 
-' Subsektor und Welten
+' Sektor und Welten
 Campaign "1" *-- "*" Hex : hexes
 World "1" *-- "1" Uwp : uwp
 Hex --> WorldStep

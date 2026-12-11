@@ -41,7 +41,7 @@ const there: Campaign = setLocation(setHexes(createCampaign(), [regina]), '0207'
 const clock = fixedClock();
 
 describe('Aufenthaltsort', () => {
-  it('ist eine fertige Welt des Subsektors oder keiner', () => {
+  it('ist eine fertige Welt des Sektors oder keiner', () => {
     expect(there.location).toEqual({ world: '0207' });
     expect(setLocation(there, undefined)).not.toHaveProperty('location');
     expect(() => setLocation(there, '0101')).toThrow(/keine fertige Welt/);

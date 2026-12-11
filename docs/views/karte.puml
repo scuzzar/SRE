@@ -86,7 +86,7 @@ hide <<browser>> stereotype
 
 ' Charaktererschaffung und Lebenslauf
 
-' Subsektor und Welten
+' Sektor und Welten
 
 ' Missionen
   class Mission $mission
@@ -209,7 +209,7 @@ hide <<browser>> stereotype
 
 ' Laufbahnen (Referenzdaten)
 
-' Subsektor und Welten
+' Sektor und Welten
 
 ' Charakter
 

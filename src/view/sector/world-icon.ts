@@ -657,3 +657,54 @@ export function worldImageUrl(look: WorldLook, px: number, drawing: WorldDrawing
   }
   return url;
 }
+
+/** Das Symbol als Bild-URL, wenn es schon gerechnet ist; sonst nichts (rechnet nichts). */
+export function knownWorldImageUrl(look: WorldLook, px: number): string | undefined {
+  return urls.get(`${keyOf(look, Math.round(px))}|`);
+}
+
+/**
+ * Rechnet Symbole nach und nach in freier Zeit (2026-12-11): Ein Sektor hat über 600 Welten, jedes
+ * Symbol kostet einige Millisekunden; alle auf einmal hielten Verschieben und Zoomen spürbar an. Je
+ * Durchgang höchstens so lange, wie ein Bild Zeit hat; danach meldet `done`, dass das Bild da ist.
+ */
+const waiting = new Map<string, { look: WorldLook; px: number; done: Set<() => void> }>();
+let scheduled = false;
+const SLICE_MS = 8;
+
+function later(run: () => void): void {
+  const idle = (globalThis as { requestIdleCallback?: (cb: () => void, options?: { timeout: number }) => number }).requestIdleCallback;
+  if (idle) idle(run, { timeout: 200 });
+  else setTimeout(run, 16);
+}
+
+function drain(): void {
+  scheduled = false;
+  const begun = performance.now();
+  for (const [key, job] of waiting) {
+    if (performance.now() - begun > SLICE_MS) break;
+    waiting.delete(key);
+    worldImageUrl(job.look, job.px);
+    job.done.forEach((d) => d());
+  }
+  if (waiting.size > 0 && !scheduled) {
+    scheduled = true;
+    later(drain);
+  }
+}
+
+/** Bestellt das Symbol; `done` kommt, sobald es da ist. Gibt eine Abbestellung zurück. */
+export function orderWorldImage(look: WorldLook, px: number, done: () => void): () => void {
+  const key = `${keyOf(look, Math.round(px))}|`;
+  const job = waiting.get(key) ?? { look, px, done: new Set<() => void>() };
+  job.done.add(done);
+  waiting.set(key, job);
+  if (!scheduled) {
+    scheduled = true;
+    later(drain);
+  }
+  return () => {
+    job.done.delete(done);
+    if (job.done.size === 0) waiting.delete(key);
+  };
+}

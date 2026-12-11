@@ -3,7 +3,7 @@ import { schwererLauf, openPeople, openShop, openCombat, pickCapital, openHomeGl
 
 // Der Desktop-Modus (ab 1024 px): links eine Spalte mit der Navigationsleiste, darunter das Log mit dem Charakter
 // oben oder an seiner Stelle der gewählte Bereich bzw. das angetippte Feld; unten die Aktionsleiste Notiz,
-// Tag, 2W6, Karte, wo der Bereich keine eigene hat; rechts die Grundkarte (Globus oder Subsektor).
+// Tag, 2W6, Karte, wo der Bereich keine eigene hat; rechts die Grundkarte (Globus oder Sektor).
 // Diese Tests laufen nur im Projekt „desktop“.
 
 const onlyDesktop = (testInfo: TestInfo) => testInfo.skip(testInfo.project.name !== 'desktop', 'nur im Desktop-Modus');
@@ -20,7 +20,7 @@ test.beforeEach(async ({ page }) => {
 
 test('Links eine Spalte: das Log, an seiner Stelle der Bereich; rechts die Grundkarte', async ({ page }, testInfo) => {
   onlyDesktop(testInfo);
-  // Beim Start: das Log, der Subsektor füllt den Rest (die Demo-Welt hat noch keinen Globus).
+  // Beim Start: das Log, der Sektor füllt den Rest (die Demo-Welt hat noch keinen Globus).
   await expect(nav(page).getByRole('button', { name: 'Log', exact: true })).toHaveAttribute('aria-current', 'page');
   await expect(nav(page).getByRole('button', { name: 'Sektor', exact: true })).toHaveCount(0);
   await expect(log(page)).toBeVisible();
@@ -87,7 +87,7 @@ test('Die Detailseite Probe geht auch über einem Bereich auf; danach steht der 
 test('Die Sektor-Karte lässt sich mit dem Mausrad zoomen und mit der Maus verschieben, ohne Bildlaufleisten', async ({ page }, testInfo) => {
   onlyDesktop(testInfo);
   const map = page.locator('.sector-viewport');
-  const svg = page.getByRole('group', { name: 'Karte des Subsektors' });
+  const svg = page.getByRole('group', { name: 'Karte des Sektors' });
   const box = async () => (await svg.getAttribute('viewBox'))!.split(' ').map(Number);
   const before = await box();
   await map.hover();
@@ -114,7 +114,7 @@ test('Die Sektor-Karte füllt die Grundkarte und passt ganz hinein; das gewählt
   onlyDesktop(testInfo);
   const viewport = page.viewportSize()!;
   const base = (await page.locator('.base').boundingBox())!;
-  const map = (await page.getByRole('group', { name: 'Karte des Subsektors' }).boundingBox())!;
+  const map = (await page.getByRole('group', { name: 'Karte des Sektors' }).boundingBox())!;
   // Die Fläche der Karte reicht über die ganze Breite und fast die ganze Höhe der Grundkarte.
   expect(map.width).toBeGreaterThan(base.width - 20);
   expect(map.height).toBeGreaterThan(base.height - 80);
@@ -124,7 +124,7 @@ test('Die Sektor-Karte füllt die Grundkarte und passt ganz hinein; das gewählt
   expect(((await corner.boundingBox())!.y + (await corner.boundingBox())!.height)).toBeLessThanOrEqual(viewport.height);
   await page.getByRole('button', { name: '0310, nicht erzeugt' }).click();
   await expect(page.locator('.sector-dock')).toContainText('Feld 0310');
-  expect((await page.getByRole('group', { name: 'Karte des Subsektors' }).boundingBox())!.height).toBe(map.height);
+  expect((await page.getByRole('group', { name: 'Karte des Sektors' }).boundingBox())!.height).toBe(map.height);
 });
 
 test('Kampf und Shop zeigen ihre SC selbst; ein Klick auf eine Karte holt sie nach oben; ✕ am Shop führt zur Weltkarte zurück', async ({ page }, testInfo) => {
@@ -164,7 +164,7 @@ test('Die Ziffern wählen die Bereiche', async ({ page }, testInfo) => {
   await expect(note).toHaveValue('2');
 });
 
-test('Globus als Grundkarte: ein angetipptes Feld steht in der Seitenspalte, ✕ führt zum Subsektor', async ({ page }, testInfo) => {
+test('Globus als Grundkarte: ein angetipptes Feld steht in der Seitenspalte, ✕ führt zum Sektor', async ({ page }, testInfo) => {
   onlyDesktop(testInfo);
   // Der Globus wird zweimal aufgebaut (öffnen und nach dem Neuladen); das dauert ohne Grafikkarte.
   schwererLauf(90_000);
@@ -187,12 +187,12 @@ test('Globus als Grundkarte: ein angetipptes Feld steht in der Seitenspalte, ✕
   await nav(page).getByRole('button', { name: 'Charaktere', exact: true }).click();
   await expect(field).toHaveCount(0);
   await expect(head(page)).toContainText('Charaktere');
-  // ✕ auf dem Globus führt zum Subsektor; neu geladen liegt der Globus von Kessra wieder unter allem.
+  // ✕ auf dem Globus führt zum Sektor; neu geladen liegt der Globus von Kessra wieder unter allem.
   await globe.getByRole('button', { name: 'Schließen', exact: true }).click();
   await expect(page.locator('.sector-viewport')).toBeVisible();
   await page.reload();
   await expect(page.getByRole('region', { name: 'Globus · Kessra' })).toBeVisible();
-  // Die Stufe wechseln die Knöpfe der Zoomstufen (2026-12-07): Sektor führt zum Subsektor, System zur Systemkarte.
+  // Die Stufe wechseln die Knöpfe der Zoomstufen (2026-12-07): Sektor führt zum Sektor, System zur Systemkarte.
   await expect(page.locator('.loading-overlay')).toHaveCount(0, { timeout: 30_000 });
   const levels = page.getByRole('group', { name: 'Zoomstufen' });
   await expect(levels.getByRole('button', { name: 'Globus' })).toHaveAttribute('aria-pressed', 'true');

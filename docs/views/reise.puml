@@ -89,7 +89,7 @@ hide <<browser>> stereotype
 
 ' Charaktererschaffung und Lebenslauf
 
-' Subsektor und Welten
+' Sektor und Welten
   class Hex $sektor
   class World $sektor
 
@@ -213,7 +213,7 @@ Booking "*" --> "0..1" SystemJourney : ticketFor
 
 ' Laufbahnen (Referenzdaten)
 
-' Subsektor und Welten
+' Sektor und Welten
 
 ' Charakter
 

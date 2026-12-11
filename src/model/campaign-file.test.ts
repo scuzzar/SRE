@@ -191,8 +191,8 @@ describe('Logeintrag löschen', () => {
   });
 });
 
-describe('Kampagnendatei mit Subsektor', () => {
-  it('liest eine Datei von vor dem Subsektor mit leerem Subsektor', () => {
+describe('Kampagnendatei mit Sektor', () => {
+  it('liest eine Datei von vor dem Sektor mit leerem Sektor', () => {
     const text = fileWith((c) => delete c.hexes);
     expect(fromCampaignFile(text, 'k2').hexes).toEqual([]);
   });

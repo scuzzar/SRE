@@ -13,6 +13,8 @@ const ci = process.env.CI !== undefined;
 
 export default defineConfig({
   testDir: 'e2e',
+  // Schreibt die Kampagne mit vollem Sektor für die Leistungstests (`e2e/perf-sector.spec.ts`).
+  globalSetup: './e2e/global-setup.ts',
   fullyParallel: true,
   timeout: ci ? 120_000 : 30_000,
   expect: { timeout: ci ? 20_000 : 5_000 },

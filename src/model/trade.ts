@@ -764,7 +764,7 @@ export function settleOnLanding(campaign: Campaign, shipId: string, clock: Clock
 
 // ——— Laden und Prüfen ———
 
-/** Die erste fertige Welt des Subsektors (für alte Fracht eines Schiffs ohne Ort). */
+/** Die erste fertige Welt des Sektors (für alte Fracht eines Schiffs ohne Ort). */
 export function firstWorldOf(hexes: readonly Hex[]): string | undefined {
   return hexes.find((h) => isWorld(h))?.main;
 }

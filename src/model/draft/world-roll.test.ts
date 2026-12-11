@@ -211,9 +211,12 @@ describe('Weltenerschaffung', () => {
     expect(discardWorld(hexes, 3, 4).map((h) => [h.column, h.row])).toEqual([[1, 1]]);
   });
 
-  it('kennt nur die Felder des Subsektors', () => {
-    expect(() => rollOccurrence([], 9, 1, fixedRandom())).toThrow(/nicht im Subsektor/);
-    expect(() => rollOccurrence([], 1, 11, fixedRandom())).toThrow(/nicht im Subsektor/);
+  it('kennt nur die Felder des Sektors, 0101 bis 3240 (2026-12-11)', () => {
+    expect(() => rollOccurrence([], 33, 1, fixedRandom())).toThrow(/nicht im Sektor/);
+    expect(() => rollOccurrence([], 1, 41, fixedRandom())).toThrow(/nicht im Sektor/);
+    expect(() => rollOccurrence([], 0, 1, fixedRandom())).toThrow(/nicht im Sektor/);
+    expect(rollOccurrence([], 32, 40, fixedRandom()).hexes).toHaveLength(1);
+    expect(rollOccurrence([], 9, 11, fixedRandom()).hexes).toHaveLength(1);
   });
 
   it('würfelt das Vorkommen nur für ein nicht erzeugtes Feld, alles andere nur danach', () => {
@@ -249,7 +252,7 @@ describe('Hexfelder prüfen', () => {
     expect(check({ ...world, surface: { ...world.surface!, majorOceans: 1 } })).toThrow(/Land- und Wassermassen/);
     const noTemperature = omit(world, 'temperature');
     expect(() => validateHexes([noTemperature])).toThrow(/braucht TL und Temperatur/);
-    expect(() => validateHexes([H({ ...base, column: 9 })])).toThrow(/nicht im Subsektor/);
+    expect(() => validateHexes([H({ ...base, column: 33 })])).toThrow(/nicht im Sektor/);
   });
 
   it('prüft die Welten des Feldes: Hauptwelt mit der Id des Feldes, Ids einmal und aus dem Feld, Monde an Welten', () => {

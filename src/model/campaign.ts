@@ -136,14 +136,14 @@ export interface Campaign {
   readonly log: readonly LogEntry[];
   /** Die Charaktererschaffung, die gerade läuft; höchstens eine. */
   readonly generation?: Generation;
-  /** Die erzeugten Hexfelder des Subsektors; ein Feld, das fehlt, ist nicht erzeugt. */
+  /** Die erzeugten Hexfelder des Sektors; ein Feld, das fehlt, ist nicht erzeugt. */
   readonly hexes: readonly Hex[];
   /**
    * Der Charakter oben im Orakel-Screen; für ihn würfelt man Proben. Lebt und ist nicht ausgeblendet;
    * fehlt nur, wenn es keinen solchen Charakter gibt.
    */
   readonly focus?: CharacterId;
-  /** Der Aufenthaltsort der Gruppe: eine fertige Welt des Subsektors, wahlweise genauer ein Feld oder eine Stadt. */
+  /** Der Aufenthaltsort der Gruppe: eine fertige Welt des Sektors, wahlweise genauer ein Feld oder eine Stadt. */
   readonly location?: Place;
   /** Die Buchungen der Gruppenkasse, in der Reihenfolge, in der sie entstanden sind. */
   readonly bookings: readonly Booking[];
@@ -577,7 +577,7 @@ function nextId(campaign: Campaign): CharacterId {
   return `c${Math.max(0, ...numbers) + 1}`;
 }
 
-/** Heimatwelt und Ort eines NSC müssen fertige Welten des Subsektors sein. */
+/** Heimatwelt und Ort eines NSC müssen fertige Welten des Sektors sein. */
 function checkHomeworld(campaign: Campaign, input: CharacterInput): void {
   if (input.homeworld !== undefined) worldOf(campaign.hexes, input.homeworld);
   if (input.npc && input.place !== undefined) worldOf(campaign.hexes, input.place);
@@ -771,7 +771,7 @@ export function setGeneration(campaign: Campaign, generation: Generation | undef
   return generation ? { ...rest, generation } : rest;
 }
 
-/** Ersetzt die Hexfelder des Subsektors. */
+/** Ersetzt die Hexfelder des Sektors. */
 export function setHexes(campaign: Campaign, hexes: readonly Hex[]): Campaign {
   return { ...campaign, hexes };
 }

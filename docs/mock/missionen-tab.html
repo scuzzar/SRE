@@ -2,7 +2,7 @@
 <!--
   UI-Mock: Missionen (freigegebenes Modell 2026-11-18, siehe docs/domain-model.md unter „Missionen“).
   Zeigt den neuen fünften Reiter „Missionen“ und die Stellen, an denen Missionen sonst auftauchen:
-  Ort wählen auf der Karte, Zeichen auf dem Subsektor mit „Missionen hier“, der Handlungsfaden auf
+  Ort wählen auf der Karte, Zeichen auf dem Sektor mit „Missionen hier“, der Handlungsfaden auf
   der Karte des Orakels, „Als Mission“ beim Patron und die Missionen im NSC-Editor.
   Farben, Schrift und Bausteine aus src/view/styles.css, damit das Mock wie die App aussieht.
   Daten sind Beispielwerte; Anlegen, Bearbeiten, Zustand, Orte und Löschen funktionieren zum
@@ -275,7 +275,7 @@ const scenes = [
   ['tab', 'Reiter', 'Der neue fünfte Reiter <b>Missionen</b>: offene oben, erledigte und gescheiterte eingeklappt darunter. <b>Hier</b> heißt: ein Ort liegt auf dem Aufenthaltsort. Ein Ort-Chip führt zur Karte, der Stift öffnet den Editor.'],
   ['edit', 'Bearbeiten', '<b>Editor</b> einer Mission: Titel, Zustand, Auftraggeber (nur dauerhafte NSC, nach Rolle), Text, Orte mit Etikett. Ein Ort kommt vom Aufenthaltsort oder von der Karte.'],
   ['pick', 'Ort wählen', '<b>Ort auf der Karte wählen</b>, wie „NSC platzieren“: Welt antippen (auf dem Globus ein Feld oder eine Stadt), dann OK. Danach steht der Ort im Editor, das Etikett ist leer.'],
-  ['map', 'Karte', 'Auf dem Subsektor tragen Welten mit Orten offener Missionen eine rote <b>Fahne</b>. Das angetippte Feld bekommt den Abschnitt <b>Missionen hier</b>. Welt antippen zum Wechseln.'],
+  ['map', 'Karte', 'Auf dem Sektor tragen Welten mit Orten offener Missionen eine rote <b>Fahne</b>. Das angetippte Feld bekommt den Abschnitt <b>Missionen hier</b>. Welt antippen zum Wechseln.'],
   ['oracle', 'Orakel', 'Ein <b>Fadenfokus</b> auf der Karte: Die App lost eine offene Mission aus und zeigt sie im roten Band, sobald eine Stufe gewählt ist. Im Log bleibt sie stehen. Antippen öffnet die Mission.'],
   ['patron', 'Patron', 'Im Würfelfenster des Patrons kommt <b>Als Mission</b> dazu: legt den Patron-NSC an und eine offene Mission mit ihm als Auftraggeber, Titel = Beruf, Ort = Aufenthaltsort.'],
   ['npc', 'NSC', 'Im <b>NSC-Editor</b> stehen die Missionen, die dieser NSC vergeben hat; Antippen öffnet sie.'],
@@ -289,7 +289,7 @@ function setScene(s) {
 }
 function draftOf(m) { return JSON.parse(JSON.stringify(m)); }
 
-// ---- Karte (Subsektor) ----
+// ---- Karte (Sektor) ----
 function hexPath(cx, cy, r) {
   let d = '';
   for (let i = 0; i < 6; i++) { const a = Math.PI / 180 * (60 * i); d += (i ? 'L' : 'M') + (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1); }

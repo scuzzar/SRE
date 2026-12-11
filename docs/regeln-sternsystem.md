@@ -354,7 +354,7 @@ Die drei Stellen nennen verschiedene DMs:
 
 **Einrichtungen** (*Subordinate Facilities*): jede, deren Bedingung erfüllt ist; eine Welt kann
 mehrere haben. Sie sind Gründe für Siedlungen außerhalb der Hauptwelt (B6 32: notiert als
-Bemerkung, nicht auf der Subsektorkarte).
+Bemerkung, nicht auf der Sektorkarte).
 
 | Einrichtung | Bedingung | Bedeutung (B6 32) |
 |---|---|---|

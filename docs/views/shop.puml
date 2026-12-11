@@ -119,7 +119,7 @@ hide <<browser>> stereotype
 
 ' Charaktererschaffung und Lebenslauf
 
-' Subsektor und Welten
+' Sektor und Welten
   class World $sektor
 
 ' Missionen
@@ -201,7 +201,7 @@ Booking "*" --> "0..1" SystemJourney : ticketFor
 ' Laufbahnen (Referenzdaten)
 Gain "*" --> "0..1" Item : item
 
-' Subsektor und Welten
+' Sektor und Welten
 Item "0..1" --> "0..1" Vehicle : vehicle
 Booking "*" --> "0..1" TripDay : rentFor
 Possession "1" *-- "0..1" Place : leftAt

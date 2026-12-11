@@ -72,7 +72,7 @@ export function locationOf(campaign: Campaign): NamedWorld | undefined {
   return campaign.location === undefined ? undefined : worldOf(campaign.hexes, campaign.location.world);
 }
 
-/** Setzt den Aufenthaltsort auf eine fertige Welt des Subsektors; `undefined` heißt: nirgends. */
+/** Setzt den Aufenthaltsort auf eine fertige Welt des Sektors; `undefined` heißt: nirgends. */
 export function setLocation(campaign: Campaign, id: string | undefined): Campaign {
   // Setzt man den Aufenthaltsort von Hand, fällt eine Fahrt weg (siehe modell/logistik.md, *Fahrt*).
   const rest = Object.fromEntries(Object.entries(campaign).filter(([key]) => key !== 'location' && key !== 'trip')) as Omit<Campaign, 'location'>;

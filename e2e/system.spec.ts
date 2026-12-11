@@ -6,7 +6,7 @@ test.use({ reducedMotion: 'reduce' });
 test('Nebenwelt auf der Systemkarte öffnen, benennen und mit dem eigenen Schiff hinreisen; dort entsteht der Globus, die Karte zeigt sie zuerst (2026-11-20d, 2026-11-21)', async ({ page }) => {
   await page.goto('/');
   await openSector(page);
-  const kessraHex = page.getByRole('group', { name: 'Karte des Subsektors' }).getByRole('button', { name: /^0405, Kessra: Weltkarte öffnen/ });
+  const kessraHex = page.getByRole('group', { name: 'Karte des Sektors' }).getByRole('button', { name: /^0405, Kessra: Weltkarte öffnen/ });
   await kessraHex.click();
   const kessra = page.getByRole('region', { name: 'Kessra · 0405' });
   // Der Knopf „System“ zeigt die Systemkarte (2026-12-07); ein Tipp auf eine Welt öffnet ihre Weltkarte.
@@ -63,7 +63,7 @@ test('Nebenwelt auf der Systemkarte öffnen, benennen und mit dem eigenen Schiff
   const tertiusGlobe = page.getByRole('region', { name: 'Globus · Tertius' });
   if (await tertiusGlobe.isVisible()) await tertiusGlobe.getByRole('button', { name: 'Schließen', exact: true }).click();
 
-  // Im Subsektor öffnet das Feld jetzt zuerst die Welt der Gruppe, mit Oberfläche und Globus.
+  // Im Sektor öffnet das Feld jetzt zuerst die Welt der Gruppe, mit Oberfläche und Globus.
   await kessraHex.click();
   await expect(tertius.getByRole('region', { name: 'Oberfläche' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Öffnen', exact: true })).toBeVisible();
@@ -95,7 +95,7 @@ async function skipArrivalCheck(page: Page, dialog: Locator): Promise<void> {
 test('Orte auf der Systemkarte: alle Welten nach Bahnen, ein Tipp fährt hin und öffnet die Weltkarte (2026-12-07)', async ({ page }) => {
   await page.goto('/');
   await openSector(page);
-  await page.getByRole('group', { name: 'Karte des Subsektors' }).getByRole('button', { name: /^0405, Kessra: Weltkarte öffnen/ }).click();
+  await page.getByRole('group', { name: 'Karte des Sektors' }).getByRole('button', { name: /^0405, Kessra: Weltkarte öffnen/ }).click();
   await page.getByRole('group', { name: 'Zoomstufen' }).getByRole('button', { name: 'System' }).click();
   const chip = page.getByRole('button', { name: 'Orte ▾' });
   await expect(chip).toHaveAttribute('aria-expanded', 'false');

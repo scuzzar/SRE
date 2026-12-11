@@ -90,7 +90,7 @@ hide <<browser>> stereotype
 
 ' Charaktererschaffung und Lebenslauf
 
-' Subsektor und Welten
+' Sektor und Welten
   class World $sektor
 
 ' Missionen
@@ -185,7 +185,7 @@ MissionPlace "1" *-- "1" Place : place
 
 ' Laufbahnen (Referenzdaten)
 
-' Subsektor und Welten
+' Sektor und Welten
 World "1" *-- "0..1" SurfaceMap : map
 SurfaceMap "1" *-- "/cells" SurfaceCell : cells {ordered}
 SurfaceCell "*" --> "1" Landform : landform

@@ -200,7 +200,7 @@ hide <<browser>> stereotype
 
 ' Charaktererschaffung und Lebenslauf
 
-' Subsektor und Welten
+' Sektor und Welten
   class Hex $sektor
   class World $sektor
 
@@ -272,7 +272,7 @@ TradeDm "*" --> "1" TradeCode : code
 
 ' Laufbahnen (Referenzdaten)
 
-' Subsektor und Welten
+' Sektor und Welten
 
 ' Charakter
 

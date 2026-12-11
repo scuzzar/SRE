@@ -689,7 +689,7 @@ function EditSheet({ boat, onClose }: { boat: Boat; onClose: () => void }) {
         <span>Treibstoff (von {boat.fuelMax} t)</span>
         <input type="number" inputMode="numeric" min={0} max={boat.fuelMax} value={fuel} onChange={(e) => setFuel(e.target.value)} />
       </label>
-      <p className="shop-hint muted">Fracht und Fahrgäste kommen über den Handel an Bord: Markt in einer Stadt, Fracht, Passagiere und Post an einer Welt im Subsektor.</p>
+      <p className="shop-hint muted">Fracht und Fahrgäste kommen über den Handel an Bord: Markt in einer Stadt, Fracht, Passagiere und Post an einer Welt im Sektor.</p>
       <dl className="profile">
         {boat.initialLoan !== undefined && (
           <div>

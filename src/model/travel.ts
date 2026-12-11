@@ -66,8 +66,9 @@ export function jumpReachOf(campaign: Campaign): ReadonlySet<string> {
   const jump = ship === undefined ? 0 : jumpAfter(ship.design, ship.damage);
   if (!from || jump === 0 || shipDepartureBlocker(campaign, ship) !== undefined) return new Set();
   const reach = new Set<string>();
-  for (let column = 1; column <= SECTOR_COLUMNS; column++) {
-    for (let row = 1; row <= SECTOR_ROWS; row++) {
+  // Nur der Umkreis der Sprungzahl kommt in Frage: Spalten um höchstens so viele, Zeilen ebenso.
+  for (let column = Math.max(1, from.column - jump); column <= Math.min(SECTOR_COLUMNS, from.column + jump); column++) {
+    for (let row = Math.max(1, from.row - jump); row <= Math.min(SECTOR_ROWS, from.row + jump); row++) {
       if (parsecs(from, { column, row }) <= jump) reach.add(hexId(column, row));
     }
   }

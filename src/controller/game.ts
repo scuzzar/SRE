@@ -1601,9 +1601,9 @@ export class GameController {
   showScreen(screen: Screen): void {
     // Ein Tipp in die Navigationsleiste schließt jede offene Detailseite, damit am Platz des Bereichs
     // der gewählte Bereich steht und nicht noch das, was dort vorher war (Owner, 6. Dezember 2026).
-    // Ein angetipptes Feld des Globus oder ein gewähltes Feld des Subsektors steht an der Stelle des
+    // Ein angetipptes Feld des Globus oder ein gewähltes Feld des Sektors steht an der Stelle des
     // Bereichs; ein Tipp in die Navigationsleiste lässt es los.
-    // Ebenso die offene Weltkarte im Subsektor (2026-12-06): Steht kein Globus dahinter, geht sie zu –
+    // Ebenso die offene Weltkarte im Sektor (2026-12-06): Steht kein Globus dahinter, geht sie zu –
     // mit offenem Globus gehört sie zu ihm und bleibt. Die Weltkarte im Blatt über dem Globus fällt mit
     // dem Zurücksetzen von `globe` von selbst weg.
     // Ebenso der Charakter-Editor, eine Detailseite (2026-11-26): wie ✕, ohne zu speichern.
@@ -1625,7 +1625,7 @@ export class GameController {
     const { screen, globe, world, selected } = this.state;
     const from = this.state.shopFrom ?? { screen: screen === 'shop' ? 'oracle' : screen, picked: globe?.picked, world: globe ? undefined : world, selected };
     // Auf dem Globus bleibt die Welt offen (er gehört zu ihr), nur das Feld wird losgelassen; im
-    // Subsektor geht die Weltkarte zu und kommt beim Schließen wieder.
+    // Sektor geht die Weltkarte zu und kommt beim Schließen wieder.
     this.update({ shopFrom: from, screen: 'shop', npcPlacing: undefined, npcJoining: undefined, selected: undefined, ...(globe ? { globe: { picked: undefined } } : { world: undefined }), worldError: undefined });
   }
 
@@ -2369,7 +2369,7 @@ export class GameController {
   }
 
   /**
-   * Fracht, Passagiere oder Post an der Welt im Subsektor: öffnet die Auftragsseite zu diesem Ziel;
+   * Fracht, Passagiere oder Post an der Welt im Sektor: öffnet die Auftragsseite zu diesem Ziel;
    * beim ersten Blick in der Woche würfelt die App alle Lose dieses Ziels (`openOrders`).
    */
   openOrders(kind: OrderKind): void {
@@ -2943,7 +2943,7 @@ export class GameController {
 
   /**
    * „+ Auf dem Globus“ im Editor: Der Editor tritt zurück (mit der Eingabe bis hierher), und man tippt auf
-   * dem Globus ein Feld an; ohne offenen Globus der des Aufenthaltsorts, sonst der Subsektor.
+   * dem Globus ein Feld an; ohne offenen Globus der des Aufenthaltsorts, sonst der Sektor.
    */
   startMissionPicking(input: MissionInput): void {
     const editor = this.state.missionEditor;
@@ -2985,7 +2985,7 @@ export class GameController {
       this.update({ worldError: error.message });
       return;
     }
-    // Die Weltkarte tritt zurück, damit der Editor zu sehen ist: im Subsektor schließt sie, auf dem Globus nur das Blatt.
+    // Die Weltkarte tritt zurück, damit der Editor zu sehen ist: im Sektor schließt sie, auf dem Globus nur das Blatt.
     const released = this.state.globe ? { globe: { picked: undefined } } : { world: undefined };
     this.update({ screen: 'missions', ...released, worldError: undefined, missionEditor: { ...editor, draft: { ...editor.draft, places: [...editor.draft.places, { place }] }, rev: editor.rev + 1, picking: false } });
   }
@@ -3047,7 +3047,7 @@ export class GameController {
     if (here?.world === place.world && !together) this.planTrip();
   }
 
-  /** Ein Missionsort, der eine ganze Welt ist (2026-11-27): öffnet ihre Weltkarte im Subsektor. */
+  /** Ein Missionsort, der eine ganze Welt ist (2026-11-27): öffnet ihre Weltkarte im Sektor. */
   showMissionWorld(world: string): void {
     this.update({ missionEditor: undefined });
     this.openWorld(world);
@@ -3187,10 +3187,10 @@ export class GameController {
     }
   }
 
-  // --- Subsektor und Weltenerschaffung --------------------------------------------------------
+  // --- Sektor und Weltenerschaffung --------------------------------------------------------
 
   /**
-   * Ein Feld des Subsektors antippen: Ein nicht erzeugtes oder leeres Feld wird auf der Karte
+   * Ein Feld des Sektors antippen: Ein nicht erzeugtes oder leeres Feld wird auf der Karte
    * gewählt (unten steht dann das Vorkommen) und schließt eine offene Weltkarte; jedes erzeugte Feld
    * öffnet seine Weltkarte, fertig oder in Erschaffung. Von dort führt „Öffnen“ zum Globus.
    * Dasselbe gewählte Feld noch einmal antippen hebt die Wahl auf.
@@ -3232,7 +3232,7 @@ export class GameController {
     this.update({ selected: undefined, worldError: undefined });
   }
 
-  /** Würfelt im Subsektor das Vorkommen des gewählten Feldes; das Feld bleibt gewählt und zeigt das Ergebnis. */
+  /** Würfelt im Sektor das Vorkommen des gewählten Feldes; das Feld bleibt gewählt und zeigt das Ergebnis. */
   rollOccurrence(): void {
     const at = this.state.selected;
     if (!at) throw new DomainError('Es ist kein Feld gewählt.');
@@ -3303,7 +3303,7 @@ export class GameController {
     const world = worldById(this.campaign.hexes, id);
     if (!hex || !world) throw new DomainError(`Die Welt ${id} gibt es nicht.`);
     // Vom Globus aus (Reiter System der Weltkarte) bleibt man auf dem Globus, wenn die Welt einen hat:
-    // ihr Globus mit ihrer Weltkarte im Blatt, statt in den Subsektor zu springen (QoL 2026-11-29).
+    // ihr Globus mit ihrer Weltkarte im Blatt, statt in den Sektor zu springen (QoL 2026-11-29).
     const fromGlobe = this.state.globe !== undefined;
     this.update({ world: { column, row, rolls: [], ...(id === hex.main ? {} : { id }) }, worldError: undefined, selected: undefined, globe: undefined, globeFocus: undefined, tripPlan: undefined, npcPlacing: undefined });
     if (fromGlobe && world.map) this.update({ globe: { picked: undefined, card: true } });
@@ -3371,7 +3371,7 @@ export class GameController {
 
   // --- Zoomstufen (2026-12-07, GUI-Handbuch *Zoomstufen und Systemkarte*) ------------------------
 
-  /** Knopf „Sektor“: der Subsektor; die Weltkarte bleibt im Blatt. Während eines Systemflugs gesperrt. */
+  /** Knopf „Sektor“: der Sektor; die Weltkarte bleibt im Blatt. Während eines Systemflugs gesperrt. */
   showSector(): void {
     const blocker = zoomBlockers(this.campaign, this.state).sector;
     if (blocker) return this.update({ notice: this.zoomNotice(blocker) });
@@ -3392,7 +3392,7 @@ export class GameController {
     const blocker = zoomBlockers(this.campaign, this.state).system;
     const target = systemTarget(this.campaign, this.state);
     if (blocker || target === undefined) return this.update({ notice: blocker });
-    // Aus dem Subsektor mit gewähltem System: dessen Hauptwelt kommt ins Blatt, damit man sieht, was gewählt ist.
+    // Aus dem Sektor mit gewähltem System: dessen Hauptwelt kommt ins Blatt, damit man sieht, was gewählt ist.
     const selected = this.state.selected;
     const hex = hexById(this.campaign.hexes, target);
     const card = !this.state.world && selected && hex && hexId(selected.column, selected.row) === target && hex.main !== undefined;
@@ -3781,7 +3781,7 @@ export class GameController {
     }
   }
 
-  /** Auf dem Globus: die Weltkarte im Blatt zeigen (ein Tipp auf den Namen oben), wie im Subsektor; noch einmal schließt sie. */
+  /** Auf dem Globus: die Weltkarte im Blatt zeigen (ein Tipp auf den Namen oben), wie im Sektor; noch einmal schließt sie. */
   showWorldCard(): void {
     if (!this.state.globe) return;
     if (this.state.globe.card) return this.hideWorldCard();
@@ -4017,7 +4017,7 @@ export class GameController {
   }
 
   /**
-   * Im Subsektor durchlaufen: das Vorkommen des gewählten Feldes und, gibt es eine Welt, alle ihre
+   * Im Sektor durchlaufen: das Vorkommen des gewählten Feldes und, gibt es eine Welt, alle ihre
    * Würfe bis zum Namen; dann geht ihre Weltkarte auf.
    */
   runOccurrence(): void {
@@ -4158,7 +4158,7 @@ export class GameController {
 
   /**
    * Die Grundkarte beim Öffnen einer Kampagne: der Globus des Aufenthaltsorts, wenn seine
-   * Oberflächenkarte schon entstanden ist, sonst der Subsektor (dort entsteht sie beim ersten Antippen).
+   * Oberflächenkarte schon entstanden ist, sonst der Sektor (dort entsteht sie beim ersten Antippen).
    */
   private home(campaign: Campaign): Pick<ControllerState, 'world' | 'globe'> {
     const at = campaign.location?.world;

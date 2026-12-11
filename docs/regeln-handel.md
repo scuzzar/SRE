@@ -553,7 +553,7 @@ Kosten des Betriebs trägt der Charakter. Das Schiff kann im Krieg eingezogen we
 geht es in sein Eigentum über.
 
 **Vorschlag aus SR 62 (Adventures):** „Try Trade and Commerce“ – mit einem Free Trader im
-Subsektor Waren kaufen und weiterverkaufen, Passagiere (High, Middle, Low) und Fracht aufnehmen,
+Sektor Waren kaufen und weiterverkaufen, Passagiere (High, Middle, Low) und Fracht aufnehmen,
 den freien Laderaum für Spekulation nutzen; Gewinne und Verluste festhalten, die Schiffskosten
 nicht vergessen – bis das Schiff pleite ist, jemand ein Vermögen gemacht hat oder Spielleitung und
 Spieler den Spaß verlieren.

@@ -70,7 +70,7 @@ test('Aufträge: Fracht annehmen, springen, landen – die Abrechnung kommt nach
   await wuerfelgleich(page);
   await withNeighbour(page);
   await openSector(page);
-  await page.getByRole('group', { name: 'Karte des Subsektors' }).getByRole('button', { name: /^0406/ }).dispatchEvent('click');
+  await page.getByRole('group', { name: 'Karte des Sektors' }).getByRole('button', { name: /^0406/ }).dispatchEvent('click');
   await page.getByRole('button', { name: 'Fracht', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Fracht nach Nachbar' })).toBeVisible();
   const accept = page.getByRole('button', { name: /^Annehmen/ });

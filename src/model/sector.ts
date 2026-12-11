@@ -7,9 +7,12 @@ import { checkSurfaceMap, generateSurfaceMap, withHighport, withCellName, withCe
 
 export { EHEX, temperatureIds, uwpKinds, type DiceExpr, type SurfaceRow, type SurfaceTable, type SystemContents, type Temperature, type TemperatureId, type TradeCode, type UwpDigit, type UwpKind } from '../data';
 
-/** Der Subsektor hat 8 Spalten und 10 Zeilen wie TAS Form 6. */
-export const SECTOR_COLUMNS = 8;
-export const SECTOR_ROWS = 10;
+/** Der Sektor hat 32 Spalten und 40 Zeilen (2026-12-11): 4 × 4 Subsektoren wie TAS Form 6. */
+export const SECTOR_COLUMNS = 32;
+export const SECTOR_ROWS = 40;
+/** Ein Subsektor hat 8 Spalten und 10 Zeilen wie TAS Form 6. */
+export const SUBSECTOR_COLUMNS = 8;
+export const SUBSECTOR_ROWS = 10;
 /** Eine Welt gibt es bei 4+ auf 1W6 (World Generation Checklist, „standard“). */
 export const OCCURRENCE_TARGET = 4;
 /** Die Hydrographie geht nicht über A: keine Landmassen. */
@@ -105,7 +108,7 @@ export type BaseKind = 'naval' | 'scout';
 export const baseKinds: readonly BaseKind[] = ['naval', 'scout'];
 
 /**
- * Ein erzeugtes Hexfeld des Subsektors: das System (Domänenmodell 2026-11-20b). Es hält ob es leer
+ * Ein erzeugtes Hexfeld des Sektors: das System (Domänenmodell 2026-11-20b). Es hält ob es leer
  * ist, die Basen und ob es einen Gasriesen gibt, und alle Welten des Systems; eine davon ist die
  * Hauptwelt. Die Würfe werden nicht gespeichert. Fehlt ein Hexfeld, ist es nicht erzeugt.
  */
@@ -204,12 +207,31 @@ export function hexId(column: number, row: number): string {
 }
 
 export function hexAt(hexes: readonly Hex[], column: number, row: number): Hex | undefined {
-  return hexes.find((h) => h.column === column && h.row === row);
+  return indexOf(hexes).get(column * 100 + row);
 }
 
 /** Das Hexfeld zu einem Verweis wie 0304. */
 export function hexById(hexes: readonly Hex[], id: string): Hex | undefined {
-  return hexes.find((h) => hexId(h.column, h.row) === id);
+  if (!/^\d{4}$/.test(id)) return undefined;
+  return indexOf(hexes).get(Number(id));
+}
+
+/**
+ * Die Hexfelder nach Spalte · 100 + Zeile, einmal je Liste gerechnet (2026-12-11: ein voller Sektor
+ * hat über 600 Welten, die Suche Feld für Feld kostete jede Darstellung Millionen Vergleiche). Die
+ * Listen ändern sich nie, eine geänderte ist eine neue; so bleibt der Index richtig und rein.
+ */
+const indexes = new WeakMap<readonly Hex[], ReadonlyMap<number, Hex>>();
+function indexOf(hexes: readonly Hex[]): ReadonlyMap<number, Hex> {
+  let index = indexes.get(hexes);
+  if (index === undefined) {
+    const built = new Map<number, Hex>();
+    // Wie zuvor mit `find`: Bei doppelten Feldern (nur in ungeprüften Daten) gilt das erste.
+    for (const hex of hexes) if (!built.has(hex.column * 100 + hex.row)) built.set(hex.column * 100 + hex.row, hex);
+    index = built;
+    indexes.set(hexes, index);
+  }
+  return index;
 }
 
 /** Ein Feld mit fertiger Hauptwelt: erzeugt, nicht leer, mit Namen. */
@@ -720,7 +742,7 @@ export function uwpCode(uwp: Uwp): string {
 
 function checkPosition(column: number, row: number): void {
   if (!Number.isInteger(column) || !Number.isInteger(row) || column < 1 || column > SECTOR_COLUMNS || row < 1 || row > SECTOR_ROWS) {
-    throw new DomainError(`Das Feld ${hexId(column, row)} liegt nicht im Subsektor.`);
+    throw new DomainError(`Das Feld ${hexId(column, row)} liegt nicht im Sektor (0101–3240).`);
   }
 }
 
@@ -848,7 +870,7 @@ function validateMain(hex: Hex, world: World, fail: (why: string) => never): voi
   if (stepOf(settled) !== stepOf(hex)) fail('Ein Wert, der ohne Wurf feststeht, fehlt.');
 }
 
-/** Prüft die Hexfelder einer Kampagne: im Subsektor, je Feld höchstens eins, jedes nach den Regeln. */
+/** Prüft die Hexfelder einer Kampagne: im Sektor, je Feld höchstens eins, jedes nach den Regeln. */
 export function validateHexes(hexes: readonly Hex[]): void {
   const seen = new Set<string>();
   for (const hex of hexes) {

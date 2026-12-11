@@ -30,7 +30,7 @@ Bereiche und Änderungen stehen in [`model-views.json`](model-views.json).
 | Psionik | [views/psionik.png](views/psionik.png) | [modell/psionik.md](modell/psionik.md) |
 | Shop, Kasse und Besitz | [views/shop.png](views/shop.png) | [modell/shop.md](modell/shop.md) |
 | Charaktererschaffung und Laufbahnen | [views/erschaffung.png](views/erschaffung.png) | [modell/erschaffung.md](modell/erschaffung.md) |
-| Subsektor und Welten | [views/sektor.png](views/sektor.png) | [modell/sektor.md](modell/sektor.md) |
+| Sektor und Welten | [views/sektor.png](views/sektor.png) | [modell/sektor.md](modell/sektor.md) |
 | Oberflächenkarte | [views/oberflaeche.png](views/oberflaeche.png) | [modell/oberflaeche.md](modell/oberflaeche.md) |
 | Fahrzeuge und Wege | [views/logistik.png](views/logistik.png) | [modell/logistik.md](modell/logistik.md) |
 | Karte und Orakel | [views/karte.png](views/karte.png) | [modell/karte.md](modell/karte.md) |
@@ -316,8 +316,9 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Zugewinn | `Gain` | Eine Zeile einer Tabelle oder was ein Rang bringt: Fertigkeit, Attribut, Gegenstand, Waffe oder Geld |
 | Kaskade | `Cascade` | Ein Sammelbegriff, aus dem man eine Fertigkeit wählt: Blade Combat, Gun Combat, Vehicle |
 | Altern | `Aging` | Eine Zeile der Aging Table: ab welchem Term welches Attribut wie viel verlieren kann |
-| Subsektor | (`Campaign.hexes`) | Die Karte der Kampagne: 8 × 10 Hexfelder wie auf TAS Form 6 |
-| Hexfeld | `Hex` | Ein erzeugtes Feld des Subsektors, benannt nach Spalte und Zeile, z. B. 0304 |
+| Sektor | (`Campaign.hexes`) | Die Karte der Kampagne: 32 × 40 Hexfelder, von 0101 bis 3240 (2026-12-11) |
+| Subsektor | (keine eigene Klasse) | Ein Sechzehntel des Sektors, 8 × 10 Felder wie auf TAS Form 6; nur die Einteilung der Karte |
+| Hexfeld | `Hex` | Ein erzeugtes Feld des Sektors, benannt nach Spalte und Zeile, z. B. 0304 |
 | Nicht erzeugt | (kein `Hex`) | Ein Feld, für das noch nicht gewürfelt wurde; nur hier beginnt eine Weltenerschaffung |
 | Leer | `Hex.empty` | Ein erzeugtes Feld ohne Welt: Das Vorkommen hat keine ergeben |
 | Welt | `Hex` mit Welt | Ein Hexfeld mit Welt (Planet): Name, UWP, Basen, Gasriese, Handelscodes |
@@ -333,7 +334,7 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Wasser-DM | `Temperature.hydroDm` | Der DM einer Temperatur auf die Hydrographie: −2 bei Heiß, −6 bei Kochend, nicht bei Atmosphäre D |
 | Oberfläche | `Surface` | Was eine spätere Oberflächenkarte braucht, nach dem *World Builder's Handbook*: Wasseranteil, Platten, Land- und Wassermassen, Leben; ohne Karte |
 | Oberflächenkarte | `SurfaceMap`, `Hex.map` | Die Oberfläche einer Welt als Raster aus Oberflächenfeldern, mit Gelände, Flüssen, Straßen, Vulkanen und Städten; gezeigt als Globus. Nicht zu verwechseln mit der *Weltkarte* (der Karte mit UWP und Klartext) |
-| Oberflächenfeld | `SurfaceCell`, `SurfaceMap.cells` | Ein Feld der Oberflächenkarte, etwa 250 km breit, mit Geländeart, Kleinstädten und Vulkan; die Felder stehen in der festen Reihenfolge des Rasters. Nicht zu verwechseln mit dem *Hexfeld* des Subsektors |
+| Oberflächenfeld | `SurfaceCell`, `SurfaceMap.cells` | Ein Feld der Oberflächenkarte, etwa 250 km breit, mit Geländeart, Kleinstädten und Vulkan; die Felder stehen in der festen Reihenfolge des Rasters. Nicht zu verwechseln mit dem *Hexfeld* des Sektors |
 | Zahl der Felder | `SurfaceMap./cells` | 10 × n² + 2 mit n = 4 × Größe, z. B. 10 242 bei Größe 8 |
 | Kartendreieck | (kein Feld) | Eines der 20 großen Dreiecke des Ikosaeders, aus dem das Raster entsteht; manche Regeln zählen je Kartendreieck |
 | Geländeart | `Landform`, `SurfaceCell.landform` | Was ein Oberflächenfeld ist: Wasser, Eis auf Wasser, Eis auf Land, Tundra, Gebirge, zerklüftet, Wüste, Dschungel, Sumpf, offen/Wald, besiedelt. Nicht dasselbe wie das *Gelände* der Begegnungen (`Terrain`) |
@@ -381,7 +382,7 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Kontinente- und Ozeane-Tabelle | `SurfaceRow`, `SurfaceTable` | Die beiden Tabellen des *World Builder's Handbook* (S. 70), aus denen die Land- bzw. Wassermassen kommen |
 | Würfelausdruck | `DiceExpr` | Wie viele W6 plus welcher DM, z. B. 2W6 + 1 oder 3W6 − 3; mit `less` abgezogene W6 (3D−1D) und mit `times` ein Faktor (3D×5) (2026-11-27) |
 | Reisezone | `Hex.travelZone`, `TravelZone` | Amber oder Red, von Hand gesetzt; ohne Zone ist das System grün (2026-11-27) |
-| Sprungbereich | (abgeleitet) | Die Felder des Subsektors, die das eigene Schiff von einem Feld aus erreicht: höchstens so viele Parsec wie es nach dem Schaden springt (`ShipDamage./jump`); leere und nicht erzeugte Felder zählen mit (2026-12-05) |
+| Sprungbereich | (abgeleitet) | Die Felder des Sektors, die das eigene Schiff von einem Feld aus erreicht: höchstens so viele Parsec wie es nach dem Schaden springt (`ShipDamage./jump`); leere und nicht erzeugte Felder zählen mit (2026-12-05) |
 | Ware | `TradeGood` | Eine Zeile der Trade and Speculation Table (SE 22): Wurf, Name, Grundpreis, Menge, Purchase und Resale DMs je Handelscode (`TradeDm`); Stückwaren mit Tonnen je Stück (2026-11-27) |
 | Grundpreis | `TradeGood.basePrice` | Der feste Wert einer Ware je Tonne bzw. Stück; Kauf- und Verkaufspreis sind Prozente davon (2026-11-27) |
 | Actual Value Table | `ActualValue` | Prozent des Grundpreises nach dem modifizierten 2W6-Wurf (SE 22) (2026-11-27) |

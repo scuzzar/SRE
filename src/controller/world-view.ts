@@ -303,7 +303,7 @@ function worldLine(roll: WorldRoll, index: number): WorldLine {
   };
 }
 
-/** Welche Basen eine Welt hat, wie in der Liste eines Subsektors: N für Marine, S für Scouts. */
+/** Welche Basen eine Welt hat, wie in der Liste eines Sektors: N für Marine, S für Scouts. */
 function basesText(hex: Hex): string {
   return `${hex.navalBase ? 'N' : ''}${hex.scoutBase ? 'S' : ''}`;
 }
@@ -314,7 +314,7 @@ function hexState(hex: Hex | undefined): HexView['state'] {
   return stepOf(hex) === 'done' ? 'world' : 'pending';
 }
 
-/** Alle 80 Felder des Subsektors, spaltenweise. */
+/** Alle Felder des Sektors (32 × 40), spaltenweise. */
 export function sectorView(hexes: readonly Hex[], marked: ReadonlySet<string> = new Set(), missions: ReadonlySet<string> = new Set(), shipHex?: string, reach: ReadonlySet<string> = new Set()): readonly HexView[] {
   const cells: HexView[] = [];
   for (let column = 1; column <= SECTOR_COLUMNS; column++) {
@@ -348,7 +348,7 @@ export function sectorView(hexes: readonly Hex[], marked: ReadonlySet<string> = 
   return cells;
 }
 
-/** Die fertigen Welten, nach Feld, wie die Liste eines Subsektors. */
+/** Die fertigen Welten, nach Feld, wie die Liste eines Sektors. */
 export function worldList(hexes: readonly Hex[]): readonly WorldListItem[] {
   return [...hexes]
     .sort((a, b) => a.column - b.column || a.row - b.row)

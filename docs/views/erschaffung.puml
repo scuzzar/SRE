@@ -110,7 +110,7 @@ hide <<browser>> stereotype
     shipChoice: ShipChoice [0..1]
   }
 
-' Subsektor und Welten
+' Sektor und Welten
   class World $sektor
 
 ' Missionen
@@ -271,7 +271,7 @@ Gain --> "0..1" Characteristic : changes
 Cascade "*" --> "1..*" Skill : options
 Aging --> "1" Characteristic : of
 
-' Subsektor und Welten
+' Sektor und Welten
 
 ' Charakter
 

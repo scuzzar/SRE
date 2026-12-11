@@ -82,7 +82,7 @@ test('Mit dem Griff im Fokus wechseln Pfeil hoch und runter die Stufe; voll gehe
 
 test('Ein angetipptes Feld bleibt sichtbar: Die Karte gleitet es über das Blatt; eingeklappt steht sein Feldkopf da', async ({ page }) => {
   await page.getByRole('button', { name: 'Blatt einklappen' }).click();
-  const map = page.getByRole('group', { name: 'Karte des Subsektors' });
+  const map = page.getByRole('group', { name: 'Karte des Sektors' });
   const hex = map.getByRole('button', { name: '0609, nicht erzeugt' });
   await hex.click();
   await expect(page.getByRole('button', { name: 'Blatt einklappen' })).toBeVisible();

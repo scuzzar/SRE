@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import type { HexView, SelectedHexView, Snapshot } from '../../controller';
+import { SECTOR_COLUMNS, SECTOR_ROWS, SUBSECTOR_COLUMNS, SUBSECTOR_ROWS, type HexView, type SelectedHexView, type Snapshot } from '../../controller';
 import { useGame } from '../game-context';
 import { animated } from '../haptics';
 import { HoldButton } from '../HoldButton';
@@ -10,15 +10,28 @@ import { trayTop } from '../Tray';
 import { RollStage } from './WorldSheet';
 import { H, PAD, S, center, sharedEdge } from './hex-geometry';
 import { reachEdges } from './reach';
-import { worldImageUrl } from './world-icon';
+import { knownWorldImageUrl, orderWorldImage } from './world-icon';
 
-// Reine Darstellung: die Karte eines Subsektors wie TAS Form 6, mit den Zeichen, die in Classic
-// Traveller üblich sind. Welche Felder es gibt und was in ihnen steht, kommt aus dem Snapshot.
+// Reine Darstellung: die Karte des Sektors (32 × 40, 16 Subsektoren wie TAS Form 6), mit den
+// Zeichen, die in Classic Traveller üblich sind. Welche Felder es gibt und was in ihnen steht, kommt
+// aus dem Snapshot.
 
-const COLUMNS = 8;
-const ROWS = 10;
-const WIDTH = 1.5 * S * (COLUMNS - 1) + 2 * S + 2 * PAD;
-const HEIGHT = 2 * H * ROWS + H + 2 * PAD;
+const width = (columns: number) => 1.5 * S * (columns - 1) + 2 * S + 2 * PAD;
+const height = (rows: number) => 2 * H * rows + H + 2 * PAD;
+const WIDTH = width(SECTOR_COLUMNS);
+const HEIGHT = height(SECTOR_ROWS);
+/** Ein Subsektor: So viel zeigt die Karte bei Zoom 1. */
+const SUB_WIDTH = width(SUBSECTOR_COLUMNS);
+const SUB_HEIGHT = height(SUBSECTOR_ROWS);
+
+/** Die Mitte des Subsektors, in dem ein Feld liegt, in Einheiten der Zeichnung. */
+function subsectorCenter(column: number, row: number): { x: number; y: number } {
+  const left = Math.floor((column - 1) / SUBSECTOR_COLUMNS) * SUBSECTOR_COLUMNS;
+  const top = Math.floor((row - 1) / SUBSECTOR_ROWS) * SUBSECTOR_ROWS;
+  const a = center(left + 1, top + 1);
+  const b = center(left + SUBSECTOR_COLUMNS, top + SUBSECTOR_ROWS);
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+}
 
 /** Die Ecken eines Feldes mit flacher Oberkante. */
 function corners(x: number, y: number): string {
@@ -35,7 +48,7 @@ function corners(x: number, y: number): string {
  * aus erreicht. Gezeichnet wird nur der Rand entlang der Feldkanten, nicht die Fläche; welche Felder
  * dazu gehören, rechnet das Model (`jumpReachOf`), hier steht nur, wo die Grenze läuft.
  */
-function ReachLines({ sector }: { sector: readonly HexView[] }) {
+const ReachLines = memo(function ReachLines({ sector }: { sector: readonly HexView[] }) {
   return (
     <g className="hex-reach" aria-hidden="true">
       {reachEdges(sector).map((edge, index) => {
@@ -44,7 +57,7 @@ function ReachLines({ sector }: { sector: readonly HexView[] }) {
       })}
     </g>
   );
-}
+});
 
 /** Ein fünfzackiger Stern für die Marinebasis. */
 function star(x: number, y: number, r: number): string {
@@ -75,39 +88,85 @@ function label(hex: HexView): string {
 }
 
 /**
- * Wie viel ein Feld zeigt, je nachdem, wie groß es gerade auf dem Bildschirm ist: 0 nur die Zeichen
- * und der Name, 1 dazu das UWP, 2 dazu die Handelscodes.
+ * Wie viel ein Feld zeigt, je nachdem, wie groß es gerade auf dem Bildschirm ist: -1 (weit
+ * herausgezoomt, 2026-12-11) nur Feld, Weltsymbol und Abzeichen, ohne Schrift, die dort nicht zu
+ * lesen wäre; 0 die Zeichen und der Name, 1 dazu das UWP, 2 dazu die Handelscodes.
  */
-type Detail = 0 | 1 | 2;
+type Detail = -1 | 0 | 1 | 2;
 
-/** Ab so vielen Bildschirmpixeln je Einheit der Zeichnung ist das UWP bzw. sind die Handelscodes lesbar. */
+/** Ab so vielen Bildschirmpixeln je Einheit der Zeichnung sind Zeichen und Namen, das UWP bzw. die Handelscodes lesbar. */
+const SIGNS_FROM = 0.45;
 const UWP_FROM = 1;
 const TRADE_FROM = 1.4;
 
 function detailAt(pixelsPerUnit: number): Detail {
-  return pixelsPerUnit >= TRADE_FROM ? 2 : pixelsPerUnit >= UWP_FROM ? 1 : 0;
+  return pixelsPerUnit >= TRADE_FROM ? 2 : pixelsPerUnit >= UWP_FROM ? 1 : pixelsPerUnit >= SIGNS_FROM ? 0 : -1;
 }
 
-/** Kantenlänge des Weltsymbols in Einheiten der Zeichnung, und wie fein es dafür gerechnet wird. */
+/**
+ * Kantenlänge des Weltsymbols in Einheiten der Zeichnung, und wie fein es dafür gerechnet wird:
+ * weit herausgezoomt nur ein paar Pixel groß, dafür reicht ein kleines Bild, das viel schneller
+ * entsteht (ein ganzer Sektor hat über 600 Welten).
+ */
 const ICON = 26;
 const ICON_PX = 104;
 
-/** Die Welt in der Mitte: das Weltsymbol (Größe, Atmosphäre, Wasser, Lichter, Umlaufbahnen). */
-function WorldSymbol({ hex, x, y, size }: { hex: HexView; x: number; y: number; size: number }) {
-  if (!hex.look) return null;
-  return <image className="hex-icon" href={worldImageUrl(hex.look, ICON_PX)} x={x - size / 2} y={y - size / 2} width={size} height={size} />;
+/**
+ * Die Welt in der Mitte: das Weltsymbol (Größe, Atmosphäre, Wasser, Lichter, Umlaufbahnen). Weit
+ * herausgezoomt und solange das Symbol noch nicht gerechnet ist, steht dort der Punkt wie auf TAS
+ * Form 6: gefüllt mit Wasser, hohl ohne (2026-12-11). Die Symbole entstehen nach und nach in freier
+ * Zeit, damit Verschieben und Zoomen über einen vollen Sektor nicht anhalten.
+ */
+function WorldSymbol({ hex, x, y, size, far }: { hex: HexView; x: number; y: number; size: number; far: boolean }) {
+  const look = hex.look;
+  const [, setReady] = useState(0);
+  const url = look && !far ? knownWorldImageUrl(look, ICON_PX) : undefined;
+  useEffect(() => {
+    if (!look || far || url !== undefined) return;
+    return orderWorldImage(look, ICON_PX, () => setReady((n) => n + 1));
+  }, [look, far, url]);
+  if (!look) return null;
+  if (url) return <image className="hex-icon" href={url} x={x - size / 2} y={y - size / 2} width={size} height={size} />;
+  const wet = (look.hydrographics ?? 0) > 0;
+  return <circle className={wet ? 'hex-dot wet' : 'hex-dot'} cx={x} cy={y} r={size * 0.28} />;
 }
 
 /** So schnell muss das zweite Tippen auf eine Welt kommen, damit es sie öffnet. */
 const DOUBLE_TAP_MS = 400;
 
-function HexCell({ hex, selected, disabled, detail, here = false, opens = false }: { hex: HexView; selected: boolean; disabled: boolean; detail: Detail; here?: boolean; /** Ob Doppeltippen eine Welt öffnet (nicht beim Wählen für die Erschaffung). */ opens?: boolean }) {
+interface HexCellProps {
+  readonly hex: HexView;
+  readonly selected: boolean;
+  readonly disabled: boolean;
+  readonly detail: Detail;
+  readonly here?: boolean;
+  /** Ob Doppeltippen eine Welt öffnet (nicht beim Wählen für die Erschaffung). */
+  readonly opens?: boolean;
+}
+
+/** Was ein Feld zeigt; gleich gebliebene Felder zeichnet die Karte nicht neu (ein Sektor hat 1280). */
+function sameHex(a: HexView, b: HexView): boolean {
+  if (a === b) return true;
+  const keys = Object.keys(a) as (keyof HexView)[];
+  return keys.length === Object.keys(b).length && keys.every((k) => (k === 'trade' ? a.trade.join() === b.trade.join() : k === 'look' ? sameLook(a.look, b.look) : a[k] === b[k]));
+}
+
+/** Gleiches Aussehen: die Werte einzeln, die Oberflächenkarte als dieselbe (sie ist groß, nie vergleichen). */
+function sameLook(a: HexView['look'], b: HexView['look']): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  const keys = Object.keys(a) as (keyof NonNullable<HexView['look']>)[];
+  return keys.length === Object.keys(b).length && keys.every((k) => (k === 'surface' ? a.surface?.map === b.surface?.map && a.surface?.grid === b.surface?.grid : a[k] === b[k]));
+}
+
+const HexCell = memo(function HexCell({ hex, selected, disabled, detail, here = false, opens = false }: HexCellProps) {
   const game = useGame();
   const { x, y: middle } = center(hex.column, hex.row);
   // Mit UWP rückt alles ein Stück nach oben, damit darunter Platz ist.
   const detailed = detail > 0 && hex.uwp !== undefined;
   const y = detailed ? middle - 9 : middle;
-  const shown = hex.state === 'world' || hex.state === 'pending';
+  const far = detail < 0;
+  const shown = !far && (hex.state === 'world' || hex.state === 'pending');
   // Wann dieses Feld zuletzt angetippt wurde; reine Darstellung, wie das Erkennen von langem Drücken.
   // Noch nie: -∞, denn `performance.now()` zählt ab dem Laden, kurz danach wäre 0 sonst „gerade eben“.
   const lastTap = useRef(Number.NEGATIVE_INFINITY);
@@ -136,16 +195,18 @@ function HexCell({ hex, selected, disabled, detail, here = false, opens = false 
     >
       <polygon points={corners(x, middle)} />
       {hex.travelZone && <circle className={`hex-zone hex-zone-${hex.travelZone}`} cx={x} cy={middle} r={S * 0.78} />}
-      <text className="hex-id" x={x} y={detailed ? middle - 27 : y - S * 0.58}>
-        {hex.id}
-      </text>
+      {!far && (
+        <text className="hex-id" x={x} y={detailed ? middle - 27 : y - S * 0.58}>
+          {hex.id}
+        </text>
+      )}
       {shown && hex.starport !== undefined && (
         <text className="hex-port" x={x} y={y - S * 0.2}>
           {hex.starport}
         </text>
       )}
-      {hex.state === 'world' && <WorldSymbol hex={hex} x={x} y={detailed ? y + S * 0.06 : y + S * 0.12} size={detailed ? ICON * 0.72 : ICON} />}
-      {hex.state === 'pending' && (
+      {hex.state === 'world' && <WorldSymbol hex={hex} x={x} y={detailed ? y + S * 0.06 : y + S * 0.12} size={detailed ? ICON * 0.72 : ICON} far={far} />}
+      {shown && hex.state === 'pending' && (
         <text className="hex-pending" x={x} y={y + S * 0.22}>
           …
         </text>
@@ -167,7 +228,7 @@ function HexCell({ hex, selected, disabled, detail, here = false, opens = false 
           <path d={`M${x + S * 0.66} ${y - S * 0.04}h${S * 0.22}l${-S * 0.06} ${S * 0.08} ${S * 0.06} ${S * 0.08}h${-S * 0.22}z`} />
         </g>
       )}
-      {hex.state === 'world' && hex.name && (
+      {shown && hex.state === 'world' && hex.name && (
         <text className={detailed ? 'hex-name small' : 'hex-name'} x={x} y={detailed ? middle + 9 : y + S * 0.62}>
           {shortName(hex.name, (hex.population ?? 0) >= 9)}
         </text>
@@ -184,10 +245,11 @@ function HexCell({ hex, selected, disabled, detail, here = false, opens = false 
       )}
     </g>
   );
-}
+},
+(a, b) => a.selected === b.selected && a.disabled === b.disabled && a.detail === b.detail && a.here === b.here && a.opens === b.opens && sameHex(a.hex, b.hex));
 
 /**
- * Unten im Subsektor: das gewählte Feld. Ist es nicht erzeugt, würfelt der Knopf das Vorkommen; die
+ * Unten im Sektor: das gewählte Feld. Ist es nicht erzeugt, würfelt der Knopf das Vorkommen; die
  * Würfel rollen hier, nicht auf der Weltkarte. Gibt es eine Welt, geht es mit „Welt erschaffen“ auf
  * die Weltkarte.
  */
@@ -242,18 +304,16 @@ function SectorDock({
   );
 }
 
-/** Wie weit die Karte sich vergrößern lässt. */
-const MIN_ZOOM = 1;
+/**
+ * Wie weit die Karte sich vergrößern lässt: bis zum Vierfachen eines Subsektors. Verkleinern geht,
+ * bis der ganze Sektor zu sehen ist (`allZoom`, hängt von der Fläche ab).
+ */
 const MAX_ZOOM = 4;
 const ZOOM_STEP = 1.5;
 /** Erst ab so vielen Pixeln wird aus einem Tippen ein Verschieben. */
 const PAN_FROM = 4;
 
-function clampZoom(zoom: number): number {
-  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
-}
-
-/** Wohin die Karte schaut: die Mitte in Einheiten der Zeichnung und der Zoom (1 = ganz zu sehen). */
+/** Wohin die Karte schaut: die Mitte in Einheiten der Zeichnung und der Zoom (1 = ein Subsektor füllt die Fläche). */
 interface MapView {
   readonly cx: number;
   readonly cy: number;
@@ -261,8 +321,9 @@ interface MapView {
 }
 
 /**
- * Die Karte wie in einer Karten-App: Sie füllt ihre Fläche ohne Bildlaufleisten; bei Zoom 1 ist der
- * ganze Subsektor zu sehen (nach Breite oder Höhe, was knapper ist). Mit zwei Fingern, dem Mausrad
+ * Die Karte wie in einer Karten-App: Sie füllt ihre Fläche ohne Bildlaufleisten; bei Zoom 1 ist ein
+ * Subsektor zu sehen (nach Breite oder Höhe, was knapper ist), zu Beginn der um `start`; ganz
+ * verkleinert der ganze Sektor (2026-12-11). Mit zwei Fingern, dem Mausrad
  * oder mit + und − zoomen, mit einem Finger oder der gehaltenen Maustaste verschieben; der Punkt
  * unter Fingern bzw. Cursor (bei den Knöpfen die Mitte) bleibt dabei stehen. Gezeichnet wird über den
  * Ausschnitt der Zeichnung (`viewBox`); als Grundkarte (`fill`) reicht sie über ihre Fläche hinaus
@@ -271,7 +332,20 @@ interface MapView {
  * Ziehblatt oder unter dem Rand läge, holt sie in die Mitte der sichtbaren Fläche, gleitend.
  * Reine Darstellung: Zoom und Ausschnitt gehören der Ansicht.
  */
-function ZoomableMap({ fill, focus, children }: { fill: boolean; /** Das gewählte Feld und seine Mitte in Einheiten der Zeichnung. */ focus?: { readonly id: string; readonly x: number; readonly y: number } | undefined; children: (pixelsPerUnit: number) => ReactNode }) {
+function ZoomableMap({
+  fill,
+  focus,
+  start,
+  children,
+}: {
+  fill: boolean;
+  /** Das gewählte Feld und seine Mitte in Einheiten der Zeichnung. */
+  focus?: { readonly id: string; readonly x: number; readonly y: number } | undefined;
+  /** Wohin die Karte beim Öffnen schaut, in Einheiten der Zeichnung. */
+  start: { readonly x: number; readonly y: number };
+  /** Zeichnet die Felder: wie groß eine Einheit gerade ist und welcher Ausschnitt zu sehen ist. */
+  children: (pixelsPerUnit: number, shown: { readonly x: number; readonly y: number; readonly w: number; readonly h: number }) => ReactNode;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   useLayoutEffect(() => {
@@ -283,10 +357,20 @@ function ZoomableMap({ fill, focus, children }: { fill: boolean; /** Das gewähl
     observer?.observe(el);
     return () => observer?.disconnect();
   }, []);
-  const [view, setView] = useState<MapView>({ cx: WIDTH / 2, cy: HEIGHT / 2, zoom: 1 });
-  // Einheiten der Zeichnung je Bildschirmpixel bei Zoom 1: Der ganze Subsektor passt hinein.
+  const [view, setView] = useState<MapView>({ cx: start.x, cy: start.y, zoom: 1 });
+  // Wechselt der Subsektor der Gruppe (andere Kampagne, Sprung über seinen Rand), schaut die Karte
+  // dorthin; Verschieben und Zoomen dazwischen bleiben, wie sie sind.
+  const [startedAt, setStartedAt] = useState(start);
+  if (startedAt.x !== start.x || startedAt.y !== start.y) {
+    setStartedAt(start);
+    setView({ cx: start.x, cy: start.y, zoom: view.zoom });
+  }
+  // Einheiten der Zeichnung je Bildschirmpixel bei Zoom 1: Ein Subsektor passt hinein.
   const ready = size.w > 0 && size.h > 0;
-  const fit = ready ? Math.max(WIDTH / size.w, HEIGHT / size.h) : 1;
+  const fit = ready ? Math.max(SUB_WIDTH / size.w, SUB_HEIGHT / size.h) : 1;
+  // Ganz verkleinert passt der ganze Sektor hinein.
+  const allZoom = ready ? fit / Math.max(WIDTH / size.w, HEIGHT / size.h) : 1;
+  const clampZoom = (zoom: number) => Math.min(MAX_ZOOM, Math.max(allZoom, zoom));
   /** Hält die Karte im Bild: Ist der Ausschnitt breiter (höher) als die Karte, steht sie in der Mitte. */
   const bounded = (v: MapView): MapView => {
     const zoom = clampZoom(v.zoom);
@@ -299,7 +383,8 @@ function ZoomableMap({ fill, focus, children }: { fill: boolean; /** Das gewähl
   };
   const shown = bounded(view);
   const upp = fit / shown.zoom;
-  const viewBox = ready ? `${(shown.cx - (size.w * upp) / 2).toFixed(2)} ${(shown.cy - (size.h * upp) / 2).toFixed(2)} ${(size.w * upp).toFixed(2)} ${(size.h * upp).toFixed(2)}` : `0 0 ${WIDTH.toFixed(1)} ${HEIGHT.toFixed(1)}`;
+  const area = ready ? { x: shown.cx - (size.w * upp) / 2, y: shown.cy - (size.h * upp) / 2, w: size.w * upp, h: size.h * upp } : { x: start.x - SUB_WIDTH / 2, y: start.y - SUB_HEIGHT / 2, w: SUB_WIDTH, h: SUB_HEIGHT };
+  const viewBox = `${area.x.toFixed(2)} ${area.y.toFixed(2)} ${area.w.toFixed(2)} ${area.h.toFixed(2)}`;
 
   /** Zoomt um einen Faktor; der Punkt (px, py) im Ausschnitt bleibt stehen. */
   const zoomAt = (from: MapView, zoom: number, px: number, py: number): MapView => {
@@ -436,7 +521,7 @@ function ZoomableMap({ fill, focus, children }: { fill: boolean; /** Das gewähl
       <div
         ref={box}
         className="sector-viewport"
-        style={fill ? undefined : ({ '--ratio': `${WIDTH.toFixed(1)} / ${HEIGHT.toFixed(1)}` } as CSSProperties)}
+        style={fill ? undefined : ({ '--ratio': `${SUB_WIDTH.toFixed(1)} / ${SUB_HEIGHT.toFixed(1)}` } as CSSProperties)}
         onPointerDown={(e) => {
           if (e.pointerType === 'mouse' && e.button !== 0) return;
           cancelAnimationFrame(glide.current);
@@ -455,14 +540,14 @@ function ZoomableMap({ fill, focus, children }: { fill: boolean; /** Das gewähl
           e.stopPropagation();
         }}
       >
-        <svg className="sector-map" viewBox={viewBox} preserveAspectRatio="xMidYMid meet" role="group" aria-label="Karte des Subsektors">
-          {children(1 / upp)}
+        <svg className="sector-map" viewBox={viewBox} preserveAspectRatio="xMidYMid meet" role="group" aria-label="Karte des Sektors">
+          {children(1 / upp, area)}
         </svg>
       </div>
       {/* Als Grundkarte stehen dort die Knöpfe der Zoomstufen (2026-12-07); gezoomt wird mit Gesten und Mausrad. */}
       {!fill && (
         <div className="sector-zoom" role="group" aria-label="Zoom">
-          <button type="button" className="icon-button" aria-label="Verkleinern" disabled={shown.zoom <= MIN_ZOOM} onClick={() => zoomButton(1 / ZOOM_STEP)}>
+          <button type="button" className="icon-button" aria-label="Verkleinern" disabled={shown.zoom <= allZoom} onClick={() => zoomButton(1 / ZOOM_STEP)}>
             −
           </button>
           <button type="button" className="icon-button" aria-label="Vergrößern" disabled={shown.zoom >= MAX_ZOOM} onClick={() => zoomButton(ZOOM_STEP)}>
@@ -474,15 +559,50 @@ function ZoomableMap({ fill, focus, children }: { fill: boolean; /** Das gewähl
   );
 }
 
+/** In Blöcken von so vielen Spalten und Zeilen kommen Felder auf die Karte oder gehen. */
+const BLOCK_COLUMNS = 4;
+const BLOCK_ROWS = 5;
+
 /**
- * Der Subsektor: 8 × 10 Felder wie TAS Form 6. Ein nicht erzeugtes Feld (dunkel) antippen wählt es;
+ * Welche Felder gezeichnet werden (2026-12-11): die im Ausschnitt und ein Rand von einem Viertel
+ * seiner Größe ringsum, auf ganze Blöcke gerundet, damit beim Verschieben nicht jedes Bild Felder
+ * kommen und gehen. Ein ganzer Sektor hat 1280 Felder; alle zu zeichnen kostete jedes Bild beim
+ * Verschieben über 150 ms.
+ */
+function drawnRange(area: { readonly x: number; readonly y: number; readonly w: number; readonly h: number }): { c0: number; c1: number; r0: number; r1: number } {
+  const column = (x: number) => (x - PAD - S) / (1.5 * S) + 1;
+  const row = (y: number) => (y - PAD - H) / (2 * H) + 1;
+  const mx = area.w / 4 + S;
+  const my = area.h / 4 + 2 * H;
+  const down = (v: number, block: number) => Math.floor((v - 1) / block) * block + 1;
+  const up = (v: number, block: number) => Math.ceil(v / block) * block;
+  return {
+    c0: down(Math.floor(column(area.x - mx)), BLOCK_COLUMNS),
+    c1: up(Math.ceil(column(area.x + area.w + mx)), BLOCK_COLUMNS),
+    r0: down(Math.floor(row(area.y - my)), BLOCK_ROWS),
+    r1: up(Math.ceil(row(area.y + area.h + my)), BLOCK_ROWS),
+  };
+}
+
+/**
+ * Wohin die Karte beim Öffnen schaut (2026-12-11): auf den Subsektor des Aufenthaltsorts, sonst des
+ * gewählten Feldes, sonst der ersten Welt, sonst den Subsektor links oben.
+ */
+function startOf(view: Snapshot, marked: { readonly column: number; readonly row: number } | undefined): { x: number; y: number } {
+  const here = view.location === undefined ? undefined : view.sector.find((h) => h.id === view.location?.slice(0, 4));
+  const at = here ?? marked ?? view.worlds[0];
+  return at ? subsectorCenter(at.column, at.row) : subsectorCenter(1, 1);
+}
+
+/**
+ * Der Sektor: 32 × 40 Felder, 16 Subsektoren wie TAS Form 6. Ein nicht erzeugtes Feld (dunkel) antippen wählt es;
  * unten würfelt man dann das Vorkommen. Eine Welt antippen öffnet ihre Weltkarte, auch eine, die
  * noch entsteht. Die Karte füllt ihre Fläche; Welten und Legende klappen oben über ihr auf. Während
  * die Würfel rollen, zeigt die Karte noch den Stand davor. Als Grundkarte (`fill`) reicht sie über die
  * ganze Fläche, die Leiste schwebt darüber, und das gewählte Feld steht im Ziehblatt bzw. im Panel neben
  * dem Log.
  */
-export function SectorScreen({ view, heading = 'Subsektor', fill = false, dockTo = null }: { view: Snapshot; heading?: string; fill?: boolean; /** Wohin das gewählte Feld gehört, wenn der Subsektor die Grundkarte ist. */ dockTo?: Element | null }) {
+export function SectorScreen({ view, heading = 'Sektor', fill = false, dockTo = null }: { view: Snapshot; heading?: string; fill?: boolean; /** Wohin das gewählte Feld gehört, wenn der Sektor die Grundkarte ist. */ dockTo?: Element | null }) {
   // Als Grundkarte führt ein Knopf zum Globus des Aufenthaltsorts (nicht beim Wählen für die Erschaffung).
   // Der Aufenthaltsort kann eine Nebenwelt sein (0405-3); der Knopf führt zu ihrem Feld und ihrer Weltkarte.
   const here = view.picking ? undefined : view.worlds.find((w) => w.id === view.location || view.location?.startsWith(`${w.id}-`));
@@ -555,13 +675,14 @@ export function SectorScreen({ view, heading = 'Subsektor', fill = false, dockTo
           )}
         </div>
         <div className="sector-body">
-          <ZoomableMap fill={fill} focus={fill && marked ? { id: marked.id, ...center(marked.column, marked.row) } : undefined}>
-            {(pixelsPerUnit) =>
-              <>
-                {sector.map((hex) => <HexCell key={hex.id} hex={hex} selected={hex.id === marked?.id} disabled={rolling} detail={detailAt(pixelsPerUnit)} here={hex.id === view.location} opens={!view.picking} />)}
+          <ZoomableMap fill={fill} focus={fill && marked ? { id: marked.id, ...center(marked.column, marked.row) } : undefined} start={startOf(view, marked)}>
+            {(pixelsPerUnit, area) => {
+              const { c0, c1, r0, r1 } = drawnRange(area);
+              return <>
+                {sector.filter((hex) => hex.column >= c0 && hex.column <= c1 && hex.row >= r0 && hex.row <= r1).map((hex) => <HexCell key={hex.id} hex={hex} selected={hex.id === marked?.id} disabled={rolling} detail={detailAt(pixelsPerUnit)} here={hex.id === view.location} opens={!view.picking} />)}
                 <ReachLines sector={sector} />
-              </>
-            }
+              </>;
+            }}
           </ZoomableMap>
           {panel === 'legend' && (
             <div className="sector-panel" role="region" aria-label="Legende">

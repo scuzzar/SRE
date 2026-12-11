@@ -1,10 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { schwererLauf, characters, openPeople, openSector, openShop, openCombat, land, wuerfelgleich } from './layout';
 
-/** Eine fertige Welt im Subsektor, lange gedrückt durchgewürfelt und Regina genannt; ihre Weltkarte bleibt offen. */
+/** Eine fertige Welt im Sektor, lange gedrückt durchgewürfelt und Regina genannt; ihre Weltkarte bleibt offen. */
 async function makeWorld(page: Page) {
   await openSector(page);
-  const map = page.getByRole('group', { name: 'Karte des Subsektors' });
+  const map = page.getByRole('group', { name: 'Karte des Sektors' });
   for (const id of ['0101', '0202', '0303', '0404', '0505', '0606', '0707', '0408', '0109', '0210']) {
     // Untere Reihen liegen am Handy unter dem Ziehblatt; das Feld wird direkt angetippt.
     await map.getByRole('button', { name: `${id}, nicht erzeugt` }).dispatchEvent('click');
@@ -145,12 +145,12 @@ test('Shop: „Gruppe platzieren“ auf der Weltkarte bringt die Gruppe auf eine
   // Wie „Gruppe setzen“ am Hexfeld des Globus: Ist die Gruppe hier, ist der Knopf ausgegraut, das Blatt sagt es.
   await expect(page.getByRole('button', { name: 'Gruppe platzieren' })).toBeDisabled();
   await expect(world).toContainText('Die Gruppe ist hier');
-  // Nach der Landung steht der Globus von Regina offen (mit der Landeanimation); Schließen führt zum Subsektor.
+  // Nach der Landung steht der Globus von Regina offen (mit der Landeanimation); Schließen führt zum Sektor.
   await page.getByRole('region', { name: 'Globus · Regina' }).getByRole('button', { name: 'Schließen', exact: true }).click();
   await page.getByRole('button', { name: /^Welten \d+/ }).click();
   await expect(page.locator('.world-list-here')).toBeVisible();
   await page.getByRole('button', { name: /^Welten \d+/ }).click();
-  // Der Knopf ⌖ in der Leiste des Subsektors öffnet den Globus des Aufenthaltsorts; in seiner Hauptstadt kauft man ein.
+  // Der Knopf ⌖ in der Leiste des Sektors öffnet den Globus des Aufenthaltsorts; in seiner Hauptstadt kauft man ein.
   await openShop(page);
   await expect(page.locator('.shop-world')).toContainText('Regina');
   await page.getByRole('button', { name: 'Shop schließen' }).click();

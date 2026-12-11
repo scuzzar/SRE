@@ -23,7 +23,7 @@ Umschalter, Reihe, großes und kleines Blatt, Würfelfenster und Hinweis).
 
 | Deutsch | Code | Was |
 |---|---|---|
-| Grundkarte | (View) | Was auf dem Handy wie im Desktop-Modus unter allem liegt: der Globus der offenen Welt, beim Start der des Aufenthaltsorts (sobald seine Oberflächenkarte entstanden ist); mit ✕ oder ganz herausgezoomt der Subsektor, in dem ein Tippen auf eine Welt deren Globus öffnet |
+| Grundkarte | (View) | Was auf dem Handy wie im Desktop-Modus unter allem liegt: der Globus der offenen Welt, beim Start der des Aufenthaltsorts (sobald seine Oberflächenkarte entstanden ist); mit ✕ oder ganz herausgezoomt der Sektor, in dem ein Tippen auf eine Welt deren Globus öffnet |
 | Ziehblatt | `Tray` (Smartphone; Stufe `TrayStop`) | Das Blatt unten über der Grundkarte, wie in einer Karten-App. Es rastet beim Loslassen immer auf einer von vier **Stufen** ein: versteckt (nur der Griff, mit Abstand zum Rand; Aktionsleiste und Navigationsleiste rutschen hinaus), eingeklappt (Kopf, Aktionsleiste und Navigationsleiste, bei einem offenen Feld auch dessen Feldkopf), halb und voll; nach einem Wisch eine Stufe weiter in seine Richtung. Ziehen lässt es sich am Griff, an Aktions- und Navigationsleiste und im Inhalt nach unten, wenn der ganz oben steht. Das Gerät merkt sich die Stufe, nicht die Höhe. Von oben nach unten: Griff, der gewählte Bereich oder das angetippte Feld (dafür fährt es mindestens auf halbe Höhe, und die Karte holt das Feld über das Blatt), die Aktionsleiste, ganz unten die Navigationsleiste |
 | Desktop-Modus | (View, media query) | Das Layout ab 1024 px Bildschirmbreite: links die **Seitenspalte** mit der Navigationsleiste oben, darunter das Log; ein Bereich (oder ein angetipptes Feld) steht an der Stelle des Logs in derselben Spalte, ✕ führt zurück; unten die Aktionsleiste des Logs, auch unter Bereichen mit eigener (Schiff), nur unter dem Kampf nicht; den Rest füllt die Grundkarte. Gleiche Screens, gleiche Komponenten wie auf dem Smartphone |
 | Navigationsleiste | (View, `nav` „Bereiche“) | Die Leiste mit den fünf Bereichen, ganz unten im Ziehblatt bzw. oben in der Seitenspalte. Ein Tipp darauf öffnet den Bereich, bricht einen laufenden Ablauf ab (NSC platzieren, Ort wählen) und schließt eine offene Detailseite, wie ✕ (2026-12-06) |
@@ -32,14 +32,14 @@ Umschalter, Reihe, großes und kleines Blatt, Würfelfenster und Hinweis).
 | Aktionsleiste | `…Dock` (`OracleDock`, `EncounterDock`, `FieldDock`) | Die drei bis fünf gleich breiten Knöpfe zum Handeln über der Navigationsleiste, im Daumenbereich. Im Log *Notiz, Tag, 2W6, Karte*, auf der Detailseite Probe *2W6, Leicht, Mittel, Schwer*, am angetippten Feld *Hierhin reisen, Gruppe setzen, NSC platzieren, Einkaufen* |
 | Charakterleiste | `CharacterStrip` | Oben im Kampf ohne Begegnung und im Shop (im Log nicht mehr, 2026-11-27): die Karte des Charakters oben (Name, Credits und UPP bzw. Waffen), Wischen wechselt ihn, ein Tipp auf den Namen klappt sie ein |
 | Detailseite | (View; `DetailPage`, `FieldDock`, `WorldSheet`) | Ein Inhalt, der an die Stelle des Bereichs tritt, ohne die App abzudunkeln: oben Titel und ✕, unten seine Aktionsleiste. Das Feld ist eine, ebenso Charakter- und Missions-Editor, die Probe (2026-11-27) und im Bereich Schiff Treibstoff, Bearbeiten, Werft, Posten und Programm (2026-11-26) |
-| Feld | (View; `FieldDock`, `WorldSheet`) | Die Detailseite des angetippten Felds des Globus bzw. des gewählten Felds im Subsektor; oben sein **Feldkopf** (Name und Werte), der auch eingeklappt stehen bleibt. Eine Orbitalstadt (etwa der Highport, 2026-11-28b) steht, in der Liste *Orte* angetippt, ebenso als Feld da. Unter dem Feldkopf eines Felds auf dem Globus die Unterreiter *Details · Log* (2026-11-29): *Details* hat alles, was dort ist (Städte, NSC, Missionen, Route), *Log* ist der Log selbst, gefiltert auf dieses Feld, mit denselben Zusammenfassungen, Deuten und Löschen (Owner: „das genau unser Log ist, aber gefiltert auf dieses Feld“). Führt eine Reise oder Fahrt nur durch das Feld, steht ihr Teil hier als eine Zeile „Durchreise · Fahrt“, rechts „Ziel Ora“, darunter Begegnungen, Kämpfe und Tote hier; ein Tipp klappt sie auf. Jede Reise hat ihre eigene Zeile |
+| Feld | (View; `FieldDock`, `WorldSheet`) | Die Detailseite des angetippten Felds des Globus bzw. des gewählten Felds im Sektor; oben sein **Feldkopf** (Name und Werte), der auch eingeklappt stehen bleibt. Eine Orbitalstadt (etwa der Highport, 2026-11-28b) steht, in der Liste *Orte* angetippt, ebenso als Feld da. Unter dem Feldkopf eines Felds auf dem Globus die Unterreiter *Details · Log* (2026-11-29): *Details* hat alles, was dort ist (Städte, NSC, Missionen, Route), *Log* ist der Log selbst, gefiltert auf dieses Feld, mit denselben Zusammenfassungen, Deuten und Löschen (Owner: „das genau unser Log ist, aber gefiltert auf dieses Feld“). Führt eine Reise oder Fahrt nur durch das Feld, steht ihr Teil hier als eine Zeile „Durchreise · Fahrt“, rechts „Ziel Ora“, darunter Begegnungen, Kämpfe und Tote hier; ein Tipp klappt sie auf. Jede Reise hat ihre eigene Zeile |
 | Dialog | `Sheet` mit ✕ (`overlay`) | Groß, für vieles zum Ausfüllen: oben Titel und ✕, unten die Hauptaktion. Charakter-Editor, Erschaffung, Kauf … |
 | Kurzdialog | `Sheet` ohne ✕ (`overlay`) | Klein, für eine kurze Eingabe oder Entscheidung: unten „Abbrechen“ und die Hauptaktion. Notiz, Beute, Wahl der Begegnungsart … |
 | Würfelbühne | `DiceRoll`, `encounterRoll` | Jeder Wurf groß und kurz animiert: Zielwert, Würfel, DMs, Urteil. Nach einem Begegnungswurf zeigt sie den Würfel des Tests, was herauskam und was danach geht („Als NSC“, Rettungswürfe); kam es zur Begegnung, folgt ihre Übersicht. Ohne Würfel nur ein Satz, etwa dass der Test schon gemacht ist |
 | Startbühne | `LiftoffStage`, `liftoff` | (2026-12-07j) Die kurze Animation, wenn die Gruppe den Planeten verlässt: Das Schiff steigt vor der Kugel der Welt auf. Siehe *Startbühne* |
 | Meldung | `NoticeToast` (`notice-toast`) | Oben, wenn nach einem Tipp etwas nicht ging, mit dem Grund; ✕ nimmt sie weg |
 | Markt | (View, Detailseite) | (2026-11-27) die Detailseite für den spekulativen Handel, geöffnet mit „Markt“ am Feld einer Stadt auf dem Globus; oben der Kapazitätskopf, darunter *Zu kaufen* und *Zu verkaufen* |
-| Aufträge | (View, Detailseite) | (2026-11-27) die Detailseiten **Fracht**, **Passagiere** und **Post** zu einer Zielwelt, geöffnet an der Welt im Subsektor; oben der Kapazitätskopf, darunter die Ankreuzliste der Lose |
+| Aufträge | (View, Detailseite) | (2026-11-27) die Detailseiten **Fracht**, **Passagiere** und **Post** zu einer Zielwelt, geöffnet an der Welt im Sektor; oben der Kapazitätskopf, darunter die Ankreuzliste der Lose |
 | Kapazitätskopf | (View) | (2026-11-27) die Kacheln oben auf Markt und Aufträgen mit dem, was noch frei ist (Kasse, Laderaum, Kabinen, Niedrigbetten); sie rechnen sofort mit, was gerade angekreuzt oder als Menge eingestellt ist |
 | Werft | (View, Detailseite `YardSheet`) | (2026-11-28) die Detailseite im Bereich Schiff zum Umrüsten, Reparieren, Kaufen und Verkaufen: oben der Kapazitätskopf mit der Kasse, darunter die Unterreiter *Mein Schiff · Schiffe · Small Craft · Verkauf* (Verkauf seit 2026-11-28c) |
 | Hardpoint-Karte | (View) | (2026-11-28) eine Karte je Hardpoint in der Werft: Kopf mit Nummer, Belegung und Turmart als Chip, darunter je Waffe ein goldener Chip und je freiem Platz ein gestrichelter „+ Waffe“; ein Tipp öffnet den passenden Kurzdialog |
@@ -56,7 +56,7 @@ Umschalter, Reihe, großes und kleines Blatt, Würfelfenster und Hinweis).
 | Stift-Schalter | (View, `PenToggle`) | Knopf „Stift“ im Kopf von Notiz und Deutung: legt den Stift-Betrieb dauerhaft an oder aus, gleich ob ein Stift erkannt ist (2026-12-04) |
 | Schreibfläche | (View, `InkPad`) | Die linierte Fläche, auf der Notiz und Deutung per Stift geschrieben werden; schreibt nur mit der Stiftspitze, radiert mit Radierer-Ende oder Radierer-Knopf (2026-12-03) |
 | Radierer-Knopf | (View) | Kleiner Knopf rechts oben an der Schreibfläche: an, und die nächsten Züge radieren; für Stifte ohne physisches Radierer-Ende (2026-12-03) |
-| Knopf „Raum“ | (View) | (Entfallen am 7. Dezember 2026: Hineinzoomen auf der Systemkarte.) Öffnet die Raumkarte einer Welt, am Globus und an der Welt im Subsektor; ein Tippen auf eine Welt öffnet weiter ihren Globus (2026-11-18c). In der Aktionsleiste an der Welt fehlt er, solange die Raumkarte offen ist (2026-12-06) |
+| Knopf „Raum“ | (View) | (Entfallen am 7. Dezember 2026: Hineinzoomen auf der Systemkarte.) Öffnet die Raumkarte einer Welt, am Globus und an der Welt im Sektor; ein Tippen auf eine Welt öffnet weiter ihren Globus (2026-11-18c). In der Aktionsleiste an der Welt fehlt er, solange die Raumkarte offen ist (2026-12-06) |
 | Schubkreis | (View) | Der Kreis um eine eigene Einheit, so groß wie ihr höchster Schub; jedes Tippen oder Ziehen darin setzt den Schubvektor vom Schiff zum Finger, ohne die Einheit auszuwählen (2026-11-18c) |
 | Einrasten | (View) | Der Schubvektor springt auf eine Marke am Schubkreis, wenn er ihr auf etwa 5° nahekommt: prograd, retrograd, aufs Ziel, vom Ziel weg, angleichen (2026-11-18c) |
 | Ankunftsdialog | (View; `JourneySheet`, `SystemJourneySheet`) | (2026-12-05) Der Dialog, der eine Ankunft zeigt: oben *Angekommen*, darunter die Begegnungsprüfung der Ankunft und erst danach, was bei der Ankunft wirkt — eine Entscheidung, keine Dialogreihe |
@@ -91,7 +91,7 @@ Smartphone                          Desktop-Modus (ab 1024 px)
 │ ☰                 Welt ▾ │        │ Navigation │                         │
 │                          │        │────────────│                         │
 │      Grundkarte          │        │ Unterreiter│                         │
-│ (Subsektor / System /    │        │ Bereich    │      Grundkarte         │
+│ (Sektor / System /    │        │ Bereich    │      Grundkarte         │
 │  Globus)                 │        │            │                         │
 │                          │        │ (oder Log) │                         │
 │ ╭──────── ▬ ───────────╮ │        │            │                         │
@@ -106,16 +106,24 @@ Smartphone                          Desktop-Modus (ab 1024 px)
 
 ### Grundkarte
 
-- Drei **Zoomstufen** (2026-12-07): **Subsektor**, **Systemkarte** und **Globus**; gewechselt mit
+- Drei **Zoomstufen** (2026-12-07): **Sektor**, **Systemkarte** und **Globus**; gewechselt mit
   den Knöpfen der Zoomstufen, siehe *Zoomstufen und Systemkarte*. Eine eigene Raumkarte gibt es nicht
   mehr (2026-12-07d): Ein Systemflug steht als Schiff in der Systemkarte; solange er läuft, steht im
   Ziehblatt der Bereich Schiff.
+- Der **Sektor** (2026-12-11) hat 32 × 40 Felder. Er öffnet auf dem Subsektor der Gruppe (sonst des
+  gewählten Felds, sonst links oben), so groß, dass ein Subsektor die Fläche füllt; wechselt die
+  Gruppe in einen anderen Subsektor, folgt die Karte. Herauszoomen geht bis zum ganzen Sektor,
+  hineinzoomen bis zum Vierfachen eines Subsektors. Weit herausgezoomt fallen die Schrift und die
+  Weltsymbole weg: Jede Welt steht dort als Punkt wie auf TAS Form 6 (gefüllt mit Wasser, hohl
+  ohne); ebenso, bis ihr Symbol gerechnet ist. Gezeichnet werden nur die Felder im Ausschnitt mit
+  einem Rand; Leistungstests in `e2e/perf-sector.spec.ts` halten Tippen, Verschieben und Zoomen
+  über einem vollen Sektor flüssig.
 - Rechts am Globus über den Knöpfen der Zoomstufen untereinander: **Zur Gruppe** (blaues Fadenkreuz) und, solange das Schiff
   der Gruppe auf dieser Welt woanders steht als sie, **Zum Schiff** (gelb wie das Abzeichen des Schiffs).
   „Zum Schiff“ dreht die Karte hin, tippt das Feld des Schiffs an und plant gleich die Fahrt dorthin
   (QoL 2026-11-29, Owner: „Dann kann ich es auch nicht finden, ohne zu wissen, wo es ist“).
 - Steht das Schiff auf einer **anderen Welt** (Owner: „Wie finde ich mein Schiff jetzt?“): Im
-  Subsektor trägt sein Feld ein gelbes Schiffsabzeichen, wenn es ein anderes System ist, und oben
+  Sektor trägt sein Feld ein gelbes Schiffsabzeichen, wenn es ein anderes System ist, und oben
   neben dem Fadenkreuz steht der gelbe Knopf **Zum Schiff**. Im Bereich Schiff steht statt des
   Grunds zum Starten „Erst zum Schiff: Lookout steht auf Kessra.“ mit **Zum Schiff** daneben. Der
   Knopf öffnet die Welt des Schiffs mit ihrer Weltkarte im Blatt (dort „Hierher reisen“); hat sie
@@ -133,7 +141,7 @@ Smartphone                          Desktop-Modus (ab 1024 px)
 - Was man auf der Karte antippt (ein Feld, eine Welt), öffnet sich als **Feld im Ziehblatt**,
   nicht in einem eigenen Dialog. Die Karte schiebt das Angetippte über das Ziehblatt, damit es sichtbar bleibt.
 - **Sprungbereich** (2026-12-05; Regeln in [`modell/reise.md`](modell/reise.md#sprungbereich)). Hat die
-  Gruppe ein Schiff, das springen kann, steht im Subsektor eine **goldene Linie** (`--gold`,
+  Gruppe ein Schiff, das springen kann, steht im Sektor eine **goldene Linie** (`--gold`,
   durchgezogen, so dünn wie das Gitter der Felder – dicker ist sie aufdringlich, Owner 5. Dezember
   2026) um die Felder, die das Schiff von hier aus erreicht – entlang der Kanten der
   Felder, damit sie genau dort liegt, wo ein Feld endet. Die Fläche bleibt frei: Die Felder sind voll
@@ -173,7 +181,7 @@ Smartphone                          Desktop-Modus (ab 1024 px)
 - Genau fünf Bereiche: **Log, Begegnung, Charaktere, Schiff, Missionen**. Die Navigationsleiste steht
   ganz unten im Ziehblatt, im Desktop-Modus oben in der Seitenspalte.
 - Ein Tipp darauf schließt jede offene **Detailseite** am Platz des Bereichs – das angetippte Feld, die
-  offene Weltkarte im Subsektor, Charakter- und Missions-Editor, die Probe, Markt und Aufträge –, damit
+  offene Weltkarte im Sektor, Charakter- und Missions-Editor, die Probe, Markt und Aufträge –, damit
   dort steht, was man gerade gewählt hat, und nicht, was vorher offen war (Owner, 6. Dezember 2026:
   „offene Detailseiten immer geschlossen“). Ausnahme: der Missions-Editor behält seine Eingabe, bis man
   ihn speichert oder verwirft; er steht beim Zurückkommen in *Missionen* wieder da.
@@ -530,7 +538,7 @@ Gepäck (Bereich Charaktere)
 
 *Vorschlag des Owners, freigegeben am 27. November 2026.* Regeln in
 [`modell/handel.md`](modell/handel.md). Zwei getrennte Oberflächen: der **spekulative Handel** am
-Ort (Stadt auf dem Globus) und die **Aufträge zu einem Ziel** (Welt im Subsektor).
+Ort (Stadt auf dem Globus) und die **Aufträge zu einem Ziel** (Welt im Sektor).
 
 **Kapazitätskopf** (neu): oben auf beiden Detailseiten, unter Titel und ✕, eine Reihe Kacheln mit
 dem, was noch frei ist – auf dem Markt *Kasse* und *Laderaum*, bei den Aufträgen *Laderaum*,
@@ -583,7 +591,7 @@ Gruppe mit ihrem Schiff dort ist (sonst ausgegraut mit Grund).
 - Gesperrt steht da, was nicht geht („Diese Woche schon gewürfelt“, „Hier gekauft – erst nächste
   Woche“).
 
-**Aufträge** (Detailseiten Fracht, Passagiere, Post): an der Welt im Subsektor, wenn sie in
+**Aufträge** (Detailseiten Fracht, Passagiere, Post): an der Welt im Sektor, wenn sie in
 Sprungweite des Schiffs liegt und die Gruppe mit dem Schiff an einer Welt mit Raumhafen ist; drei
 Knöpfe **Fracht · Passagiere · Post** in der Aktionsleiste der Welt (sind es mit den vorhandenen mehr
 als fünf, als zweite Aktionsleiste darüber). Auf der eigenen Welt und bei Welten im eigenen System
@@ -717,7 +725,7 @@ bleiben *Zur Gruppe* und *Zum Schiff*.
 
 | Knopf | Öffnet | Ausgegraut, mit Grund im Tooltip |
 |---|---|---|
-| Sektor | den Subsektor, das zuletzt gewählte System rot umrandet | nie |
+| Sektor | den Sektor, das zuletzt gewählte System rot umrandet | nie |
 | System | die Systemkarte des gewählten Systems, sonst die der Gruppe | Feld ohne System („Hier gibt es kein Sternsystem“) |
 | Globus | den Globus der gewählten Welt, sonst den der Gruppe | Gasriese, Gürtel, Ring („Ein Gasriese hat keine Oberfläche“) |
 

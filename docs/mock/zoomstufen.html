@@ -279,7 +279,7 @@ function draw() {
   cx.fillStyle = '#0b0b0b'; cx.fillRect(0, 0, innerWidth, innerHeight);
   if (level === 'system') drawSystem(); else if (level === 'sector') drawSector(); else drawGlobe();
   const w = byId[sel];
-  document.getElementById('t1').textContent = level === 'sector' ? 'Subsektor' : level === 'system' ? `System Kessra · 0304 · Tag ${day}` : `Globus von ${w.name}`;
+  document.getElementById('t1').textContent = level === 'sector' ? 'Sektor' : level === 'system' ? `System Kessra · 0304 · Tag ${day}` : `Globus von ${w.name}`;
   if (level !== 'system') document.getElementById('t2').textContent = level === 'sector' ? 'Antippen wählt ein System; „System“ öffnet es.' : 'Herauszoomen oder „System“ führt zurück.';
   for (const [id, l] of [['bSector', 'sector'], ['bSystem', 'system'], ['bGlobe', 'globe']]) document.getElementById(id).classList.toggle('on', level === l);
   document.getElementById('bGlobe').disabled = !(byId[sel]?.globe);

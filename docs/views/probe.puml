@@ -98,7 +98,7 @@ hide <<browser>> stereotype
 
 ' Charaktererschaffung und Lebenslauf
 
-' Subsektor und Welten
+' Sektor und Welten
 
 ' Missionen
 
@@ -215,7 +215,7 @@ LogEntry <|-- Arrival
 
 ' Laufbahnen (Referenzdaten)
 
-' Subsektor und Welten
+' Sektor und Welten
 LogEntry "1" *-- "0..1" Place : place
 LogEntry <|-- TripDay
 

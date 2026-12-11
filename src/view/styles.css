@@ -404,7 +404,7 @@ button:disabled {
 }
 
 /* --- Grundkarte und Ziehblatt ---------------------------------------------------------------- */
-/* Die Grundkarte (Globus oder Subsektor) füllt die App; auf dem Smartphone liegt unten das
+/* Die Grundkarte (Globus oder Sektor) füllt die App; auf dem Smartphone liegt unten das
    Ziehblatt darüber, dessen Höhe als --tray-h am .app steht. */
 .app.map-app {
   max-width: none;
@@ -427,9 +427,9 @@ button:disabled {
   bottom: max(0px, calc(var(--tray-floor, 0px) - 16px));
 }
 
-/* Der Subsektor als Grundkarte wie der Globus: Die Karte füllt die Fläche zwischen Leiste und dem
+/* Der Sektor als Grundkarte wie der Globus: Die Karte füllt die Fläche zwischen Leiste und dem
    Streifen, den das Ziehblatt immer belegt (Griff und Navigationsleiste); bei Zoom 1 steht dort der ganze
-   Subsektor. Zieht man das Blatt hoch, schiebt es sich darüber, die Karte bleibt, wie sie ist;
+   Sektor. Zieht man das Blatt hoch, schiebt es sich darüber, die Karte bleibt, wie sie ist;
    verdeckte Reihen holt man durch Verschieben hervor. Leiste und Listen schweben darüber. */
 .base-sector {
   position: absolute;
@@ -522,7 +522,7 @@ button:disabled {
   max-height: calc(100% - 72px - var(--tray-h, 0px));
 }
 
-/* Das gewählte Feld des Subsektors im Ziehblatt bzw. in der Seitenspalte des Desktops. */
+/* Das gewählte Feld des Sektors im Ziehblatt bzw. in der Seitenspalte des Desktops. */
 .field-slot {
   flex: 1 1 auto;
   min-height: 0;
@@ -533,7 +533,7 @@ button:disabled {
   border-top: 0;
 }
 
-/* Oben rechts über der Grundkarte das Menü; Leiste des Globus und des Subsektors lassen ihm Platz. */
+/* Oben rechts über der Grundkarte das Menü; Leiste des Globus und des Sektors lassen ihm Platz. */
 .map-menu {
   position: absolute;
   top: max(10px, env(safe-area-inset-top));
@@ -4449,7 +4449,7 @@ button:disabled {
   }
 }
 
-/* --- Subsektor ------------------------------------------------------------------------------ */
+/* --- Sektor ------------------------------------------------------------------------------ */
 
 .sector {
   display: flex;
@@ -4549,6 +4549,18 @@ button:disabled {
 
 .hex-icon {
   pointer-events: none;
+}
+
+/* Die Welt als Punkt wie auf TAS Form 6 (2026-12-11): weit herausgezoomt und bis ihr Symbol da ist. */
+.hex-dot {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.hex-dot.wet {
+  fill: var(--text);
 }
 
 .hex-base,
@@ -4810,7 +4822,7 @@ button:disabled {
 
 /* --- Zoom der Karte ------------------------------------------------------------------------- */
 /* Die Karte füllt ihre Fläche ohne Bildlaufleisten; verschoben und gezoomt wird über den Ausschnitt
-   der Zeichnung. Über der Erschaffung steht sie in einem Rahmen im Seitenverhältnis des Subsektors. */
+   der Zeichnung. Über der Erschaffung steht sie in einem Rahmen im Seitenverhältnis des Sektors. */
 .sector-zoom-frame {
   position: relative;
   flex: 0 0 auto;
@@ -11993,7 +12005,7 @@ button.tile-open {
   margin-top: -2px;
   color: var(--welt-gruppe);
 }
-/* Das Schiff der Gruppe im Subsektor, wenn es in einem anderen System steht (QoL 2026-11-29). */
+/* Das Schiff der Gruppe im Sektor, wenn es in einem anderen System steht (QoL 2026-11-29). */
 .hex-ship circle {
   fill: var(--welt-schiff);
   stroke: var(--welt-kante);
@@ -12002,7 +12014,7 @@ button.tile-open {
 .hex-ship path {
   fill: var(--ink);
 }
-/* Mit dem Knopf „Zum Schiff“ wird es oben eng: Auf dem Handy weicht dann das Wort „Subsektor“ (QoL 2026-11-29). */
+/* Mit dem Knopf „Zum Schiff“ wird es oben eng: Auf dem Handy weicht dann das Wort „Sektor“ (QoL 2026-11-29). */
 @media (max-width: 480px) {
   .sector-bar.with-ship #sector-title {
     display: none;

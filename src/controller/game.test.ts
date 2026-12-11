@@ -1011,7 +1011,7 @@ describe('Begegnung und Kampfsimulation', () => {
     expect(game.snapshot().shipCheck?.kicker).toContain('Ankunft in Außenposten');
   });
 
-  it('Zum Schiff in einem anderen System (QoL 2026-11-29): das Abzeichen im Subsektor und der Grund im Bereich Schiff', async () => {
+  it('Zum Schiff in einem anderen System (QoL 2026-11-29): das Abzeichen im Sektor und der Grund im Bereich Schiff', async () => {
     const nahe = { ...regina, column: 2, row: 1, name: 'Nahe' };
     const withShip = addShip(book(setHexes(createCampaign(), [regina, nahe].map(hexFromFlat)), 'income', 10_000, fixedClock()), 'A', undefined).campaign;
     const away = { ...withShip, location: { world: '0201' }, ships: withShip.ships.map((sh) => ({ ...sh, place: { world: '0101' } })) };
@@ -1767,22 +1767,22 @@ describe('Charaktererschaffung', () => {
   });
 });
 
-describe('Subsektor und Weltenerschaffung', () => {
+describe('Sektor und Weltenerschaffung', () => {
   // Vorkommen 5; Raumhafen C; Scoutbasis ja; Gasriese ja; dann UWP C788545-7.
   const regina = [5, 4, 4, 4, 4, 3, 3, 4, 5, 4, 4, 3, 3, 4, 4, 3, 4, 3, 3, 4, 4, 4, 3, 4, 3, 4, 3, 2, 1, 1, 2, 2, 3, 3, 3, 4, 3, 3];
 
-  it('zeigt 80 Felder, alle nicht erzeugt, im Bereich Sektor', async () => {
+  it('zeigt 1280 Felder (32 × 40), alle nicht erzeugt, im Bereich Sektor', async () => {
     const { game } = await started(fixedRandom(), memoryRepository(createCampaign()));
     game.showScreen('sector');
     const view = game.snapshot();
     expect(view.screen).toBe('sector');
-    expect(view.sector).toHaveLength(80);
+    expect(view.sector).toHaveLength(1280);
     expect(view.sector[0]).toMatchObject({ id: '0101', state: 'open' });
-    expect(view.sector.at(-1)).toMatchObject({ id: '0810', state: 'open' });
+    expect(view.sector.at(-1)).toMatchObject({ id: '3240', state: 'open' });
     expect(view.worlds).toEqual([]);
   });
 
-  it('würfelt das Vorkommen im Subsektor und erschafft die Welt dann Wurf für Wurf auf der Weltkarte', async () => {
+  it('würfelt das Vorkommen im Sektor und erschafft die Welt dann Wurf für Wurf auf der Weltkarte', async () => {
     const { game, repository } = await started(fixedRandom(...regina), memoryRepository(createCampaign()));
     // Ein nicht erzeugtes Feld antippen wählt es nur; die Weltkarte geht nicht auf.
     game.chooseHex(3, 4);
@@ -1965,7 +1965,7 @@ describe('Durchlaufen lassen', () => {
     expect(game.snapshot().generation?.lines).toHaveLength(6);
   });
 
-  it('lässt eine Welt bis zum Namen durchlaufen, im Subsektor mit dem Vorkommen', async () => {
+  it('lässt eine Welt bis zum Namen durchlaufen, im Sektor mit dem Vorkommen', async () => {
     // Vorkommen 5, dann die Welt C788545-7.
     const { game } = await started(fixedRandom(5, 4, 4, 4, 4, 3, 3, 4, 5, 4, 4, 3, 3, 4, 4, 3, 4, 3, 3, 4, 4, 4, 3, 4, 3, 4, 3, 2, 1, 1, 2, 2, 3, 3, 3, 4, 3, 3));
     game.chooseHex(3, 4);
@@ -1974,7 +1974,7 @@ describe('Durchlaufen lassen', () => {
     expect(game.snapshot().world?.lines.map((l) => l.kind)).toEqual(['occurrence', 'starport', 'scoutBase', 'gasGiant', 'size', 'atmosphere', 'temperature', 'hydrographics', 'population', 'government', 'law', 'tech']);
   });
 
-  it('bleibt bei einem leeren Feld im Subsektor und zeigt das Vorkommen', async () => {
+  it('bleibt bei einem leeren Feld im Sektor und zeigt das Vorkommen', async () => {
     const { game } = await started(fixedRandom(2));
     game.chooseHex(3, 4);
     game.runOccurrence();
@@ -2165,7 +2165,7 @@ describe('Globus (Oberflächenkarte)', () => {
 
   it('ist die Grundkarte: beim Start der Globus des Aufenthaltsorts, sobald seine Karte entstanden ist; ein Tipp in die Navigationsleiste lässt das Feld los', async () => {
     const { game, repository } = await started();
-    // Die Demo-Welt hat noch keine Karte: Die Grundkarte ist der Subsektor. Ein Tipp in die Navigationsleiste lässt ein
+    // Die Demo-Welt hat noch keine Karte: Die Grundkarte ist der Sektor. Ein Tipp in die Navigationsleiste lässt ein
     // gewähltes Feld dort los.
     expect(game.snapshot().globe).toBeUndefined();
     game.chooseHex(1, 1);
@@ -2181,14 +2181,14 @@ describe('Globus (Oberflächenkarte)', () => {
     const again = new GameController({ repository, random: fixedRandom(), clock: fixedClock(), download: memoryDownload(), keys: countingKeys() });
     await again.init();
     expect(again.snapshot().globe?.name).toBe('Kessra');
-    // ✕ führt zum Subsektor.
+    // ✕ führt zum Sektor.
     again.closeWorld();
     expect(again.snapshot().globe).toBeUndefined();
   });
 
-  it('ein Tipp in die Navigationsleiste schließt die offene Detailseite: die Weltkarte im Subsektor geht zu, mit offenem Globus bleibt sie', async () => {
+  it('ein Tipp in die Navigationsleiste schließt die offene Detailseite: die Weltkarte im Sektor geht zu, mit offenem Globus bleibt sie', async () => {
     const { game } = await started();
-    // Die Weltkarte im Subsektor steht an der Stelle des Bereichs (Detailseite); ein Tipp in die
+    // Die Weltkarte im Sektor steht an der Stelle des Bereichs (Detailseite); ein Tipp in die
     // Navigationsleiste schließt sie wie ✕ (Owner, 6. Dezember 2026: „offene Detailseiten immer geschlossen“).
     game.openWorld('0405');
     expect(game.snapshot().world).toBeDefined();
@@ -2564,7 +2564,7 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
     game.closeSystemJourney();
     expect(game.snapshot().shipCheck?.kicker).toContain('Ankunft in Tertius');
     game.skipShipCheck();
-    // Im Subsektor kommt im System der Gruppe zuerst ihre Welt (Owner, 21. November 2026), auch doppelt angetippt.
+    // Im Sektor kommt im System der Gruppe zuerst ihre Welt (Owner, 21. November 2026), auch doppelt angetippt.
     game.chooseHex(4, 5);
     expect(game.snapshot().world?.id).toBe(body.id);
     game.closeWorld();
@@ -2709,7 +2709,7 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
     }
     expect(game.snapshot().location).toBe(body.id);
     expect(game.snapshot().shipAway).toBe("Erst zum Schiff: Kestrel steht auf Kessra.");
-    // Im selben System kein Abzeichen im Subsektor (das Feld ist das der Gruppe).
+    // Im selben System kein Abzeichen im Sektor (das Feld ist das der Gruppe).
     expect(game.snapshot().sector.find((h) => h.id === '0405')?.ship).toBe(false);
     game.goToShip();
     expect(game.snapshot().globe?.id).toBe('0405');
@@ -2717,16 +2717,16 @@ describe('Nebenwelten und Reise im System (2026-11-20d)', () => {
     expect(game.snapshot().globeFocus?.cell).toBe(game.snapshot().globe?.shipCell);
   });
 
-  it('System aus dem Globus (QoL 2026-11-29): eine Welt mit Globus öffnet ihren Globus samt Weltkarte, eine ohne bleibt im Subsektor', async () => {
+  it('System aus dem Globus (QoL 2026-11-29): eine Welt mit Globus öffnet ihren Globus samt Weltkarte, eine ohne bleibt im Sektor', async () => {
     const { game } = await started();
     openWithGlobe(game, 4, 5);
     const body = systemWorlds(game).find((w) => w.kind === 'world' && w.moonOf === undefined)!;
-    // Ohne Globus: die Weltkarte im Subsektor, dort „Globus erzeugen“.
+    // Ohne Globus: die Weltkarte im Sektor, dort „Globus erzeugen“.
     game.openWorld(body.id!);
     expect(game.snapshot().globe).toBeUndefined();
     game.createGlobe();
     expect(game.snapshot().globe?.id).toBe(body.id);
-    // Zurück zur Hauptwelt über den Reiter System: ihr Globus, nicht der Subsektor.
+    // Zurück zur Hauptwelt über den Reiter System: ihr Globus, nicht der Sektor.
     game.openWorld('0405');
     expect(game.snapshot().globe?.id).toBe('0405');
     expect(game.snapshot().worldCard).toBe(true);

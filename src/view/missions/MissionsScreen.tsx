@@ -25,7 +25,7 @@ export function MissionsScreen({ view }: { view: Snapshot }) {
           <h2 id="missions-title" className="section-title">
             Missionsort wählen
           </h2>
-          <p className="npc-placing">Ort für „{missions.picking.title}“: auf dem Globus ein Feld antippen, dann „OK“. Für eine ganze Welt, etwa ohne Oberfläche, ihre Weltkarte öffnen (im Subsektor die Welt antippen, auf dem Globus oben den Namen), dann „OK“.</p>
+          <p className="npc-placing">Ort für „{missions.picking.title}“: auf dem Globus ein Feld antippen, dann „OK“. Für eine ganze Welt, etwa ohne Oberfläche, ihre Weltkarte öffnen (im Sektor die Welt antippen, auf dem Globus oben den Namen), dann „OK“.</p>
         </section>
         <section className="dock" aria-label="Ort wählen">
           <div className="actions oracle-actions">

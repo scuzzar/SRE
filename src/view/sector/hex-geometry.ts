@@ -1,4 +1,4 @@
-// Die Geometrie der Subsektorkarte (Zeichnung wie TAS Form 6): Feldgröße, Mitten und Kanten, in
+// Die Geometrie der Sektorkarte (Zeichnung wie TAS Form 6): Feldgröße, Mitten und Kanten, in
 // Einheiten der Zeichnung. Reine Darstellung; die Karte und ihre Tests rechnen mit denselben Werten.
 
 /** Abstand von der Mitte eines Feldes zu seinen Ecken, in Einheiten der Zeichnung. */

@@ -142,7 +142,7 @@ hide <<browser>> stereotype
   class Career $erschaffung
   class CareerRoll $erschaffung
 
-' Subsektor und Welten
+' Sektor und Welten
   class World $sektor
 
 ' Missionen
@@ -245,7 +245,7 @@ Gain --> "0..1" Characteristic : changes
 Cascade "*" --> "1..*" Skill : options
 Aging --> "1" Characteristic : of
 
-' Subsektor und Welten
+' Sektor und Welten
 
 ' Charakter
 Character "1" *-- "1" Upp : upp

@@ -440,7 +440,7 @@ export interface Snapshot {
   readonly settlement: SettlementView | undefined;
   /** Warum am Feld kein Markt geht; `undefined`, wenn er geht. */
   readonly marketBlocker: string | undefined;
-  /** An der offenen Welt im Subsektor: ob es Aufträge geben kann (nur mit Schiff) und warum nicht. */
+  /** An der offenen Welt im Sektor: ob es Aufträge geben kann (nur mit Schiff) und warum nicht. */
   readonly orders: { readonly blocker: string | undefined } | undefined;
   /** Der Bereich Schiff: Stände des aktiven Schiffs, Deckpläne und die Werft. */
   readonly ship: ShipView | undefined;
@@ -458,7 +458,7 @@ export interface Snapshot {
   readonly generation: GenerationView | undefined;
   /** In der Kampagne läuft eine Charaktererschaffung (vielleicht gerade nicht im Vordergrund). */
   readonly generationRunning: boolean;
-  /** Alle Felder des Subsektors, spaltenweise. */
+  /** Alle Felder des Sektors, spaltenweise. */
   readonly sector: readonly HexView[];
   /** Die fertigen Welten, nach Feld. */
   readonly worlds: readonly WorldListItem[];
@@ -466,7 +466,7 @@ export interface Snapshot {
   readonly world: WorldView | undefined;
   /** Der Globus der offenen Welt, wenn er im Vordergrund steht und die Welt eine Oberflächenkarte hat. */
   readonly globe: GlobeView | undefined;
-  /** Auf dem Globus steht die Weltkarte im Blatt (ein Tipp auf den Namen oben), wie im Subsektor. */
+  /** Auf dem Globus steht die Weltkarte im Blatt (ein Tipp auf den Namen oben), wie im Sektor. */
   readonly worldCard: boolean;
   /** Der Landeplatz, solange die Gruppe einen wählen muss (2026-11-21). */
   readonly landing: LandingView | undefined;
@@ -474,7 +474,7 @@ export interface Snapshot {
   readonly shipCheck: ShipCheckView | undefined;
   /** Der Knopf „Schiff“ im Bereich Begegnung (2026-11-22b): nur mit eigenem Schiff; warum er gerade nicht würfeln kann. */
   readonly shipEncounter: { readonly blocker: string | undefined } | undefined;
-  /** Die Raumkarte einer Welt ist die Grundkarte (vor Globus und Subsektor), mit dem Systemflug, wenn er dort läuft (2026-11-18c). */
+  /** Die Raumkarte einer Welt ist die Grundkarte (vor Globus und Sektor), mit dem Systemflug, wenn er dort läuft (2026-11-18c). */
   readonly space: SpaceView | undefined;
   /** Die Systemkarte als Grundkarte (2026-12-07); unter einer offenen Raumkarte keine. */
   readonly systemMap: SystemMapView | undefined;
@@ -532,7 +532,7 @@ function travelBlocker(campaign: Campaign, to: string): string | undefined {
   return ship.includes('Treibstoff') || ship === shipAway(campaign) ? ship : passage;
 }
 
-/** Das Feld des Subsektors, in dem das Schiff der Gruppe steht, wenn es ein anderes ist als ihres (QoL 2026-11-29). */
+/** Das Feld des Sektors, in dem das Schiff der Gruppe steht, wenn es ein anderes ist als ihres (QoL 2026-11-29). */
 function shipElsewhere(campaign: Campaign): { readonly hex: string } | undefined {
   const own = shipOf(campaign);
   const world = own && whereIs(campaign, own)?.place?.world;
@@ -1640,7 +1640,7 @@ export interface EditorView {
   readonly input: CharacterInput;
   readonly error: string | undefined;
   readonly inLog: boolean;
-  /** Die fertigen Welten des Subsektors, für die Heimatwelt und den Ort eines NSC. */
+  /** Die fertigen Welten des Sektors, für die Heimatwelt und den Ort eines NSC. */
   readonly worlds: readonly WorldChoice[];
   /** Die Rollen eines NSC, in ihrer Reihenfolge. */
   readonly roles: readonly NpcRole[];
@@ -1818,13 +1818,13 @@ export interface ControllerState {
   readonly missionEditor: { readonly id: string | undefined; readonly draft: MissionInput; readonly rev: number; readonly error: string | undefined; readonly picking: boolean } | undefined;
   /**
    * NSC platzieren: Die NSC-Liste wählt NSC für dieses Feld des Globus aus (Welt als Feld des
-   * Subsektors, Oberflächenfeld) und kehrt danach in den Bereich `screen` zum Feld zurück. Ohne `cell`
+   * Sektors, Oberflächenfeld) und kehrt danach in den Bereich `screen` zum Feld zurück. Ohne `cell`
    * (2026-11-27) an der Weltkarte für die ganze Welt.
    */
   readonly npcPlacing: { readonly world: string; readonly cell: number | undefined; readonly screen: Screen } | undefined;
   /**
    * Der Shop ist mit „Einkaufen“ am Feld bzw. an der Weltkarte geöffnet: woher man kam, damit ✕ dorthin
-   * zurückführt (Bereich, angetipptes Feld des Globus, Weltkarte und gewähltes Feld des Subsektors).
+   * zurückführt (Bereich, angetipptes Feld des Globus, Weltkarte und gewähltes Feld des Sektors).
    */
   /** Markt oder Auftragsseite des Handels (2026-11-27); flüchtig. */
   readonly trade: TradePage | undefined;
@@ -1846,7 +1846,7 @@ export interface ControllerState {
   /** Das Feld, dessen Weltkarte offen ist, mit den Würfen, seit sie offen ist. */
   readonly world: OpenWorld | undefined;
   readonly worldError: string | undefined;
-  /** Der Globus der offenen Welt ist die Grundkarte (sonst der Subsektor), mit dem angetippten Oberflächenfeld. */
+  /** Der Globus der offenen Welt ist die Grundkarte (sonst der Sektor), mit dem angetippten Oberflächenfeld. */
   /** Der Landeplatz wird auf dem Globus angewählt (2026-11-21, seit 2026-12-06 Stadt oder Feld). */
   readonly landingPick?: LandingPick | undefined;
   /** Zählt jede Landung (2026-11-21); die View spielt bei einem neuen Wert die Landeanimation. */
@@ -1855,7 +1855,7 @@ export interface ControllerState {
   readonly globe: { readonly picked: number | undefined; readonly card?: boolean; /** Eine angetippte Orbitalstadt statt eines Felds (2026-11-28b). */ readonly orbit?: number } | undefined;
   /** Die offene Raumkarte (2026-11-18c). */
   readonly space: OpenSpace | undefined;
-  /** Die offene Systemkarte (2026-12-07): das Feld. Die Raumkarte liegt in ihr (2026-12-07b); sie geht vor Globus und Subsektor. */
+  /** Die offene Systemkarte (2026-12-07): das Feld. Die Raumkarte liegt in ihr (2026-12-07b); sie geht vor Globus und Sektor. */
   readonly system?: { readonly hex: string } | undefined;
   /** Salven, deren Würfe gerade im Vordergrund rollen (2026-11-21i): ab dieser Stelle im Log; `delay` ms warten (die Bewegung spielt erst ab). */
   readonly volley?: { readonly from: number; readonly delay: number } | undefined;

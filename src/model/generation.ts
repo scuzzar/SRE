@@ -201,7 +201,7 @@ export function rollNext(generation: Generation, random: Random): Generation {
 
 /**
  * Wählt im Schritt `homeworld` die Heimatwelt, im Schritt `world` die Welt des Terms: eine fertige
- * Welt des Subsektors der Kampagne.
+ * Welt des Sektors der Kampagne.
  */
 export function chooseGenerationWorld(campaign: Campaign, id: string): Campaign {
   const generation = campaign.generation;
@@ -427,7 +427,7 @@ export type RunEnd = 'dead' | 'drafted' | 'unqualified';
  */
 export function runOneCareer(hexes: Campaign['hexes'], service: string, random: Random, termsGoal?: number): { end: RunEnd | 'name'; generation: Generation } {
   serviceOf(service);
-  if (!hexes.some(isWorld)) throw new DomainError('Ohne fertige Welt im Subsektor gibt es keine Heimatwelt.');
+  if (!hexes.some(isWorld)) throw new DomainError('Ohne fertige Welt im Sektor gibt es keine Heimatwelt.');
   let generation = startGeneration(termsGoal);
   for (let i = 0; i < MAX_RUN_STEPS; i++) {
     const before = stateOf(generation);

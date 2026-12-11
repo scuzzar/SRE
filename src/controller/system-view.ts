@@ -131,7 +131,7 @@ export interface SystemMapView {
 
 const FACILITY_SHORT: Record<string, string> = { naval: 'N', scout: 'S', farming: 'F', mining: 'B', colony: 'K', research: 'L', military: 'M' };
 
-/** UWP einer Welt der Systemkarte: die Hauptwelt wie im Subsektor, Nebenwelten wie auf der Weltkarte. */
+/** UWP einer Welt der Systemkarte: die Hauptwelt wie im Sektor, Nebenwelten wie auf der Weltkarte. */
 function systemCode(hex: Hex, world: World): string | undefined {
   return world.id === hex.main ? uwpCode(world.uwp) : codeOf(world);
 }

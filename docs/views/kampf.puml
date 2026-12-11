@@ -88,7 +88,7 @@ hide <<browser>> stereotype
 
 ' Charaktererschaffung und Lebenslauf
 
-' Subsektor und Welten
+' Sektor und Welten
 
 ' Missionen
 
@@ -228,7 +228,7 @@ hide <<browser>> stereotype
 
 ' Laufbahnen (Referenzdaten)
 
-' Subsektor und Welten
+' Sektor und Welten
 
 ' Charakter
 Item "0..1" --> "0..1" Weapon : weapon

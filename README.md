@@ -5,7 +5,7 @@ Eine App für **Solo-Rollenspiel mit Classic Traveller**. Sie vereint zwei Dinge
 1. **Die Regeln von Classic Traveller**, damit Würfe, Tabellen und Abläufe nicht mehr von Hand nachgeschlagen werden müssen.
 2. **Ein Orakel**, das die Spielleitung ersetzt, angelehnt an **Mythic** (Mythic Game Master Emulator) und den **Game Master's Apprentice (GMA)**.
 
-> Status: **Version 1 in Arbeit.** Gebaut für das Smartphone (nur Hochformat), ab 1024 px Breite mit einem **Desktop-Modus**. Umgesetzt sind Orakel und Proben, Charaktere mit Erschaffung nach den Regeln (18 Laufbahnen), NSC, Begegnungen, Kampf, Spielzeit, Reisen und Fahrten über die Oberfläche, Shop und Gruppenkasse, Subsektor mit Welten und Globus, Missionen sowie das Schiff mit Systemflug, Raumkampf und Handel.
+> Status: **Version 1 in Arbeit.** Gebaut für das Smartphone (nur Hochformat), ab 1024 px Breite mit einem **Desktop-Modus**. Umgesetzt sind Orakel und Proben, Charaktere mit Erschaffung nach den Regeln (18 Laufbahnen), NSC, Begegnungen, Kampf, Spielzeit, Reisen und Fahrten über die Oberfläche, Shop und Gruppenkasse, Sektor mit Welten und Globus, Missionen sowie das Schiff mit Systemflug, Raumkampf und Handel.
 
 ## Wo was steht
 
@@ -32,7 +32,7 @@ Diese README sagt, **was die App können soll**. Wie es im Modell aussieht, mit 
 
 ### Bedienung: Die Karte führt
 
-- Unter allem liegt die **Grundkarte**: der Globus der offenen Welt, beim Start der des Aufenthaltsorts. Weiter herausgezoomt (✕, −, Mausrad, zwei Finger) kommt man zum **Subsektor**.
+- Unter allem liegt die **Grundkarte**: der Globus der offenen Welt, beim Start der des Aufenthaltsorts. Weiter herausgezoomt (✕, −, Mausrad, zwei Finger) kommt man zum **Sektor**.
 - Auf dem Smartphone liegt unten ein **Ziehblatt** wie in einer Karten-App, mit vier Stufen (versteckt, eingeklappt, halb, voll) und der Navigationsleiste mit fünf Bereichen: **Log, Begegnung, Charaktere, Schiff, Missionen**.
 - Ein angetipptes Feld des Globus zeigt, was dort ist und geschah, mit der Aktionsleiste **Hierhin reisen**, **Gruppe setzen**, **NSC platzieren** und **Einkaufen**.
 - Im **Desktop-Modus** stehen dieselben Bereiche in einer Spalte links, die Karte füllt den Rest. Tastatur: K Karte, W Würfeln, N Notiz, T ein Tag, Ziffern für die Bereiche, Esc schließt. Wie die Oberfläche aufgebaut ist, steht im [GUI-Handbuch](docs/gui-handbuch.md).
@@ -85,9 +85,9 @@ Diese README sagt, **was die App können soll**. Wie es im Modell aussieht, mit 
 - Einkaufen geht in einer **Stadt** auf der Welt der Gruppe: Waffen, Rüstung, Fahrzeuge und Sonstiges bis zum TL der Welt, zu den Preisen der Charts; was das Gesetz der Welt verbietet, kauft man mit Warnung.
 - Gekauft wird für den Charakter oben aus der Gruppenkasse; **Verkaufen** schlägt den halben Preis vor, nach Verhandlung änderbar.
 
-### Subsektor und Welten
+### Sektor und Welten
 
-- Ein Subsektor aus 8 × 10 Feldern: **Vorkommen würfeln**, dann die **Weltenerschaffung** Wurf für Wurf (UWP, Basen, Gasriese, Temperatur, Handelscodes), dargestellt mit Weltsymbol.
+- Ein Sektor aus 32 × 40 Feldern (16 Subsektoren): **Vorkommen würfeln**, dann die **Weltenerschaffung** Wurf für Wurf (UWP, Basen, Gasriese, Temperatur, Handelscodes), dargestellt mit Weltsymbol.
 - Jede Welt hat eine **Oberfläche** nach dem World Builder's Handbook und einen **Globus** mit Gelände, Städten und Wegen, dazu eine Notiz. Welten mit Raumhafen A oder B haben einen **Highport** im Orbit: andocken, handeln, einkaufen, mit dem Shuttle oder eigenem Grav-Fahrzeug hinauf und hinunter.
 
 ### Schiff
