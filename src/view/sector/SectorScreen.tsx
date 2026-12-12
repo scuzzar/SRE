@@ -110,6 +110,12 @@ const SubsectorMarks = memo(function SubsectorMarks({ info, far, onOpen }: { inf
   return (
     <g className="subsector-marks">
       <path className="subsector-border" d={subsectorBorderPath()} aria-hidden="true" />
+      {/* Der Name des Sektors steht weit herausgezoomt über dem Sektor; die Leiste oben kürzt ihn auf dem Handy. */}
+      {far && info.name && (
+        <text className="sector-label" x={WIDTH / 2} y={-36} aria-hidden="true">
+          {info.name}
+        </text>
+      )}
       {far &&
         info.subsectors.map((s) => {
           const left = (s.column - 1) * SUBSECTOR_COLUMNS + 1;

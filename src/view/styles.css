@@ -5626,6 +5626,16 @@ button:disabled {
   pointer-events: none;
 }
 
+.sector-label {
+  fill: var(--muted);
+  font-size: 120px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
 .subsector-label-letter {
   font-size: 110px;
 }

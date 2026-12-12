@@ -24,6 +24,8 @@ test('Subsektoren: weit herausgezoomt antippen, Sektor umbenennen, Dichte änder
   await zoom(page, true);
   await expect(map(page).getByRole('button', { name: 'Subsektor B Vantor, dicht: öffnen' })).toHaveCount(1);
   await expect(map(page).getByRole('button', { name: 'Subsektor F Avery, dünn: öffnen' })).toHaveCount(1);
+  // Der Name des Sektors steht groß über dem Sektor (oben in der Leiste kürzt ihn das Handy).
+  await expect(map(page).locator('.sector-label')).toHaveText('Kessra-Weite');
 
   // Subsektor P: Name und Dichte ändern, den Sektor umbenennen, dann alles würfeln.
   await map(page).getByRole('button', { name: 'Subsektor P Ennis, normal: öffnen' }).dispatchEvent('click');
@@ -34,6 +36,7 @@ test('Subsektoren: weit herausgezoomt antippen, Sektor umbenennen, Dichte änder
   await nameSheet.getByLabel('Name').fill('Randlande');
   await nameSheet.getByRole('button', { name: 'Übernehmen' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(map(page).locator('.sector-label')).toHaveText('Randlande');
 
   await map(page).getByRole('button', { name: 'Subsektor P Ennis, normal: öffnen' }).dispatchEvent('click');
   sheet = page.getByRole('dialog', { name: 'Subsektor P' });

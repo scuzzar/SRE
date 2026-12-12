@@ -120,7 +120,8 @@ Smartphone                          Desktop-Modus (ab 1024 px)
   über einem vollen Sektor flüssig.
 - **Subsektoren** (2026-12-12; Regeln in [`modell/sektor.md`](modell/sektor.md#namen-und-dichte)):
   Dünne Grenzen entlang der Feldkanten trennen sie. Weit herausgezoomt (sobald die Welten zu Punkten
-  werden) steht blass in ihrer Mitte Buchstabe und Name, und **ein Tipp auf den Subsektor** öffnet
+  werden) steht blass in ihrer Mitte Buchstabe und Name, groß über dem Sektor sein Name (oben in
+  der Leiste kürzt ihn das Handy, und neben „Zum Schiff“ fehlt er dort ganz), und **ein Tipp auf den Subsektor** öffnet
   seinen Kurzdialog statt eines Feldes (Owner: „wenn ich rauszoome und der Subsektorname kommt,
   könnte doch einfach der Subsektor klickbar werden“); Felder tippt man wieder an, wenn man
   hineinzoomt. Beim Wählen einer Welt für die Erschaffung bleibt es beim Feld. Einen eigenen Chip
