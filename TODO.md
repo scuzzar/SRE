@@ -14,10 +14,6 @@ selben Abend vereinfacht: eine lineare Systemkarte, der Systemflug steht darin (
   Gasriesen weggefallen (vorher: von der Welt der Gruppe aus, wie man hinkommt, blieb offen, 2026-11-18d).
   Vom Flug an der Welt aus erreicht man ihn weiter und schöpft dort. Mit dem Owner klären, ob „Starten“
   an der Weltkarte des Gasriesen wiederkommen soll.
-- [ ] **Voller Sektor, große Kampagnendatei** (2026-12-11): Mit allen 1280 Feldern gewürfelt wird
-  die Kampagnendatei gut 10 MB groß (eingerückt; ohne Einrückung gut 5), fast alles Sternsysteme.
-  Lesen und Schreiben bleiben unter einer Sekunde, aber jede Synchronisation lädt die ganze Datei.
-  Mit dem Owner klären: Datei ohne Einrückung, oder Sternsysteme erst beim Öffnen würfeln.
 - [ ] **Namen für Sektor und Subsektoren** (Idee): Die 16 Subsektoren (A–P) sind heute nur die
   Einteilung der Karte; ein Name je Subsektor und eine Beschriftung beim Herauszoomen fehlen.
 - [ ] Später, eigene Änderung: Raumbegegnungen **unterwegs** im leeren Raum, als Systemflug ohne Welt
