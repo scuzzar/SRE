@@ -144,6 +144,11 @@ Rahmen der View: `App.tsx` (Grundkarte, Ziehblatt, Desktop-Modus), `Tray.tsx` (Z
   „Inspirationskarte: auswählen, bestätigen, nur die Auswahl kommt in den Log“ sowie „Eine ältere Karte
   ohne Frage zeigt ihre Felder in der Zeile nur einmal“ (beide hängen an der Kartenkarte, gern unter
   Last). Neue Kandidaten kommen hier hinein, sobald sie zweimal aufgefallen sind.
+- **Leistungstests** (2026-12-11): `e2e/perf-sector.spec.ts` läuft in eigenen Projekten
+  (`leistung-mobil`, `leistung-desktop`) erst nach allen übrigen GUI-Tests, weil seine Kampagne mit
+  vollem Sektor (10 MB, vor jedem Lauf von `e2e/global-setup.ts` geschrieben) parallel laufenden
+  Tests die Rechenzeit nimmt. Die Zeitgrenzen der Unit-Tests stehen in `src/model/draft/full-sector.test.ts`
+  und `src/controller/full-sector.test.ts`.
 
 ## Versionsnummer
 

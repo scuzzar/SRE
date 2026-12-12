@@ -11,6 +11,11 @@ import { defineConfig, devices } from '@playwright/test';
  */
 const ci = process.env.CI !== undefined;
 
+/** Die Leistungstests mit vollem Sektor (`e2e/perf-sector.spec.ts`). */
+const perf = /perf-.*\.spec\.ts/;
+const mobil = { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
+const desktop = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } };
+
 export default defineConfig({
   testDir: 'e2e',
   // Schreibt die Kampagne mit vollem Sektor für die Leistungstests (`e2e/perf-sector.spec.ts`).
@@ -32,21 +37,20 @@ export default defineConfig({
   projects: [
     {
       name: 'mobil',
-      use: {
-        ...devices['Desktop Chrome'],
-        viewport: { width: 390, height: 844 },
-        hasTouch: true,
-        isMobile: true,
-      },
+      testIgnore: perf,
+      use: mobil,
     },
     {
       // Der Desktop-Modus der App: ab 1024 px Breite links die Seitenspalte, rechts die Grundkarte.
       name: 'desktop',
-      use: {
-        ...devices['Desktop Chrome'],
-        viewport: { width: 1440, height: 900 },
-      },
+      testIgnore: perf,
+      use: desktop,
     },
+    // Die Leistungstests (2026-12-11) laufen zuletzt, wenn die übrigen fertig sind: Sie laden eine
+    // Kampagne von 10 MB, nehmen parallel laufenden Tests die Rechenzeit (langes Drücken kam dort zu
+    // spät an) und messen selbst genauer, wenn nichts anderes läuft.
+    { name: 'leistung-mobil', testMatch: perf, dependencies: ['mobil', 'desktop'], use: mobil },
+    { name: 'leistung-desktop', testMatch: perf, dependencies: ['mobil', 'desktop'], use: desktop },
   ],
   webServer: {
     command: 'npm run build && npx vite preview --port 4173 --strictPort',
