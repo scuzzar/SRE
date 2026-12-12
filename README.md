@@ -88,6 +88,7 @@ Diese README sagt, **was die App können soll**. Wie es im Modell aussieht, mit 
 ### Sektor und Welten
 
 - Ein Sektor aus 32 × 40 Feldern (16 Subsektoren): **Vorkommen würfeln**, dann die **Weltenerschaffung** Wurf für Wurf (UWP, Basen, Gasriese, Temperatur, Handelscodes), dargestellt mit Weltsymbol.
+- Sektor und Subsektoren haben **Namen** und jeder Subsektor eine **Dichte** (dünn, normal, dicht: Welt bei 5+, 4+ oder 3+), beim Anlegen der Kampagne gewürfelt und jederzeit änderbar. **Subsektor würfeln** erzeugt alle offenen Felder eines Subsektors auf einmal, jede Welt bis zum Namen.
 - Jede Welt hat eine **Oberfläche** nach dem World Builder's Handbook und einen **Globus** mit Gelände, Städten und Wegen, dazu eine Notiz. Welten mit Raumhafen A oder B haben einen **Highport** im Orbit: andocken, handeln, einkaufen, mit dem Shuttle oder eigenem Grav-Fahrzeug hinauf und hinunter.
 
 ### Schiff

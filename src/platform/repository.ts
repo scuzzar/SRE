@@ -1,6 +1,6 @@
 import Dexie, { type EntityTable, type Table } from 'dexie';
 import { cryptoKeys } from './keys';
-import { hexFromFlat, hexFromRolls, keepFocus, withHighports, type FlatHex, START_DAY, settleStash, upgradeStash, storedTurrets, legacyHold, legacyServiceShip, firstWorldOf, upgradeDistances, upgradeNpcs, upgradeOracle, upgradeWritings, legacyElapsed, HINT_IDS, type Campaign, type CampaignId, type CampaignRepository, type DeckMark, type DeckPlan, type Encounter, type Hex, type HintId, type LegacyWorldRoll, type Ship, type SyncMark, type TrayStop, TRAY_STOPS } from '../model';
+import { hexFromFlat, hexFromRolls, keepFocus, withHighports, type FlatHex, START_DAY, settleStash, upgradeStash, storedTurrets, legacyHold, legacyServiceShip, firstWorldOf, upgradeDistances, upgradeNpcs, upgradeOracle, upgradeWritings, legacyElapsed, plainSector, HINT_IDS, type Campaign, type CampaignId, type CampaignRepository, type DeckMark, type DeckPlan, type Encounter, type Hex, type HintId, type LegacyWorldRoll, type Ship, type SyncMark, type TrayStop, TRAY_STOPS } from '../model';
 
 /** Eine Kampagne liegt unter ihrer Id. */
 interface StoredCampaign {
@@ -242,8 +242,9 @@ export function upgraded(stored: Campaign): Campaign {
   // Ein Systemflug von vor 2026-12-07e hat keine gespeicherte Dauer: wie früher aus der Raumrunde (sonst ist
   // die Zeit des Flugs keine Zahl, und die Systemkarte bleibt schwarz).
   const flight = campaign.flight === undefined ? {} : { flight: { ...campaign.flight, elapsed: (campaign.flight as Partial<typeof campaign.flight>).elapsed ?? legacyElapsed(campaign.flight.round, campaign.flight.phase) } };
+  // Spielstände von vor Namen und Dichte (2026-12-12): ohne Namen, alle Subsektoren normal.
   // Spielstände von vor dem Gruppengepäck: Was ein SC nicht ausgerüstet hat, kommt ins Gepäck (settleStash).
-  const upgraded = settleStash(upgradeDistances(upgradeNpcs(upgradeOracle({ ...campaign, ...location, ...flight, characters, log, hexes, bookings: campaign.bookings ?? [], ships, encounters, stash: upgradeStash(campaign.stash ?? []), day: (campaign as Partial<Campaign>).day ?? START_DAY, missions: ((campaign as Partial<Campaign>).missions ?? []).map((m) => ({ ...m, people: (m as Partial<typeof m>).people ?? [] })) }))));
+  const upgraded = settleStash(upgradeDistances(upgradeNpcs(upgradeOracle({ ...campaign, ...location, ...flight, characters, log, hexes, bookings: campaign.bookings ?? [], ships, encounters, stash: upgradeStash(campaign.stash ?? []), day: (campaign as Partial<Campaign>).day ?? START_DAY, sector: (campaign as Partial<Campaign>).sector ?? plainSector(), missions: ((campaign as Partial<Campaign>).missions ?? []).map((m) => ({ ...m, people: (m as Partial<typeof m>).people ?? [] })) }))));
   return keepFocus(upgraded, upgraded);
 }
 

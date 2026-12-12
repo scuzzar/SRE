@@ -8,6 +8,7 @@ import type { Voyage } from './voyage';
 import type { Clock, Keys } from './ports';
 import { damageAfterOf, damageRollsOf, editNoteWriting, interpretationsOf, savesOf, volleyOf, type LogEntry, type Writing } from './log';
 import { worldOf, type Hex } from './sector';
+import { plainSector, type Sector } from './subsector';
 import type { Booking } from './shop';
 import type { Encounter, QuantityDie } from './encounter';
 import { isPc, settleStash } from './stash';
@@ -138,6 +139,8 @@ export interface Campaign {
   readonly generation?: Generation;
   /** Die erzeugten Hexfelder des Sektors; ein Feld, das fehlt, ist nicht erzeugt. */
   readonly hexes: readonly Hex[];
+  /** Der Sektor mit Namen und seinen 16 Subsektoren mit Namen und Dichte (2026-12-12, siehe `subsector.ts`). */
+  readonly sector: Sector;
   /**
    * Der Charakter oben im Orakel-Screen; für ihn würfelt man Proben. Lebt und ist nicht ausgeblendet;
    * fehlt nur, wenn es keinen solchen Charakter gibt.
@@ -214,7 +217,7 @@ export function createCampaign(
   id: CampaignId = 'k1',
   stamp: Stamp = { key: `key-${id}`, changedAt: EPOCH },
 ): Campaign {
-  let campaign: Campaign = { id, key: stamp.key, changedAt: stamp.changedAt, name: validName(name), characters: [], log: [], hexes: [], bookings: [], ships: [], encounters: [], stash: [], day: START_DAY, missions: [] };
+  let campaign: Campaign = { id, key: stamp.key, changedAt: stamp.changedAt, name: validName(name), characters: [], log: [], hexes: [], sector: plainSector(), bookings: [], ships: [], encounters: [], stash: [], day: START_DAY, missions: [] };
   for (const { primary, wears, ...example } of examples) campaign = addCharacter(campaign, { ...example, ...(primary === undefined ? {} : { primary }), ...(wears === undefined ? {} : { wears }) }).campaign;
   // Bei mehreren Beispielen steht der erste oben, nicht der zuletzt angelegte.
   return withFocus(campaign, livingCharacters(campaign)[0]?.id);

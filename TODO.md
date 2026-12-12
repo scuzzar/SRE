@@ -14,10 +14,6 @@ selben Abend vereinfacht: eine lineare Systemkarte, der Systemflug steht darin (
   Gasriesen weggefallen (vorher: von der Welt der Gruppe aus, wie man hinkommt, blieb offen, 2026-11-18d).
   Vom Flug an der Welt aus erreicht man ihn weiter und schöpft dort. Mit dem Owner klären, ob „Starten“
   an der Weltkarte des Gasriesen wiederkommen soll.
-- [ ] **Sektor mit Namen und Dichte** (Owner, 12. Dezember 2026): Modelländerung 2026-12-12 wartet
-  auf Freigabe ([`docs/modell/sektor.md`](docs/modell/sektor.md#namen-und-dichte)); danach Code:
-  Dichte und Namen beim Anlegen würfeln, Dichte im Vorkommen, Namen und Dichte anzeigen und ändern,
-  Namen beim Herauszoomen auf der Karte, Werkzeug „Subsektor würfeln“.
 - [ ] Später, eigene Änderung: Raumbegegnungen **unterwegs** im leeren Raum, als Systemflug ohne Welt
   in der Mitte am Ort des Schiffs (Konzept, Abschnitt 4).
 

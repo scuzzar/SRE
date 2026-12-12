@@ -65,11 +65,12 @@ function dice(count: number, random: Random): number[] {
 }
 
 /** Würfelt das Vorkommen eines nicht erzeugten Feldes; damit entsteht das Hexfeld, leer oder mit Welt. */
-export function rollOccurrence(hexes: readonly Hex[], column: number, row: number, random: Random): { hexes: readonly Hex[]; roll: WorldRoll } {
+export function rollOccurrence(hexes: readonly Hex[], column: number, row: number, random: Random, parts: readonly WorldDmPart[] = []): { hexes: readonly Hex[]; roll: WorldRoll } {
   if (hexAt(hexes, column, row)) throw new DomainError(`Das Feld ${hexId(column, row)} ist schon erzeugt.`);
-  const roll = { kind: 'occurrence' as const, dice: dice(1, random), dm: 0, target: OCCURRENCE_TARGET };
+  // Die Dichte des Subsektors (2026-12-12) kommt als DM; der Wurf hält ihn fest (`occurrenceParts`).
+  const roll = { kind: 'occurrence' as const, dice: dice(1, random), dm: parts.reduce((sum, p) => sum + p.dm, 0), target: OCCURRENCE_TARGET };
   const hex = occurrenceHex(column, row, totalOf(roll), roll.target);
-  return { hexes: putHex(hexes, hex), roll: { ...roll, parts: [], value: undefined, success: !hex.empty, row: undefined } };
+  return { hexes: putHex(hexes, hex), roll: { ...roll, parts, value: undefined, success: !hex.empty, row: undefined } };
 }
 
 /** Würfelt den nächsten Wurf einer Welt in Erschaffung und trägt sein Ergebnis ein. */

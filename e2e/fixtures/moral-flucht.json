@@ -251,6 +251,90 @@
         "main": "0101"
       }
     ],
+    "sector": {
+      "subsectors": [
+        {
+          "column": 1,
+          "row": 1,
+          "density": "standard"
+        },
+        {
+          "column": 2,
+          "row": 1,
+          "density": "standard"
+        },
+        {
+          "column": 3,
+          "row": 1,
+          "density": "standard"
+        },
+        {
+          "column": 4,
+          "row": 1,
+          "density": "standard"
+        },
+        {
+          "column": 1,
+          "row": 2,
+          "density": "standard"
+        },
+        {
+          "column": 2,
+          "row": 2,
+          "density": "standard"
+        },
+        {
+          "column": 3,
+          "row": 2,
+          "density": "standard"
+        },
+        {
+          "column": 4,
+          "row": 2,
+          "density": "standard"
+        },
+        {
+          "column": 1,
+          "row": 3,
+          "density": "standard"
+        },
+        {
+          "column": 2,
+          "row": 3,
+          "density": "standard"
+        },
+        {
+          "column": 3,
+          "row": 3,
+          "density": "standard"
+        },
+        {
+          "column": 4,
+          "row": 3,
+          "density": "standard"
+        },
+        {
+          "column": 1,
+          "row": 4,
+          "density": "standard"
+        },
+        {
+          "column": 2,
+          "row": 4,
+          "density": "standard"
+        },
+        {
+          "column": 3,
+          "row": 4,
+          "density": "standard"
+        },
+        {
+          "column": 4,
+          "row": 4,
+          "density": "standard"
+        }
+      ]
+    },
     "focus": "c1",
     "location": {
       "world": "0101"

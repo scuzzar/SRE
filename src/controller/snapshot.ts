@@ -328,7 +328,7 @@ import {
 import { shipCheckView, type ShipCheckView } from './ship-check-view';
 import { careerLines, generationView, itemLabel, worldChoices, worldName, type CareerLine, type GenerationView, type ShipGainChoice, type WorldChoice } from './generation-view';
 import { buildShipView, type ShipView } from './ship-view';
-import { sectorView, selectedView, worldList, worldView, type HexView, type SelectedHexView, type WorldListItem, type WorldView } from './world-view';
+import { sectorInfoView, sectorView, selectedView, worldList, worldView, type HexView, type SectorInfoView, type SelectedHexView, type WorldListItem, type WorldView } from './world-view';
 import { spaceView, type OpenSpace, type SpaceView } from './space-view';
 import { globeView, leftGroups, placeWhere, type GlobeView, type StashLeftGroup } from './globe-view';
 import { activeTripView, tripDayItem, tripPlanOf, type TripDayItem, type TripPlanView, type TripView } from './trip-view';
@@ -460,6 +460,8 @@ export interface Snapshot {
   readonly generationRunning: boolean;
   /** Alle Felder des Sektors, spaltenweise. */
   readonly sector: readonly HexView[];
+  /** Name des Sektors und seine Subsektoren mit Namen und Dichte (2026-12-12). */
+  readonly sectorInfo: SectorInfoView;
   /** Die fertigen Welten, nach Feld. */
   readonly worlds: readonly WorldListItem[];
   /** Die Weltkarte im Vordergrund: eine Welt, die entsteht oder fertig ist. */
@@ -1846,6 +1848,8 @@ export interface ControllerState {
   /** Das Feld, dessen Weltkarte offen ist, mit den Würfen, seit sie offen ist. */
   readonly world: OpenWorld | undefined;
   readonly worldError: string | undefined;
+  /** Was beim Ändern von Sektor und Subsektoren gegen eine Regel verstieß (2026-12-12). */
+  readonly sectorError: string | undefined;
   /** Der Globus der offenen Welt ist die Grundkarte (sonst der Sektor), mit dem angetippten Oberflächenfeld. */
   /** Der Landeplatz wird auf dem Globus angewählt (2026-11-21, seit 2026-12-06 Stadt oder Feld). */
   readonly landingPick?: LandingPick | undefined;
@@ -3326,7 +3330,7 @@ export function buildSnapshot(state: ControllerState): Snapshot {
   const base = { sync: state.sync, conflicts: state.conflicts.map((c) => conflictView(c, state.campaigns)), persistent: state.persistent, durable: state.durable, storageError: state.storageError, elsewhere: state.elsewhere, notice: state.notice, liftoff: state.liftoff && state.campaign ? liftoffView(state.campaign, state.liftoff) : undefined, screen: state.screen, stripCollapsed: state.stripCollapsed, hiddenHints: state.hiddenHints, trayStop: state.trayStop, difficulties, skills, items };
   if (!campaign) {
     return { ...base, ready: false, campaign: { id: '', name: '' }, campaigns: [], campaignSheet: undefined, taskPage: false, log: [], logDays: [], time: undefined, checks: undefined, legal: undefined, journey: undefined, systemJourney: undefined, trip: undefined, tripPlan: undefined, tripNote: undefined, encounterRoll: undefined, encounterChoice: undefined, travel: undefined, shipAway: undefined, card: undefined, names: undefined, characters: [], focus: undefined, dead: [], npcRun: undefined,
-    npcs: { all: false, here: undefined, worlds: [], dead: [], total: 0, roles: [], services: [], generateBlocker: undefined, termsGoal: [], placing: undefined }, missions: { open: [], done: [], failed: [], retired: [], editor: undefined, picking: undefined, here: undefined, hereBlocker: undefined, persons: [], clients: [] }, retired: [], task: undefined, combat: undefined, patron: undefined, rumor: undefined, shop: undefined, trade: undefined, hold: undefined, settlement: undefined, marketBlocker: undefined, orders: undefined, ship: undefined, stash: { items: [], members: [], load: 0, capacity: 0, vehicleCargo: 0, here: { label: undefined, blocker: undefined }, ships: [], left: [], burden: 0, error: undefined }, location: undefined, result: undefined, editor: undefined, generation: undefined, generationRunning: false, sector: [], worlds: [], world: undefined, globe: undefined, worldCard: false, landing: undefined, shipCheck: undefined, shipEncounter: undefined, space: undefined, systemMap: undefined, zoom: { level: 'sector', sector: undefined, system: 'Erst ein System wählen', globe: 'Erst eine Welt wählen' }, spaceVolley: undefined, globeFocus: undefined, selected: undefined, picking: undefined, psi: { search: undefined, facility: undefined, branchCell: undefined, field: undefined, choose: undefined, training: undefined } };
+    npcs: { all: false, here: undefined, worlds: [], dead: [], total: 0, roles: [], services: [], generateBlocker: undefined, termsGoal: [], placing: undefined }, missions: { open: [], done: [], failed: [], retired: [], editor: undefined, picking: undefined, here: undefined, hereBlocker: undefined, persons: [], clients: [] }, retired: [], task: undefined, combat: undefined, patron: undefined, rumor: undefined, shop: undefined, trade: undefined, hold: undefined, settlement: undefined, marketBlocker: undefined, orders: undefined, ship: undefined, stash: { items: [], members: [], load: 0, capacity: 0, vehicleCargo: 0, here: { label: undefined, blocker: undefined }, ships: [], left: [], burden: 0, error: undefined }, location: undefined, result: undefined, editor: undefined, generation: undefined, generationRunning: false, sector: [], sectorInfo: { name: undefined, subsectors: [], densities: [], error: undefined }, worlds: [], world: undefined, globe: undefined, worldCard: false, landing: undefined, shipCheck: undefined, shipEncounter: undefined, space: undefined, systemMap: undefined, zoom: { level: 'sector', sector: undefined, system: 'Erst ein System wählen', globe: 'Erst eine Welt wählen' }, spaceVolley: undefined, globeFocus: undefined, selected: undefined, picking: undefined, psi: { search: undefined, facility: undefined, branchCell: undefined, field: undefined, choose: undefined, training: undefined } };
   }
   // Solange die Gruppe einen Landeplatz wählen muss, hängt die Seite Landeplatz an die Kugel (2026-12-06).
   const landing = landingView(campaign, state.landingPick);
@@ -3403,6 +3407,7 @@ export function buildSnapshot(state: ControllerState): Snapshot {
     },
     generation: state.generating && campaign.generation ? generationView(campaign.generation, campaign.hexes, state.generationError, shipGainChoice(campaign)) : undefined,
     generationRunning: campaign.generation !== undefined,
+    sectorInfo: sectorInfoView(campaign.hexes, campaign.sector, state.sectorError),
     sector: sectorView(campaign.hexes, markedWorlds(campaign), missionWorlds(campaign), shipElsewhere(campaign)?.hex, jumpReachOf(campaign)),
     shipAway: shipAway(campaign),
     worlds: worldList(campaign.hexes),
@@ -3419,7 +3424,7 @@ export function buildSnapshot(state: ControllerState): Snapshot {
     globeFocus: state.world && state.globe ? state.globeFocus : undefined,
     picking: pickingView(state, campaign),
     psi: psiView(campaign, state.world && openWorldId(state.world), state.world && state.globe ? state.globe.picked : undefined, state.psi),
-    selected: state.selected && selectedView(campaign.hexes, state.selected.column, state.selected.row, state.selected.occurrence, state.world ? undefined : state.worldError),
+    selected: state.selected && selectedView(campaign.hexes, campaign.sector, state.selected.column, state.selected.row, state.selected.occurrence, state.world ? undefined : state.worldError),
   };
 }
 

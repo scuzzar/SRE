@@ -25,6 +25,7 @@ export * from './ports';
 export * from './reference';
 export * from './rules';
 export * from './sector';
+export * from './subsector';
 export * from './star-system';
 export * from './system-journey';
 export * from './orbits';

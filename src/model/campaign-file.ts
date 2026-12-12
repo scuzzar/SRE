@@ -35,6 +35,7 @@ import { addToStash, settleStash } from './stash';
 import type { City, SurfaceMap } from './surface-map';
 import { checkPlace, type Place } from './place';
 import { hexFromFlat, hexFromRolls, temperatureIds, travelZones, uwpKinds, validateHexes, withHighports, worldById, worldOf, type Hex, type LegacyWorldRoll, type World } from './sector';
+import { checkSector, plainSector, type Density, type Sector } from './subsector';
 import { checkStarSystems } from './star-system';
 
 /**
@@ -621,6 +622,13 @@ const CampaignFileSchema = z.object({
     generation: z.object({ career: CareerSchema }).optional(),
     /** Fehlt in Dateien von vor dem Sektor. */
     hexes: z.array(HexSchema).default([]),
+    /** Fehlt in Dateien von vor dem 12. Dezember 2026: ohne Namen, alle Subsektoren normal. */
+    sector: z
+      .object({
+        name: z.string().optional(),
+        subsectors: z.array(z.object({ column: z.number().int(), row: z.number().int(), name: z.string().optional(), density: z.enum(['sparse', 'standard', 'dense']) })),
+      })
+      .optional(),
     /** Der Charakter oben; fehlt in Dateien von vor dieser Regel, dann wird es der erste Lebende. */
     focus: z.string().optional(),
     /** Fehlen in Dateien von vor dem Shop bzw. den Begegnungen. */
@@ -701,8 +709,8 @@ const CampaignFileSchema = z.object({
 
 /** Die Kampagne als Inhalt einer Kampagnendatei. */
 export function toCampaignFile(campaign: Campaign): string {
-  const { key, changedAt, name, characters, log, generation, hexes, focus, location, bookings, ships, stash, encounters, quantityDie, terrain, day, trip, missions, flight, voyage, markets } = campaign;
-  return JSON.stringify({ format: campaignFileFormat, version: campaignFileVersion, campaign: { key, changedAt, name, characters, log, generation, hexes, focus, location, bookings, ships, stash, encounters, quantityDie, terrain, day, trip, missions, flight, voyage, markets } }, null, 2);
+  const { key, changedAt, name, characters, log, generation, hexes, sector, focus, location, bookings, ships, stash, encounters, quantityDie, terrain, day, trip, missions, flight, voyage, markets } = campaign;
+  return JSON.stringify({ format: campaignFileFormat, version: campaignFileVersion, campaign: { key, changedAt, name, characters, log, generation, hexes, sector, focus, location, bookings, ships, stash, encounters, quantityDie, terrain, day, trip, missions, flight, voyage, markets } }, null, 2);
 }
 
 /** Ein Dateiname aus dem Namen der Kampagne und dem Tag, z. B. „Spinward-Run-2026-10-25.json“. */
@@ -716,6 +724,13 @@ export function campaignFileName(campaign: Campaign, now: string): string {
  * etwas falsch, gibt es einen DomainError und keine Kampagne. Die Kampagne bekommt die Id `id` und
  * als neue Kampagne Schlüssel und Änderungszeit aus `stamp`, nicht die der Datei.
  */
+/** Der Sektor aus der Datei, die Subsektoren in der Reihenfolge A bis P; Namen ohne Rand. */
+function sectorFromFile(file: { name?: string | undefined; subsectors: { column: number; row: number; name?: string | undefined; density: Density }[] }): Sector {
+  const named = (name: string | undefined) => (name?.trim() ? { name: name.trim() } : {});
+  const subsectors = [...file.subsectors].sort((a, b) => a.row - b.row || a.column - b.column).map((s) => ({ column: s.column, row: s.row, ...named(s.name), density: s.density }));
+  return { ...named(file.name), subsectors };
+}
+
 export function fromCampaignFile(text: string, id: CampaignId, stamp: Stamp = { key: `key-${id}`, changedAt: EPOCH }): Campaign {
   return readCampaignFile(text, id, () => stamp);
 }
@@ -778,6 +793,7 @@ function readCampaignFile(text: string, id: CampaignId, stampOf: (file: { readon
       characters,
       log: file.log.map(logEntry),
       hexes: withHighports(file.hexes.map(hexOf)),
+      sector: file.sector === undefined ? plainSector() : sectorFromFile(file.sector),
       ...(file.generation ? { generation: { career: careerOf(file.generation.career) } } : {}),
       ...(file.focus === undefined ? {} : { focus: file.focus }),
       ...(file.location === undefined ? {} : { location: placeFromFile(file.location) }),
@@ -1140,6 +1156,7 @@ function validate(campaign: Campaign): void {
     if (focus.dead || focus.retired) throw new DomainError(`Der Charakter oben (${focus.name}) lebt nicht oder ist ausgeblendet.`);
   }
   validateHexes(campaign.hexes);
+  checkSector(campaign.sector);
   checkStarSystems(campaign.hexes);
   if (campaign.location !== undefined) checkPlace(campaign.hexes, campaign.location);
   for (const ship of campaign.ships) if (ship.place !== undefined) checkPlace(campaign.hexes, ship.place);
