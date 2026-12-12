@@ -991,6 +991,15 @@
         "Item",
         "EventResult"
       ]
+    },
+    {
+      "id": "2026-12-12",
+      "file": "2026-12-12-sektor-dichte-namen",
+      "title": "Sektor mit Namen und 16 Subsektoren, je mit Name und Dichte (dünn, normal, dicht), gewürfelt beim Anlegen der Kampagne",
+      "approved": false,
+      "show": [
+        "Campaign"
+      ]
     }
   ]
 }

@@ -317,7 +317,8 @@ stehen nicht hier, sondern im [GUI-Handbuch](gui-handbuch.md) unter „Begriffe 
 | Kaskade | `Cascade` | Ein Sammelbegriff, aus dem man eine Fertigkeit wählt: Blade Combat, Gun Combat, Vehicle |
 | Altern | `Aging` | Eine Zeile der Aging Table: ab welchem Term welches Attribut wie viel verlieren kann |
 | Sektor | (`Campaign.hexes`) | Die Karte der Kampagne: 32 × 40 Hexfelder, von 0101 bis 3240 (2026-12-11) |
-| Subsektor | (keine eigene Klasse) | Ein Sechzehntel des Sektors, 8 × 10 Felder wie auf TAS Form 6; nur die Einteilung der Karte |
+| Subsektor | `Subsector` | Ein Sechzehntel des Sektors, 8 × 10 Felder wie auf TAS Form 6, mit Buchstabe A–P, Name und Dichte (2026-12-12) |
+| Dichte | `Density` | Wie häufig Welten im Subsektor sind: dünn (Welt bei 5+), normal (4+), dicht (3+); gewürfelt beim Anlegen der Kampagne (2026-12-12) |
 | Hexfeld | `Hex` | Ein erzeugtes Feld des Sektors, benannt nach Spalte und Zeile, z. B. 0304 |
 | Nicht erzeugt | (kein `Hex`) | Ein Feld, für das noch nicht gewürfelt wurde; nur hier beginnt eine Weltenerschaffung |
 | Leer | `Hex.empty` | Ein erzeugtes Feld ohne Welt: Das Vorkommen hat keine ergeben |

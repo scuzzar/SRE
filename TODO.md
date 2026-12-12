@@ -14,15 +14,10 @@ selben Abend vereinfacht: eine lineare Systemkarte, der Systemflug steht darin (
   Gasriesen weggefallen (vorher: von der Welt der Gruppe aus, wie man hinkommt, blieb offen, 2026-11-18d).
   Vom Flug an der Welt aus erreicht man ihn weiter und schöpft dort. Mit dem Owner klären, ob „Starten“
   an der Weltkarte des Gasriesen wiederkommen soll.
-- [ ] **Sektor mit Namen und Dichte** (Idee des Owners, 12. Dezember 2026), braucht das Modell:
-  - *Namen*: ein Name für den Sektor und je einer für die 16 Subsektoren (A–P), heute nur die
-    Einteilung der Karte; beim Herauszoomen als Beschriftung auf der Karte.
-  - *Dichte*: Jeder Sektor hat eine Dichte, gewürfelt beim Anlegen der Kampagne. Regel (Starter
-    Edition, Rules Booklet, *World Occurrence*, PDF-Seite 45): Grundsätzlich Welt bei 4+ auf 1W6;
-    die Spielleitung darf Welten häufiger oder seltener machen, mit DM +1 oder −1 auf einen ganzen
-    Subsektor oder weite Teile davon. Also dünn (5+), normal (4+), dicht (3+). Zu klären: wie
-    gewürfelt wird (Vorschlag 1W6: 1–2 dünn, 3–4 normal, 5–6 dicht), ob je Sektor oder je
-    Subsektor, wo man sie sieht, ob man sie ändern kann, und dass alte Kampagnen „normal“ sind.
+- [ ] **Sektor mit Namen und Dichte** (Owner, 12. Dezember 2026): Modelländerung 2026-12-12 wartet
+  auf Freigabe ([`docs/modell/sektor.md`](docs/modell/sektor.md#namen-und-dichte)); danach Code:
+  Dichte und Namen beim Anlegen würfeln, Dichte im Vorkommen, Namen und Dichte anzeigen und ändern,
+  Namen beim Herauszoomen auf der Karte, Werkzeug „Subsektor würfeln“.
 - [ ] Später, eigene Änderung: Raumbegegnungen **unterwegs** im leeren Raum, als Systemflug ohne Welt
   in der Mitte am Ort des Schiffs (Konzept, Abschnitt 4).
 

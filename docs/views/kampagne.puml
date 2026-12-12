@@ -107,6 +107,7 @@ hide <<browser>> stereotype
   class Generation $erschaffung
 
 ' Sektor und Welten
+  class Sector $sektor $newClass("2026-12-12")
   class Hex $sektor
 
 ' Missionen
@@ -168,6 +169,7 @@ Campaign "1" *-- "*" Mission : missions {ordered}
 
 ' Sektor und Welten
 Campaign "1" *-- "*" Hex : hexes
+Campaign "1" *-$newArrow("2026-12-12")- "1" Sector : sector
 Campaign "1" *-- "0..1" Trip : trip
 
 ' Charakter
@@ -200,4 +202,5 @@ legend right
   |<#ffffff> <color:#8a8a8a>□□□□</color> | Wert oder Werteliste |
   |<#fdf1dc> <color:#b8862e>████</color> | Über Kampagnen hinweg: nicht im Spielstand, mit OneDrive abgeglichen, nicht exportiert |
 endlegend
+class Hex #line:d0021b;line.bold
 @enduml

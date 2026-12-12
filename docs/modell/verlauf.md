@@ -1047,3 +1047,10 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Karte der Kampagne hat 32 × 40 Felder (0101–3240) statt 8 × 10; alte Kampagnen behalten ihre
 > Felder im Subsektor links oben. Das Bild ändert sich nicht (`Campaign.hexes` bleibt), nur die
 > Regel in [Sektor](sektor.md#sektor) und die Begriffe *Sektor* und *Subsektor*.
+>
+> Am 12. Dezember 2026 vom Owner gewünscht, **wartet auf Freigabe** (Kennzeichen **2026-12-12**):
+> **Sektor mit Namen und Dichte.** `Sector` mit Namen und 16 `Subsector` mit Namen und Dichte
+> (`Density`: dünn, normal, dicht als DM −1, 0, +1 auf das Vorkommen), gewürfelt beim Anlegen der
+> Kampagne auf 2W6 (2–4, 5–9, 10–12); Namen von der Namenskarte, änderbar; dazu das Werkzeug, einen
+> Subsektor auf einmal zu würfeln. Regeln in [Namen und Dichte](sektor.md#namen-und-dichte);
+> Ausschnitt [`changes/2026-12-12-sektor-dichte-namen.png`](../changes/2026-12-12-sektor-dichte-namen.png).
