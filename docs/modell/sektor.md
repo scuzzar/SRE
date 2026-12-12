@@ -10,13 +10,13 @@ Das Diagramm führt; die Begriffe stehen im Domänenmodell unter *Begriffe*.
 Jede Kampagne hat einen Sektor aus 32 Spalten und 40 Zeilen (2026-12-11, vorher ein Subsektor
 aus 8 × 10): 16 Subsektoren wie TAS Form 6 (Charts S. 26), vier nebeneinander und vier
 untereinander, als eine durchgehende Karte. 0101 links oben, 3240 rechts unten, die Spalten mit
-gerader Nummer eine halbe Zeile tiefer. Die Subsektoren haben im Modell keine eigene Bedeutung;
-sie sind nur die Einteilung der Karte. Kampagnen von vor dem Sektor behalten ihre Felder, die damit
+gerader Nummer eine halbe Zeile tiefer. Jeder Subsektor hat Namen und Dichte, siehe *Namen und
+Dichte*. Kampagnen von vor dem Sektor behalten ihre Felder, die damit
 im Subsektor links oben liegen (0101–0810).
 
 ## Namen und Dichte
 
-*Wartet auf Freigabe, Kennzeichen 2026-12-12* (Owner, 12. Dezember 2026). Der Sektor (`Sector`)
+*Freigegeben am 12. Dezember 2026, Kennzeichen 2026-12-12.* Der Sektor (`Sector`)
 hat einen Namen, jeder seiner 16 Subsektoren (`Subsector`) einen Namen und eine **Dichte**
 (`Density`). Ein Subsektor liegt an Spalte und Zeile 1–4 im Sektor; sein Buchstabe folgt daraus
 (`/letter`, A–D in der ersten Zeile von links nach rechts, bis P rechts unten), ebenso, in welchem
@@ -56,7 +56,7 @@ DM, beim Vorkommen den Zielwert, und trägt sein Ergebnis ins Hexfeld ein (`on r
 er nicht gespeichert. Die Weltkarte zeigt nur die Werte, keine Liste der Würfe: Den gerade
 gemachten Wurf zeigt die Würfelbühne unten, darüber die Welt; an der Stelle der früheren Liste
 steht die Oberfläche. Der Ablauf, in dieser Reihenfolge:
-1. *Vorkommen* (`occurrence`): 1W6, Welt bei 4+. Sonst ist das Feld **leer** und fertig. Mit
+1. *Vorkommen* (`occurrence`): 1W6, Welt bei 4+, mit dem DM der Dichte seines Subsektors (siehe *Namen und Dichte*). Sonst ist das Feld **leer** und fertig. Mit
    diesem Wurf entsteht das Hexfeld (`empty`).
 2. *Systeminhalt*, je eine Spalte der System Contents Table mit 2W6 (`/row`, Summe + DM, auf 2
    bis 12 begrenzt): Raumhafen; Marinebasis nur bei Raumhafen A oder B; Scoutbasis nicht bei E

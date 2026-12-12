@@ -669,17 +669,17 @@ hide <<browser>> stereotype
   }
 
 ' Sektor und Welten
-  class Sector $sektor $newClass("2026-12-12") {
+  class Sector $sektor {
     name: string [0..1]
   }
-  class Subsector $sektor $newClass("2026-12-12") {
+  class Subsector $sektor {
     column: number
     row: number
     /letter: string
     name: string [0..1]
     density: Density
   }
-  enum Density <<value>> $sektor $newClass("2026-12-12") {
+  enum Density <<value>> $sektor {
     sparse
     standard
     dense
@@ -687,7 +687,7 @@ hide <<browser>> stereotype
   class Hex $sektor {
     column: number
     row: number
-    $new("2026-12-12", "/subsector: Subsector")
+    /subsector: Subsector
     empty: boolean
     navalBase: boolean [0..1]
     scoutBase: boolean [0..1]
@@ -1907,11 +1907,11 @@ Aging --> "1" Characteristic : of
 
 ' Sektor und Welten
 Campaign "1" *-- "*" Hex : hexes
-Campaign "1" *-$newArrow("2026-12-12")- "1" Sector : sector
-Sector "1" *-$newArrow("2026-12-12")- "16" Subsector : subsectors {ordered}
+Campaign "1" *-- "1" Sector : sector
+Sector "1" *-- "16" Subsector : subsectors {ordered}
 World "1" *-- "1" Uwp : uwp
 Hex --> WorldStep
-Subsector -$newArrow("2026-12-12")-> Density
+Subsector --> Density
 WorldRoll "*" --> "1" Hex : for
 WorldRoll ..> Hex : on roll
 World "*" --> "*" TradeCode : /trade
