@@ -8,7 +8,7 @@ Das Diagramm führt; die Begriffe stehen im Domänenmodell unter *Begriffe*.
 ## Aufenthaltsort
 
 Die Gruppe, also alle Charaktere der Kampagne, ist immer an höchstens einem
-Ort (`location`): einer fertigen Welt des Subsektors. Man setzt ihn auf der Weltkarte („Gruppe ist
+Ort (`location`): einer fertigen Welt des Sektors. Man setzt ihn auf der Weltkarte („Gruppe ist
 hier“); die Karte zeigt ihn. Eine neue Kampagne hat keinen. Ohne Aufenthaltsort gibt es keinen
 Einkauf. Wird die Welt verworfen (das geht heute nicht), fällt er weg.
 
@@ -166,7 +166,7 @@ mit dem **eigenen Schiff** (2026-11-16d, siehe *Eigenes Schiff*), je nachdem, wa
 kommt, steht auf der Karte, ohne den Reisedialog zu öffnen. **Abgeleitet:** es wird nichts
 gespeichert, das Model rechnet es aus dem, was es schon kennt.
 
-- **Was zählt:** Der **Sprungbereich** eines Feldes sind alle Felder des Subsektors, die von dort
+- **Was zählt:** Der **Sprungbereich** eines Feldes sind alle Felder des Sektors, die von dort
   höchstens so viele Parsec entfernt liegen, wie das Schiff springt: die Sprungzahl nach dem Schaden
   (`ShipDamage./jump`, `jumpAfter`) und nicht die des Entwurfs. Ein `jump`-Treffer im Raumkampf
   senkt den Buchstaben des Sprungantriebs; was davon an Sprungzahl bleibt, hängt von Antrieb und

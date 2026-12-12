@@ -34,7 +34,7 @@ test('Charaktererschaffung: Attribute einzeln, Laufbahn, Terms, Abmusterung, Nam
   await expect(prompt).toContainText('Heimatwelt');
   await dialog.getByRole('button', { name: /Auf der Karte wählen/ }).click();
   const picker = page.getByRole('dialog', { name: 'Heimatwelt wählen' });
-  const map = picker.getByRole('group', { name: 'Karte des Subsektors' });
+  const map = picker.getByRole('group', { name: 'Karte des Sektors' });
   for (const id of ['0101', '0202', '0303', '0404', '0505', '0606', '0707', '0408', '0109', '0210']) {
     // Untere Reihen liegen am Handy unter dem Ziehblatt; das Feld wird direkt angetippt.
     await map.getByRole('button', { name: `${id}, nicht erzeugt` }).dispatchEvent('click');

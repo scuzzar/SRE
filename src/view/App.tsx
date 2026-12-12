@@ -81,7 +81,7 @@ export function App() {
   // Start kommt er wieder, solange die Anmeldung fehlt.
   const [syncHintClosed, setSyncHintClosed] = useState(false);
   const [storageHintClosed, setStorageHintClosed] = useState(false);
-  // Der Platz im Ziehblatt bzw. Panel, in den der Subsektor sein gewähltes Feld zeichnet.
+  // Der Platz im Ziehblatt bzw. Panel, in den der Sektor sein gewähltes Feld zeichnet.
   const [fieldSlot, setFieldSlot] = useState<HTMLDivElement | null>(null);
   // Esc schließt das oberste Popup; die Ziffern wählen den Bereich an dieser Stelle.
   useEscapeCloses(menu);
@@ -111,9 +111,9 @@ export function App() {
   // sieht das Log.
   const screen: Screen = view.screen === 'sector' ? 'oracle' : view.screen;
   // Ein angetipptes Feld des Globus steht an der Stelle des Bereichs, ebenso eine gewählte Weltkarte
-  // und ein gewähltes Feld des Subsektors (das zeichnet der Subsektor selbst in den Platz, den
+  // und ein gewähltes Feld des Sektors (das zeichnet der Sektor selbst in den Platz, den
   // `.field-slot` freihält). Für die Heimatwelt- bzw. Welt-eines-Terms-Wahl (`picking`) steht der
-  // Subsektor schon selbst in einem Blatt; die neue Welt bekommt dort ein eigenes, obendrauf.
+  // Sektor schon selbst in einem Blatt; die neue Welt bekommt dort ein eigenes, obendrauf.
   const globeField = view.globe?.picked ? <FieldCard globe={view.globe} error={view.world?.error} log={view.log} logDays={view.logDays} tripPlan={view.tripPlan} /> : undefined;
   // Solange die Gruppe einen Landeplatz wählen muss, steht unten die Seite Landeplatz über der Kugel
   // (2026-12-06): ein Klick auf eine Zeile landet, ein Tipp auf die Kugel wählt den Ort aus.
@@ -202,7 +202,7 @@ export function App() {
   const taskPage = view.taskPage && view.editor === undefined;
   const foot = taskPage ? dock : (own ?? ((desktop || screen === 'oracle') && field === undefined && screen !== 'combat' ? dock : undefined));
 
-  // Die Grundkarte (2026-12-07): die Systemkarte (im Systemflug mit dem Flug darin, 2026-12-07d), der Globus der offenen Welt oder der Subsektor.
+  // Die Grundkarte (2026-12-07): die Systemkarte (im Systemflug mit dem Flug darin, 2026-12-07d), der Globus der offenen Welt oder der Sektor.
   // Rechts die Knöpfe der Zoomstufen, oben rechts das Menü.
   const base = (
     <div className="base">
@@ -274,7 +274,7 @@ export function App() {
       {menu && <Menu view={view} onClose={() => setMenu(false)} />}
       {view.generation && <GenerationSheet generation={view.generation} log={view.log} />}
       {view.picking && <SectorPicker view={view} title={view.picking.title} />}
-      {/* Eine neue Welt aus der Heimatwelt- bzw. Welt-eines-Terms-Wahl: Der Subsektor steht schon in
+      {/* Eine neue Welt aus der Heimatwelt- bzw. Welt-eines-Terms-Wahl: Der Sektor steht schon in
           einem Blatt, darüber kommt ein eigenes, aus denselben Teilen wie sonst im Ziehblatt. */}
       {view.picking && view.world && !view.globe && (
         <div className="overlay">

@@ -619,7 +619,7 @@ const CampaignFileSchema = z.object({
     characters: z.array(CharacterSchema),
     log: z.array(LogEntrySchema),
     generation: z.object({ career: CareerSchema }).optional(),
-    /** Fehlt in Dateien von vor dem Subsektor. */
+    /** Fehlt in Dateien von vor dem Sektor. */
     hexes: z.array(HexSchema).default([]),
     /** Der Charakter oben; fehlt in Dateien von vor dieser Regel, dann wird es der erste Lebende. */
     focus: z.string().optional(),
@@ -1179,7 +1179,7 @@ function validate(campaign: Campaign): void {
     for (const p of character.possessions) if (p.from !== undefined && animalRowOf(campaign.hexes, p.from).market === undefined) throw new DomainError(`Die Jagdbeute von ${character.name} stammt von einer Tierart ohne Marktwert.`);
   }
   for (const p of campaign.stash) if (p.from !== undefined && animalRowOf(campaign.hexes, p.from).market === undefined) throw new DomainError('Jagdbeute im Gepäck stammt von einer Tierart ohne Marktwert.');
-  // Heimatwelten und Welten der Terms verweisen auf fertige Welten des Subsektors.
+  // Heimatwelten und Welten der Terms verweisen auf fertige Welten des Sektors.
   const careers = [...campaign.characters.flatMap((c) => (c.career ? [c.career] : [])), ...(campaign.generation ? [campaign.generation.career] : [])];
   for (const id of [...campaign.characters.flatMap((c) => (c.homeworld === undefined ? [] : [c.homeworld])), ...careers.flatMap((c) => [...(c.homeworld === undefined ? [] : [c.homeworld]), ...(c.worlds ?? [])])]) {
     worldOf(campaign.hexes, id);

@@ -11,7 +11,7 @@ test('Begegnung im eigenen Bereich; Kampf: Waffentabelle ohne Begegnung, mit Beg
   await wuerfelgleich(page);
   await page.goto('/');
   await openSector(page);
-  const map = page.getByRole('group', { name: 'Karte des Subsektors' });
+  const map = page.getByRole('group', { name: 'Karte des Sektors' });
   let world = undefined as undefined | ReturnType<typeof page.getByRole>;
   let worldId = '';
   for (const id of ['0101', '0202', '0303', '0404', '0505', '0606', '0707', '0408', '0109', '0210']) {

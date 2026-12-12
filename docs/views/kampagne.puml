@@ -106,7 +106,7 @@ hide <<browser>> stereotype
 ' Charaktererschaffung und Lebenslauf
   class Generation $erschaffung
 
-' Subsektor und Welten
+' Sektor und Welten
   class Hex $sektor
 
 ' Missionen
@@ -166,7 +166,7 @@ Campaign "1" *-- "*" Mission : missions {ordered}
 
 ' Laufbahnen (Referenzdaten)
 
-' Subsektor und Welten
+' Sektor und Welten
 Campaign "1" *-- "*" Hex : hexes
 Campaign "1" *-- "0..1" Trip : trip
 

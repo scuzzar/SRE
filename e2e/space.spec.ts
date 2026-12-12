@@ -500,7 +500,7 @@ test('Raketen und Sand (2026-11-30): Rack einbauen, Munition kaufen, im Raumkamp
 test('Eine Karte (2026-12-07d): Die Systemkarte zoomt linear bis an Kessra, ohne Wechsel; der Knopf „Raum“ ist weg', async ({ page }) => {
   await page.goto('/');
   await openSector(page);
-  await page.getByRole('group', { name: 'Karte des Subsektors' }).getByRole('button', { name: '0405, Kessra: Weltkarte öffnen' }).click();
+  await page.getByRole('group', { name: 'Karte des Sektors' }).getByRole('button', { name: '0405, Kessra: Weltkarte öffnen' }).click();
   await expect(page.getByRole('region', { name: 'An der Welt' }).getByRole('button', { name: 'Raum', exact: true })).toHaveCount(0);
   await page.getByRole('group', { name: 'Zoomstufen' }).getByRole('button', { name: 'System' }).click();
   const map = page.getByRole('region', { name: /^Systemkarte · System Kessra/ });

@@ -6,11 +6,14 @@ test.use({ reducedMotion: 'reduce' });
 test('Sektor: Hex-Karte, Weltenerschaffung Wurf für Wurf, Welt öffnen', async ({ page }) => {
   await page.goto('/');
   await openSector(page);
-  const map = page.getByRole('group', { name: 'Karte des Subsektors' });
-  // Die Demo-Kampagne hat schon die Startwelt Kessra auf 0405.
-  await expect(map.getByRole('button', { name: /nicht erzeugt/ })).toHaveCount(79);
+  const map = page.getByRole('group', { name: 'Karte des Sektors' });
+  // Die Demo-Kampagne hat schon die Startwelt Kessra auf 0405. Gezeichnet ist der Ausschnitt um ihren
+  // Subsektor (2026-12-11: ein Sektor aus 32 × 40, gezeichnet nur, was zu sehen ist, mit Rand).
+  await expect(map.getByRole('button', { name: '0405, Kessra: Weltkarte öffnen, die Gruppe ist hier' })).toBeVisible();
+  await expect(map.getByRole('button', { name: '0810, nicht erzeugt' })).toHaveCount(1);
+  await expect(map.getByRole('button', { name: '3240, nicht erzeugt' })).toHaveCount(0);
 
-  // Das Vorkommen wird im Subsektor gewürfelt, nicht auf der Weltkarte.
+  // Das Vorkommen wird im Sektor gewürfelt, nicht auf der Weltkarte.
   let named = false;
   for (const id of ['0101', '0202', '0303', '0404', '0505', '0606', '0707', '0408', '0109', '0210']) {
     // Untere Reihen liegen am Handy unter dem Ziehblatt; das Feld wird direkt angetippt.
@@ -92,7 +95,7 @@ test('Sektor: Die Karte lässt sich vergrößern und wieder verkleinern, ohne Bi
   await page.goto('/');
   await openSector(page);
   const viewport = page.locator('.sector-viewport');
-  const svg = page.getByRole('group', { name: 'Karte des Subsektors' });
+  const svg = page.getByRole('group', { name: 'Karte des Sektors' });
   const width = async () => Number((await svg.getAttribute('viewBox'))!.split(' ')[2]);
   // Statt + und − stehen dort die Knöpfe der Zoomstufen (2026-12-07); gezoomt wird mit Gesten und Mausrad.
   await expect(page.getByRole('button', { name: 'Vergrößern' })).toHaveCount(0);
@@ -110,18 +113,23 @@ test('Sektor: Die Karte lässt sich vergrößern und wieder verkleinern, ohne Bi
   // Auch vergrößert lässt sich ein Feld antippen.
   await page.getByRole('button', { name: '0404, nicht erzeugt' }).click();
   await expect(page.locator('.sector-dock')).toBeVisible();
-  // Herauszoomen hält bei Zoom 1 an und wechselt nicht die Stufe (oben, wo das Ziehblatt die Karte nicht deckt).
+  // Herauszoomen hält, wenn der ganze Sektor zu sehen ist, und wechselt nicht die Stufe (oben, wo das
+  // Ziehblatt die Karte nicht deckt). Zu Beginn war ein Subsektor zu sehen (2026-12-11).
   await page.mouse.move(box.x + box.width / 2, box.y + 80);
-  for (let i = 0; i < 10; i++) await page.mouse.wheel(0, 200);
-  await expect.poll(width).toBe(before);
-  await expect(page.getByRole('group', { name: 'Karte des Subsektors' })).toBeVisible();
+  for (let i = 0; i < 20; i++) await page.mouse.wheel(0, 200);
+  await expect.poll(width).toBeGreaterThan(before * 2.5);
+  const all = await width();
+  await page.mouse.wheel(0, 200);
+  await expect.poll(width).toBe(all);
+  await expect(page.getByRole('button', { name: '3240, nicht erzeugt' })).toHaveCount(1);
+  await expect(page.getByRole('group', { name: 'Karte des Sektors' })).toBeVisible();
 });
 
 test('Sektor: nach dem Vorkommen „Welt erschaffen“ lange drücken würfelt die Welt bis zum Namen; ein Name steht schon da (2026-11-30)', async ({ page }) => {
   schwererLauf(60_000);
   await page.goto('/');
   await openSector(page);
-  const map = page.getByRole('group', { name: 'Karte des Subsektors' });
+  const map = page.getByRole('group', { name: 'Karte des Sektors' });
   for (const id of ['0101', '0202', '0303', '0404', '0505', '0606', '0707', '0408', '0109', '0210']) {
     await map.getByRole('button', { name: `${id}, nicht erzeugt` }).dispatchEvent('click');
     const dock = page.locator('.sector-dock');
@@ -149,7 +157,7 @@ test('Sektor: Lange drücken auf „Vorkommen würfeln“ würfelt die Welt bis 
   schwererLauf(60_000);
   await page.goto('/');
   await openSector(page);
-  const map = page.getByRole('group', { name: 'Karte des Subsektors' });
+  const map = page.getByRole('group', { name: 'Karte des Sektors' });
   for (const id of ['0101', '0202', '0303', '0404', '0505', '0606', '0707', '0408', '0109', '0210']) {
     // Untere Reihen liegen am Handy unter dem Ziehblatt; das Feld wird direkt angetippt.
     await map.getByRole('button', { name: `${id}, nicht erzeugt` }).dispatchEvent('click');
@@ -231,7 +239,7 @@ test('Sektor: Eine ältere Welt ohne Temperatur würfelt sie auf der Weltkarte n
   await page.getByRole('dialog', { name: 'Kampagnen' }).locator('input[type=file]').setInputFiles({ name: 'welt.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
   await expect(page.getByRole('dialog', { name: 'Kampagnen' })).toBeHidden();
   await openSector(page);
-  await page.getByRole('group', { name: 'Karte des Subsektors' }).getByRole('button', { name: '0101, Regina: Weltkarte öffnen' }).click();
+  await page.getByRole('group', { name: 'Karte des Sektors' }).getByRole('button', { name: '0101, Regina: Weltkarte öffnen' }).click();
   const dialog = page.getByRole('region', { name: 'Regina · 0101' });
   // Eine fertige Welt lässt sich nicht verwerfen, auch wenn sie noch etwas zu würfeln hat.
   await expect(dialog.getByRole('button', { name: 'Verwerfen' })).toHaveCount(0);
@@ -246,7 +254,7 @@ test('Sektor: Eine ältere Welt ohne Temperatur würfelt sie auf der Weltkarte n
 test('Sektor: Eine Welt doppelt antippen öffnet sie; einmal antippen zeigt nur die Weltkarte', async ({ page }) => {
   await page.goto('/');
   await openSector(page);
-  const kessra = page.getByRole('group', { name: 'Karte des Subsektors' }).getByRole('button', { name: /^0405, Kessra: Weltkarte öffnen/ });
+  const kessra = page.getByRole('group', { name: 'Karte des Sektors' }).getByRole('button', { name: /^0405, Kessra: Weltkarte öffnen/ });
   await kessra.click();
   await expect(page.getByRole('region', { name: 'Kessra · 0405' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Globus · Kessra' })).toHaveCount(0);
@@ -266,7 +274,7 @@ test('Sektor: Eine Welt doppelt antippen öffnet sie; einmal antippen zeigt nur 
 test('Sektor: Ein Tipp in die Navigationsleiste schließt die offene Weltkarte (2026-12-06)', async ({ page }) => {
   await page.goto('/');
   await openSector(page);
-  const kessra = page.getByRole('group', { name: 'Karte des Subsektors' }).getByRole('button', { name: /^0405, Kessra: Weltkarte öffnen/ });
+  const kessra = page.getByRole('group', { name: 'Karte des Sektors' }).getByRole('button', { name: /^0405, Kessra: Weltkarte öffnen/ });
   await kessra.click();
   const world = page.getByRole('region', { name: 'Kessra · 0405' });
   await expect(world).toBeVisible();
@@ -280,9 +288,9 @@ test('Sektor: Ein Tipp in die Navigationsleiste schließt die offene Weltkarte (
   await expect(host(page)).toContainText('Kira Vant');
 });
 
-test('Globus: aus dem Subsektor öffnen, Feld antippen, zurück zum Subsektor', async ({ page }) => {
+test('Globus: aus dem Sektor öffnen, Feld antippen, zurück zum Sektor', async ({ page }) => {
   await page.goto('/');
-  // Die Demo-Kampagne steht auf Kessra; der Knopf ⌖ in der Leiste des Subsektors öffnet ihren Globus.
+  // Die Demo-Kampagne steht auf Kessra; der Knopf ⌖ in der Leiste des Sektors öffnet ihren Globus.
   await openHomeGlobe(page);
   const globe = page.getByRole('region', { name: 'Globus · Kessra' });
   await expect(globe).toBeVisible();
@@ -318,7 +326,7 @@ test('Globus: aus dem Subsektor öffnen, Feld antippen, zurück zum Subsektor', 
   const box = (await canvas.boundingBox())!;
   await canvas.click({ position: { x: box.width * 0.35, y: box.height * 0.4 } });
   await expect(page.getByRole('region', { name: 'Angetipptes Feld' })).toContainText('°C im Jahresmittel');
-  // Der Name oben öffnet die Weltkarte im Blatt, wie im Subsektor, mit Oberfläche, Notiz und der Aktionsleiste unten.
+  // Der Name oben öffnet die Weltkarte im Blatt, wie im Sektor, mit Oberfläche, Notiz und der Aktionsleiste unten.
   await globe.getByRole('button', { name: /^Kessra, UWP A766754-A/ }).click();
   const world = page.getByRole('region', { name: 'Kessra · 0405' });
   await expect(page.getByRole('region', { name: 'Angetipptes Feld' })).toHaveCount(0);
@@ -327,10 +335,10 @@ test('Globus: aus dem Subsektor öffnen, Feld antippen, zurück zum Subsektor', 
   await expect(world.getByRole('article', { name: 'Welt' })).toContainText('Raumhafen');
   await expect(world.getByRole('region', { name: 'Oberfläche' })).toContainText('% Wasser');
   await expect(world.getByLabel('Notiz zur Welt')).toBeVisible();
-  // Schließen führt zum Subsektor.
+  // Schließen führt zum Sektor.
   await globe.getByRole('button', { name: 'Schließen', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.getByRole('group', { name: 'Karte des Subsektors' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Karte des Sektors' })).toBeVisible();
 });
 
 test('Globus: Ein Feld ohne Stadt bekommt mit der Schreibfeder einen Namen; er steht in der Liste Orte und sperrt das Neuwürfeln (2026-11-29c)', async ({ page }) => {

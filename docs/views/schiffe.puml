@@ -242,7 +242,7 @@ hide <<browser>> stereotype
 
 ' Charaktererschaffung und Lebenslauf
 
-' Subsektor und Welten
+' Sektor und Welten
 
 ' Missionen
 
@@ -318,7 +318,7 @@ SystemJourney "*" --> "0..1" Ship : ship
 
 ' Laufbahnen (Referenzdaten)
 
-' Subsektor und Welten
+' Sektor und Welten
 Vehicle "*" --> "0..1" ShipDesign : craft
 Possession "*" --> "0..1" Ship : leftIn
 

@@ -32,6 +32,17 @@ describe('Sprungbereich (2026-12-05)', () => {
     // Sprung 2 eine Rechnung nebeneinander, die auf 30 Kanten kommt.
   });
 
+  it('reicht über den Rand des alten Subsektors in den ganzen Sektor (2026-12-11)', () => {
+    const c = entwurf(demo(), 'S');
+    const kessra = c.hexes[0]!;
+    const rand = { ...kessra, column: 8, row: 10, worlds: kessra.worlds.map((w) => ({ ...w, id: w.id.replace(/^0405/, '0810') })), main: '0810' };
+    const am = setLocation({ ...c, hexes: [rand] }, '0810');
+    const reach = jumpReachOf(am);
+    expect(reach.size).toBe(19);
+    expect(reach.has('1010')).toBe(true);
+    expect(reach.has('0812')).toBe(true);
+  });
+
   it('zieht mit dem Schaden zusammen: ein Treffer auf den Jump nimmt ihn, ein kritischer alles', () => {
     const scout = entwurf(demo(), 'S');
     expect(jumpReachOf(schaden(scout, ['jump'])).size).toBe(0);

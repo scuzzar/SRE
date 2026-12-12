@@ -6,7 +6,7 @@ test('Im abgeschotteten Rahmen: Welt benennen und Charakter speichern', async ({
   await page.setContent(`<iframe src="${baseURL}/" sandbox="allow-scripts allow-same-origin" style="border:0;width:390px;height:844px"></iframe>`);
   const app = page.frameLocator('iframe');
 
-  const map = app.getByRole('group', { name: 'Karte des Subsektors' });
+  const map = app.getByRole('group', { name: 'Karte des Sektors' });
   let named = false;
   for (const id of ['0101', '0202', '0303', '0404', '0505', '0606', '0707', '0408', '0109', '0210']) {
     // Untere Reihen liegen am Handy unter dem Ziehblatt; das Feld wird direkt angetippt.

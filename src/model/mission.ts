@@ -126,7 +126,7 @@ export function missionCells(campaign: Campaign, world: string): readonly number
   return [...cells];
 }
 
-/** Die Welten, auf denen eine offene Mission einen Ort hat (für die Fahnen im Subsektor). */
+/** Die Welten, auf denen eine offene Mission einen Ort hat (für die Fahnen im Sektor). */
 export function missionWorlds(campaign: Campaign): ReadonlySet<string> {
   return new Set(openMissions(campaign).flatMap((m) => m.places.map((p) => p.place.world)));
 }

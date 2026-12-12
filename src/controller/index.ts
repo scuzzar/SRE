@@ -15,4 +15,4 @@ export type * from './trade-log';
 export type * from './psi-log';
 export type * from './psi-view';
 export { LANDFORM_NAMES } from './globe-view';
-export { landformAt, nearestCell, TRAY_STOPS } from '../model';
+export { landformAt, nearestCell, TRAY_STOPS, SECTOR_COLUMNS, SECTOR_ROWS, SUBSECTOR_COLUMNS, SUBSECTOR_ROWS } from '../model';

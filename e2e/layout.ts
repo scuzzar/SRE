@@ -75,11 +75,11 @@ export async function expandTray(page: Page) {
   await page.mouse.up();
 }
 
-/** Zum Subsektor: Er ist die Grundkarte, solange kein Globus offen ist; ✕ auf dem Globus führt hin. */
+/** Zum Sektor: Er ist die Grundkarte, solange kein Globus offen ist; ✕ auf dem Globus führt hin. */
 export async function openSector(page: Page) {
   const close = page.locator('.globe-full').getByRole('button', { name: 'Schließen', exact: true });
   if ((await close.count()) > 0) await close.click();
-  await page.getByRole('group', { name: 'Karte des Subsektors' }).waitFor();
+  await page.getByRole('group', { name: 'Karte des Sektors' }).waitFor();
 }
 
 /** Die Einträge des Logs: das Neueste als Kasten, Älteres als Zeile; ohne die Trennzeilen der Spieltage. */

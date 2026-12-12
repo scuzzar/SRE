@@ -544,7 +544,7 @@ die Anforderungen an Personen, die das Programm selbst schreiben wollen, *Wurf* 
 | Navigation | 1 | 0,4 | 3, Navig-3 | 10+ | führt den Sprung aus |
 | Generate | 1 | 0,8 | 3, Navig-4 | 10+ | erstellt den Flugplan (sonst Kassette Cr10.000) |
 | Anti-Hijack | 1 | 0,1 | 1, Tactics-1 | 9+ | sperrt Kontrollbereiche; Umgehung auf 5− |
-| Library | 1 | 0,3 | 1, keine | 4+ | Nachschlagewerk zu Region/Subsektor |
+| Library | 1 | 0,3 | 1, keine | 4+ | Nachschlagewerk zu Region/Sektor |
 
 - **Fatal Flaws**: selbstgeschriebene Programme können einen verborgenen Fehler haben (Wurf 11+,
   Ermessen der Spielleitung).

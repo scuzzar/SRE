@@ -37,7 +37,7 @@ sie in ihrer Kampagne liegen.
   der Tabellen keinen alten Lebenslauf.
 - **Ablauf** (die Schritte in `GenerationStep`):
   1. *Attribute*: STR, DEX, END, INT, EDU, SOC, in dieser Reihenfolge je 2W6.
-  1a. *Heimatwelt* (`homeworld`): eine fertige Welt des Subsektors, siehe *Heimatwelt und Welten
+  1a. *Heimatwelt* (`homeworld`): eine fertige Welt des Sektors, siehe *Heimatwelt und Welten
      der Terms*.
   2. *Laufbahn*: Man wählt eine Laufbahn. Hat sie eine `needs`-Qualifikation, ist die Musterung kein
      Wurf: wer das Attribut mindestens `atLeast` hat, kommt hinein, sonst gar nicht. Sonst würfelt
@@ -145,12 +145,12 @@ sie in ihrer Kampagne liegen.
 - **Durchlaufen.** Statt Schritt für Schritt lässt sich die Erschaffung auch durchlaufen lassen:
   Die App würfelt jeden Schritt und trifft jede Entscheidung selbst, zufällig, bis zum Namen oder
   zum Tod. Gespeichert wird genau dasselbe wie beim Schritt für Schritt, Wurf für Wurf mit seiner
-  Entscheidung. Die Entscheidungen: als Heimatwelt eine zufällige fertige Welt des Subsektors (gibt
+  Entscheidung. Die Entscheidungen: als Heimatwelt eine zufällige fertige Welt des Sektors (gibt
   es keine, hält der Lauf dort an), als Welt eines Terms die vorige („wie zuletzt“), die Laufbahn
   zufällig, gewichtet nach der Chance der Musterung, Fertigkeitstabelle und Wahl aus einer Kaskade
   zufällig unter dem, was geht, bleiben wollen und Geld oder Sachwerte je zur Hälfte (Geld nur,
   solange es geht). Den Namen gibt immer der Spieler ein. Eine Weltenerschaffung lässt sich ebenso
-  durchlaufen lassen, bis zum Namen; im Subsektor gehört das Vorkommen dazu.
+  durchlaufen lassen, bis zum Namen; im Sektor gehört das Vorkommen dazu.
 - **Verwerfen** geht jederzeit und löscht die Erschaffung ohne Spur. Ein Toter lässt sich nur
   verwerfen, nicht übernehmen.
 - Die Erschaffung steht nicht im Log; ihr Lebenslauf ist ihr Verlauf.
@@ -160,11 +160,11 @@ sie in ihrer Kampagne liegen.
 ## Heimatwelt und Welten der Terms
 
 Ein Charakter kann eine Heimatwelt haben (`homeworld`): eine
-fertige Welt des Subsektors seiner Kampagne. In der Charaktererschaffung kommt sie nach den
+fertige Welt des Sektors seiner Kampagne. In der Charaktererschaffung kommt sie nach den
 Attributen und vor der Laufbahn, und jeder Term findet auf einer Welt statt (`Career.worlds`, je
 Term eine, in der Reihenfolge der Terms; dieselbe Welt darf mehrmals vorkommen). Beides ist eine
 Entscheidung, kein Wurf: Man wählt eine fertige Welt, oder man erschafft sie gleich: Man wählt ein
-nicht erzeugtes Feld, die Weltenerschaffung läuft dort wie im Subsektor, mit dem Vorkommen (bleibt
+nicht erzeugtes Feld, die Weltenerschaffung läuft dort wie im Sektor, mit dem Vorkommen (bleibt
 das Feld leer, wählt man ein anderes), und ist die Welt fertig (mit Namen), ist sie gewählt.
 Solange sie entsteht, wartet die Charaktererschaffung im selben Schritt. Für einen Term gibt es
 dazu „wie zuletzt“: die Welt des vorigen Terms, im ersten Term die Heimatwelt. Die Wahl hat in Version 1 keine Folgen für die Würfe. Abschließen übernimmt die

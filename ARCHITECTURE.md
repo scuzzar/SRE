@@ -109,7 +109,7 @@ den `controller/*-view.ts`.
 | Charaktere und Erschaffung | `campaign.ts`, `generation.ts`, `career.ts`, `npcs.ts`; `data/services.json`, `skills.json` | `generation-view.ts` | `characters/` |
 | Shop, Kasse, Gepäck, Zurücklassen | `shop.ts`, `stash.ts`, `left.ts`; `data/items.json` | `game.ts` | `shop/`, `characters/FundsScreen.tsx`, `StashPanel.tsx`, `LeftItems.tsx` |
 | Missionen | `mission.ts` | `game.ts` | `missions/` |
-| Subsektor, Welten, Sternsystem | `sector.ts`, `star-system.ts`, `orbits.ts` (Umlauf und Ort im System), `draft/world-roll.ts`; `data/worlds.json`, `stars.json` | `world-view.ts`, `system-view.ts` (Systemkarte, Zoomstufen) | `sector/SectorScreen.tsx`, `SystemScreen.tsx` (Systemkarte als SVG, linear in km), `ZoomLevels.tsx`, `WorldSheet.tsx`; Geometrie der Karte in `hex-geometry.ts`, Rand des Sprungbereichs in `reach.ts` |
+| Sektor, Welten, Sternsystem | `sector.ts`, `star-system.ts`, `orbits.ts` (Umlauf und Ort im System), `draft/world-roll.ts`; `data/worlds.json`, `stars.json` | `world-view.ts`, `system-view.ts` (Systemkarte, Zoomstufen) | `sector/SectorScreen.tsx`, `SystemScreen.tsx` (Systemkarte als SVG, linear in km), `ZoomLevels.tsx`, `WorldSheet.tsx`; Geometrie der Karte in `hex-geometry.ts`, Rand des Sprungbereichs in `reach.ts` |
 | Globus und Orte | `surface-grid.ts`, `surface-map.ts`, `place.ts` | `globe-view.ts` | `sector/GlobeScreen.tsx`, `FieldDock.tsx`; gezeichnet mit WebGL 2 in `globe-gl.ts`, ohne auf dem Prozessor in `globe-render.ts` |
 | Reisen (Sprung, im System, Fahrten über Land) | `travel.ts`, `system-journey.ts`, `voyage.ts`, `trip.ts`, `trip-encounter.ts`, `vehicle.ts`; `data/vehicles.json` | `trip-view.ts` | `sector/JourneySheet.tsx`, `SystemJourneySheet.tsx`, `TripPanels.tsx` |
 | Schiff (Werft, Bewaffnung, Crew, Rechner, Kosten, Landung) | `ship.ts`, `armament.ts`, `crew.ts`, `software.ts`, `upkeep.ts`, `landing.ts`; `data/ships.json` | `ship-view.ts` | `ship/`, `sector/LandingPage.tsx` |
@@ -144,6 +144,11 @@ Rahmen der View: `App.tsx` (Grundkarte, Ziehblatt, Desktop-Modus), `Tray.tsx` (Z
   „Inspirationskarte: auswählen, bestätigen, nur die Auswahl kommt in den Log“ sowie „Eine ältere Karte
   ohne Frage zeigt ihre Felder in der Zeile nur einmal“ (beide hängen an der Kartenkarte, gern unter
   Last). Neue Kandidaten kommen hier hinein, sobald sie zweimal aufgefallen sind.
+- **Leistungstests** (2026-12-11): `e2e/perf-sector.spec.ts` läuft in eigenen Projekten
+  (`leistung-mobil`, `leistung-desktop`) erst nach allen übrigen GUI-Tests, weil seine Kampagne mit
+  vollem Sektor (10 MB, vor jedem Lauf von `e2e/global-setup.ts` geschrieben) parallel laufenden
+  Tests die Rechenzeit nimmt. Die Zeitgrenzen der Unit-Tests stehen in `src/model/draft/full-sector.test.ts`
+  und `src/controller/full-sector.test.ts`.
 
 ## Versionsnummer
 

@@ -9,3 +9,6 @@ test-results/
 /.shots/
 /.tmp-b4/
 /.tmp-check/
+
+# Erzeugt vor jedem GUI-Lauf (e2e/global-setup.ts), gut 10 MB
+/e2e/fixtures/voller-sektor.json

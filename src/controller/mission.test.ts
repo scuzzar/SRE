@@ -101,7 +101,7 @@ describe('Missionen (2026-11-18)', () => {
     expect(game.snapshot().missions.editor?.title).toBe('X');
   });
 
-  it('zeigt offene Missionen am Feld und als Fahne auf Globus und Subsektor', async () => {
+  it('zeigt offene Missionen am Feld und als Fahne auf Globus und Sektor', async () => {
     const game = await onField();
     game.newMission();
     game.saveMission({ title: 'Fracht', text: '', state: 'open', places: [{ place: { world: '0405', cell: 10 }, label: 'Treffpunkt' }] });

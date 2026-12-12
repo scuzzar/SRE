@@ -366,7 +366,7 @@ heißt: Charakter der Kampagne; NSC: Charakter der Begegnung).
   unter den SC, sind nie Charakter oben und kaufen nicht ein; sie lassen sich zum SC machen und
   umgekehrt. Proben und Angriffe würfelt man für SC.
 - **Ort eines NSC** (2026-11-14). Ein dauerhafter NSC lebt auf höchstens einer Welt (`place`),
-  einer fertigen Welt des Subsektors. Er bekommt den Aufenthaltsort, wenn er entsteht oder
+  einer fertigen Welt des Sektors. Er bekommt den Aufenthaltsort, wenn er entsteht oder
   übernommen wird (dann mit der Rolle „Begegnung“); im Editor lässt er sich ändern oder leeren (ein NSC, der mit der Gruppe reist,
   hat keinen Ort). Ein SC hat keinen Ort, ihm gilt der Aufenthaltsort der Gruppe; wird ein NSC zum
   SC, fällt `place` weg. NSC von früher haben keinen Ort.
@@ -400,7 +400,7 @@ heißt: Charakter der Kampagne; NSC: Charakter der Begegnung).
   - *Dienstalter* (2026-11-24f): Er hat keines und will **bleiben, so lange es geht** – die
     Weiterverpflichtung wird immer mit *will bleiben* gewürfelt; überleben wie die Regel, er
     kann sterben und beginnt dann von vorn.
-  - *Welten*: wie beim *Durchlaufen*, Heimatwelt eine zufällige fertige Welt des Subsektors, die
+  - *Welten*: wie beim *Durchlaufen*, Heimatwelt eine zufällige fertige Welt des Sektors, die
     Terms „wie zuletzt“.
   - *Name*: von der Tafel NSC, wie bei den NSC der Begegnung.
   - Er läuft für sich, neben einer offenen Charaktererschaffung der Kampagne, ohne sie zu

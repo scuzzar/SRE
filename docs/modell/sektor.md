@@ -1,20 +1,24 @@
-# Subsektor und Welten
+# Sektor und Welten
 
 Regeln des [Domänenmodells](../domain-model.md) für diesen Bereich: was das Bild nicht zeigt.
 Das Diagramm führt; die Begriffe stehen im Domänenmodell unter *Begriffe*.
 
-![Ausschnitt Subsektor und Welten](../views/sektor.png)
+![Ausschnitt Sektor und Welten](../views/sektor.png)
 
-## Subsektor
+## Sektor
 
-Jede Kampagne hat einen Subsektor aus 8 Spalten und 10 Zeilen wie TAS Form 6
-(Charts S. 26): 0101 links oben, die Spalten mit gerader Nummer eine halbe Zeile tiefer. Ein
+Jede Kampagne hat einen Sektor aus 32 Spalten und 40 Zeilen (2026-12-11, vorher ein Subsektor
+aus 8 × 10): 16 Subsektoren wie TAS Form 6 (Charts S. 26), vier nebeneinander und vier
+untereinander, als eine durchgehende Karte. 0101 links oben, 3240 rechts unten, die Spalten mit
+gerader Nummer eine halbe Zeile tiefer. Die Subsektoren haben im Modell keine eigene Bedeutung;
+sie sind nur die Einteilung der Karte. Kampagnen von vor dem Sektor behalten ihre Felder, die damit
+im Subsektor links oben liegen (0101–0810). Ein
 Hexfeld (`Hex`) gibt es erst, wenn für es gewürfelt wurde; je Spalte und Zeile höchstens eins.
 Ein Feld ist also **nicht erzeugt** (kein `Hex`), **in Erschaffung** (`/step` vor `done`),
 **leer** (`empty`) oder hat eine **Welt**. Nur ein nicht erzeugtes Feld lässt eine neue
-Weltenerschaffung zu: Ihr erster Wurf, das Vorkommen, wird im Subsektor selbst gewürfelt, die
+Weltenerschaffung zu: Ihr erster Wurf, das Vorkommen, wird im Sektor selbst gewürfelt, die
 übrigen danach. Mehrere Felder dürfen zugleich in Erschaffung sein. Die Kampagnendatei enthält die
-Hexfelder; eine neue Kampagne beginnt mit einem Subsektor ohne Hexfelder.
+Hexfelder; eine neue Kampagne beginnt mit einem Sektor ohne Hexfelder.
 
 ## Weltenerschaffung
 
@@ -120,14 +124,15 @@ ist die übliche aus Classic Traveller und Sache der Anzeige:
 oben die Nummer des Feldes, darunter der Raumhafen, in der Mitte die Welt (gefüllter Kreis mit
 Wasser, leerer Kreis ohne, Punkte für einen Asteroidengürtel), Stern für die Marinebasis, Dreieck
 für die Scoutbasis, kleiner Kreis rechts oben für den Gasriesen, darunter der Name, in
-Großbuchstaben ab Bevölkerung 9. Ist die Karte groß genug gezoomt, kommen darunter das UWP und
+Großbuchstaben ab Bevölkerung 9. Weit herausgezoomt (der ganze Sektor) steht nur das Feld mit dem
+Punkt der Welt, ohne Schrift (2026-12-11). Ist die Karte groß genug gezoomt, kommen darunter das UWP und
 die Handelscodes dazu, jedes erst, wenn es lesbar ist.
 
 ## Später
 
 , nicht in diesem Schritt: der Rand der habitablen Zone beim Temperaturwurf, Reisezonen (Amber, Red), Verbindungen
-(communications routes), Subsector Capital, ein Name für den Subsektor, mehrere Subsektoren zu
-einem Sektor und eine fertige Welt wieder löschen.
+(communications routes), Subsector Capital, Namen für den Sektor und seine Sektoren und eine
+fertige Welt wieder löschen.
 
 ## Sternsystem, Monde und Gasriesen
 

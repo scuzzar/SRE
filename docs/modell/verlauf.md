@@ -1041,3 +1041,9 @@ Regeln der Bereiche. Die Bedienung, die hier noch vorkommt, ist die von damals.
 > Training, Feld der Zweigstelle) hat der Owner einzeln bestätigt, jede wie vorgeschlagen. Regeln in
 > [`psionik.md`](psionik.md); Konzept in [`konzept-psionik.md`](../konzept-psionik.md); Ausschnitt
 > [`changes/2026-12-10b-psionik.png`](../changes/2026-12-10b-psionik.png).
+>
+> Am 11. Dezember 2026 vom Owner gewünscht und freigegeben (Kennzeichen **2026-12-11**; Owner: „Ja,
+> mach den ganzen Sektor 32 × 40. Wichtig sind Performance tests.“): **Sektor statt Subsektor.** Die
+> Karte der Kampagne hat 32 × 40 Felder (0101–3240) statt 8 × 10; alte Kampagnen behalten ihre
+> Felder im Subsektor links oben. Das Bild ändert sich nicht (`Campaign.hexes` bleibt), nur die
+> Regel in [Sektor](sektor.md#sektor) und die Begriffe *Sektor* und *Subsektor*.

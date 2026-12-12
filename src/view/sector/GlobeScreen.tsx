@@ -46,7 +46,7 @@ function shipPath(): { hull: Path2D; wings: Path2D } {
 /**
  * Der Globus einer Welt wie eine Karten-App, die Grundkarte unter allem: Die Karte füllt ihre Fläche
  * (auf dem Smartphone liegt unten das Ziehblatt darüber). Oben eine Leiste mit Schließen (zum
- * Subsektor, ebenso ganz herausgezoomt), Name und UWP (klappt die Welt im Klartext auf, mit
+ * Sektor, ebenso ganz herausgezoomt), Name und UWP (klappt die Welt im Klartext auf, mit
  * Oberfläche, Aufenthalt, Reise und Notiz) und zwei aufklappbaren Listen (Orte: Städte, Vulkane,
  * Gruppe, NSC; Einträge: die Felder mit Logeinträgen). Ein angetipptes Feld zeigt `FieldCard` im
  * Ziehblatt bzw. in der Seitenspalte des Desktops. Wohin die Karte schaut und welche Liste offen ist, ist reine
@@ -63,7 +63,7 @@ export function GlobeScreen({
 }: {
   globe: GlobeView;
   world: WorldView | undefined;
-  /** Die Weltkarte steht im Blatt (ein Tipp auf den Namen oben, wie im Subsektor; Owner, 21. November 2026). */
+  /** Die Weltkarte steht im Blatt (ein Tipp auf den Namen oben, wie im Sektor; Owner, 21. November 2026). */
   card: boolean;
   logDays: readonly (string | undefined)[];
   trip: TripView | undefined;
@@ -538,7 +538,7 @@ export function GlobeScreen({
 
       <div className="globe-top">
         <div className="globe-bar">
-          <button type="button" className="globe-round" aria-label="Schließen" title="Zum Subsektor" onClick={() => game.closeWorld()}>
+          <button type="button" className="globe-round" aria-label="Schließen" title="Zum Sektor" onClick={() => game.closeWorld()}>
             <CloseIcon />
           </button>
           <button

@@ -94,7 +94,7 @@ export type GenerationAction =
       readonly kind: 'world';
       /** Die Heimatwelt oder die Welt eines Terms. */
       readonly for: 'homeworld' | 'term';
-      /** Die fertigen Welten des Subsektors. */
+      /** Die fertigen Welten des Sektors. */
       readonly worlds: readonly WorldChoice[];
       /** „Wie zuletzt“: die Welt des vorigen Terms, im ersten die Heimatwelt. */
       readonly previous: WorldChoice | undefined;
@@ -153,7 +153,7 @@ function worldChoice(hexes: readonly Hex[], id: string): WorldChoice {
   return { id, name: worldName(hexes, id), uwp: world ? uwpCode(world.uwp) : '' };
 }
 
-/** Die fertigen Welten des Subsektors zur Wahl, nach Namen. */
+/** Die fertigen Welten des Sektors zur Wahl, nach Namen. */
 export function worldChoices(hexes: readonly Hex[]): readonly WorldChoice[] {
   return hexes
     .filter(isWorld)

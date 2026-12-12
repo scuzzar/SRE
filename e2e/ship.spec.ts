@@ -61,14 +61,14 @@ export async function openYard(page: Page, tab: 'Mein Schiff' | 'Schiffe' | 'Sma
 const priceButton = (yard: Locator, design: RegExp) => yard.getByRole('row', { name: design }).locator('.shop-price');
 
 /**
- * Eine fertige Welt mit dem Raumhafen `port` (2026-11-28): im Subsektor so lange Welten würfeln, bis ihre
+ * Eine fertige Welt mit dem Raumhafen `port` (2026-11-28): im Sektor so lange Welten würfeln, bis ihre
  * UWP-Zeile diesen Buchstaben hat und genug Bevölkerung für Städte; dann die Gruppe auf ihr landen. Die
  * Hauptstadt einer Hauptwelt hat den Raumhafen ihrer Welt, die Gruppe steht also an einem Hafen dieses
  * Buchstabens. Die Felder heißen wie auf TAS Form 6: zwei Ziffern Spalte, zwei Ziffern Zeile.
  */
 async function weltMitHafen(page: Page, port: 'A' | 'B' | 'C') {
   await openSector(page);
-  const map = page.getByRole('group', { name: 'Karte des Subsektors' });
+  const map = page.getByRole('group', { name: 'Karte des Sektors' });
   const fields = Array.from({ length: 8 }, (_, c) => Array.from({ length: 10 }, (_, r) => `${String(c + 1).padStart(2, '0')}${String(r + 1).padStart(2, '0')}`)).flat();
   for (const id of fields) {
     const cell = map.getByRole('button', { name: `${id}, nicht erzeugt` });

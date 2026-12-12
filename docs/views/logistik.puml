@@ -88,7 +88,7 @@ hide <<browser>> stereotype
 
 ' Charaktererschaffung und Lebenslauf
 
-' Subsektor und Welten
+' Sektor und Welten
 
 ' Missionen
 
@@ -163,7 +163,7 @@ hide <<browser>> stereotype
 
 ' Laufbahnen (Referenzdaten)
 
-' Subsektor und Welten
+' Sektor und Welten
 Item "0..1" --> "0..1" Vehicle : vehicle
 Vehicle "1" *-- "*" VehicleSpeed : speeds
 Vehicle "*" --> "0..1" ShipDesign : craft

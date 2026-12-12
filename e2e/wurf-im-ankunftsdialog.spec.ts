@@ -8,7 +8,7 @@ test('Ankunftsdialog: Der Wurf rollt, er springt nicht direkt zum Ergebnis (2026
   await wuerfelgleich(page, 1);
   await page.goto('/');
   await openSector(page);
-  const kessraHex = page.getByRole('group', { name: 'Karte des Subsektors' }).getByRole('button', { name: /^0405, Kessra: Weltkarte öffnen/ });
+  const kessraHex = page.getByRole('group', { name: 'Karte des Sektors' }).getByRole('button', { name: /^0405, Kessra: Weltkarte öffnen/ });
   await kessraHex.click();
   const kessra = page.getByRole('region', { name: 'Kessra · 0405' });
   await expect(kessra).toBeVisible();

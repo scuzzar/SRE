@@ -22,7 +22,7 @@ export function HoldTab({ hold, error }: { hold: HoldView | undefined; error: st
         {hold.used.toLocaleString('de-DE')} / {hold.capacity.toLocaleString('de-DE')} t belegt{hold.used > hold.capacity ? ' · überladen' : ''}
       </p>
       <h2 className="section-title">Ladungen</h2>
-      {hold.lots.length === 0 && <p className="log-empty">Der Laderaum ist leer. Ware gibt es am Markt einer Stadt, Fracht und Botschaften an einer Welt im Subsektor.</p>}
+      {hold.lots.length === 0 && <p className="log-empty">Der Laderaum ist leer. Ware gibt es am Markt einer Stadt, Fracht und Botschaften an einer Welt im Sektor.</p>}
       <ul className="trade-list">
         {hold.lots.map((lot) => (
           <li key={lot.id} className="trade-row">
@@ -100,7 +100,7 @@ export function CabinsList({ hold }: { hold: HoldView | undefined }) {
         </li>
       </ul>
       <h2 className="section-title">Fahrgäste</h2>
-      {hold.fares.length === 0 && <p className="log-empty">Keine Fahrgäste an Bord. Passagiere gibt es an einer Welt im Subsektor.</p>}
+      {hold.fares.length === 0 && <p className="log-empty">Keine Fahrgäste an Bord. Passagiere gibt es an einer Welt im Sektor.</p>}
       <ul className="trade-list">
         {hold.fares.map((f) => (
           <li key={f.id} className="trade-row">

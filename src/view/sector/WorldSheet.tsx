@@ -31,7 +31,7 @@ function dmText(line: WorldLine): string {
 
 /**
  * Die Weltkarte an der Stelle des Bereichs, schiebbar wie jedes angetippte Feld (Hexfeld im
- * Subsektor, Feld auf dem Globus): oben die Welt, wie sie gerade steht (UWP im Klartext, Basen,
+ * Sektor, Feld auf dem Globus): oben die Welt, wie sie gerade steht (UWP im Klartext, Basen,
  * Handelscodes); wieder geöffnet zeigt sie nur die Werte. Unten, wie die Aktionsleiste Notiz, Tag, 2W6,
  * Karte im Orakel: Solange sie entsteht, die Würfelbühne und der Knopf für den nächsten Wurf, wie in
  * der Charaktererschaffung; danach Hierher reisen, Gruppe platzieren und Öffnen
@@ -41,7 +41,7 @@ function dmText(line: WorldLine): string {
  * Eine andere Welt (oder keine mehr) fängt frisch an, wie neu geöffnet; das gleicht einem Neustart
  * über `key`, ohne dass dafür eine eigene Stelle im Baum nötig wäre, denn Feld und Aktionsleiste unten
  * stehen an zwei verschiedenen Stellen (`App.tsx`), aus demselben Aufruf. Für eine neue Welt aus der
- * Heimatwelt- bzw. Welt-eines-Terms-Wahl (`picking`), wo der Subsektor selbst schon ein Blatt ist,
+ * Heimatwelt- bzw. Welt-eines-Terms-Wahl (`picking`), wo der Sektor selbst schon ein Blatt ist,
  * baut `App.tsx` aus Feld und Aktionsleiste unten stattdessen ein eigenes Blatt obendrauf (`title` nennt es).
  */
 export function useWorldDock(
@@ -572,7 +572,7 @@ export function NoteSection({ note }: { note: string | undefined }) {
   );
 }
 
-/** Der letzte Wurf auf der Bühne: Würfel rollen, landen, dann steht das Ergebnis da. Auch im Subsektor für das Vorkommen. */
+/** Der letzte Wurf auf der Bühne: Würfel rollen, landen, dann steht das Ergebnis da. Auch im Sektor für das Vorkommen. */
 export function RollStage({ line, animate, onSettled, skips }: { line: WorldLine; animate: boolean; onSettled: (index: number) => void; skips: number }) {
   const [phase, skip] = useTimeline(animate ? [THROW_MS, SETTLE_MS] : []);
   const LANDED = animate ? 1 : 0;

@@ -88,7 +88,7 @@ export function EncounterIcon() {
   );
 }
 
-/** Ein Hexfeld mit einer Welt darin, für den Subsektor. */
+/** Ein Hexfeld mit einer Welt darin, für den Sektor. */
 /** Das Log: Zeilen wie in einem Verlauf. */
 export function LogIcon() {
   return (
