@@ -5596,6 +5596,73 @@ button:disabled {
    aus erreicht. Entlang der Feldkanten, durchgezogen und so dünn wie das Gitter der Felder (Owner:
    dicker ist sie aufdringlich); sie liegt über den Zellen, damit keine Nachbarzelle sie überdeckt,
    und fängt keine Berührungen ab. */
+/* Subsektoren (2026-12-12): die Grenzen dünn entlang der Feldkanten, weit herausgezoomt Buchstabe
+   und Name in der Mitte, blass, damit die Welten davor stehen. */
+.subsector-border {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 3;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.subsector-hit rect {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.subsector-hit:focus-visible rect,
+.subsector-hit:hover rect {
+  fill: var(--accent-text);
+  fill-opacity: 0.06;
+}
+
+.subsector-label {
+  fill: var(--muted);
+  opacity: 0.55;
+  font-size: 56px;
+  font-weight: 600;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.sector-label {
+  fill: var(--muted);
+  font-size: 120px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.subsector-label-letter {
+  font-size: 110px;
+}
+
+.sector-dock-subsector {
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.subsector-facts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.subsector-heading {
+  margin: 12px 0 6px;
+}
+
+.subsector-roll {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+}
+
 .hex-reach line {
   stroke: var(--gold);
   stroke-width: 1;

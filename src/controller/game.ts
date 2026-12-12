@@ -233,6 +233,13 @@ import {
   rollNext,
   rollSkill,
   nameWorld,
+  occurrenceParts,
+  rollSector,
+  renameSector,
+  changeSubsector,
+  subsectorByLetter,
+  fieldsOf,
+  type Density,
   cityNamesTaken,
   renameCity,
   renameCell,
@@ -395,7 +402,7 @@ const NPC_REPAINT_EVERY = 10;
 /** Der Schlüssel eines Deckplan-Platzes in den Marken: „Entwurf/Platz“. */
 const slotKey = (slot: { readonly design: string; readonly name: string }): string => `${slot.design}/${slot.name}`;
 
-const closedDrafts = { card: undefined, cardFor: undefined, names: undefined, task: undefined, taskPage: false, attack: undefined, wounding: undefined, combatNote: undefined, joining: [], lootOpen: undefined, butchered: undefined, patronNote: undefined, rumorNote: undefined, animalNote: undefined, legalNote: undefined, timeNote: undefined, journey: undefined, systemJourney: undefined, shipCheck: undefined, tripPlan: undefined, tripNote: undefined, encounterRoll: undefined, encounterChoice: undefined, npcJoining: undefined, npcPlacing: undefined, shopFrom: undefined, simTarget: undefined, encounterIntro: false, surpriseShown: false, moraleShown: false, shopError: undefined, shipError: undefined, deckPlans: [], opened: undefined, result: undefined, editor: undefined, missionEditor: undefined, generating: false, generationError: undefined, world: undefined, worldError: undefined, globe: undefined, globeFocus: undefined, space: undefined, system: undefined, selected: undefined, picking: false } as const;
+const closedDrafts = { card: undefined, cardFor: undefined, names: undefined, task: undefined, taskPage: false, attack: undefined, wounding: undefined, combatNote: undefined, joining: [], lootOpen: undefined, butchered: undefined, patronNote: undefined, rumorNote: undefined, animalNote: undefined, legalNote: undefined, timeNote: undefined, journey: undefined, systemJourney: undefined, shipCheck: undefined, tripPlan: undefined, tripNote: undefined, encounterRoll: undefined, encounterChoice: undefined, npcJoining: undefined, npcPlacing: undefined, shopFrom: undefined, simTarget: undefined, encounterIntro: false, surpriseShown: false, moraleShown: false, shopError: undefined, shipError: undefined, deckPlans: [], opened: undefined, result: undefined, editor: undefined, missionEditor: undefined, generating: false, generationError: undefined, world: undefined, worldError: undefined, sectorError: undefined, globe: undefined, globeFocus: undefined, space: undefined, system: undefined, selected: undefined, picking: false } as const;
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -513,6 +520,7 @@ export class GameController {
       generationError: undefined,
       world: undefined,
       worldError: undefined,
+      sectorError: undefined,
       globe: undefined,
       space: undefined,
       system: undefined,
@@ -662,7 +670,7 @@ export class GameController {
 
   /** Legt eine leere Kampagne an und öffnet sie. */
   createCampaign(name: string): void {
-    this.inCampaignSheet(() => this.addCampaign(createCampaign([], name, nextCampaignId(this.state.campaigns), this.newStamp())));
+    this.inCampaignSheet(() => this.addCampaign(this.withRolledSector(createCampaign([], name, nextCampaignId(this.state.campaigns), this.newStamp()))));
   }
 
   /** Benennt die offene Kampagne um. */
@@ -3237,7 +3245,7 @@ export class GameController {
     const at = this.state.selected;
     if (!at) throw new DomainError('Es ist kein Feld gewählt.');
     try {
-      const { hexes, roll } = rollOccurrence(this.campaign.hexes, at.column, at.row, this.deps.random);
+      const { hexes, roll } = rollOccurrence(this.campaign.hexes, at.column, at.row, this.deps.random, occurrenceParts(this.campaign.sector, at.column, at.row));
       this.change(setHexes(this.campaign, hexes), { selected: { ...at, occurrence: roll }, worldError: undefined });
     } catch (error) {
       if (!(error instanceof DomainError)) throw error;
@@ -4024,13 +4032,63 @@ export class GameController {
     const at = this.state.selected;
     if (!at) throw new DomainError('Es ist kein Feld gewählt.');
     try {
-      const first = rollOccurrence(this.campaign.hexes, at.column, at.row, this.deps.random);
+      const first = rollOccurrence(this.campaign.hexes, at.column, at.row, this.deps.random, occurrenceParts(this.campaign.sector, at.column, at.row));
       if (!first.roll.success) return this.change(setHexes(this.campaign, first.hexes), { selected: { ...at, occurrence: first.roll }, worldError: undefined });
       const { hexes, rolls } = runWorld(first.hexes, at.column, at.row, this.deps.random);
       this.change(setHexes(this.campaign, hexes), { selected: undefined, world: { column: at.column, row: at.row, rolls: [first.roll, ...rolls] }, worldError: undefined });
     } catch (error) {
       if (!(error instanceof DomainError)) throw error;
       this.update({ worldError: error.message });
+    }
+  }
+
+  /**
+   * Eine neue Kampagne bekommt ihren Sektor gewürfelt (2026-12-12): je Subsektor die Dichte auf
+   * 2W6, Namen für den Sektor und jeden Subsektor von der Namenskarte.
+   */
+  private withRolledSector(campaign: Campaign): Campaign {
+    return { ...campaign, sector: rollSector(this.deps.random, () => this.suggestWorldName()) };
+  }
+
+  /** Benennt den Sektor um; leer nimmt den Namen weg. */
+  renameSector(name: string): void {
+    this.inSector(() => ({ ...this.campaign, sector: renameSector(this.campaign.sector, name) }));
+  }
+
+  /** Ändert Name oder Dichte eines Subsektors (A–P). Felder, die schon gewürfelt sind, bleiben. */
+  changeSubsector(letter: string, change: { readonly name?: string; readonly density?: Density }): void {
+    this.inSector(() => ({ ...this.campaign, sector: changeSubsector(this.campaign.sector, letter, change) }));
+  }
+
+  /**
+   * „Subsektor würfeln“ (2026-12-12): jedes nicht erzeugte Feld des Subsektors bekommt sein
+   * Vorkommen mit der Dichte, jede Welt läuft durch bis zum Namen, mit einem Namen von der
+   * Namenskarte. Felder, die schon erzeugt oder in Erschaffung sind, bleiben, wie sie sind.
+   */
+  rollSubsector(letter: string): void {
+    this.inSector(() => {
+      const subsector = subsectorByLetter(this.campaign.sector, letter);
+      let hexes = this.campaign.hexes;
+      for (const { column, row } of fieldsOf(subsector)) {
+        if (hexAt(hexes, column, row)) continue;
+        const occurrence = rollOccurrence(hexes, column, row, this.deps.random, occurrenceParts(this.campaign.sector, column, row));
+        hexes = occurrence.hexes;
+        if (!occurrence.roll.success) continue;
+        hexes = runWorld(hexes, column, row, this.deps.random).hexes;
+        const name = this.suggestWorldName() || `Welt ${hexId(column, row)}`;
+        hexes = nameWorld(hexes, column, row, name);
+      }
+      return setHexes(this.campaign, hexes);
+    });
+  }
+
+  /** Führt eine Änderung am Sektor aus; verletzt sie eine Regel, steht das am Sektor. */
+  private inSector(change: () => Campaign): void {
+    try {
+      this.change(change(), { sectorError: undefined });
+    } catch (error) {
+      if (!(error instanceof DomainError)) throw error;
+      this.update({ sectorError: error.message });
     }
   }
 

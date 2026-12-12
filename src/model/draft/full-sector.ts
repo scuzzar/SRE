@@ -1,4 +1,4 @@
-import { cityNamesTaken, createDemoCampaign, hexAt, hexById, hexId, isWorld, mainWorld, mapPossible, nameWorld, setLocation, withSurfaceMapOf, SECTOR_COLUMNS, SECTOR_ROWS, type Campaign, type Hex, type Random } from '..';
+import { cityNamesTaken, createDemoCampaign, occurrenceParts, hexAt, hexById, hexId, isWorld, mainWorld, mapPossible, nameWorld, setLocation, withSurfaceMapOf, SECTOR_COLUMNS, SECTOR_ROWS, type Campaign, type Hex, type Random } from '..';
 import { fixedClock, seededRandom } from '../testing';
 import { rollOccurrence, runWorld } from './world-roll';
 
@@ -39,7 +39,7 @@ export function fullSector(): Campaign {
   for (let column = 1; column <= SECTOR_COLUMNS; column++) {
     for (let row = 1; row <= SECTOR_ROWS; row++) {
       if (hexAt(hexes, column, row)) continue;
-      const occurrence = rollOccurrence(hexes, column, row, random);
+      const occurrence = rollOccurrence(hexes, column, row, random, occurrenceParts(demo.sector, column, row));
       hexes = occurrence.hexes;
       if (!occurrence.roll.success) continue;
       hexes = nameWorld(runWorld(hexes, column, row, random).hexes, column, row, nameOf(random));

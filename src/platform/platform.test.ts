@@ -81,6 +81,15 @@ describe.each([
 });
 
 describe('Ältere Spielstände', () => {
+  it('bekommen einen Sektor ohne Namen, alle Subsektoren normal, wenn sie von davor sind (2026-12-12)', () => {
+    const { sector: _, ...old } = createDemoCampaign(fixedClock());
+    void _;
+    const sector = upgraded(old as unknown as Campaign).sector;
+    expect(sector.name).toBeUndefined();
+    expect(sector.subsectors).toHaveLength(16);
+    expect(sector.subsectors.every((s) => s.density === 'standard' && s.name === undefined)).toBe(true);
+  });
+
   it('bekommen eine leere Liste der Missionen, wenn sie von davor sind (2026-11-18)', async () => {
     const { missions: _, ...old } = createDemoCampaign(fixedClock());
     void _;

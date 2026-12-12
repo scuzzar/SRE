@@ -10,9 +10,34 @@ Das Diagramm führt; die Begriffe stehen im Domänenmodell unter *Begriffe*.
 Jede Kampagne hat einen Sektor aus 32 Spalten und 40 Zeilen (2026-12-11, vorher ein Subsektor
 aus 8 × 10): 16 Subsektoren wie TAS Form 6 (Charts S. 26), vier nebeneinander und vier
 untereinander, als eine durchgehende Karte. 0101 links oben, 3240 rechts unten, die Spalten mit
-gerader Nummer eine halbe Zeile tiefer. Die Subsektoren haben im Modell keine eigene Bedeutung;
-sie sind nur die Einteilung der Karte. Kampagnen von vor dem Sektor behalten ihre Felder, die damit
-im Subsektor links oben liegen (0101–0810). Ein
+gerader Nummer eine halbe Zeile tiefer. Jeder Subsektor hat Namen und Dichte, siehe *Namen und
+Dichte*. Kampagnen von vor dem Sektor behalten ihre Felder, die damit
+im Subsektor links oben liegen (0101–0810).
+
+## Namen und Dichte
+
+*Freigegeben am 12. Dezember 2026, Kennzeichen 2026-12-12.* Der Sektor (`Sector`)
+hat einen Namen, jeder seiner 16 Subsektoren (`Subsector`) einen Namen und eine **Dichte**
+(`Density`). Ein Subsektor liegt an Spalte und Zeile 1–4 im Sektor; sein Buchstabe folgt daraus
+(`/letter`, A–D in der ersten Zeile von links nach rechts, bis P rechts unten), ebenso, in welchem
+Subsektor ein Hexfeld liegt (`Hex./subsector`).
+
+- **Dichte und Vorkommen** (Starter Edition, Rules Booklet, *World Occurrence*: Die Spielleitung
+  darf Welten häufiger oder seltener machen, mit DM +1 oder −1 auf einen ganzen Subsektor): *dünn*
+  (`sparse`) gibt dem Vorkommen DM −1, also Welt bei 5+; *normal* (`standard`) keinen, Welt bei 4+;
+  *dicht* (`dense`) DM +1, Welt bei 3+. Der Wurf des Vorkommens (`WorldRoll`) hält den DM, damit
+  eine spätere Änderung der Dichte kein Ergebnis rückwirkend ändert; gespeichert wird wie immer nur
+  das Ergebnis im Hexfeld.
+- **Gewürfelt beim Anlegen der Kampagne** (Hausregel ⚑, Owner: 2W6): je Subsektor 2–4 dünn, 5–9
+  normal, 10–12 dicht (je 1/6 dünn und dicht, 2/3 normal). Gespeichert wird die Dichte, nicht der
+  Wurf. Ebenfalls beim Anlegen bekommt der Sektor und jeder Subsektor einen Namen von der
+  Namenskarte (wie der Vorschlag für eine neue Welt); jeder Name lässt sich ändern, auch die Dichte.
+- **Alte Kampagnen** (von vor dem 12. Dezember 2026): Sektor und Subsektoren ohne Namen, alle
+  Subsektoren *normal*; auf der Karte steht dann nur der Buchstabe.
+- **Einen Subsektor auf einmal würfeln** (Werkzeug, ändert das Bild nicht): Alle nicht erzeugten
+  Felder des Subsektors bekommen ihr Vorkommen mit seiner Dichte, und jede Welt läuft durch bis
+  zum Namen, mit Oberfläche und Sternsystem, jede mit einem Namen von der Namenskarte. Felder, die
+  schon erzeugt oder in Erschaffung sind, bleiben, wie sie sind. Ein
 Hexfeld (`Hex`) gibt es erst, wenn für es gewürfelt wurde; je Spalte und Zeile höchstens eins.
 Ein Feld ist also **nicht erzeugt** (kein `Hex`), **in Erschaffung** (`/step` vor `done`),
 **leer** (`empty`) oder hat eine **Welt**. Nur ein nicht erzeugtes Feld lässt eine neue
@@ -31,7 +56,7 @@ DM, beim Vorkommen den Zielwert, und trägt sein Ergebnis ins Hexfeld ein (`on r
 er nicht gespeichert. Die Weltkarte zeigt nur die Werte, keine Liste der Würfe: Den gerade
 gemachten Wurf zeigt die Würfelbühne unten, darüber die Welt; an der Stelle der früheren Liste
 steht die Oberfläche. Der Ablauf, in dieser Reihenfolge:
-1. *Vorkommen* (`occurrence`): 1W6, Welt bei 4+. Sonst ist das Feld **leer** und fertig. Mit
+1. *Vorkommen* (`occurrence`): 1W6, Welt bei 4+, mit dem DM der Dichte seines Subsektors (siehe *Namen und Dichte*). Sonst ist das Feld **leer** und fertig. Mit
    diesem Wurf entsteht das Hexfeld (`empty`).
 2. *Systeminhalt*, je eine Spalte der System Contents Table mit 2W6 (`/row`, Summe + DM, auf 2
    bis 12 begrenzt): Raumhafen; Marinebasis nur bei Raumhafen A oder B; Scoutbasis nicht bei E

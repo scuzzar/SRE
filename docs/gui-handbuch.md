@@ -118,6 +118,20 @@ Smartphone                          Desktop-Modus (ab 1024 px)
   ohne); ebenso, bis ihr Symbol gerechnet ist. Gezeichnet werden nur die Felder im Ausschnitt mit
   einem Rand; Leistungstests in `e2e/perf-sector.spec.ts` halten Tippen, Verschieben und Zoomen
   über einem vollen Sektor flüssig.
+- **Subsektoren** (2026-12-12; Regeln in [`modell/sektor.md`](modell/sektor.md#namen-und-dichte)):
+  Dünne Grenzen entlang der Feldkanten trennen sie. Weit herausgezoomt (sobald die Welten zu Punkten
+  werden) steht blass in ihrer Mitte Buchstabe und Name, groß über dem Sektor sein Name (oben in
+  der Leiste kürzt ihn das Handy, und neben „Zum Schiff“ fehlt er dort ganz), und **ein Tipp auf den Subsektor** öffnet
+  seinen Kurzdialog statt eines Feldes (Owner: „wenn ich rauszoome und der Subsektorname kommt,
+  könnte doch einfach der Subsektor klickbar werden“); Felder tippt man wieder an, wenn man
+  hineinzoomt. Beim Wählen einer Welt für die Erschaffung bleibt es beim Feld. Einen eigenen Chip
+  oben gibt es nicht, die Leiste ist auf dem Handy voll. Der **Kurzdialog** zeigt „n Welten · m
+  offen“ und daneben **Sektor Name ✎** (öffnet den Kurzdialog zum Namen des Sektors), darunter Name
+  des Subsektors, Dichte als Radio-Zeilen (dünn 5+, normal 4+, dicht 3+) und **Subsektor würfeln ·
+  n Felder**, das in einem eigenen Kurzdialog nachfragt (es lässt sich nicht zurücknehmen) und dabei
+  Name und Dichte aus dem Dialog übernimmt. Die Überschrift des Sektors (im Desktop-Modus) ist sein
+  Name. Am gewählten Feld steht neben „Feld 0911“ sein Subsektor („· F · Avery · dünn“), am Würfel
+  der Zielwert seiner Dichte.
 - Rechts am Globus über den Knöpfen der Zoomstufen untereinander: **Zur Gruppe** (blaues Fadenkreuz) und, solange das Schiff
   der Gruppe auf dieser Welt woanders steht als sie, **Zum Schiff** (gelb wie das Abzeichen des Schiffs).
   „Zum Schiff“ dreht die Karte hin, tippt das Feld des Schiffs an und plant gleich die Fahrt dorthin

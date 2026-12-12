@@ -7,6 +7,7 @@ import { crewOf, seat, type CrewRole } from './crew';
 import { packageOf } from './software';
 import { book, setLocation } from './shop';
 import { withStarSystems } from './star-system';
+import { plainSector, subsectorLetter, type Density, type Sector } from './subsector';
 
 /**
  * Die Demo-Kampagne: die allererste Kampagne auf einem Gerät, damit man gleich etwas ausprobieren
@@ -35,7 +36,7 @@ export function createDemoCampaign(clock: Clock, key = 'key-k1'): Campaign {
   const crewed = besetzt(besetzt(named, 'pilot', 'Kira Vant'), 'gunner', 'Jonas Reyl');
   // Die Änderungszeit ist die der Buchung; die Uhr wird dafür nicht noch einmal gefragt.
   // Kessra hat immer dasselbe Sternsystem, gleich mit welchem Schlüssel (2026-11-20).
-  const withSystem = withStarSystems({ ...crewed, key }, 'Demo-Kampagne');
+  const withSystem = withStarSystems({ ...crewed, key, sector: DEMO_SECTOR }, 'Demo-Kampagne');
   return { ...withSystem, changedAt: named.bookings.at(-1)?.at ?? named.changedAt };
 }
 
@@ -45,3 +46,15 @@ export const DEMO_FUNDS = 10_000_000;
 /** Das Schiff der Demo-Kampagne: eine Yacht mit Ship's Boat (Owner, 21. November 2026; vorher ein Scout, 2026-11-18c). */
 export const DEMO_SHIP_DESIGN = 'Y';
 export const DEMO_SHIP_NAME = 'Kestrel';
+
+/**
+ * Der Sektor der Demo-Kampagne (2026-12-12): fest wie ihre Startwelt, damit die Demo in jedem Lauf
+ * gleich ist; eine neue Kampagne würfelt ihn. Mit Namen und je zwei dünnen und dichten
+ * Subsektoren, damit man die Dichte gleich sieht; Kessra liegt im normalen Subsektor A.
+ */
+export const DEMO_SECTOR: Sector = (() => {
+  const names = ['Kessra', 'Vantor', 'Halvek', 'Ilikuun', 'Corwen', 'Avery', 'Santana', 'Reyl', 'Iasath', 'Tobruk', 'Merrin', 'Ostra', 'Dalven', 'Quorra', 'Sable', 'Ennis'];
+  const density: Record<string, Density> = { B: 'dense', F: 'sparse', K: 'dense', O: 'sparse' };
+  const plain = plainSector();
+  return { name: 'Kessra-Weite', subsectors: plain.subsectors.map((s, i) => ({ ...s, name: names[i]!, density: density[subsectorLetter(s)] ?? 'standard' })) };
+})();

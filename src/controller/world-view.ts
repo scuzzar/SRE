@@ -11,6 +11,13 @@ import {
   mainOf,
   mainWorld,
   OCCURRENCE_TARGET,
+  DENSITY,
+  densities,
+  fieldsOf,
+  subsectorAt,
+  subsectorLetter,
+  type Density,
+  type Sector,
   SECTOR_COLUMNS,
   SECTOR_ROWS,
   nextWorldAction,
@@ -154,8 +161,10 @@ export interface SelectedHexView {
   readonly row: number;
   /** Nicht erzeugt: Vorkommen würfeln. Sonst steht da, was es ergeben hat. */
   readonly state: HexView['state'];
-  /** Ab welchem Wurf auf 1W6 es eine Welt gibt. */
+  /** Ab welchem Wurf auf 1W6 es eine Welt gibt, mit dem DM der Dichte (2026-12-12). */
   readonly target: number;
+  /** Der Subsektor des Feldes: Buchstabe, Name und Dichte, z. B. „C · Regina · dicht“. */
+  readonly subsector: string;
   /** Der Wurf auf das Vorkommen, sobald gewürfelt. */
   readonly occurrence: WorldLine | undefined;
   readonly error: string | undefined;
@@ -373,13 +382,15 @@ export function worldList(hexes: readonly Hex[]): readonly WorldListItem[] {
 }
 
 /** Das gewählte Feld; `occurrence` ist das Vorkommen, wenn es gerade hier gewürfelt wurde. */
-export function selectedView(hexes: readonly Hex[], column: number, row: number, occurrence: WorldRoll | undefined, error: string | undefined): SelectedHexView {
+export function selectedView(hexes: readonly Hex[], sector: Sector, column: number, row: number, occurrence: WorldRoll | undefined, error: string | undefined): SelectedHexView {
+  const sub = subsectorAt(sector, column, row);
   return {
     id: hexId(column, row),
     column,
     row,
     state: hexState(hexAt(hexes, column, row)),
-    target: OCCURRENCE_TARGET,
+    target: OCCURRENCE_TARGET - DENSITY[sub.density].dm,
+    subsector: [subsectorLetter(sub), sub.name, DENSITY[sub.density].label].filter(Boolean).join(' · '),
     occurrence: occurrence && worldLine(occurrence, 0),
     error,
   };
@@ -650,3 +661,51 @@ export function systemLook(hex: Hex, world: World): WorldLook | undefined {
   return world.kind === 'small' ? { ...look, kind: 'small', size: 1, life: false } : { ...look, life: false };
 }
 
+
+/** Ein Subsektor in der Liste am Sektor (2026-12-12). */
+export interface SubsectorView {
+  readonly letter: string;
+  readonly name: string | undefined;
+  readonly density: Density;
+  /** „dünn“, „normal“ oder „dicht“. */
+  readonly densityLabel: string;
+  /** Ab welchem Wurf auf 1W6 es hier eine Welt gibt. */
+  readonly target: number;
+  readonly column: number;
+  readonly row: number;
+  /** Die fertigen Welten im Subsektor. */
+  readonly worlds: number;
+  /** Die Felder, die noch nicht erzeugt sind: so viele würfelt „Subsektor würfeln“. */
+  readonly open: number;
+}
+
+/** Der Sektor mit Namen und Subsektoren, A bis P. */
+export interface SectorInfoView {
+  readonly name: string | undefined;
+  readonly subsectors: readonly SubsectorView[];
+  /** Die Dichten zur Wahl, mit Zielwert. */
+  readonly densities: readonly { readonly id: Density; readonly label: string; readonly target: number }[];
+  readonly error: string | undefined;
+}
+
+export function sectorInfoView(hexes: readonly Hex[], sector: Sector, error: string | undefined): SectorInfoView {
+  return {
+    name: sector.name,
+    subsectors: sector.subsectors.map((s) => {
+      const fields = fieldsOf(s).map((f) => hexAt(hexes, f.column, f.row));
+      return {
+        letter: subsectorLetter(s),
+        name: s.name,
+        density: s.density,
+        densityLabel: DENSITY[s.density].label,
+        target: OCCURRENCE_TARGET - DENSITY[s.density].dm,
+        column: s.column,
+        row: s.row,
+        worlds: fields.filter((h) => hexState(h) === 'world').length,
+        open: fields.filter((h) => h === undefined).length,
+      };
+    }),
+    densities: densities.map((id) => ({ id, label: DENSITY[id].label, target: OCCURRENCE_TARGET - DENSITY[id].dm })),
+    error,
+  };
+}

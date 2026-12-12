@@ -107,6 +107,7 @@ hide <<browser>> stereotype
   class Generation $erschaffung
 
 ' Sektor und Welten
+  class Sector $sektor
   class Hex $sektor
 
 ' Missionen
@@ -168,6 +169,7 @@ Campaign "1" *-- "*" Mission : missions {ordered}
 
 ' Sektor und Welten
 Campaign "1" *-- "*" Hex : hexes
+Campaign "1" *-- "1" Sector : sector
 Campaign "1" *-- "0..1" Trip : trip
 
 ' Charakter

@@ -1,6 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { SECTOR_COLUMNS, SECTOR_ROWS, SUBSECTOR_COLUMNS, SUBSECTOR_ROWS, type HexView, type SelectedHexView, type Snapshot } from '../../controller';
+import { SECTOR_COLUMNS, SECTOR_ROWS, SUBSECTOR_COLUMNS, SUBSECTOR_ROWS, type HexView, type SectorInfoView, type SelectedHexView, type Snapshot } from '../../controller';
 import { useGame } from '../game-context';
 import { animated } from '../haptics';
 import { HoldButton } from '../HoldButton';
@@ -9,7 +9,8 @@ import { CloseIcon, DiceIcon, LocateIcon, ShipIcon } from '../icons';
 import { trayTop } from '../Tray';
 import { RollStage } from './WorldSheet';
 import { H, PAD, S, center, sharedEdge } from './hex-geometry';
-import { reachEdges } from './reach';
+import { neighbours, reachEdges } from './reach';
+import { SectorNameSheet, SubsectorSheet } from './SubsectorSheets';
 import { knownWorldImageUrl, orderWorldImage } from './world-icon';
 
 // Reine Darstellung: die Karte des Sektors (32 × 40, 16 Subsektoren wie TAS Form 6), mit den
@@ -55,6 +56,93 @@ const ReachLines = memo(function ReachLines({ sector }: { sector: readonly HexVi
         const { x1, y1, x2, y2 } = sharedEdge(edge.a, edge.b);
         return <line key={index} x1={x1} y1={y1} x2={x2} y2={y2} />;
       })}
+    </g>
+  );
+});
+
+/** In welchem Subsektor (Spalte, Zeile ab 0) ein Feld liegt. */
+const subsectorOf = (column: number, row: number) => `${Math.floor((column - 1) / SUBSECTOR_COLUMNS)},${Math.floor((row - 1) / SUBSECTOR_ROWS)}`;
+
+/** Die Kanten zwischen Feldern verschiedener Subsektoren; der Sektor ist fest, sie also auch. */
+let subsectorBorder: string | undefined;
+function subsectorBorderPath(): string {
+  if (subsectorBorder !== undefined) return subsectorBorder;
+  const parts: string[] = [];
+  for (let column = 1; column <= SECTOR_COLUMNS; column++) {
+    for (let row = 1; row <= SECTOR_ROWS; row++) {
+      for (const next of neighbours({ column, row })) {
+        // Jede Kante nur einmal: vom Feld links bzw. oben aus.
+        if (next.column < column || (next.column === column && next.row < row)) continue;
+        if (next.column > SECTOR_COLUMNS || next.row < 1 || next.row > SECTOR_ROWS) continue;
+        if (subsectorOf(column, row) === subsectorOf(next.column, next.row)) continue;
+        const { x1, y1, x2, y2 } = sharedEdge({ column, row }, next);
+        parts.push(`M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`);
+      }
+    }
+  }
+  return (subsectorBorder = parts.join(''));
+}
+
+/** Buchstabe und Name eines Subsektors, blass in seiner Mitte. */
+function SubsectorLabel({ subsector: s, x, y }: { subsector: SectorInfoView['subsectors'][number]; x: number; y: number }) {
+  return (
+    <text className="subsector-label" x={x} y={y} aria-hidden="true">
+      <tspan className="subsector-label-letter" x={x} dy={s.name ? -14 : 18}>
+        {s.letter}
+      </tspan>
+      {s.name && (
+        <tspan x={x} dy={64}>
+          {s.name}
+        </tspan>
+      )}
+    </text>
+  );
+}
+
+/**
+ * Die Grenzen der Subsektoren (2026-12-12), entlang der Feldkanten; weit herausgezoomt steht in der
+ * Mitte jedes Subsektors sein Buchstabe und sein Name, und ein Tipp auf den Subsektor öffnet seinen
+ * Kurzdialog statt eines Feldes (Owner, 12. Dezember 2026; nicht beim Wählen für die Erschaffung,
+ * dann fehlt `onOpen`). Die Fläche zum Tippen ist das Rechteck um seine Felder bis zur Mitte der
+ * Kante zum Nachbarn, damit die Flächen lückenlos aneinanderliegen.
+ */
+const SubsectorMarks = memo(function SubsectorMarks({ info, far, onOpen }: { info: SectorInfoView; far: boolean; onOpen: ((letter: string) => void) | undefined }) {
+  return (
+    <g className="subsector-marks">
+      <path className="subsector-border" d={subsectorBorderPath()} aria-hidden="true" />
+      {/* Der Name des Sektors steht weit herausgezoomt über dem Sektor; die Leiste oben kürzt ihn auf dem Handy. */}
+      {far && info.name && (
+        <text className="sector-label" x={WIDTH / 2} y={-36} aria-hidden="true">
+          {info.name}
+        </text>
+      )}
+      {far &&
+        info.subsectors.map((s) => {
+          const left = (s.column - 1) * SUBSECTOR_COLUMNS + 1;
+          const top = (s.row - 1) * SUBSECTOR_ROWS + 1;
+          const { x, y } = subsectorCenter(left, top);
+          if (!onOpen) return <SubsectorLabel key={s.letter} subsector={s} x={x} y={y} />;
+          const corner = center(left, top);
+          const open = () => onOpen(s.letter);
+          return (
+            <g
+              key={s.letter}
+              className="subsector-hit"
+              role="button"
+              tabIndex={0}
+              aria-label={`Subsektor ${s.letter}${s.name ? ` ${s.name}` : ''}, ${s.densityLabel}: öffnen`}
+              onClick={open}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter' && e.key !== ' ') return;
+                e.preventDefault();
+                open();
+              }}
+            >
+              <rect x={corner.x - 0.75 * S} y={corner.y - H} width={1.5 * S * SUBSECTOR_COLUMNS} height={2 * H * SUBSECTOR_ROWS} />
+              <SubsectorLabel subsector={s} x={x} y={y} />
+            </g>
+          );
+        })}
     </g>
   );
 });
@@ -273,7 +361,9 @@ function SectorDock({
   return (
     <div className="generation-dock sector-dock" aria-label={`Feld ${selected.id}`}>
       <div className="sector-dock-head" data-tray-peek>
-        <span className="kicker">Feld {selected.id}</span>
+        <span className="kicker">
+          Feld {selected.id} <span className="sector-dock-subsector">· {selected.subsector}</span>
+        </span>
         <button type="button" className="icon-button" aria-label="Feld abwählen" onClick={() => game.clearHex()}>
           <CloseIcon />
         </button>
@@ -602,7 +692,7 @@ function startOf(view: Snapshot, marked: { readonly column: number; readonly row
  * ganze Fläche, die Leiste schwebt darüber, und das gewählte Feld steht im Ziehblatt bzw. im Panel neben
  * dem Log.
  */
-export function SectorScreen({ view, heading = 'Sektor', fill = false, dockTo = null }: { view: Snapshot; heading?: string; fill?: boolean; /** Wohin das gewählte Feld gehört, wenn der Sektor die Grundkarte ist. */ dockTo?: Element | null }) {
+export function SectorScreen({ view, heading, fill = false, dockTo = null }: { view: Snapshot; heading?: string; fill?: boolean; /** Wohin das gewählte Feld gehört, wenn der Sektor die Grundkarte ist. */ dockTo?: Element | null }) {
   // Als Grundkarte führt ein Knopf zum Globus des Aufenthaltsorts (nicht beim Wählen für die Erschaffung).
   // Der Aufenthaltsort kann eine Nebenwelt sein (0405-3); der Knopf führt zu ihrem Feld und ihrer Weltkarte.
   const here = view.picking ? undefined : view.worlds.find((w) => w.id === view.location || view.location?.startsWith(`${w.id}-`));
@@ -639,6 +729,10 @@ export function SectorScreen({ view, heading = 'Sektor', fill = false, dockTo = 
   // Welche Liste oben über der Karte aufgeklappt ist, wie im Globus; reine Darstellung.
   const [panel, setPanel] = useState<'worlds' | 'legend' | undefined>(undefined);
   const toggle = (p: 'worlds' | 'legend') => setPanel(panel === p ? undefined : p);
+  // Welcher Kurzdialog zu Sektor bzw. Subsektor offen ist; reine Darstellung.
+  const [editing, setEditing] = useState<string>();
+  const info = view.sectorInfo;
+  const editedSubsector = info.subsectors.find((s) => s.letter === editing);
   return (
     <div
       className="screen"
@@ -652,7 +746,7 @@ export function SectorScreen({ view, heading = 'Sektor', fill = false, dockTo = 
       <section className="scroll sector" aria-labelledby="sector-title">
         <div className={view.shipAway && !view.picking ? 'sector-bar with-ship' : 'sector-bar'}>
           <h2 id="sector-title" className="section-title">
-            {heading}
+            {heading ?? info.name ?? 'Sektor'}
           </h2>
           {view.worlds.length > 0 && (
             <button type="button" className={panel === 'worlds' ? 'globe-chip on' : 'globe-chip'} aria-expanded={panel === 'worlds'} onClick={() => toggle('worlds')}>
@@ -678,8 +772,10 @@ export function SectorScreen({ view, heading = 'Sektor', fill = false, dockTo = 
           <ZoomableMap fill={fill} focus={fill && marked ? { id: marked.id, ...center(marked.column, marked.row) } : undefined} start={startOf(view, marked)}>
             {(pixelsPerUnit, area) => {
               const { c0, c1, r0, r1 } = drawnRange(area);
+              const detail = detailAt(pixelsPerUnit);
               return <>
-                {sector.filter((hex) => hex.column >= c0 && hex.column <= c1 && hex.row >= r0 && hex.row <= r1).map((hex) => <HexCell key={hex.id} hex={hex} selected={hex.id === marked?.id} disabled={rolling} detail={detailAt(pixelsPerUnit)} here={hex.id === view.location} opens={!view.picking} />)}
+                {sector.filter((hex) => hex.column >= c0 && hex.column <= c1 && hex.row >= r0 && hex.row <= r1).map((hex) => <HexCell key={hex.id} hex={hex} selected={hex.id === marked?.id} disabled={rolling} detail={detail} here={hex.id === view.location} opens={!view.picking} />)}
+                <SubsectorMarks info={info} far={detail < 0} onOpen={view.picking ? undefined : setEditing} />
                 <ReachLines sector={sector} />
               </>;
             }}
@@ -688,6 +784,13 @@ export function SectorScreen({ view, heading = 'Sektor', fill = false, dockTo = 
             <div className="sector-panel" role="region" aria-label="Legende">
               <p className="sector-legend small-label">
                 Dunkle Felder sind nicht erzeugt: antippen, dann unten das Vorkommen würfeln. Helle ohne Zeichen sind leer. Eine Welt antippen zeigt ihre Werte, doppelt antippen öffnet sie. Das Bild zeigt die Welt: Größe, Atmosphäre als Leuchten, Wasser und Land, Lichter der Städte, ab TL 8 Umlaufbahnen. ★ Marinebasis, ▲ Scoutbasis, • rechts oben Gasriese. Die goldene Linie umschließt die Felder, die das eigene Schiff von hier aus erreicht.
+              </p>
+            </div>
+          )}
+          {info.error && (
+            <div className="sector-panel" role="region" aria-label="Sektor">
+              <p className="error" role="alert">
+                {info.error}
               </p>
             </div>
           )}
@@ -723,6 +826,8 @@ export function SectorScreen({ view, heading = 'Sektor', fill = false, dockTo = 
       {/* Als Grundkarte steht das gewählte Feld im Ziehblatt bzw. in der Seitenspalte, an der Stelle,
           die die App dafür freihält (`dockTo`); Würfel und Zustand bleiben hier. */}
       {dock && (fill ? dockTo && createPortal(dock, dockTo) : dock)}
+      {editing === 'sector' && <SectorNameSheet info={info} onClose={() => setEditing(undefined)} />}
+      {editedSubsector && <SubsectorSheet key={editedSubsector.letter} info={info} subsector={editedSubsector} onClose={() => setEditing(undefined)} onSector={() => setEditing('sector')} />}
     </div>
   );
 }

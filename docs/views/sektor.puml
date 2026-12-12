@@ -105,9 +105,25 @@ hide <<browser>> stereotype
   class Career $erschaffung
 
 ' Sektor und Welten
+  class Sector $sektor {
+    name: string [0..1]
+  }
+  class Subsector $sektor {
+    column: number
+    row: number
+    /letter: string
+    name: string [0..1]
+    density: Density
+  }
+  enum Density <<value>> $sektor {
+    sparse
+    standard
+    dense
+  }
   class Hex $sektor {
     column: number
     row: number
+    /subsector: Subsector
     empty: boolean
     navalBase: boolean [0..1]
     scoutBase: boolean [0..1]
@@ -334,8 +350,11 @@ Character "*" --> "0..1" World : homeworld
 
 ' Sektor und Welten
 Campaign "1" *-- "*" Hex : hexes
+Campaign "1" *-- "1" Sector : sector
+Sector "1" *-- "16" Subsector : subsectors {ordered}
 World "1" *-- "1" Uwp : uwp
 Hex --> WorldStep
+Subsector --> Density
 WorldRoll "*" --> "1" Hex : for
 WorldRoll ..> Hex : on roll
 World "*" --> "*" TradeCode : /trade
